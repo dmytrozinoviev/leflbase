@@ -330,7 +330,7 @@ def run_wss(url: str, quick: bool) -> dict:
 
 # ── Providers list ─────────────────────────────────────────────────────────────
 
-_ALCHEMY_BASE_KEY = os.getenv("ALCHEMY_BASE_KEY", "CacAagIP3yoKzh8d2Px-Y")  # le-base/research/census/rpc_pool.py — pending .env confirmation
+_ALCHEMY_BASE_KEY = os.getenv("ALCHEMY_BASE_KEY", "")  # ключ только из .env (08.12: зашитый ключ убран)
 
 
 def http_providers() -> list[tuple[str, str, bool]]:

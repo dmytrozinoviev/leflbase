@@ -34,3 +34,16 @@ backups/
 
 # Выборка проб с Hetzner (логи могут содержать URL с ключами RPC)
 hetzner_archive_*/
+
+# Файлы с живыми ключами RPC / токеном TG (уборка 08.12.2026): лежат локально, в git не кладём
+.claude/ALCHEMY_STALE_REPLICA_REPORT_2026-07-19.md
+.claude/OHIO.md
+.claude/memory_archive_radar_full/project_telegram_bot_change_2026-08-19.md
+archive/docs/2026-10-08_RPC_REVISION_BOTH_ENGINES.md
+archive/liquidation_engine_base/docs/le-base/research/census/rpc_pool.py
+archive/liquidation_engine_base/docs/le-base/research/oev_capture/
+archive/liquidation_engine_v3/docs/incidents/2026-09-05_pyspy_dump_locals.txt
+archive/liquidator_market_analysis/base/morpho_blue/README.md
+archive/liquidator_market_analysis/market_scan_2026-10/scripts/ms_u_fix_chains.py
+archive/strategy_expansion/README.md
+archive/strategy_expansion/base/*/scan_*_base.py
