@@ -1,16 +1,34 @@
-# Архив — устаревшие документы (11.10.2026)
+# Архив
 
-Здесь лежит то, что описывает прошлое состояние проекта и **не должно читаться как текущее**. Ничего не удалено — только
-перенесено, история сохранена в git (`git log --follow`). Актуальная карта проекта — [`../README.md`](../README.md).
+Всё, что описывает прошлое состояние и **не является текущей работой**. Ничего не удалено, только перенесено;
+история в git сохранена (`git log --follow`). Текущая работа — [`../le2/`](../le2/).
 
-| что | было | почему в архиве | что вместо |
-|---|---|---|---|
-| `codex-context_2026-03/` | `.codex-context/` | снимок контекста для Codex на 29.03 (до v3) | `../README.md`, `.claude/OHIO.md`, `liquidation_engine_v4/docs/` |
-| `ПЕРЕЕЗД-С-AWS.md` | корень | выбор площадки для le-base (21.09), «решение не принято» — решено: le-base на Lightsail с 27.09 | `.claude/VIRGINIA.md` |
-| `V3-РЕСУРСЫ-И-СЕРВЕР.md` | корень | ресурсы v3 на c6i.large (21–23.09); с 26.09 — c8g.medium. Замеры из него цитируются в `liquidation_engine_v4/docs/02–04` и в комментариях `liquidation_engine_v3/config.py`, `main.py` | `.claude/OHIO.md`, `liquidation_engine_v4/docs/02_MEASUREMENTS.md` |
-| `market_map_2026-08/` | `market_map/` | срез TVL лендингов на 03.08 | `liquidator_market_analysis/market_scan_2026-10/` |
-| `STRATEGY_EXPANSION_RESEARCH_2026-06-12.md` | `liquidation_engine_v3/` | исходная карта стратегий (июнь) | `liquidator_market_analysis/market_scan_2026-10/ИТОГ_2026-10-11.md`, `new_directions/README.md` |
-| `paperclp.md` | корень | заметка о запуске paperclip (март) | — |
+## Уборка 08.12.2026: переход на le2
 
-Удалено совсем (11.10, решение владельца): `.claude/my-skill/` — мартовские skills и референсы (roadmap, PRD, Blueprint,
-ADR и др.) периода до v3; в git-истории до коммита этой уборки.
+В корне остались только `le2/` (новый движок), `archive/`, `.claude/` (паспорта и настройки), `CLAUDE.md`.
+Всё остальное перенесено сюда **с сохранением внутренней структуры**. Правило чтения старых ссылок в документах и
+памяти: путь `X/...` из списка ниже теперь лежит в `archive/X/...`.
+
+| что | было | что это |
+|---|---|---|
+| `liquidation_engine_base/` | корень | **le-base v1** — код, контракты, тесты, скрипты, `docs/` (разборы проливов). ⛔ выкл с 29.11. Внутри неотслеживаемые 🔴 секреты: `.env`, `le-base-key.pem`, `server_archive_le-base-44_2026-11-30/` (полный архив прода) |
+| `liquidation_engine_core/` | корень | малое ядро **lec** (Gnosis Aave V3). 🟢 **LIVE на Hetzner `pylnist` (`/opt/lec`)** — перенос касается только локальной копии; это скелет для le2 |
+| `liquidator_market_analysis/` | корень | исследования рынка ликвидаций (Base, 24 сети, вне Atlas) |
+| `new_directions/` | корень | переход на Denim (`r2_windows/w1_denim/`), Robinhood/Morpho (`w2_growth/`), `mw_batch_q/` |
+| `scripts/` | корень | `mw_gov_lane.sh` — governance-полоса Moonwell на проде v1 |
+| `arb_engine_base/` | корень | один файл: подробности выключения le-base 29.11 |
+| `hetzner_archive_2026-11-30_le_base/` | корень | прогоны проб le-base с Hetzner (не в git) |
+| `ПУТЕВОДИТЕЛЬ_ПО_РЫНКУ_ЛИКВИДАЦИЙ.md` | корень | вводная по рынку для новичка |
+
+## Унаследовано из Radar (лежало в архиве до 08.12)
+
+| что | что это |
+|---|---|
+| `docs/` | документы v4: аудит v3↔le-base, ревизии RPC, бэкпорт Morpho |
+| `liquidation_engine_v3/docs/` | план Morpho Phase C, Atlas, инциденты v3 |
+| `strategy_expansion/base/` | сканеры протоколов Base (июнь) |
+| `market_map_2026-08/` | срез TVL лендингов на 03.08 |
+| `git_history/` | журнал 784 коммитов le-base из репозитория Radar |
+| `STRATEGY_EXPANSION_RESEARCH_2026-06-12.md`, `V3-РЕСУРСЫ-И-СЕРВЕР.md`, `ПЕРЕЕЗД-С-AWS.md` | заметки периода v3 |
+
+Ссылки внутри этих файлов на `liquidation_engine_v3/`, `liquidation_engine_v4/` и `README.md` ведут в репозиторий `Radar/`.
