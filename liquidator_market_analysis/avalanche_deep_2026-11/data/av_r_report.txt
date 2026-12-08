@@ -1,0 +1,62 @@
+AV-R перепись RPC Avalanche C-Chain · 2026-11-08 10:59 UTC · 9213 с
+
+1. HTTP (лат = p50 eth_blockNumber с pylnist hel1; logs = макс. окно, блоков; ✱ = общий с пробами ETH/BSC)
+хост                                           лат отст арх2M арх20M   logs∅   logsA  dbg  trc bRcp oldTx  клиент / ошибка
+public.1rpc.io✱                                968  650     ✗      ✗       0       0    ✗    ✗    ✗     ✓  avalanchego/1.15.0 [database=v1.4.5, rpc
+avalanche.rpc.sentio.xyz                       993  624     ✓      ✓     100       0    ✗    ✗    ✓     ✓  sentio-super-node/v2.589.0-ab05d590d213a
+spectrum-01.simplystaking.xyz                  995  635     ✗      ✗  100000  100000    ✗    ✗    ✓     ✗  avalanchego/1.15.3 [database=v1.4.5, rpc
+avalanche-c-chain-rpc.publicnode.com✱          998  659     ✗      ✗       0   10000    ✗    ✗    ✓     ✗  avalanchego/1.15.3 [database=v1.4.5, rpc
+avax-mainnet.gateway.tatum.io                  998  637     ✓      ✓     100       0    ✓    ✗    ✓     ✗  avalanchego/1.15.3 [database=v1.4.5, rpc
+avalanche-mainnet.gateway.tenderly.co          999  663     ✓      ✓  100000  500000    ✗    ✗    ✓     ✓  Tenderly/1.0
+avalanche.gateway.tenderly.co                  999    0     ✓      ✓  100000  500000    ✗    ✗    ✓     ✓  Tenderly/1.0
+api.avax.network                              1001  672     ✓      ✓     100       0    ✗    ✗    ✗     ✓  avalanchego/1.15.3 [database=v1.4.5, rpc
+api.zan.top                                   1003  641     ✓      ✓       0       0    ✗    ✗    ✗     ✓  avalanchego/1.15.2 [database=v1.4.5, rpc
+avalanche.drpc.org✱                           1005  653     ✓      ✗     100       0    ✗    ✗    ✓     ✓  Geth/v10.0.0/drpc
+avalanche.api.onfinality.io                   1005  642     ✓      ✓   10000   10000    ✗    ✗    ✓     ✓  avalanchego/1.15.2 [database=v1.4.5, rpc
+avax.api.pocket.network                       1012  630     ✓      ✓  100000  500000    ✓    ✗    ✓     ✗  avalanchego/1.15.2 [database=v1.4.5, rpc
+rpc.swiftnodes.io                             1042  620     ✓      ✓     100       0    ✗    ✗    ✓     ✓  Geth/v10.0.0/drpc
+rpc.nodeflare.app                            300231  315     ✗      ✗       0       0    ✗    ✗    ✗     ✗  avalanchego/1.15.0 [database=v1.4.5, rpc
+ava-mainnet.public.blastapi.io                   —  ✗ HTTP Error 403: Forbidden
+avalanche-public.nodies.app                      —  ✗ HTTP Error 403: Forbidden
+endpoints.omniatech.io                           —  ✗ HTTP Error 521: <none>
+avax.meowrpc.com                                 —  ✗ <urlopen error [Errno -2] Name or service not known>
+public.stackup.sh                                —  ✗ <urlopen error [Errno -2] Name or service not known>
+avax-x-mainnet.gateway.tatum.io                  —  ✗ HTTP Error 429: Too Many Requests
+avalanche.therpc.io                              —  ✗ Expecting value: line 2 column 1 (char 1)
+rpc.poolz.finance                                —  ✗ <urlopen error [Errno -2] Name or service not known>
+avax-rpc.keccak.io                               —  ✗ HTTP Error 403: Forbidden
+rpc-avalanche.blockmachine.io                    —  ✗ HTTP Error 530: <none>
+43114.rpc.thirdweb.com                           —  ✗ HTTP Error 429: Too Many Requests
+xrpc.cl                                          —  ✗ HTTP Error 503: Service Unavailable
+rpc.hostdefi.com                                 —  ✗ HTTP Error 403: Forbidden
+lb.routeme.sh                                    —  ✗ HTTP Error 429: Too Many Requests
+avalanche.public-rpc.com                         —  ✗ HTTP Error 403: Forbidden
+avalancheapi.terminet.io                         —  ✗ <urlopen error timed out>
+rpc.ankr.com                                     —  ✗ {'code': -32000, 'message': 'Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr.com/rpc
+avalanche.blockpi.network                        —  ✗ HTTP Error 503: Service Unavailable
+avax.rpc.subquery.network                        —  ✗ <urlopen error [Errno -2] Name or service not known>
+avax-pokt.nodies.app                             —  ✗ HTTP Error 403: Forbidden
+avalanche.llamarpc.com                           —  ✗ <urlopen error [Errno -2] Name or service not known>
+rpc.owlracle.info                                —  ✗ HTTP Error 401: Unauthorized
+
+2. Блоки за окно WS (30.0 мин): {"blocks": 1857, "keys": ["baseFeePerGas", "blobGasUsed", "blockGasCost", "difficulty", "excessBlobGas", "extDataGasUsed", "extDataHash", "extraData", "gasLimit", "gasUsed", "hash", "logsBloom", "miner", "mixHash", "nonce", "number", "parentBeaconBlockRoot", "parentHash", "receiptsRoot", "sha3Uncles", "size", "stateRoot", "timestamp", "totalDifficulty", "transactions", "transactionsRoot", "uncles"], "has_ms": false, "block_ms_p10_50_90": [0, 1000, 1000], "tx_per_block_p50": 2, "base_gwei_p50": 2.5, "forward_tx": 49, "forward_by_feed": {"other": {"n": 29, "gp_gwei_p10_50_90": [2.6, 3.675, 25.0], "distinct_gp": 18}, "AVAX": {"n": 18, "gp_gwei_p10_50_90": [2.50863572, 3.29174208, 7.5], "distinct_gp": 15}, "BTC": {"n": 2, "gp_gwei_p10_50_90": [2.568, 3.50000015, 3.50000015], "distinct_gp": 2}}}
+
+3. WS: видно ли tx до блока (всего tx в блоках 4569, из них forward/transmit 83)
+WS                                                      pend   full  heads  лаг50   рано%  лид50  fwd рано  лид50  ошибки
+avalanche.drpc.org                                       189      0   1857      0     4.1   1303 0/83       None  0 
+avalanche-c-chain-rpc.publicnode.com                     189      0   1857    175     4.1   1307 0/83       None  0 
+avalanche-mainnet.gateway.tenderly.co                      9      9   1858    290     0.2    875 0/83       None  0 
+avax.meowrpc.com                                           0      0      0   None     0.0   None 0/83       None  180 10:28:05 gaierror: [Errno -2] Name or service not known
+avalanche.blockpi.network                                  0      0      0   None     0.0   None 0/83       None  178 10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403
+avax-pokt.nodies.app                                       0      0      0   None     0.0   None 0/83       None  178 10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403
+avalanche.callstaticrpc.com                                0      0      0   None     0.0   None 0/83       None  180 10:28:05 gaierror: [Errno -2] Name or service not known
+rpc.ankr.com                                               0      0      0   None     0.0   None 0/83       None  179 10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 404
+ava-mainnet.public.blastapi.io                             0      0      0   None     0.0   None 0/83       None  179 10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403
+api.avax.network                                           0      0   1857     43     0.0   None 0/83       None  0 
+spectrum-01.simplystaking.xyz                              0      0      0   None     0.0   None 0/83       None  177 10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403
+avalanche-public.nodies.app                                0      0      0   None     0.0   None 0/83       None  178 10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403
+avalanche.rpc.sentio.xyz                                   0      0   1560    372     0.0   None 0/83       None  49 sub2: {'code': -32000, 'message': 'subscribe type "newPendingTransacti
+avalanche.api.onfinality.io                                0      0   1857    326     0.0   None 0/83       None  1 sub2: {'code': -32029, 'message': 'Too Many Requests, Please apply an 
+
+Чтение: «рано%» — доля tx блоков, которые узел показал в pending до первого заголовка блока (по всем WS).
+Если у всех ≈ 0–5% (свои tx узла), публичного мемпула на Avalanche нет; forward() — transmit Chainlink.

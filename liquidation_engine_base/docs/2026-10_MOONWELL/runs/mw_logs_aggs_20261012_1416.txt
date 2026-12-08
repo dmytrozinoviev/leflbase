@@ -1,0 +1,23 @@
+USDbC    прокси 0x7e860098f58bbfc8648a4311b374b1d669a2bc6b: 0xe2f30af4 [48426126..50837553] AccessControlledOCR2Aggregator 1.0.0 → 0x68be4c50 [50837554..52510722] AccessControlledOCR2Aggregator 1.0.0
+WETH     прокси 0x71041dddad3595f9ced3dccfbe3d1f4b0a16bb70: 0x1e0b2c38 [48426126..50530333] AccessControlledOCR2Aggregator 1.0.0 → 0x05c84a58 [50530334..52510722] DualAggregator 1.0.0
+cbETH    прокси 0xb0ba0c5d7da4ec400c1c3e5ef2485134f89918c5: 
+DAI      прокси 0x591e79239a7d679378ec8c847e5038150364c78f: 0x4bb0a4ed [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+wstETH   прокси 0xa5a5892bcfca4642c6bd789ca75f27774309dcb7: 
+rETH     прокси 0x98819cc6c48ee912508454b0f1f4e68bd35ca313: 
+AERO     прокси 0x4ec5970fc728c5f65ba413992cd5ff6fd70fcff0: 0xfcddfb22 [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+weETH    прокси 0xe44b816fe6bc5047c22b9fa5e4d4c5c9747476b3: 
+cbBTC    прокси 0x64c911996d3c6ac71f9b455b1e8e7266bcbd848f: 0x0e3dc8a6 [48426126..50530333] AccessControlledOCR2Aggregator 1.0.0 → 0xe5ec87a3 [50530334..52510722] DualAggregator 1.0.0
+EURC     прокси 0xdae398520e2b67cd3f27aef9cf14d93d927f8250: 0x9b3d0ccd [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+wrsETH   прокси 0xccc994a46c0d81c934fd6c82d89f626aee336ade: 
+WELL     прокси 0xc15d9944daefe2db03e53bef8dda25a56832c5fe: 0x82a8739c [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+USDS     прокси 0x2330aae3bca5f05169d5f4597964d44522f62930: 0x4a42c94a [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+tBTC     прокси 0x6d75bfb5a5885f841b132198c9f0be8c872057bf: 0xb9df6b5a [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+LBTC     прокси 0xb9059d6ace87b699e67ec750fe4399d29797d232: 
+VIRTUAL  прокси 0xeaf310161c9ef7c813a14f8fef6fb271434019f7: 0xf9036c27 [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+MORPHO   прокси 0xe95e258bb6615d47515fc849f8542da651f12bf6: 0xdfc69e4f [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+cbXRP    прокси 0x9f0c1dd78c4cbdf5b9cf923a549a201edc676d34: 0x92a7c3a5 [48426126..50530333] AccessControlledOCR2Aggregator 1.0.0 → 0xfa9ebd1f [50530334..52510722] DualAggregator 1.0.0
+MAMO     прокси 0xef7541b388a77c1709a3d44bfbfc5c1ed3f0ac94: 0x6f49f444 [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+VVV      прокси 0xaabc55ca55d70b034e4daa2551a224239890282f: 0xe18a8d43 [48426126..52510722] AccessControlledOCR2Aggregator 1.0.0
+
+досканирую AnswerUpdated прежних агрегаторов (4) в [48426126..50837553] — 2412 окон
+логов 20041, потерянных окон 0

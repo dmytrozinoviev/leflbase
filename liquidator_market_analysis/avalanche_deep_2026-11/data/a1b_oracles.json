@@ -1,0 +1,649 @@
+{
+ "generated": "2026-11-08 12:44:10 UTC",
+ "head": 99762056,
+ "from_block": 99675656,
+ "benqi": {
+  "mode": "CL_ONLY",
+  "edgeOracle": "0xb73242b15601ee13f447967fdf97600e0460324b",
+  "chainlinkOracle": "0x30fbf3a4cd78bf802d32190db4addb80c8794f12",
+  "owner": "0xb952c860f1296eae87494c7d8a4c96edd43adb3d",
+  "deviationThreshold": 0.05,
+  "markets": [
+   {
+    "ctoken": "0xb715808a78f6041e46d61cb123c9b4a27056ae9c",
+    "sym": "qiUSDCn",
+    "und": "USDC",
+    "borrows_usd": 14982895.403885817,
+    "stale_s": 90000,
+    "dev": 0.02,
+    "edge": {
+     "addr": "0xcffa8b54d01962bfda2c6c06229f576e8a38972c",
+     "description": "USDC / USD",
+     "typeAndVersion": null,
+     "code": 277,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 99951057,
+     "updatedAt": 1782232313
+    },
+    "chainlink": {
+     "addr": "0xf096872672f44d6eba71458d74fe67f9a77a23b9",
+     "description": "USDC / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0xb051a0a13fe913c6c723ac7111a17508081dbd3a",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000003af1411201c78a7348eecfc1e3868a3e280b5693000000000000000000000000f4d909e4b917f48241058440e01710082c3abe540000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec00000000000000",
+     "answer": 99978869,
+     "updatedAt": 1794061809
+    }
+   },
+   {
+    "ctoken": "0x89a415b3d20098e6a6c8f7a59001c67bd3129821",
+    "sym": "qiBTC.b",
+    "und": "BTC.b",
+    "borrows_usd": 12618966.937239813,
+    "stale_s": 90000,
+    "dev": 0.1,
+    "edge": {
+     "addr": "0x7f92cabc6aff6d24e36a7115d6a3c32fb9b07466",
+     "description": "BTC.b / USD",
+     "typeAndVersion": null,
+     "code": 134,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 6271864500000,
+     "updatedAt": 1782231083
+    },
+    "chainlink": {
+     "addr": "0x2779d32d5166baaa2b2b658333ba7e6ec0c65743",
+     "description": "BTC / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0xa9afa74ddac812b86eeaa60a035c6592470f4a48",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf7520000000000000000000000005bcac0092c6fcd2a31beec2329d4b46d5cfd3d90000000000000000000000000f4d909e4b917f48241058440e01710082c3abe54000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f69100000000000000",
+     "answer": 7585497200000,
+     "updatedAt": 1794136699
+    }
+   },
+   {
+    "ctoken": "0xd8fcda6ec4bdc547c0827b8804e89acd817d56ef",
+    "sym": "qiUSDTn",
+    "und": "USDt",
+    "borrows_usd": 2864468.011595063,
+    "stale_s": 90000,
+    "dev": 0.02,
+    "edge": {
+     "addr": "0xb6dd1c91f352b7c1483370efb7be1e06549f2f23",
+     "description": "USDT / USD",
+     "typeAndVersion": null,
+     "code": 277,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 99856000,
+     "updatedAt": 1782232434
+    },
+    "chainlink": {
+     "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+     "description": "USDT / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f6910000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000f4d909e4b917f48241058440e01710082c3abe5400000000000000",
+     "answer": 99878340,
+     "updatedAt": 1794068355
+    }
+   },
+   {
+    "ctoken": "0x5c0401e81bc07ca70fad469b451682c0d747ef1c",
+    "sym": "qiAVAX",
+    "und": "AVAX(native)",
+    "borrows_usd": 2858296.8026054073,
+    "stale_s": 3600,
+    "dev": 0.1,
+    "edge": {
+     "addr": "0x66a8cb6c4230b044378ac3676d47ed4fe18e3cfb",
+     "description": "AVAX / USD",
+     "typeAndVersion": null,
+     "code": 134,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 635436837,
+     "updatedAt": 1782233018
+    },
+    "chainlink": {
+     "addr": "0x0a77230d17318075983913bc2145db16c7366156",
+     "description": "AVAX / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000003af1411201c78a7348eecfc1e3868a3e280b5693000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f691000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec0000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf75200000000000000",
+     "answer": 815700000,
+     "updatedAt": 1794142149
+    }
+   },
+   {
+    "ctoken": "0x334ad834cd4481bb02d09615e7c11a00579a7909",
+    "sym": "qiETH",
+    "und": "WETH.e",
+    "borrows_usd": 1540407.2188988726,
+    "stale_s": 90000,
+    "dev": 0.1,
+    "edge": {
+     "addr": "0xc33fd9cc294371398a6c7880a05f6b039f3a138c",
+     "description": "WETH / USD",
+     "typeAndVersion": null,
+     "code": 277,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 166640933288,
+     "updatedAt": 1782230897
+    },
+    "chainlink": {
+     "addr": "0x976b3d034e162d8bd72d6b9c989d545b839003b0",
+     "description": "ETH / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0x9ff520924dc295074f43a8a01ee30a4d39a4223b",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f6910000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000f4d909e4b917f48241058440e01710082c3abe54000000000000000000000000e2dc74af81f6d8886607a99bcbb463a84251970200000000000000",
+     "answer": 223679163804,
+     "updatedAt": 1794142761
+    }
+   },
+   {
+    "ctoken": "0xc9e5999b8e75c3feb117f6f73e664b9f3c8ca65c",
+    "sym": "qiUSDT",
+    "und": "USDT.e",
+    "borrows_usd": 132485.6114252665,
+    "stale_s": 90000,
+    "dev": 0.02,
+    "edge": {
+     "addr": "0xb6dd1c91f352b7c1483370efb7be1e06549f2f23",
+     "description": "USDT / USD",
+     "typeAndVersion": null,
+     "code": 277,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 99856000,
+     "updatedAt": 1782232434
+    },
+    "chainlink": {
+     "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+     "description": "USDT / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f6910000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000f4d909e4b917f48241058440e01710082c3abe5400000000000000",
+     "answer": 99878340,
+     "updatedAt": 1794068355
+    }
+   },
+   {
+    "ctoken": "0x190d94613a09ad7931fcd17cd6a8f9b6b47ad414",
+    "sym": "qiAUSD",
+    "und": "AUSD",
+    "borrows_usd": 100050.54578037151,
+    "stale_s": 90000,
+    "dev": 0.1,
+    "edge": {
+     "addr": "0x46ec14c96443458035062c4804e15e2433dff403",
+     "description": "AUSD / USD",
+     "typeAndVersion": null,
+     "code": 134,
+     "aggregator": null,
+     "owner": "0x4b381a7165e9554fbef28d37d1f59d09dcafec50",
+     "answer": 99958459,
+     "updatedAt": 1782232319
+    },
+    "chainlink": {
+     "addr": "0x5c2d58627fbe746f5ea24ef6d618f09f8e3f0122",
+     "description": "AUSD / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0x4a5ce69a1ada639042b30e1574eb9d6e939388a3",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000adc5571e3b5fcc62c122f6b2255db155f9bce936000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f691000000000000000000000000f4d909e4b917f48241058440e01710082c3abe54000000000000000000000000fbcf68e3acf6562bd8e8a72a8d32803c3c47153200000000000000",
+     "answer": 99958632,
+     "updatedAt": 1794083082
+    }
+   },
+   {
+    "ctoken": "0x835866d37afb8cb8f8334dccdaf66cf01832ff5d",
+    "sym": "qiDAI",
+    "und": "DAI.e",
+    "borrows_usd": 77023.81004415682,
+    "stale_s": 90000,
+    "dev": 0.2,
+    "edge": {
+     "addr": "0x2eeca8c0a0112a869b22a997908aaf4b44082491",
+     "description": "DAI/USD",
+     "typeAndVersion": null,
+     "code": 268,
+     "aggregator": null,
+     "owner": "0xde841bf4b67970f5a19165443b0e9ec808e1cc85",
+     "answer": 99956926,
+     "updatedAt": 1782232235
+    },
+    "chainlink": {
+     "addr": "0x51d7180eda2260cc4f6e4eebb82fef5c3c2b8300",
+     "description": "DAI / USD",
+     "typeAndVersion": null,
+     "code": 9571,
+     "aggregator": "0x94bddfa622fceb1b44e50608cb02f1a583784224",
+     "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+     "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+     "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf7520000000000000000000000003af1411201c78a7348eecfc1e3868a3e280b569300000000000000000000000033d7f4adbb4dca1bf1f96469c4246411293387f3000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f69100000000000000",
+     "answer": 99962795,
+     "updatedAt": 1794070915
+    }
+   }
+  ]
+ },
+ "aave": {
+  "USDC": {
+   "addr": "0xb0d7a8bbdcdb1203850b742bb4d7f57a1f1c8483",
+   "description": "Capped USDC/USD",
+   "typeAndVersion": null,
+   "code": 1700,
+   "aggregator": null,
+   "answer": null,
+   "updatedAt": null,
+   "base": {
+    "addr": "0xf096872672f44d6eba71458d74fe67f9a77a23b9",
+    "description": "USDC / USD",
+    "typeAndVersion": null,
+    "code": 9571,
+    "aggregator": "0xb051a0a13fe913c6c723ac7111a17508081dbd3a",
+    "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+    "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+    "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000003af1411201c78a7348eecfc1e3868a3e280b5693000000000000000000000000f4d909e4b917f48241058440e01710082c3abe540000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec00000000000000",
+    "answer": 99978869,
+    "updatedAt": 1794061809
+   }
+  },
+  "WETH.e": {
+   "addr": "0x976b3d034e162d8bd72d6b9c989d545b839003b0",
+   "description": "ETH / USD",
+   "typeAndVersion": null,
+   "code": 9571,
+   "aggregator": "0x9ff520924dc295074f43a8a01ee30a4d39a4223b",
+   "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+   "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+   "getTransmitters": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f6910000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000f4d909e4b917f48241058440e01710082c3abe54000000000000000000000000e2dc74af81f6d8886607a99bcbb463a84251970200000000000000",
+   "answer": 223679163804,
+   "updatedAt": 1794142761
+  },
+  "USDt": {
+   "addr": "0x5b7810a910b4a878aaa4800a824e5e5796838009",
+   "description": "Capped USDt/USD",
+   "typeAndVersion": null,
+   "code": 1700,
+   "aggregator": null,
+   "answer": null,
+   "updatedAt": null,
+   "base": {
+    "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+    "description": "USDT / USD",
+    "typeAndVersion": null,
+    "code": 9571,
+    "aggregator": "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25",
+    "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+    "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+    "getTransmitters": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000010000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f6910000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf752000000000000000000000000f4d909e4b917f48241058440e01710082c3abe5400000000000000",
+    "answer": 99878340,
+    "updatedAt": 1794068355
+   }
+  },
+  "WAVAX": {
+   "addr": "0x0a77230d17318075983913bc2145db16c7366156",
+   "description": "AVAX / USD",
+   "typeAndVersion": null,
+   "code": 9571,
+   "aggregator": "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4",
+   "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+   "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+   "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000003af1411201c78a7348eecfc1e3868a3e280b5693000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f691000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec0000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf75200000000000000",
+   "answer": 818603124,
+   "updatedAt": 1794143493
+  },
+  "sAVAX": {
+   "addr": "0xb2b332f27e4b7305649a228c31ed9858c5a6bad9",
+   "description": "Capped sAVAX / AVAX / USD",
+   "typeAndVersion": null,
+   "code": 3392,
+   "aggregator": null,
+   "answer": null,
+   "updatedAt": null,
+   "base": {
+    "addr": "0x0a77230d17318075983913bc2145db16c7366156",
+    "description": "AVAX / USD",
+    "typeAndVersion": null,
+    "code": 9571,
+    "aggregator": "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4",
+    "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+    "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+    "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000003af1411201c78a7348eecfc1e3868a3e280b5693000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f691000000000000000000000000dc0063a40cec653a0495e32d51023b90fff7f5ec0000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf75200000000000000",
+    "answer": 818603124,
+    "updatedAt": 1794143493
+   }
+  },
+  "BTC.b": {
+   "addr": "0x2779d32d5166baaa2b2b658333ba7e6ec0c65743",
+   "description": "BTC / USD",
+   "typeAndVersion": null,
+   "code": 9571,
+   "aggregator": "0xa9afa74ddac812b86eeaa60a035c6592470f4a48",
+   "agg_tv": "AccessControlledOCR2Aggregator 1.0.0",
+   "owner": "0x75d8a28b87f5a88849542a7e1ac838f19b5d34c7",
+   "getTransmitters": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000009ba41e98d698cde12e22d342381a2e7fb1edf7520000000000000000000000005bcac0092c6fcd2a31beec2329d4b46d5cfd3d90000000000000000000000000f4d909e4b917f48241058440e01710082c3abe54000000000000000000000000d1da91dcc4ae9d304dd0f3904afa73d60321f69100000000000000",
+   "answer": 7593898449845,
+   "updatedAt": 1794143401
+  }
+ },
+ "activity": {
+  "0xcffa8b54d01962bfda2c6c06229f576e8a38972c": {
+   "logs": 0,
+   "txs": 0,
+   "topics": {},
+   "from": [],
+   "to": [],
+   "sampled": 0,
+   "gap_blocks_p50": null
+  },
+  "0xb051a0a13fe913c6c723ac7111a17508081dbd3a": {
+   "logs": 3,
+   "txs": 1,
+   "topics": {
+    "NewTransmission(OCR2)": 1,
+    "AnswerUpdated": 1,
+    "AnswerUpdated(v)": 1
+   },
+   "from": [
+    [
+     "0x8772ecc810a04627d58ebc1db2bbc27bf90f6bb2",
+     1
+    ]
+   ],
+   "to": [
+    [
+     "0xdc0063a40cec653a0495e32d51023b90fff7f5ec",
+     1
+    ]
+   ],
+   "sampled": 1,
+   "gap_blocks_p50": null
+  },
+  "0x7f92cabc6aff6d24e36a7115d6a3c32fb9b07466": {
+   "logs": 0,
+   "txs": 0,
+   "topics": {},
+   "from": [],
+   "to": [],
+   "sampled": 0,
+   "gap_blocks_p50": null
+  },
+  "0xa9afa74ddac812b86eeaa60a035c6592470f4a48": {
+   "logs": 81,
+   "txs": 27,
+   "topics": {
+    "NewTransmission(OCR2)": 27,
+    "AnswerUpdated": 27,
+    "AnswerUpdated(v)": 27
+   },
+   "from": [
+    [
+     "0x0499bea33347cb62d79a9c0b1eda01d8d329894c",
+     6
+    ],
+    [
+     "0x00b1943ffb046ac69e9618361f1ead3cce112fea",
+     4
+    ],
+    [
+     "0x69dd5981be8f53828b9a305666f91133dfc0fdd2",
+     3
+    ],
+    [
+     "0xafbb53c92ed3f8b875c37ca838d39dd7d962eda0",
+     2
+    ],
+    [
+     "0xd877d01d972d28dbd28ed138c63173d07a024e5c",
+     2
+    ],
+    [
+     "0xa317ebd3da5c29b6ea01742bbea6bacceb10a297",
+     2
+    ],
+    [
+     "0x8772ecc810a04627d58ebc1db2bbc27bf90f6bb2",
+     2
+    ],
+    [
+     "0xa6cd0e363740069e4570a0da03e7258108b399ab",
+     1
+    ]
+   ],
+   "to": [
+    [
+     "0x5bcac0092c6fcd2a31beec2329d4b46d5cfd3d90",
+     6
+    ],
+    [
+     "0x9784fc61c8bb79e0b3136441578b6fae2aac7f33",
+     4
+    ],
+    [
+     "0x634b436e6c7660bf7ac54b08e7a6783ef0140250",
+     3
+    ],
+    [
+     "0xadc5571e3b5fcc62c122f6b2255db155f9bce936",
+     2
+    ],
+    [
+     "0x5d8c90c9ddfbaaff9a474e0523806e493c563bfa",
+     2
+    ]
+   ],
+   "sampled": 27,
+   "gap_blocks_p50": 2497
+  },
+  "0xb6dd1c91f352b7c1483370efb7be1e06549f2f23": {
+   "logs": 0,
+   "txs": 0,
+   "topics": {},
+   "from": [],
+   "to": [],
+   "sampled": 0,
+   "gap_blocks_p50": null
+  },
+  "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25": {
+   "logs": 3,
+   "txs": 1,
+   "topics": {
+    "NewTransmission(OCR2)": 1,
+    "AnswerUpdated": 1,
+    "AnswerUpdated(v)": 1
+   },
+   "from": [
+    [
+     "0x69dd5981be8f53828b9a305666f91133dfc0fdd2",
+     1
+    ]
+   ],
+   "to": [
+    [
+     "0x634b436e6c7660bf7ac54b08e7a6783ef0140250",
+     1
+    ]
+   ],
+   "sampled": 1,
+   "gap_blocks_p50": null
+  },
+  "0x66a8cb6c4230b044378ac3676d47ed4fe18e3cfb": {
+   "logs": 0,
+   "txs": 0,
+   "topics": {},
+   "from": [],
+   "to": [],
+   "sampled": 0,
+   "gap_blocks_p50": null
+  },
+  "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4": {
+   "logs": 2184,
+   "txs": 728,
+   "topics": {
+    "NewTransmission(OCR2)": 728,
+    "AnswerUpdated": 728,
+    "AnswerUpdated(v)": 728
+   },
+   "from": [
+    [
+     "0x2b0a62d7afed4ef6afada2491ae2c7539d9e35e7",
+     34
+    ],
+    [
+     "0xd877d01d972d28dbd28ed138c63173d07a024e5c",
+     33
+    ],
+    [
+     "0xa6cd0e363740069e4570a0da03e7258108b399ab",
+     31
+    ],
+    [
+     "0xaf4bfc46cd543bcbecd895f74ea54c0ccee6aac6",
+     31
+    ],
+    [
+     "0x00b1943ffb046ac69e9618361f1ead3cce112fea",
+     29
+    ],
+    [
+     "0x8ef62f0b88286aaf46142cacbb0058bf1f74607d",
+     27
+    ],
+    [
+     "0x574a2f48049d962cf2e66d4381823af93817cd81",
+     27
+    ],
+    [
+     "0x8772ecc810a04627d58ebc1db2bbc27bf90f6bb2",
+     27
+    ]
+   ],
+   "to": [
+    [
+     "0xb8ce5e56972b53ed20887a43d49e01b4842848b9",
+     34
+    ],
+    [
+     "0x5d8c90c9ddfbaaff9a474e0523806e493c563bfa",
+     33
+    ],
+    [
+     "0x14b70f0cd48ba1bf730aca8df8d80ba11d4f08a9",
+     31
+    ],
+    [
+     "0xd1da91dcc4ae9d304dd0f3904afa73d60321f691",
+     31
+    ],
+    [
+     "0x9784fc61c8bb79e0b3136441578b6fae2aac7f33",
+     29
+    ]
+   ],
+   "sampled": 400,
+   "gap_blocks_p50": 125
+  },
+  "0xc33fd9cc294371398a6c7880a05f6b039f3a138c": {
+   "logs": 0,
+   "txs": 0,
+   "topics": {},
+   "from": [],
+   "to": [],
+   "sampled": 0,
+   "gap_blocks_p50": null
+  },
+  "0x9ff520924dc295074f43a8a01ee30a4d39a4223b": {
+   "logs": 186,
+   "txs": 62,
+   "topics": {
+    "NewTransmission(OCR2)": 62,
+    "AnswerUpdated": 62,
+    "AnswerUpdated(v)": 62
+   },
+   "from": [
+    [
+     "0xa317ebd3da5c29b6ea01742bbea6bacceb10a297",
+     8
+    ],
+    [
+     "0x8772ecc810a04627d58ebc1db2bbc27bf90f6bb2",
+     6
+    ],
+    [
+     "0xafbb53c92ed3f8b875c37ca838d39dd7d962eda0",
+     6
+    ],
+    [
+     "0x2b0a62d7afed4ef6afada2491ae2c7539d9e35e7",
+     5
+    ],
+    [
+     "0x0499bea33347cb62d79a9c0b1eda01d8d329894c",
+     5
+    ],
+    [
+     "0xfb821dfde8f43ed6fbf970153585038b0b3b49cc",
+     5
+    ],
+    [
+     "0xe5b37dc608c73852f9c0f56e30f8d74d89b51c55",
+     5
+    ],
+    [
+     "0xaf4bfc46cd543bcbecd895f74ea54c0ccee6aac6",
+     5
+    ]
+   ],
+   "to": [
+    [
+     "0x9ba41e98d698cde12e22d342381a2e7fb1edf752",
+     8
+    ],
+    [
+     "0xdc0063a40cec653a0495e32d51023b90fff7f5ec",
+     6
+    ],
+    [
+     "0xadc5571e3b5fcc62c122f6b2255db155f9bce936",
+     6
+    ],
+    [
+     "0xb8ce5e56972b53ed20887a43d49e01b4842848b9",
+     5
+    ],
+    [
+     "0x5bcac0092c6fcd2a31beec2329d4b46d5cfd3d90",
+     5
+    ]
+   ],
+   "sampled": 62,
+   "gap_blocks_p50": 924
+  }
+ }
+}

@@ -1,0 +1,23 @@
+# FP (30.10): быстрый путь кадра флешблока вне процесса движка (services/fastpath). Шаг 1 — тень.
+# Установка: sudo cp scripts/systemd/le-base-fast.service /etc/systemd/system/ && sudo systemctl daemon-reload
+#            && sudo systemctl enable --now le-base-fast
+[Unit]
+Description=le-base fast path (flashblocks frame → detect, shadow)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/le-base
+Environment=PATH=/opt/le-base/venv/bin:/usr/bin:/bin
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/le-base/venv/bin/python3 -m services.fastpath
+Restart=always
+RestartSec=2
+Nice=-5
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

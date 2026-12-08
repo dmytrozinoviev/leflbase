@@ -1,0 +1,52 @@
+G1 перепись Gnosis (100), 2026-10-11 07:28:28 UTC, head 48,697,903
+
+Aave-пул 0xfb9b496519fca8473fba1af0850b6b8f476bfdb3 id='RMM V3' событий 1820 оракул 0xb4ae809ad7ceb7e5b579dedd0de7c213ad5ab516 резервов 4; источники живых залогов: {'chainlink': 2, '?': 1}
+   WXDAI          LT  80.0% бонус  5.00%           chainlink «DAI / USD» AccessControlledOCR2Aggregator 1.0.0
+   USDC           LT  85.0% бонус  5.00%           chainlink «USDC / USD» AccessControlledOCR2Aggregator 1.0.0
+   RTW-USD-01     LT  70.0% бонус 10.00%           ? «RTW-USD-01 / USD»
+   REUSD          LT   0.0% бонус  0.00%           ? «USD / USD»
+
+Aave-пул 0x2dae5307c5e3fd1cf5a72cb6f698f915860607e0 id='Spark Protocol - Gnosis Chain - Primary' событий 509 оракул 0x8105f69d9c41644c6a0803fda7d03aa70996cfd9 резервов 9; источники живых залогов: {}
+   WXDAI          LT   0.0% бонус  5.00% заморожен ? «»
+   WETH           LT   0.0% бонус  5.00% заморожен chainlink «ETH / USD» AccessControlledOCR2Aggregator 1.0.0
+   wstETH         LT   0.0% бонус  8.00% заморожен chainlink «ETH / USD» AccessControlledOCR2Aggregator 1.0.0
+   GNO            LT   0.0% бонус 12.00% заморожен chainlink «GNO / USD» AccessControlledOCR2Aggregator 1.0.0
+   sDAI           LT   0.0% бонус  6.00% заморожен ? «sDAI/DAI/USD»
+   USDC           LT   0.0% бонус  0.00% заморожен ? «»
+   USDT           LT   0.0% бонус  0.00% заморожен ? «»
+   EURe           LT   0.0% бонус  0.00% заморожен chainlink «EUR / USD» AccessControlledOCR2Aggregator 1.0.0
+   USDC.e         LT   0.0% бонус  0.00% заморожен ? «»
+
+Aave-пул 0x5b8d36de471880ee21936f328aab2383a280cb2a id=None событий 452 оракул None резервов 58; источники живых залогов: {'?': 3}
+   WXDAI          LT  80.0% бонус  5.00% заморожен -
+   USDC           LT  80.0% бонус  5.00% неактивен -
+   USDT           LT   0.0% бонус  0.00% неактивен -
+   WBTC           LT  75.0% бонус 10.00% неактивен -
+   WETH           LT  80.0% бонус 10.00% неактивен -
+   REALTOKEN-S-15 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-20 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-13 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-13 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-37 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-10 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-13 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-27 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-94 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-75 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-19 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-19 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-10 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-15 LT  80.0% бонус 10.00% заморожен -
+   REALTOKEN-S-12 LT  80.0% бонус 10.00% заморожен -
+   … ещё 38 резервов
+
+Aave-пул 0xb50201558b00496a145fe76f7424749556e326d8 id='Aave V3 Gnosis Market' событий 311 оракул 0xeb0a051be10228213baeb449db63719d6742f7c4 резервов 9; источники живых залогов: {'chainlink': 5}
+   WETH           LT  83.0% бонус  6.00% заморожен chainlink «ETH / USD» AccessControlledOCR2Aggregator 1.0.0
+   wstETH         LT  79.0% бонус  6.00%           chainlink «wstETH-ETH Exchange Rate» AccessControlledOCR2Aggregator 1.0.0
+   GNO            LT  53.0% бонус 10.00%           chainlink «GNO / USD» AccessControlledOCR2Aggregator 1.0.0
+   USDC           LT  78.0% бонус  5.00% заморожен chainlink «USDC / USD» AccessControlledOCR2Aggregator 1.0.0
+   WXDAI          LT  77.0% бонус  5.00%           chainlink «DAI / USD» AccessControlledOCR2Aggregator 1.0.0
+   EURe           LT   0.0% бонус  0.00%           chainlink «EUR / USD» AccessControlledOCR2Aggregator 1.0.0
+   sDAI           LT  78.0% бонус  5.00%           chainlink «DAI / USD» AccessControlledOCR2Aggregator 1.0.0
+   USDC.e         LT  78.0% бонус  5.00%           chainlink «USDC / USD» AccessControlledOCR2Aggregator 1.0.0
+   GHO            LT   0.0% бонус  0.00%           ? «»

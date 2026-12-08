@@ -1,0 +1,221 @@
+Срез: logs/rpc_profile.json
+Окно профиля: 10.94 ч (39374 с)
+
+── метод × воркер ────────────────────────────────────────────────
+ключ                                      req/s   TX КБ/с   RX КБ/с    % TX    err
+compound_refresh / eth_call                1.89    136.07     87.86    42.6      3
+breakdown2 / eth_call                      0.72     33.48     51.38    10.5     62
+breakdown3 / eth_call                      0.71     33.40     51.25    10.4     63
+breakdown4 / eth_call                      0.69     33.37     51.21    10.4     62
+breakdown / eth_call                       0.72     33.02     50.67    10.3     57
+same_asset_seed / eth_call                 1.64     11.07     15.41     3.5    152
+morpho_refresh / eth_call                  1.06      7.50      6.85     2.3      5
+attack_sweep_0 / eth_call                  1.03      6.53      9.08     2.0     91
+compound_attack / eth_call                 0.25      4.47      2.88     1.4      3
+near_cascade / eth_call                    0.20      4.41      6.26     1.4      2
+morpho_attack / eth_call                   0.37      3.67      4.14     1.1      3
+hf_batch / eth_call                        0.32      2.05      2.85     0.6      2
+predictive_arm / eth_call                  0.32      2.05      2.85     0.6     42
+util_monitor / eth_call                    0.29      1.60      2.02     0.5     31
+sniper_loop / eth_getLogs                  2.46      1.57      0.10     0.5      0
+oracle_tx / eth_getLogs                    1.17      0.78      0.07     0.2      1
+svr_apply / eth_getLogs                    1.22      0.70      0.07     0.2     18
+refresh / eth_call                         0.06      0.50      0.71     0.2      0
+dex_liquidity / eth_call                   0.03      0.35      0.47     0.1      0
+sniper_loop / eth_blockNumber              4.50      0.33      0.23     0.1      0
+svr_apply / eth_call                       1.52      0.32      0.16     0.1     47
+compound_refresh / eth_chainId             3.78      0.26      0.18     0.1      2
+same_asset_seed / eth_chainId              3.27      0.22      0.14     0.1     46
+svr_apply / eth_chainId                    3.05      0.21      0.14     0.1      3
+morpho_refresh / eth_chainId               2.11      0.14      0.09     0.0      5
+attack_sweep_0 / eth_chainId               2.06      0.14      0.09     0.0     17
+breakdown2 / eth_chainId                   1.47      0.10      0.07     0.0    950
+breakdown / eth_chainId                    1.46      0.10      0.07     0.0    983
+breakdown3 / eth_chainId                   1.45      0.10      0.07     0.0    960
+breakdown4 / eth_chainId                   1.40      0.10      0.06     0.0    947
+svr_apply / eth_blockNumber                1.24      0.09      0.06     0.0      0
+oracle_tx / eth_blockNumber                1.18      0.09      0.06     0.0      3
+sniper_loop / eth_getTransactionReceipt     0.54      0.08      0.16     0.0      0
+asyncio_0 / eth_getLogs                    0.29      0.07      1.19     0.0     54
+asyncio_1 / eth_getLogs                    0.23      0.06      0.91     0.0     46
+morpho_attack / eth_chainId                0.75      0.05      0.03     0.0      0
+hf_batch / eth_chainId                     0.64      0.04      0.03     0.0     14
+predictive_arm / eth_chainId               0.64      0.04      0.03     0.0     11
+util_monitor / eth_chainId                 0.58      0.04      0.03     0.0     19
+compound_discovery / eth_getLogs           0.15      0.04      0.01     0.0    103
+compound_attack / eth_chainId              0.50      0.03      0.02     0.0      1
+price-http / eth_call                      0.23      0.03      0.08     0.0      3
+price-http / eth_chainId                   0.45      0.03      0.02     0.0      0
+price-onchain-ratio / eth_call             0.20      0.03      0.02     0.0      1
+near_cascade / eth_chainId                 0.40      0.03      0.02     0.0     20
+price-onchain-ratio / eth_chainId          0.40      0.03      0.02     0.0      0
+morpho_discovery / eth_getLogs             0.08      0.02      0.00     0.0     39
+aave_state_listener / eth_getLogs          0.03      0.02      0.03     0.0      5
+event_listener / eth_getLogs               0.03      0.02      0.03     0.0      2
+asyncio_0 / eth_call                       0.07      0.01      0.01     0.0      0
+ff_worker_0 / eth_call                     0.10      0.01      0.04     0.0     20
+ff_worker_1 / eth_call                     0.10      0.01      0.04     0.0     21
+asyncio_2 / eth_call                       0.07      0.01      0.01     0.0      0
+asyncio_1 / eth_call                       0.07      0.01      0.01     0.0      0
+asyncio_3 / eth_call                       0.06      0.01      0.01     0.0      0
+ff_worker_0 / eth_chainId                  0.20      0.01      0.01     0.0      7
+ff_worker_1 / eth_chainId                  0.20      0.01      0.01     0.0     10
+protocol_state / eth_getLogs               0.03      0.01      0.02     0.0      2
+asyncio_0 / eth_chainId                    0.14      0.01      0.01     0.0      0
+asyncio_0 / eth_getBlockByNumber           0.10      0.01      0.19     0.0      0
+morpho_census / eth_call                   0.00      0.01      0.01     0.0      5
+asyncio_2 / eth_chainId                    0.13      0.01      0.01     0.0      0
+asyncio_1 / eth_getBlockByNumber           0.10      0.01      0.19     0.0      0
+asyncio_1 / eth_chainId                    0.13      0.01      0.01     0.0      0
+asyncio_3 / eth_chainId                    0.13      0.01      0.01     0.0      0
+refresh / eth_chainId                      0.11      0.01      0.01     0.0      0
+dex_liquidity / eth_chainId                0.07      0.00      0.00     0.0      0
+svr_apply / eth_getBlockByNumber           0.03      0.00      0.07     0.0      0
+protocol_state / eth_blockNumber           0.03      0.00      0.00     0.0      4
+aave_state_listener / eth_blockNumber      0.03      0.00      0.00     0.0     11
+event_listener / eth_blockNumber           0.03      0.00      0.00     0.0      7
+morpho_discovery / eth_blockNumber         0.03      0.00      0.00     0.0    220
+compound_discovery / eth_blockNumber       0.03      0.00      0.00     0.0    194
+dex_liquidity / eth_blockNumber            0.02      0.00      0.00     0.0      0
+asyncio_0 / eth_blockNumber                0.01      0.00      0.00     0.0    112
+sniper_receipt / eth_chainId               0.02      0.00      0.00     0.0    635
+price_fwd_disc / eth_getLogs               0.00      0.00      0.00     0.0      6
+asyncio_1 / eth_blockNumber                0.01      0.00      0.00     0.0    126
+price_cd_refresh / eth_call                0.01      0.00      0.00     0.0      1
+price_cd_refresh / eth_chainId             0.01      0.00      0.00     0.0      0
+compound_discovery / eth_call              0.00      0.00      0.00     0.0      0
+morpho_census / eth_chainId                0.01      0.00      0.00     0.0      0
+morpho_discovery / eth_call                0.00      0.00      0.00     0.0      0
+asyncio_0 / eth_getBalance                 0.00      0.00      0.00     0.0      0
+asyncio_1 / eth_getBalance                 0.00      0.00      0.00     0.0      0
+uniswap_ws / eth_call                      0.00      0.00      0.00     0.0      1
+debt_burn_scan / eth_call                  0.00      0.00      0.00     0.0      0
+morpho_discovery / eth_chainId             0.00      0.00      0.00     0.0      0
+compound_discovery / eth_chainId           0.00      0.00      0.00     0.0      2
+price_fwd_disc / eth_getTransactionByHash     0.00      0.00      0.00     0.0      1
+oracle_tx / eth_call                       0.00      0.00      0.00     0.0      0
+oracle_tx / eth_chainId                    0.00      0.00      0.00     0.0      0
+uniswap_ws / eth_chainId                   0.00      0.00      0.00     0.0      0
+asyncio_0 / eth_getTransactionReceipt      0.00      0.00      0.00     0.0      0
+asyncio_2 / eth_getTransactionReceipt      0.00      0.00      0.00     0.0      0
+sniper_loop / eth_getTransactionCount      0.00      0.00      0.00     0.0      0
+asyncio_1 / eth_getTransactionReceipt      0.00      0.00      0.00     0.0      0
+asyncio_3 / eth_getTransactionReceipt      0.00      0.00      0.00     0.0      0
+MainThread / eth_call                      0.00      0.00      0.00     0.0      0
+price_cd_disc / eth_call                   0.00      0.00      0.00     0.0      0
+price_cd_refresh / eth_blockNumber         0.00      0.00      0.00     0.0      0
+price / eth_call                           0.00      0.00      0.00     0.0      0
+MainThread / eth_chainId                   0.00      0.00      0.00     0.0      0
+price_cd_disc / eth_chainId                0.00      0.00      0.00     0.0      0
+price / eth_chainId                        0.00      0.00      0.00     0.0      0
+breakdown / eth_getLogs                    0.00      0.00      0.00     0.0      0
+breakdown2 / eth_getLogs                   0.00      0.00      0.00     0.0      0
+breakdown3 / eth_call:direct               0.00      0.00      0.00     0.0      0
+breakdown / eth_call:direct                0.00      0.00      0.00     0.0      0
+breakdown3 / eth_getLogs                   0.00      0.00      0.00     0.0      0
+breakdown4 / eth_getLogs                   0.00      0.00      0.00     0.0      0
+breakdown / eth_blockNumber                0.00      0.00      0.00     0.0      0
+breakdown2 / eth_call:direct               0.00      0.00      0.00     0.0      0
+breakdown2 / eth_blockNumber               0.00      0.00      0.00     0.0      0
+burn_scan_stats / eth_call                 0.00      0.00      0.00     0.0      0
+MainThread / web3_clientVersion            0.00      0.00      0.00     0.0      0
+breakdown4 / eth_blockNumber               0.00      0.00      0.00     0.0      1
+price_fwd_disc / eth_blockNumber           0.00      0.00      0.00     0.0      0
+burn_scan_stats / eth_chainId              0.00      0.00      0.00     0.0      0
+debt_burn_scan / eth_chainId               0.00      0.00      0.00     0.0      0
+sniper_loop / eth_getBlockByNumber         0.00      0.00      0.00     0.0      0
+breakdown3 / eth_blockNumber               0.00      0.00      0.00     0.0      0
+MainThread / eth_blockNumber               0.00      0.00      0.00     0.0      0
+price_cd_disc / eth_blockNumber            0.00      0.00      0.00     0.0      0
+
+── по методам ────────────────────────────────────────────────────
+ключ                                      req/s   TX КБ/с   RX КБ/с    % TX    err
+eth_call                                  12.73    314.02    346.26    98.2    677
+eth_getLogs                                5.70      3.29      2.44     1.0    276
+eth_chainId                               25.56      1.73      1.14     0.5   4632
+eth_blockNumber                            7.12      0.52      0.35     0.2    678
+eth_getTransactionReceipt                  0.54      0.08      0.16     0.0      0
+eth_getBlockByNumber                       0.23      0.02      0.44     0.0      0
+eth_getBalance                             0.00      0.00      0.00     0.0      0
+eth_getTransactionByHash                   0.00      0.00      0.00     0.0      1
+eth_getTransactionCount                    0.00      0.00      0.00     0.0      0
+eth_call:direct                            0.00      0.00      0.00     0.0      0
+web3_clientVersion                         0.00      0.00      0.00     0.0      0
+
+── по воркерам ───────────────────────────────────────────────────
+ключ                                      req/s   TX КБ/с   RX КБ/с    % TX    err
+compound_refresh                           5.67    136.33     88.04    42.6      5
+breakdown2                                 2.19     33.58     51.44    10.5   1012
+breakdown3                                 2.17     33.50     51.31    10.5   1023
+breakdown4                                 2.10     33.46     51.28    10.5   1010
+breakdown                                  2.18     33.12     50.74    10.4   1040
+same_asset_seed                            4.91     11.29     15.56     3.5    198
+morpho_refresh                             3.17      7.64      6.95     2.4     10
+attack_sweep_0                             3.09      6.67      9.17     2.1    108
+compound_attack                            0.75      4.50      2.90     1.4      4
+near_cascade                               0.60      4.44      6.27     1.4     22
+morpho_attack                              1.12      3.72      4.17     1.2      3
+hf_batch                                   0.96      2.09      2.88     0.7     16
+predictive_arm                             0.96      2.09      2.88     0.7     53
+sniper_loop                                7.50      1.98      0.49     0.6      0
+util_monitor                               0.87      1.64      2.05     0.5     50
+svr_apply                                  7.07      1.32      0.49     0.4     68
+oracle_tx                                  2.36      0.86      0.13     0.3      4
+refresh                                    0.17      0.51      0.71     0.2      0
+dex_liquidity                              0.11      0.35      0.47     0.1      0
+asyncio_0                                  0.62      0.11      1.39     0.0    166
+asyncio_1                                  0.54      0.09      1.12     0.0    172
+price-http                                 0.68      0.06      0.10     0.0      3
+price-onchain-ratio                        0.59      0.06      0.04     0.0      1
+compound_discovery                         0.18      0.04      0.01     0.0    299
+ff_worker_0                                0.30      0.03      0.04     0.0     27
+ff_worker_1                                0.30      0.03      0.04     0.0     31
+asyncio_2                                  0.20      0.02      0.01     0.0      0
+morpho_discovery                           0.11      0.02      0.01     0.0    259
+asyncio_3                                  0.19      0.02      0.01     0.0      0
+aave_state_listener                        0.06      0.02      0.03     0.0     16
+event_listener                             0.06      0.02      0.03     0.0      9
+protocol_state                             0.06      0.01      0.02     0.0      6
+morpho_census                              0.01      0.01      0.01     0.0      5
+price_cd_refresh                           0.02      0.00      0.00     0.0      1
+price_fwd_disc                             0.00      0.00      0.00     0.0      7
+sniper_receipt                             0.02      0.00      0.00     0.0    635
+uniswap_ws                                 0.00      0.00      0.00     0.0      1
+debt_burn_scan                             0.00      0.00      0.00     0.0      0
+MainThread                                 0.00      0.00      0.00     0.0      0
+price_cd_disc                              0.00      0.00      0.00     0.0      0
+price                                      0.00      0.00      0.00     0.0      0
+burn_scan_stats                            0.00      0.00      0.00     0.0      0
+
+── по эндпоинтам ─────────────────────────────────────────────────
+ключ                                      req/s   TX КБ/с   RX КБ/с    % TX    err
+arb1.arbitrum.io                          25.66    144.37    212.44    45.2     26
+arbitrum-one.publicnode.com                5.69    136.55     88.52    42.7      0
+arbitrum.gateway.tenderly.co              14.76     29.54     41.50     9.2    978
+arbitrum-one.public.blastapi.io            1.52      3.92      3.77     1.2      2
+lb.drpc.live                               1.03      2.47      2.25     0.8      1
+arbitrum-one.g.allthatnode.com             0.64      1.52      1.39     0.5     41
+api.zan.top                                2.42      0.94      0.32     0.3      0
+42161.rpc.thirdweb.com                     0.01      0.19      0.29     0.1      0
+arbitrum-one-public.nodies.app             0.00      0.15      0.22     0.0      0
+arbitrum-mainnet.infura.io                 0.04      0.02      0.11     0.0    100
+open-platform.nodereal.io                  0.10      0.01      0.00     0.0   3755
+arbitrum-one-rpc.blockreq.com              0.01      0.00      0.00     0.0    572
+arb-mainnet.g.alchemy.com                  0.02      0.00      0.00     0.0    635
+shared.us-east-1.getblock.io               0.00      0.00      0.00     0.0    118
+rpc.ankr.com                               0.00      0.00      0.00     0.0     31
+api-arbitrum-mainnet-archive.n.dwellir.com     0.00      0.00      0.00     0.0      5
+
+── сверка с /proc/net/dev ───────────────────────────────────────
+счётчик RPC (тела JSON):        319.66 КБ/с
+интерфейсы хоста, TX:           394.80 КБ/с
+покрытие:                         81.0 %   (ожидаемая полка 85-92%, остаток — заголовки + соседи)
+новых TCP-соединений:             8.49 /с
+
+── дублирующие чтения (aggregate3, суммы по окнам) ──────────────
+под-вызовов:                    22916082 (582.0/с)
+повторных чтений в окне:         5347943 (23.3%)
+из них читали ≥2 петли:          2761457  ключей 688772
+байт на повторы (оценка ABI):      66.63 КБ/с = 20.8% измеренного TX
+
+🎯 Вердикт S2a: сокращаемая доля 20.8% в серой зоне 15-30% — решение за пользователем.

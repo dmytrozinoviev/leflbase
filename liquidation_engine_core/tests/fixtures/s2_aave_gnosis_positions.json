@@ -1,0 +1,804 @@
+{
+ "block": 48774010,
+ "note": "\u0440\u0435\u0430\u043b\u044c\u043d\u044b\u0435 \u043f\u043e\u0437\u0438\u0446\u0438\u0438 Aave V3 Gnosis (S2 15.10): HF \u043f\u0443\u043b\u0430 \u0438\u0437 getUserAccountData \u0442\u043e\u0433\u043e \u0436\u0435 \u0431\u043b\u043e\u043a\u0430",
+ "reserves": {
+  "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": {
+   "asset": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+   "symbol": "WETH",
+   "id": 0,
+   "a_token": "0xa818f1b57c201e092c4a2017a91815034326efd1",
+   "v_debt": "0x0c0fce05f2314540ecb095bf4d069e5e0ed90ff8",
+   "decimals": 18,
+   "ltv": 0,
+   "lt": 8300,
+   "bonus": 10600,
+   "active": true,
+   "frozen": true,
+   "paused": false,
+   "borrowing": false
+  },
+  "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": {
+   "asset": "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+   "symbol": "wstETH",
+   "id": 1,
+   "a_token": "0x23e4e76d01b2002be436ce8d6044b0aa2f68b68a",
+   "v_debt": "0x9d881f67f20b49243c98f53d2b9e91e39d02ae09",
+   "decimals": 18,
+   "ltv": 0,
+   "lt": 7900,
+   "bonus": 10600,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": false
+  },
+  "0x9c58bacc331c9aa871afd802db6379a98e80cedb": {
+   "asset": "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+   "symbol": "GNO",
+   "id": 2,
+   "a_token": "0xa1fa064a85266e2ca82dee5c5ccec84df445760e",
+   "v_debt": "0xbc59e99198dba71985a66e1713cc89ffec53f7fc",
+   "decimals": 18,
+   "ltv": 4800,
+   "lt": 5300,
+   "bonus": 11000,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": true
+  },
+  "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": {
+   "asset": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+   "symbol": "USDC",
+   "id": 3,
+   "a_token": "0xc6b7aca6de8a6044e0e32d0c841a89244a10d284",
+   "v_debt": "0x5f6f7b0a87ca3cf3d0b431ae03ef3305180bff4d",
+   "decimals": 6,
+   "ltv": 0,
+   "lt": 7800,
+   "bonus": 10500,
+   "active": true,
+   "frozen": true,
+   "paused": false,
+   "borrowing": true
+  },
+  "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": {
+   "asset": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+   "symbol": "WXDAI",
+   "id": 4,
+   "a_token": "0xd0dd6cef72143e22cced4867eb0d5f2328715533",
+   "v_debt": "0x281963d7471ecdc3a2bd4503e24e89691cfe420d",
+   "decimals": 18,
+   "ltv": 6300,
+   "lt": 7700,
+   "bonus": 10500,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": true
+  },
+  "0xcb444e90d8198415266c6a2724b7900fb12fc56e": {
+   "asset": "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+   "symbol": "EURe",
+   "id": 5,
+   "a_token": "0xedbc7449a9b594ca4e053d9737ec5dc4cbccbfb2",
+   "v_debt": "0xb96404e475f337a7e98e4a541c9b71309bb66c5a",
+   "decimals": 18,
+   "ltv": 0,
+   "lt": 0,
+   "bonus": 0,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": true
+  },
+  "0xaf204776c7245bf4147c2612bf6e5972ee483701": {
+   "asset": "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+   "symbol": "sDAI",
+   "id": 6,
+   "a_token": "0x7a5c3860a77a8dc1b225bd46d0fb2ac1c6d191bc",
+   "v_debt": "0x8fe06e1d8aff42bf6812cacf7854a2249a00bed7",
+   "decimals": 18,
+   "ltv": 0,
+   "lt": 7800,
+   "bonus": 10500,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": false
+  },
+  "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": {
+   "asset": "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+   "symbol": "USDCe",
+   "id": 7,
+   "a_token": "0xc0333cb85b59a788d8c7cae5e1fd6e229a3e5a65",
+   "v_debt": "0x37b9ad6b5dc8ad977ad716e92f49e9d200e58431",
+   "decimals": 6,
+   "ltv": 7500,
+   "lt": 7800,
+   "bonus": 10500,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": true
+  },
+  "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73": {
+   "asset": "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+   "symbol": "GHO",
+   "id": 8,
+   "a_token": "0x3fdcec11b4f15c79d483aedc56f37d302837cf4d",
+   "v_debt": "0x2766eefe0311bf7421cc30155b03d210bce30df8",
+   "decimals": 18,
+   "ltv": 0,
+   "lt": 0,
+   "bonus": 0,
+   "active": true,
+   "frozen": false,
+   "paused": false,
+   "borrowing": true
+  }
+ },
+ "emodes": {
+  "1": {
+   "id": 1,
+   "ltv": 9000,
+   "lt": 9300,
+   "bonus": 10100,
+   "coll_bitmap": 3,
+   "borr_bitmap": 1
+  },
+  "2": {
+   "id": 2,
+   "ltv": 8500,
+   "lt": 8750,
+   "bonus": 10500,
+   "coll_bitmap": 64,
+   "borr_bitmap": 32
+  },
+  "3": {
+   "id": 3,
+   "ltv": 9000,
+   "lt": 9200,
+   "bonus": 10400,
+   "coll_bitmap": 64,
+   "borr_bitmap": 128
+  }
+ },
+ "prices": {
+  "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 245112973490,
+  "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 305507213097,
+  "0x9c58bacc331c9aa871afd802db6379a98e80cedb": 11457476470,
+  "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": 99985946,
+  "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 99967160,
+  "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 112198000,
+  "0xaf204776c7245bf4147c2612bf6e5972ee483701": 126145432,
+  "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 99985946,
+  "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73": 100000000
+ },
+ "positions": [
+  {
+   "user": "0xfc7fafdb8e39ec7eb891fa079340e1efa9617c39",
+   "block": 48774010,
+   "hf": "1000435155307152345",
+   "coll_base": 4389906486,
+   "debt_base": 4080837234,
+   "user_cfg": 15,
+   "emode": 1,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 15084444504621166,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 2266766254332771
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 9546030379490857,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 5698658712128029
+   }
+  },
+  {
+   "user": "0xc2e0cfc9d9f6b03b24a3fbd392efa0b1ab95e0ec",
+   "block": 48774010,
+   "hf": "1024984944080259146",
+   "coll_base": 7421087348072,
+   "debt_base": 6660976241317,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 58829616185171035960058
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 66619125065
+   }
+  },
+  {
+   "user": "0x8b81420441ac3933c58d1190c8499c2f89eb1263",
+   "block": 48774010,
+   "hf": "1026221306687259081",
+   "coll_base": 114205868891,
+   "debt_base": 103395803947,
+   "user_cfg": 523,
+   "emode": 1,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 1052077954536306,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 370842257084052448,
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 6532209939396232493
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 421829177272438077
+   }
+  },
+  {
+   "user": "0x0b0d93e3538d05e6e5aa6e834393cc55d527600f",
+   "block": 48774010,
+   "hf": "1026694156420505525",
+   "coll_base": 2292039117,
+   "debt_base": 2076174648,
+   "user_cfg": 11,
+   "emode": 1,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 433924108555200,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 7154262143163024
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 8470276452933022
+   }
+  },
+  {
+   "user": "0x08b6af3b6e688f7b1f015d674df56e21fb71cbdf",
+   "block": 48774010,
+   "hf": "1028003563761021025",
+   "coll_base": 2987042750,
+   "debt_base": 2673219653,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 23679357255774810859
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 26735954
+   }
+  },
+  {
+   "user": "0x6518315bcc9758e5c7777e6299d27a7f559a4404",
+   "block": 48774010,
+   "hf": "1028465198226609604",
+   "coll_base": 3645959935,
+   "debt_base": 3296895943,
+   "user_cfg": 9,
+   "emode": 1,
+   "coll": {
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 11934120631867929
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 13450515881882370
+   }
+  },
+  {
+   "user": "0x7a3c33b6026a07e640cf3ed93edda94103140c76",
+   "block": 48774010,
+   "hf": "1028924742137846248",
+   "coll_base": 99802318821,
+   "debt_base": 89236976773,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 791168710900426171612
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 892495199
+   }
+  },
+  {
+   "user": "0x09c8af5f3eea1caee873491f34d0f5c6462653e2",
+   "block": 48774010,
+   "hf": "1034229094636913459",
+   "coll_base": 13968641747242,
+   "debt_base": 12425825645501,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 110734423956331213163236
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 124275722165
+   }
+  },
+  {
+   "user": "0xad5bf657b1843bb8b305d60853f4654164296690",
+   "block": 48774010,
+   "hf": "1036159619076018923",
+   "coll_base": 4069873167897,
+   "debt_base": 3613616324678,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 32263341631726800985302
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 36141242537
+   }
+  },
+  {
+   "user": "0xb010d84e36b1b27315f8bf5cf43def3b357f6d12",
+   "block": 48774010,
+   "hf": "1037738901349258972",
+   "coll_base": 6963213830,
+   "debt_base": 6240287276,
+   "user_cfg": 9,
+   "emode": 1,
+   "coll": {
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 22792305819156317
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 25458820831182741
+   }
+  },
+  {
+   "user": "0xaf62c2532d97ccab88a358c68fe43a530e064fe4",
+   "block": 48774010,
+   "hf": "1037749795317986193",
+   "coll_base": 16366369811,
+   "debt_base": 14667045942,
+   "user_cfg": 9,
+   "emode": 1,
+   "coll": {
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 53571140419467066
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 59837901408810089
+   }
+  },
+  {
+   "user": "0x1c35ff2eb39d145abe49bc9619825949bac88183",
+   "block": 48774010,
+   "hf": "1038800888431155402",
+   "coll_base": 18052111516,
+   "debt_base": 15992217195,
+   "user_cfg": 651,
+   "emode": 1,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 1745372176882548,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 54072224109283742,
+    "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": 1040852,
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 10011018499834322975
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 65244270698974577
+   }
+  },
+  {
+   "user": "0x116ceb3d8d258e2a97a1f05c901ef508809f55ec",
+   "block": 48774010,
+   "hf": "1039832471456017934",
+   "coll_base": 7375202690927,
+   "debt_base": 6596195724642,
+   "user_cfg": 9,
+   "emode": 1,
+   "coll": {
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 24140846352408058851
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 26910838829633016294
+   }
+  },
+  {
+   "user": "0x499a2cb39501b78d257aec132dc267b67700df26",
+   "block": 48774010,
+   "hf": "1042046735243297700",
+   "coll_base": 5841676556132,
+   "debt_base": 5157486943603,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 46309061402496490792710
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 51582118787
+   }
+  },
+  {
+   "user": "0x69f03cbff33f84240f8fa67029a8f60552b2fe5a",
+   "block": 48774010,
+   "hf": "1043573907272721102",
+   "coll_base": 914923277905,
+   "debt_base": 806583424333,
+   "user_cfg": 24576,
+   "emode": 3,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 7252924369909510477843
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 8066967975
+   }
+  },
+  {
+   "user": "0xbf2619fd1ab8e8c63b3cff845fa9becda1927fb9",
+   "block": 48774010,
+   "hf": "1038771625960229550",
+   "coll_base": 7410864230,
+   "debt_base": 5564720825,
+   "user_cfg": 16512,
+   "emode": 0,
+   "coll": {
+    "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": 74119059
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 55655030
+   }
+  },
+  {
+   "user": "0x48cf154a086bab5492a8d150f4d87a74ecf90743",
+   "block": 48774010,
+   "hf": "1043883098307959367",
+   "coll_base": 90999246145,
+   "debt_base": 67995556311,
+   "user_cfg": 8448,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 721383602268372008336
+   },
+   "debt": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 680178933870785283972
+   }
+  },
+  {
+   "user": "0xef1fa0b5705f68b38582e227d3259ae8d12a8b4a",
+   "block": 48774010,
+   "hf": "1044698644832870483",
+   "coll_base": 4662466405667,
+   "debt_base": 3481122345097,
+   "user_cfg": 34304,
+   "emode": 0,
+   "coll": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 899974009,
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 46631217608
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 31026598915282065601472
+   }
+  },
+  {
+   "user": "0xadf91b16569f197e26fe8a8853d01694b8c94c46",
+   "block": 48774010,
+   "hf": "1046338011589515898",
+   "coll_base": 3303082919,
+   "debt_base": 2462306299,
+   "user_cfg": 49152,
+   "emode": 0,
+   "coll": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 33035472
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 24626524
+   }
+  },
+  {
+   "user": "0x86cbda8e16a4a86fcc9f16b0a482291295ac9d3d",
+   "block": 48774010,
+   "hf": "1053900026264971394",
+   "coll_base": 100919868927,
+   "debt_base": 74691617612,
+   "user_cfg": 8448,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 800027930677209221340
+   },
+   "debt": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 747161543964742346071
+   }
+  },
+  {
+   "user": "0x83f2bece9cac58b136c87fb0081d772a73eef2ae",
+   "block": 48774010,
+   "hf": "1054636959004278973",
+   "coll_base": 215415068808,
+   "debt_base": 159319045512,
+   "user_cfg": 8448,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 1707672369847718906877
+   },
+   "debt": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 1593713830739247066880
+   }
+  },
+  {
+   "user": "0xa0221b883c01022c5788d4867b1145ee21d930fc",
+   "block": 48774010,
+   "hf": "1062487831077544649",
+   "coll_base": 37485536347,
+   "debt_base": 27519108921,
+   "user_cfg": 24576,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 297161266588758565708
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 275229770
+   }
+  },
+  {
+   "user": "0xec0d27900fe469c7235a2877bf30fb4f4db91818",
+   "block": 48774010,
+   "hf": "1066395631092407535",
+   "coll_base": 4998674950,
+   "debt_base": 3656210085,
+   "user_cfg": 24576,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 39626285879911076435
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 36567240
+   }
+  },
+  {
+   "user": "0x2e83762248c2385c5afd03818bc202d05e929138",
+   "block": 48774010,
+   "hf": "1067386768826338070",
+   "coll_base": 43557646638,
+   "debt_base": 31830040778,
+   "user_cfg": 24576,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 345297058705081358141
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 318345148
+   }
+  },
+  {
+   "user": "0xf13fd4951485f54462de0fb534851d9687d1adea",
+   "block": 48774010,
+   "hf": "1067522225992743340",
+   "coll_base": 1109636852037,
+   "debt_base": 810770613965,
+   "user_cfg": 34304,
+   "emode": 0,
+   "coll": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 1094358835216657317,
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 11096834070
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 7226248364184874135347
+   }
+  },
+  {
+   "user": "0x7b21e58605af0ef8d2e7b948e8ec13f4bd64e0e7",
+   "block": 48774010,
+   "hf": "1080962201175897327",
+   "coll_base": 1215076669169,
+   "debt_base": 876774230330,
+   "user_cfg": 24576,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 9632347758490407884450
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 8768974695
+   }
+  },
+  {
+   "user": "0x45847bb240f378667caae2ad55d4e2d01f1aee6f",
+   "block": 48774010,
+   "hf": "1081013378971826232",
+   "coll_base": 6103922910,
+   "debt_base": 4502149252,
+   "user_cfg": 527,
+   "emode": 0,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 4767274905304816,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 15834598182242933,
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 978501568550891162
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 14938742015211300,
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 2751063607291031
+   }
+  },
+  {
+   "user": "0xdc95905331b1b04b89bfa3144f5a2516bc0779b5",
+   "block": 48774010,
+   "hf": "1081635148678631519",
+   "coll_base": 84645523974,
+   "debt_base": 61040461546,
+   "user_cfg": 9216,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 671015371963339123340
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 544042331819968616451
+   }
+  },
+  {
+   "user": "0x358b13eb059a801bb96d9007a45e66a82c64569b",
+   "block": 48774010,
+   "hf": "1084726744953688323",
+   "coll_base": 380723504706,
+   "debt_base": 291318076535,
+   "user_cfg": 3,
+   "emode": 0,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 1553257256381265296
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 1188505334444448379
+   }
+  },
+  {
+   "user": "0xe7a61cf12bffc10b2b69937ceabdd75a40cff658",
+   "block": 48774010,
+   "hf": "1088567701423466348",
+   "coll_base": 16175460934735,
+   "debt_base": 11590330589999,
+   "user_cfg": 9216,
+   "emode": 0,
+   "coll": {
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 128228669705103952767684
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 103302470543133738815417
+   }
+  },
+  {
+   "user": "0xc8c7965eb4b861fd143c2eaa7630f93b83f4dd64",
+   "block": 48774010,
+   "hf": "1044628367448915637",
+   "coll_base": 1258793577350,
+   "debt_base": 1104224760540,
+   "user_cfg": 24608,
+   "emode": 3,
+   "coll": {
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb": 1026221024172949207,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 9885698232128752677190
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 11043799701
+   }
+  },
+  {
+   "user": "0xcc88538f59799a768e9dc0a5f409257c0aae93f6",
+   "block": 48774010,
+   "hf": "1076272565125709799",
+   "coll_base": 1669727909163,
+   "debt_base": 1345449349494,
+   "user_cfg": 9248,
+   "emode": 2,
+   "coll": {
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb": 3274034024713065379,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 12939158521124405286528
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 11991740935607779972982
+   }
+  },
+  {
+   "user": "0x0d8e5fbea504308da0017fb10e53dd546d57e50d",
+   "block": 48774010,
+   "hf": "1089872082909780311",
+   "coll_base": 234411210008,
+   "debt_base": 167763489563,
+   "user_cfg": 24960,
+   "emode": 0,
+   "coll": {
+    "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": 110343899,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 1770800316278690852506
+   },
+   "debt": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 311245588386027131137,
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 1366683594
+   }
+  },
+  {
+   "user": "0x24629cea734a84aba57436a4cb2e35d1450b378a",
+   "block": 48774010,
+   "hf": "1090910029151433397",
+   "coll_base": 45590789347,
+   "debt_base": 36443046745,
+   "user_cfg": 9224,
+   "emode": 2,
+   "coll": {
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 5231627384560506,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 348744213310172796976
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 324810128029641885776
+   }
+  },
+  {
+   "user": "0x005f16f017aa933bb41965b52848ceb8ee48b171",
+   "block": 48774010,
+   "hf": "1097249092624412878",
+   "coll_base": 244082602955,
+   "debt_base": 194643385007,
+   "user_cfg": 9218,
+   "emode": 2,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 125264468,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 1934930175877156188681
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 1734820451402621097977
+   }
+  },
+  {
+   "user": "0x720f01daab0b5e159387dff1cbfd4cbe5ce6238a",
+   "block": 48774010,
+   "hf": "1125321200564322365",
+   "coll_base": 1859081189778,
+   "debt_base": 1445539317761,
+   "user_cfg": 9218,
+   "emode": 2,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 48055355038,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 14737602056016053849134
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 12883824290632231423200
+   }
+  },
+  {
+   "user": "0xdfe74325a03624879543a0dcdff8853a8e0867c1",
+   "block": 48774010,
+   "hf": "1126960631584875077",
+   "coll_base": 1316556324651,
+   "debt_base": 1053988403123,
+   "user_cfg": 8201,
+   "emode": 1,
+   "coll": {
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6": 3510871895252612142,
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701": 1933955376143082555391
+   },
+   "debt": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 4300010677180807956
+   }
+  },
+  {
+   "user": "0x13c6f065f204fa1f772aa24ee8f312a13b3dd17d",
+   "block": 48774010,
+   "hf": "1145647597483880755",
+   "coll_base": 1871157154583,
+   "debt_base": 1278687848998,
+   "user_cfg": 33794,
+   "emode": 0,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 442496493305997044,
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 17629432874
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 11396708042901169015464
+   }
+  },
+  {
+   "user": "0xd21fbcd9ac792885e1118bedeb52b9d427791148",
+   "block": 48774010,
+   "hf": "1161579496880481373",
+   "coll_base": 423451280136,
+   "debt_base": 302574693376,
+   "user_cfg": 1538,
+   "emode": 0,
+   "coll": {
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": 1727575794540798646,
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 402203176210187
+   },
+   "debt": {
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e": 2696792218894752209015
+   }
+  },
+  {
+   "user": "0x847edd116314b47e67570fdb819c1edeefe156de",
+   "block": 48774010,
+   "hf": "1223085723266203734",
+   "coll_base": 5061745136,
+   "debt_base": 3186654185,
+   "user_cfg": 49664,
+   "emode": 0,
+   "coll": {
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": 50626593202316571758,
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 7485
+   },
+   "debt": {
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0": 31871021
+   }
+  }
+ ]
+}

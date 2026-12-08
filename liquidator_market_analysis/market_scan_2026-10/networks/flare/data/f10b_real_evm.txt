@@ -1,0 +1,11 @@
+деплой на EVM Flare: runtime 9698 B
+== stXRP→FXRP(Enosys)→USD₮0(enosys)
+  checkLiquidatable: 0
+  liquidate minProfit=1: 0x (0x = успех)
+  minProfit=1e12 → ревёрт ProfitTooLow(got, need): 0x88215f9c00000000000000000000000000000000000000000000000000000000d384feb4000000000000000000000000000000000000000000000000000000e9911d9390
+    got USD₮0 = 3548708532, из них прибыль = 386693924
+== stXRP→FXRP(Enosys)→USD₮0(algebra)
+  checkLiquidatable: 0
+  liquidate minProfit=1: 0x (0x = успех)
+  minProfit=1e12 → ревёрт ProfitTooLow(got, need): 0x88215f9c00000000000000000000000000000000000000000000000000000000d3f6dd03000000000000000000000000000000000000000000000000000000e9911d9390
+    got USD₮0 = 3556171011, из них прибыль = 394156403

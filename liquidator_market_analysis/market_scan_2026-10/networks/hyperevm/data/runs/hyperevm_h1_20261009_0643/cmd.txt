@@ -1,0 +1,2 @@
+start 2026-10-09T06:43:20Z /home/ubuntu/research/venv/bin/python hyperevm/h1_census.py --chains chains.json --events out/999.json.gz --out /home/ubuntu/research/runs/hyperevm_h1_20261009_0643/h1_census.json
+end 2026-10-09T06:56:25Z rc=0

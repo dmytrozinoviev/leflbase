@@ -1,0 +1,15 @@
+# BR15b (каскад 08.10 04:20): квитанция — отказ узла (403/429/обрыв) = следующий узел в том же бюджете
+# RECEIPT_WAIT_SEC (5 с, как было), а не receipt_timeout. Без MORPHO_CONFIRM_RESERVED_URLS выделенного узла в
+# списке квитанций нет. Квитанции — только на выстрелах (редко) → ACCEPT — живой конвейер раундов; строка
+# `[RECEIPT_COLLECTOR] node error … → следующий узел` — SHOW.
+ENV RECEIPT_ROTATE_ON_ERROR=1
+MUST \[MORPHO_REFRESH\] .*resv=
+MUST \[SVR_SCHED\] .*agg=.*cutoff=
+FAIL \[RECEIPT_COLLECTOR\] error:
+FAIL nonce too low
+FAIL never retrieved
+FAIL 'verify_err': [1-9]
+ACCEPT \[SVR_SHOT\] round
+SHOW \[RECEIPT_COLLECTOR\] node error
+SHOW \[RECEIPT_COLLECTOR\] timeout/error
+ACCEPT_MIN 65

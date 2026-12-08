@@ -1,0 +1,2 @@
+start 2026-10-09T07:04:43Z /home/ubuntu/research/venv/bin/python hyperevm/h8_latency.py --secs 600 --host hetzner-hel --out /home/ubuntu/research/runs/hyperevm_h8_hetzner_20261009_0704/h8_hetzner.json
+end 2026-10-09T07:14:47Z rc=0

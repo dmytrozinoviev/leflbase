@@ -1,0 +1,613 @@
+[
+ {
+  "b0": 47211474,
+  "pp": 2126.898437875529,
+  "user": "0xb75af6aac0b676857bd1e0953849593b25f6adec",
+  "winner_tx": "0x72c038e68843dc34006b9ff634f3adfbf5c3f2055f9570ad4931dae56d11bee3",
+  "fork_head": 47211474,
+  "t_fork": 1.8,
+  "contract": "0xf18774574148852771c2631d7d06E2A6c8b44fCA",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9497089335051898,
+  "hf_chain": 0.9497089327208716,
+  "price_gwei": 5.042858065,
+  "base_gwei": 3.7e-08,
+  "base_b0_gwei": 5.1e-08,
+  "log": "🎯 выстрел 0xb75af6aa блок 47,211,480: WETH/GNO v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → curve_USDCe_sDAI → v3_GNO_USDCe_30 флеш Balancer, профит сим $7,864.34 (план $2,526.64, coll_cap); вариантов 28 {'profit': 10, 'revert': 0, 'skip': 0, 'fail': 18}; отправлено 0x7145b30b3e, газ 1,250,000 × 5.043 gwei; сим 30204 мс, увидели → решение 34429 мс",
+  "verdict": "shot",
+  "pair": "WETH/GNO",
+  "route": "v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → curve_USDCe_sDAI → v3_GNO_USDCe_30",
+  "flash": "balancer",
+  "sim_profit": 56948289400248903659,
+  "sim_usd": 7864.34,
+  "min_profit": 17084486820074670080,
+  "gas_limit": 1250000,
+  "sent": true,
+  "tx": "0x7145b30b3ee239d8be561186fcaa86faf5903afbcc3bd8792935ddfa13acb5b1",
+  "send": {
+   "hash": "0x7145b30b3ee239d8be561186fcaa86faf5903afbcc3bd8792935ddfa13acb5b1",
+   "ok": true,
+   "first_ack_ms": 4.482000018469989,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     4.0,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 30204,
+  "status": 1,
+  "gas_used": 1012102,
+  "mined_in": 47211480,
+  "transfers_from_contract": [
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xa1fa064a85266e2ca82dee5c5ccec84df445760e",
+    341986076454878919532
+   ],
+   [
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+    "0xbeb0a58e627fee7afc795ee9baaf9e4c934913d7",
+    26457802045087995472
+   ],
+   [
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+    "0xe8a249626d3f3b876b887c30a3355513cb3fa9e4",
+    21300471569409087617
+   ],
+   [
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+    "0x4a053d86bcccdfb6f85c46b38c5873129212dc1f",
+    39433494032379172379145
+   ],
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0x777d8fdce12499ae2d66520865811eee8c7de679",
+    48083868651
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xba12222222228d8ba445958a75a0704d566bf2c8",
+    342328062445526777857
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    56948289400248903659
+   ]
+  ],
+  "event": {
+   "liquidated": [
+    26457802045087995472,
+    341986076454878919532,
+    56948289400248903659
+   ]
+  },
+  "owner_got": 56948289400248903659,
+  "owner_usd": 7864.34,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "profit_vs_sim": 1.0,
+  "hf_after": 1.180282353255064
+ },
+ {
+  "b0": 47211491,
+  "pp": 199.05674623466504,
+  "user": "0xb75af6aac0b676857bd1e0953849593b25f6adec",
+  "winner_tx": "0x9cc737162752e4875aed79cfbd26d9e31e7a74ae57452e0c8afa10521b34da4d",
+  "fork_head": 47211491,
+  "t_fork": 1.2,
+  "contract": "0xf18774574148852771c2631d7d06E2A6c8b44fCA",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9387460699551818,
+  "hf_chain": 0.9387460663745835,
+  "price_gwei": 235.793225551,
+  "base_gwei": 2.42e-07,
+  "base_b0_gwei": 3.47e-07,
+  "log": "🎯 выстрел 0xb75af6aa блок 47,211,497: WXDAI/GNO vault_sDAI → curve_USDCe_sDAI → v3_GNO_USDCe_30 флеш Balancer, профит сим $2,057.47 (план $177.78, full); вариантов 21 {'profit': 9, 'revert': 0, 'skip': 0, 'fail': 12}; отправлено 0x866d85ce24, газ 1,050,000 × 235.793 gwei; сим 35875 мс, увидели → решение 35888 мс",
+  "verdict": "shot",
+  "pair": "WXDAI/GNO",
+  "route": "vault_sDAI → curve_USDCe_sDAI → v3_GNO_USDCe_30",
+  "flash": "balancer",
+  "sim_profit": 11849852923456872850,
+  "sim_usd": 2057.47,
+  "min_profit": 3554955877037061632,
+  "gas_limit": 1050000,
+  "sent": true,
+  "tx": "0x866d85ce24856b1e5fd35050fc4fcadf97bf6ffcac9f9d87a3e6b1d6f5475030",
+  "send": {
+   "hash": "0x866d85ce24856b1e5fd35050fc4fcadf97bf6ffcac9f9d87a3e6b1d6f5475030",
+   "ok": true,
+   "first_ack_ms": 2.040749997831881,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     1.9,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 35875,
+  "status": 1,
+  "gas_used": 789700,
+  "mined_in": 47211497,
+  "transfers_from_contract": [
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xa1fa064a85266e2ca82dee5c5ccec84df445760e",
+    25922201999805411328
+   ],
+   [
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+    4682458694759883470816
+   ],
+   [
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+    "0x4a053d86bcccdfb6f85c46b38c5873129212dc1f",
+    3751360650518341776550
+   ],
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0x777d8fdce12499ae2d66520865811eee8c7de679",
+    4679974367
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xba12222222228d8ba445958a75a0704d566bf2c8",
+    25948124201805213697
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    11849852923456872850
+   ]
+  ],
+  "event": {
+   "liquidated": [
+    4682458694759883470816,
+    25922201999805411328,
+    11849852923456872850
+   ]
+  },
+  "owner_got": 11849852923456872850,
+  "owner_usd": 2057.47,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "profit_vs_sim": 1.0,
+  "hf_after": 0.9821614265722723
+ },
+ {
+  "b0": 47211479,
+  "pp": 27.733594679145334,
+  "user": "0x9da82e3e3897c5fdc1567d429bdda657565e9182",
+  "winner_tx": "0x82eb6b3bec90490f99add2c564caa07f70919676a146b9aba90e0f9b652780e1",
+  "fork_head": 47211479,
+  "t_fork": 22.5,
+  "contract": "0xf18774574148852771c2631d7d06E2A6c8b44fCA",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9655998535721091,
+  "hf_chain": 0.9655998532187602,
+  "price_gwei": 24.95099602,
+  "base_gwei": 6.3e-08,
+  "base_b0_gwei": 8.8e-08,
+  "log": "🎯 выстрел 0x9da82e3e блок 47,211,485: USDCe/GNO v3_GNO_USDCe_30 флеш Balancer, профит сим $281.78 (план $37.43, full); вариантов 20 {'profit': 10, 'revert': 0, 'skip': 0, 'fail': 10}; отправлено 0x754a540ae3, газ 650,000 × 24.951 gwei; сим 60027 мс, увидели → решение 64175 мс",
+  "verdict": "shot",
+  "pair": "USDCe/GNO",
+  "route": "v3_GNO_USDCe_30",
+  "flash": "balancer",
+  "sim_profit": 1792746544023037632,
+  "sim_usd": 281.78,
+  "min_profit": 537823963206911296,
+  "gas_limit": 650000,
+  "sent": true,
+  "tx": "0x754a540ae3715d1ce2ea2870598df013158ed7a580f9a6e5438ea917de043b32",
+  "send": {
+   "hash": "0x754a540ae3715d1ce2ea2870598df013158ed7a580f9a6e5438ea917de043b32",
+   "ok": true,
+   "first_ack_ms": 5.385458003729582,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     5.0,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 60027,
+  "status": 0,
+  "gas_used": 639544,
+  "mined_in": 47211485,
+  "transfers_from_contract": [],
+  "event": {},
+  "owner_got": 0,
+  "owner_usd": 0.0,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "hf_after": 0.9655998535721091,
+  "note": "OOG при модели газа 450k+200k×шаг (лимит 650k, gasUsed 639 544) → модель 900k+150k×шаг, повтор ниже"
+ },
+ {
+  "b0": 46551953,
+  "pp": 56.92560607490193,
+  "user": "0x5245f9ff617d2c687ac1fb0237d17a576c9ecc42",
+  "winner_tx": "0x154a5fc1e6d2f602ad1eac138b00a8900ed5b0c4804f5388e84529f6da132437",
+  "fork_head": 46551953,
+  "t_fork": 1.2,
+  "contract": "0x22b1c5C2C9251622f7eFb76E356104E5aF0e996A",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9987424272310867,
+  "hf_chain": 0.9987424278942774,
+  "price_gwei": 1.848968713,
+  "base_gwei": 0.00036165,
+  "base_b0_gwei": 0.000528497,
+  "log": "🎯 выстрел 0x5245f9ff блок 46,551,959: WETH/USDCe v3_GNO_WETH_30 → v3_GNO_USDCe_30 флеш пул, профит сим $62.49 (план $56.46, close50); вариантов 8 {'profit': 7, 'revert': 1, 'skip': 0, 'fail': 0}; отправлено 0x8afd66ebc6, газ 850,000 × 1.849 gwei; сим 13 мс, увидели → решение 21 мс",
+  "verdict": "shot",
+  "pair": "WETH/USDCe",
+  "route": "v3_GNO_WETH_30 → v3_GNO_USDCe_30",
+  "flash": "pool",
+  "sim_profit": 62510234,
+  "sim_usd": 62.49,
+  "min_profit": 18753070,
+  "gas_limit": 850000,
+  "sent": true,
+  "tx": "0x8afd66ebc6bd0b7358081b68ef63927ad8f179044c3daac33ee290b263116a0f",
+  "send": {
+   "hash": "0x8afd66ebc6bd0b7358081b68ef63927ad8f179044c3daac33ee290b263116a0f",
+   "ok": true,
+   "first_ack_ms": 1.016290974803269,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     0.9,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 13,
+  "status": 1,
+  "gas_used": 723306,
+  "mined_in": 46551959,
+  "transfers_from_contract": [
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0xc0333cb85b59a788d8c7cae5e1fd6e229a3e5a65",
+    1055733386
+   ],
+   [
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+    "0xe29f8626abf208db55c5d6f0c49e5089bdb2baa8",
+    738411251284340950
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0x777d8fdce12499ae2d66520865811eee8c7de679",
+    12829160537348544726
+   ],
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0xc0333cb85b59a788d8c7cae5e1fd6e229a3e5a65",
+    1057317515
+   ],
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    62510234
+   ]
+  ],
+  "event": {
+   "liquidated": [
+    738411251284340950,
+    1055733386,
+    62510234
+   ]
+  },
+  "owner_got": 62510234,
+  "owner_usd": 62.49,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "profit_vs_sim": 1.0,
+  "hf_after": 1.1176848534011041
+ },
+ {
+  "b0": 46551562,
+  "pp": 51.963044360852265,
+  "user": "0x73a7984c3379aeedf004bc21bf2d614a2584b48f",
+  "winner_tx": "0xc8c96b8f2899a8afc027a22a5ee158fe481ffef72742175cd2526ff157d2124d",
+  "fork_head": 46551562,
+  "t_fork": 1.2,
+  "contract": "0x22b1c5C2C9251622f7eFb76E356104E5aF0e996A",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9996613950033018,
+  "hf_chain": 0.9996613952890901,
+  "price_gwei": 1.518779203,
+  "base_gwei": 0.007992415,
+  "base_b0_gwei": 0.013932787,
+  "log": "🎯 выстрел 0x73a7984c блок 46,551,568: WETH/WXDAI v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → vault_sDAI флеш Balancer, профит сим $80.11 (план $68.33, dust); вариантов 24 {'profit': 23, 'revert': 1, 'skip': 0, 'fail': 0}; отправлено 0xa2f3cf00b6, газ 1,050,000 × 1.519 gwei; сим 26 мс, увидели → решение 35 мс",
+  "verdict": "shot",
+  "pair": "WETH/WXDAI",
+  "route": "v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → vault_sDAI",
+  "flash": "balancer",
+  "sim_profit": 80136677196792700360,
+  "sim_usd": 80.11,
+  "min_profit": 24041003159037808640,
+  "gas_limit": 1050000,
+  "sent": true,
+  "tx": "0xa2f3cf00b612efdd426e9656b0dc4337abe8ae31189dafbf918fba7ceff7e64f",
+  "send": {
+   "hash": "0xa2f3cf00b612efdd426e9656b0dc4337abe8ae31189dafbf918fba7ceff7e64f",
+   "ok": true,
+   "first_ack_ms": 1.0131250019185245,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     0.9,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 26,
+  "status": 1,
+  "gas_used": 846990,
+  "mined_in": 46551568,
+  "transfers_from_contract": [
+   [
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+    "0xd0dd6cef72143e22cced4867eb0d5f2328715533",
+    1277627387214700987682
+   ],
+   [
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+    "0xbeb0a58e627fee7afc795ee9baaf9e4c934913d7",
+    877942514662305814
+   ],
+   [
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+    "0xe8a249626d3f3b876b887c30a3355513cb3fa9e4",
+    709280951748645207
+   ],
+   [
+    "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+    "0x0000000000000000000000000000000000000000",
+    1092592831661566239866
+   ],
+   [
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+    "0xba12222222228d8ba445958a75a0704d566bf2c8",
+    1278905014601915564033
+   ],
+   [
+    "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    80136677196792700360
+   ]
+  ],
+  "event": {
+   "liquidated": [
+    877942514662305814,
+    1277627387214700987682,
+    80136677196792700360
+   ]
+  },
+  "owner_got": 80136677196792700360,
+  "owner_usd": 80.11,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "profit_vs_sim": 1.0,
+  "hf_after": 1.077634845114281
+ },
+ {
+  "b0": 46542538,
+  "pp": 55.91314335909917,
+  "user": "0x07921ad3e4845348f837d707708db2c4af195f8f",
+  "winner_tx": "0xd1361713264ae062b0c028914940d47b6548a267f93002eb1e8d90b53d2bccbe",
+  "fork_head": 46542538,
+  "t_fork": 1.3,
+  "contract": "0x22b1c5C2C9251622f7eFb76E356104E5aF0e996A",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9960430461287356,
+  "hf_chain": 0.9960430484048383,
+  "price_gwei": 74.684594518,
+  "base_gwei": 36.236487516,
+  "base_b0_gwei": 58.024292376,
+  "log": "🎯 выстрел 0x07921ad3 блок 46,542,544: wstETH/EURe curve_WETH_wstETH → v3_GNO_WETH_30 → v3_GNO_USDCe_30 → v3_USDCe_EURe_5 флеш пул, профит сим $59.37 (план $55.31, full); вариантов 12 {'profit': 10, 'revert': 2, 'skip': 0, 'fail': 0}; отправлено 0xb622574461, газ 1,250,000 × 74.685 gwei; сим 37852 мс, увидели → решение 37868 мс",
+  "verdict": "shot",
+  "pair": "wstETH/EURe",
+  "route": "curve_WETH_wstETH → v3_GNO_WETH_30 → v3_GNO_USDCe_30 → v3_USDCe_EURe_5",
+  "flash": "pool",
+  "sim_profit": 51427830328640252050,
+  "sim_usd": 59.37,
+  "min_profit": 15428349098592073728,
+  "gas_limit": 1250000,
+  "sent": true,
+  "tx": "0xb622574461f76b02d2a76b521aeeffce0506c78519df65d4788fef01f950e75e",
+  "send": {
+   "hash": "0xb622574461f76b02d2a76b521aeeffce0506c78519df65d4788fef01f950e75e",
+   "ok": true,
+   "first_ack_ms": 5.7663749903440475,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     5.4,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 37852,
+  "status": 1,
+  "gas_used": 1092790,
+  "mined_in": 46542544,
+  "transfers_from_contract": [
+   [
+    "0x420ca0f9b9b604ce0fd9c18ef134c705e5fa3430",
+    "0xedbc7449a9b594ca4e053d9737ec5dc4cbccbfb2",
+    895611656368255443054
+   ],
+   [
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+    "0xedbc7449a9b594ca4e053d9737ec5dc4cbccbfb2",
+    895611656368255443054
+   ],
+   [
+    "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+    "0x85d62ba914912803588fcd5a722483235b785263",
+    558988042300075565
+   ],
+   [
+    "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+    "0xe29f8626abf208db55c5d6f0c49e5089bdb2baa8",
+    690832307605049030
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0x777d8fdce12499ae2d66520865811eee8c7de679",
+    12057803017580272586
+   ],
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0xc87442b49d6b18facfb8c95483fbea67c1bb96ce",
+    1095531834
+   ],
+   [
+    "0x420ca0f9b9b604ce0fd9c18ef134c705e5fa3430",
+    "0xedbc7449a9b594ca4e053d9737ec5dc4cbccbfb2",
+    896955520270122793109
+   ],
+   [
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+    "0xedbc7449a9b594ca4e053d9737ec5dc4cbccbfb2",
+    896955520270122793109
+   ],
+   [
+    "0x420ca0f9b9b604ce0fd9c18ef134c705e5fa3430",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    51427830328640252050
+   ],
+   [
+    "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    51427830328640252050
+   ]
+  ],
+  "event": {
+   "liquidated": [
+    558988042300075565,
+    895611656368255443054,
+    51427830328640252050
+   ]
+  },
+  "owner_got": 51427830328640252050,
+  "owner_usd": 59.37,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "profit_vs_sim": 1.0,
+  "hf_after": 2.575288620371213
+ },
+ {
+  "b0": 47211479,
+  "pp": 27.733594679145334,
+  "user": "0x9da82e3e3897c5fdc1567d429bdda657565e9182",
+  "winner_tx": "0x82eb6b3bec90490f99add2c564caa07f70919676a146b9aba90e0f9b652780e1",
+  "fork_head": 47211479,
+  "t_fork": 1.2,
+  "contract": "0xf18774574148852771c2631d7d06E2A6c8b44fCA",
+  "deploy_gas": 3153189,
+  "code_match": true,
+  "targets": 3,
+  "hf": 0.9655998535721091,
+  "hf_chain": 0.9655998532187602,
+  "price_gwei": 24.95099602,
+  "base_gwei": 6.3e-08,
+  "base_b0_gwei": 8.8e-08,
+  "log": "🎯 выстрел 0x9da82e3e блок 47,211,485: USDCe/GNO v3_GNO_USDCe_30 флеш Balancer, профит сим $281.78 (план $37.43, full); вариантов 20 {'profit': 10, 'revert': 10, 'skip': 0, 'fail': 0}; отправлено 0xe423b033ac, газ 1,050,000 × 24.951 gwei; сим 25 мс, увидели → решение 33 мс",
+  "verdict": "shot",
+  "pair": "USDCe/GNO",
+  "route": "v3_GNO_USDCe_30",
+  "flash": "balancer",
+  "sim_profit": 1792746544023037632,
+  "sim_usd": 281.78,
+  "min_profit": 537823963206911296,
+  "gas_limit": 1050000,
+  "sent": true,
+  "tx": "0xe423b033aca363995590b866ca8287559ba304ba03c468f6f9833e36ca9e901b",
+  "send": {
+   "hash": "0xe423b033aca363995590b866ca8287559ba304ba03c468f6f9833e36ca9e901b",
+   "ok": true,
+   "first_ack_ms": 1.0359580046497285,
+   "nodes": {
+    "127.0.0.1:8645": [
+     "ok",
+     1.0,
+     ""
+    ]
+   }
+  },
+  "ms_sim": 25,
+  "status": 1,
+  "gas_used": 701963,
+  "mined_in": 47211485,
+  "transfers_from_contract": [
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xa1fa064a85266e2ca82dee5c5ccec84df445760e",
+    5351174121743522294
+   ],
+   [
+    "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+    "0x777d8fdce12499ae2d66520865811eee8c7de679",
+    879169711
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xba12222222228d8ba445958a75a0704d566bf2c8",
+    5356525292657348609
+   ],
+   [
+    "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    1792746544023037632
+   ]
+  ],
+  "event": {
+   "liquidated": [
+    879169711,
+    5351174121743522294,
+    1792746544023037632
+   ]
+  },
+  "owner_got": 1792746544023037632,
+  "owner_usd": 281.78,
+  "contract_left": {
+   "debt": 0,
+   "coll": 0
+  },
+  "profit_vs_sim": 1.0,
+  "hf_after": 1.157920892373162e+59,
+  "note": "повтор после правки модели газа"
+ }
+]

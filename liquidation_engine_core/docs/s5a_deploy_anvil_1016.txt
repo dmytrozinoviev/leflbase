@@ -1,0 +1,30 @@
+chain id      : 100   (ждём 100)
+owner (деплоер): 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266   баланс 10000.000000000000000000 xDAI   nonce(max по 1 узлам) 1155
+operator      : 0x70997970C51812dc3A010C7d01b50e0d17dc79C8   баланс 10000.000000000000000000 xDAI
+POOL / BALANCER / MORPHO: 0xb50201558B00496A145fE76f7424749556E326D8 / 0xBA12222222228d8Ba445958a75a0704d566BF2C8 / 0
+── G0 (OEV/SVR, ревизия, фиды, пулы) ──
+G0: PASS на блоке 48786206
+── сборка = артефакт ядра ──
+артефакт     : = forge build; рантайм 14271 Б, исходник sha dc4104242238
+адрес будет   : 0xB7b8FF73bc1b41feF618f43dfe063f42753470f1   (nonce 1155)
+газ деплоя    : 3153189 (оценка)   цена газа 1.000 gwei
+настройка     : setOperator 0x70997970C51812dc3A010C7d01b50e0d17dc79C8, setSwapTarget × 3, approveSpender × 9 резервов → POOL
+✓ deploy AaveLiquidatorV5  nonce 1155  газ 3153189  tx 0x9b40a9c91467f5de820582a0f29b3a97b0416d2a42b92251055d128d3ac22c1c
+✓ контракт    : 0xB7b8FF73bc1b41feF618f43dfe063f42753470f1
+✓ setOperator 0x70997970C51812dc3A010C7d01b50e0d17dc79C8  nonce 1156  газ 44377  tx 0x17ddbfcefbb8fa466ec8a1e0e14b7a11bb5ffc888f5a631629a8bb0d14390180
+✓ setSwapTarget 0x4a053d86BccCdFB6f85c46B38C5873129212dc1F  nonce 1157  газ 44400  tx 0x104cc8034eeae3eb75bfab5af1f1231fdffb8998cf68ea5f7ee8cf7705d54885
+✓ setSwapTarget 0x85d62Ba914912803588FCD5A722483235B785263  nonce 1158  газ 44400  tx 0x9b2a84b37cc536b12580791fa73b0ee46df12ab567174c42bd439703585762e6
+✓ setSwapTarget 0xaf204776c7245bF4147c2612BF6e5972Ee483701  nonce 1159  газ 44400  tx 0x500d0b3af0cebc63ab510b861698f29299e9c9d3410a9971209500ec8181e930
+✓ approveSpender 0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1  nonce 1160  газ 58626  tx 0xe09ba3f20844388e91b0719e357569e608fb3dc61e428a47947ad88aaf8afdc5
+✓ approveSpender 0x6C76971f98945AE98dD7d4DFcA8711ebea946eA6  nonce 1161  газ 58646  tx 0xfb21926c861abc86a7a10e0f6f06804ac8c68d9504fbb3a2c1176cf348c1320c
+✓ approveSpender 0x9C58BAcC331c9aa871AFD802DB6379a98e80CEdb  nonce 1162  газ 58626  tx 0x999f1c28a8a16acaa46b968612d581693656219b6f2655e447eb2c728217d882
+✓ approveSpender 0xDDAfbb505ad214D7b80b1f830fcCc89B60fb7A83  nonce 1163  газ 58626  tx 0x990ff3fe18ffe08778986a9e971868ff2e39f200a67fda6946ee14c98b02fbe6
+✓ approveSpender 0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d  nonce 1164  газ 50813  tx 0xa563f26f83878fef85a80b715db391f7dfbc03ebe41a67a606064e8d73662dc1
+✓ approveSpender 0xcB444e90D8198415266c6a2724b7900fb12FC56E  nonce 1165  газ 65901  tx 0xb909c4c65088e2e5cc89db2b32b996f42d034b165f7a19d0e3756491a0a05753
+✓ approveSpender 0xaf204776c7245bF4147c2612BF6e5972Ee483701  nonce 1166  газ 51185  tx 0x5c37e6dcde8f40d63dcb45e0e4a71ed2d8c7eb2651e2b80e2753c44d4a39be24
+✓ approveSpender 0x2a22f9c3b484c3629090FeED35F17Ff8F88f76F0  nonce 1167  газ 60201  tx 0x619154dfc8db5278c0a8e70711ba62c13e2ec79e57f8f3de04364c63dd08b6dd
+✓ approveSpender 0xfc421aD3C883Bf9E7C4f42dE845C4e4405799e73  nonce 1168  газ 55890  tx 0xf813e854b06ff67a367b820257e9580c16630bb0efc27177e7461940f4847057
+настройка     : полная
+отправлено tx : 14
+V5 = 0xB7b8FF73bc1b41feF618f43dfe063f42753470f1  → networks/gnosis/network.toml [contract] liquidator; канарейка: python -m adapters.aave_v3.canary
+OK   код = артефакт побайтно (14271 Б), owner 0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266

@@ -1,0 +1,40 @@
+BR20x — фиды оракулов 78 рынков Morpho Base (долг > $50k) и не-Atlas премия за 30 дн
+
+Рынки, где хотя бы один фид — обычный OCR2 (transmit применяет цену сразу):
+  0x8793cf302b WETH/USDC        долг $  93.28M lltv 0.860  премия пары $   3,543  transmit рынка $       0  | B1:ETH / USD[SVR]; Q1:USDC / USD[OCR2]
+  0x0ca10126f6 cbETH/USDC       долг $  14.39M lltv 0.770  премия пары $  24,606  transmit рынка $  24,336  | B1:CBETH / USD[OCR2]
+  0x84662b4f95 cbETH/WETH       долг $   7.99M lltv 0.945  премия пары $       0  transmit рынка $       0  | B1:cbETH-ETH Exchange Rate[OCR2]
+  0x3a4048c64b wstETH/WETH      долг $   6.50M lltv 0.945  премия пары $       0  transmit рынка $       0  | B1:wstETH-stETH Exchange Rate[OCR2]
+  0x67ebd84b2f cbBTC/EURC       долг $   4.51M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:BTC / USD[SVR]; Q1:EUR / USD[OCR2]
+  0x4217fed63c savUSD/USDC      долг $   3.18M lltv 0.915  премия пары $       0  transmit рынка $       0  | B1:SAVUSD / AVUSD Exchange Rate[OCR2]; Q1:USDC / USD[SVR]
+  0x13c42741a3 wstETH/USDC      долг $   2.53M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:WSTETH / ETH[OCR2]; B2:ETH / USD[SVR]; Q1:USDC / USD[OCR2]
+  0x1c21c59df9 cbETH/USDC       долг $   1.85M lltv 0.860  премия пары $  24,606  transmit рынка $       0  | B1:CBETH / ETH[OCR2]; B2:ETH / USD[SVR]; Q1:USDC / USD[OCR2]
+  0xfd0895ba25 weETH/WETH       долг $   1.27M lltv 0.945  премия пары $       0  transmit рынка $       0  | B1:weETH / eETH Exchange Rate[OCR2]
+  0xf7e40290f8 wstETH/EURC      долг $   1.03M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:WSTETH / ETH[OCR2]; B2:ETH / USD[SVR]; Q1:EUR / USD[OCR2]
+  0x1478d70d1f RLP/USDC         долг $   0.63M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:A port of a chainlink aggregator powered by pyth network feeds[не-Chainlink]; Q1:USDC / USD[OCR2]
+  0xdba352d93a cbETH/USDC       долг $   0.63M lltv 0.860  премия пары $  24,606  transmit рынка $       0  | B1:cbETH-ETH Exchange Rate[OCR2]; B2:ETH / USD[SVR]; Q1:USDC / USD[OCR2]
+  0x78d11c0394 weETH/WETH       долг $   0.47M lltv 0.915  премия пары $       0  transmit рынка $       0  | B1:weETH / eETH Exchange Rate[OCR2]
+  0xa9b5142fa6 WETH/EURC        долг $   0.47M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:ETH / USD[SVR]; Q1:EUR / USD[OCR2]
+  0x67a66cbacb superOETHb/USDC  долг $   0.42M lltv 0.770  премия пары $       0  transmit рынка $       0  | B1:ETH / USD[SVR]; Q1:USDC / USD[OCR2]
+  0x6aa81f51df wstETH/WETH      долг $   0.37M lltv 0.965  премия пары $       0  transmit рынка $       0  | B1:wstETH-ETH Exchange Rate[OCR2]
+  0xdaa04f6819 AERO/USDC        долг $   0.34M lltv 0.625  премия пары $      14  transmit рынка $       0  | B1:AERO / USD[OCR2]; Q1:USDC / USD[OCR2]
+  0x2e2548390b uniBTC/USDC      долг $   0.33M lltv 0.770  премия пары $       0  transmit рынка $       0  | B1:uniBTC/BTC exchange rate[не-Chainlink]; B2:BTC / USD[SVR]; Q1:USDC / USD[OCR2]
+  0x576db1fa04 cbETH/VCHF       долг $   0.21M lltv 0.770  премия пары $       0  transmit рынка $       0  | B1:CBETH / ETH[OCR2]; B2:ETH / USD[SVR]; Q1:CHF / USD[OCR2]
+  0x7fc498ddcb cbETH/EURC       долг $   0.18M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:CBETH / ETH[OCR2]; B2:ETH / USD[SVR]; Q1:EUR / USD[OCR2]
+  0x41640803a2 steakUSDC/XSGD   долг $   0.14M lltv 0.915  премия пары $       0  transmit рынка $       0  | Q1:SGD / USD[OCR2]
+  0xdc69cf2caa rETH/WETH        долг $   0.09M lltv 0.945  премия пары $       0  transmit рынка $       0  | B1:RETH / ETH[OCR2]
+  0x0103cbcd14 rETH/EURC        долг $   0.09M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:RETH / ETH[OCR2]; B2:ETH / USD[SVR]; Q1:EUR / USD[OCR2]
+  0xc9658cac13 cbBTC/eUSD       долг $   0.06M lltv 0.860  премия пары $       0  transmit рынка $       0  | B1:cbBTC / USD[OCR2]
+
+(«премия пары» — по паре залог/долг из br20_missed.json, все рынки пары вместе; «transmit рынка» — BR20-1 rows.jsonl,
+класс transmit, по marketId. Не-Atlas за 30 дн по всем рынкам Morpho Base, не только периметр.)
+
+ВЫВОД BR20x:
+  • transmit-деньги за 30 дн — ТОЛЬКО рынок 0x0ca10126 cbETH/USDC (CBETH/USD): 193 ликв., $24,336 — уже в
+    SVR_TRANSMIT_ASSETS=cbETH (BR20b). Остальные рынки cbETH/USDC (0x1c21c59d, 0xdba352d9; CBETH/ETH или
+    курс × ETH/USD SVR) за 30 дн дали $243, и только по разлоку Atlas на ETH (BR20a).
+  • Остальные OCR2-фиды — курсы LST (cbETH-ETH, wstETH-stETH, weETH/eETH, RETH/ETH: рынки X/WETH lltv 0.945+,
+    курс только растёт, ликвидаций 0), сторона долга (USDC/USD, EUR/USD, CHF/USD, SGD/USD — пег-валюты, ликвидаций 0)
+    и AERO/USD (AERO/USDC $0.34M: 3 ликв. / $14 за 30 дн, вне периметра — нет whitelist/фида/маршрута).
+  • Добавлять в SVR_TRANSMIT_ASSETS нечего: расширение одной строкой даёт $0; AERO — новый актив в периметр
+    ради ~$14/мес, не делаем. Кода и деплоя нет.

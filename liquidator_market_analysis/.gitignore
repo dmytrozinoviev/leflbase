@@ -1,0 +1,10 @@
+# Кэши трейсов и роутинга — большие и воспроизводимые (per-tx prestateTracer), НЕ коммитим
+**/net_cache/
+**/oev_cache/
+**/raw_cache/
+**/atlas_trace_cache/
+# Логи прогонов
+**/*_run.log
+**/*.log
+# Системное
+**/.DS_Store

@@ -1,0 +1,18 @@
+# BR15a (BR0 / ревизия RPC 08.10, каскад 04:21): снайпер не берёт полосу с подписанным, ещё не ушедшим выстрелом
+# раунда (SVR_SHOT_LANE_RESERVE). Рестарт поднимает и весь код c0862db3+ed36f262: атомарный откат nonce
+# (release_if_top, без флага), BR15b/BR15c/BR14b за флагами off, BR15d (исключения широкой отправки забираются).
+# `resv=` в [MORPHO_REFRESH] — признак нового кода. Событие (выстрел над выстрелом) редкое → ACCEPT — живой конвейер
+# раундов (урок R2), как F17/BR13b.
+ENV SVR_SHOT_LANE_RESERVE=1
+MUST \[MORPHO_REFRESH\] .*resv=
+MUST \[SVR_SCHED\] .*agg=.*cutoff=
+FAIL nonce too low
+FAIL insufficient funds
+FAIL ProfitTooLow
+FAIL 'verify_err': [1-9]
+FAIL never retrieved
+ACCEPT \[SVR_SHOT\] round
+SHOW \[SNIPER\] lane_reserve
+SHOW \[SVR_SHOT\] live skip
+SHOW \[SVR_SHOT\] round
+ACCEPT_MIN 65

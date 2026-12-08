@@ -1,0 +1,90 @@
+H1 HyperEVM census 2026-10-09 06:43:21 UTC, head 48,059,455
+aave 0x00a89d7a id=HyperLend Market резервов 18
+   WHYPE      LT  81.5% бонус 10.00%  источник 0xb6022412 «RedStone Price Feed for HYPE»
+   wstHYPE    LT  74.0% бонус 15.00%  источник 0xd2b2bbce «wstHYPE-prim:redstone/fundam-sec:chainlink/fundam-emerg:redstone/market»
+   UBTC       LT  65.5% бонус 20.00%  источник 0x89621c11 «RedStone Price Feed for BTC»
+   UETH       LT  75.5% бонус 15.00%  источник 0x4bad96dd «RedStone Price Feed for ETH»
+   USDe       LT   0.0% бонус  0.00%  источник 0x18c9b950 «RedStone Price Feed for USDe»
+   USD₮0      LT  71.4% бонус  8.00%  источник 0x61376924 «RedStone Price Feed for USDT»
+   sUSDe      LT  68.0% бонус  8.00%  источник 0x573bb572 «RedStone Price Feed for sUSDe»
+   USDHL      LT   0.0% бонус  0.00%  источник 0xa19b7fe6 «Pyth-USDHL/USD»
+   kHYPE      LT  74.0% бонус 10.00%  источник 0x55678157 «kHYPE-prim:redstone/fundam-sec:chainlink/fundam-emerg:redstone/market»
+   USR        LT   0.0% бонус  0.00%  источник 0xeb9db1e4 «USR/USD fixed»
+   PT-kHYPE-13NOV2025 LT   0.1% бонус 10.00%  источник 0xa8a94da4 «RedStone Price Feed for HYPE»
+   PT-sUSDE-25SEP2025 LT   0.1% бонус 10.00%  источник 0x8514d528 «PT Capped sUSDe/USD linear discount 25SEP2025»
+   USOL       LT  64.5% бонус 20.00%  источник 0xe5c1a898 «RedStone Price Feed for SOL»
+   beHYPE     LT  74.0% бонус 10.00%  источник 0x890fc5ef «RedStone(HYPE/USD)*RedStone(beHYPE/HYPE)»
+   USDC       LT  71.4% бонус  8.00%  источник 0xedc6287d «RedStone Price Feed for USDC»
+   USDH       LT  71.4% бонус 10.00%  источник 0xedc6287d «RedStone Price Feed for USDC»
+   PT-kHYPE-19MAR2026 LT   0.1% бонус 10.00%  источник 0xb805b041 «PT Capped kHYPE/USD linear discount 19MAR2026»
+   PT-kHYPE-24SEP2026 LT   0.1% бонус 10.00%  источник 0x19f83c38 «PT Capped kHYPE/USD linear discount 24SEP2026»
+aave 0x41f2235b id=Peaches резервов 5
+   USDC       LT  81.0% бонус  5.00%  источник 0x4c7b17c8 «Chainlink-USDC/USD»
+   USD₮0      LT  81.0% бонус  5.00%  источник 0x5d5ee47c «None»
+   UETH       LT  81.0% бонус  5.00%  источник 0x4bad96dd «RedStone Price Feed for ETH»
+   WHYPE      LT  81.0% бонус  5.00%  источник 0xf1cee6fd «None»
+   PEACHES    LT  75.0% бонус 10.00%  источник 0x03185f21 «None»
+aave 0x8cc02b04 id=HyperLiquid Looped Hype Market резервов 2
+   LHYPE      LT  85.0% бонус  5.00%  источник 0x1d0e4ea6 «A port of a chainlink aggregator powered by pyth network feeds»
+   WHYPE      LT   0.0% бонус  0.00%  источник 0x1d0e4ea6 «A port of a chainlink aggregator powered by pyth network feeds»
+aave 0xab9adcd3 id=Hyper Ploutos Market резервов 3
+   USDC       LT  75.0% бонус 25.00%  источник 0x4c7b17c8 «Chainlink-USDC/USD»
+   WHYPE      LT  65.0% бонус 25.00%  источник 0x40ea33ea «RedStone Price Feed for HYPE»
+   kHYPE      LT  55.0% бонус 25.00%  источник 0x1973dc63 «KHYPE / USD»
+aave 0xc0fd3f8e id=HyperLiquid HyperYield Market резервов 6
+   WHYPE      LT  82.5% бонус  5.00%  источник 0x1d0e4ea6 «A port of a chainlink aggregator powered by pyth network feeds»
+   wstHYPE    LT  55.0% бонус  5.00%  источник 0x5777a35e «wstHYPE/USD Oracle»
+   feUSD      LT   0.0% бонус  0.00%  источник 0xe52085b9 «None»
+   USDXL      LT   0.0% бонус  0.00%  источник 0xe52085b9 «None»
+   UETH       LT   0.0% бонус  0.00%  источник 0x06744eef «A port of a chainlink aggregator powered by pyth network feeds»
+   PURR       LT   0.0% бонус  0.00%  источник 0x99f2838c «A port of a chainlink aggregator powered by pyth network feeds»
+aave 0xcecce0eb id=HypurrFi Mainnet резервов 19
+   WHYPE      LT  80.0% бонус 12.00%  источник 0x1d0e4ea6 «A port of a chainlink aggregator powered by pyth network feeds»
+   wstHYPE    LT  75.0% бонус  8.00%  источник 0x5777a35e «wstHYPE/USD Oracle»
+   USDXL      LT   0.0% бонус  0.00%  источник 0xe52085b9 «None»
+   UBTC       LT  70.0% бонус 12.00%  источник 0xfd5c5633 «A port of a chainlink aggregator powered by pyth network feeds»
+   UETH       LT  83.0% бонус 12.00%  источник 0x44bbb85e «A port of a chainlink aggregator powered by pyth network feeds»
+   USDe       LT   0.0% бонус  0.00%  источник 0x564c5332 «USDe/USD Oracle»
+   feUSD      LT   0.0% бонус  0.00%  источник 0x7b06aac8 «feUSD/USD Oracle»
+   USD₮0      LT  80.0% бонус  8.00%  источник 0x58ea071b «USDT/USD Oracle»
+   USDHL      LT  80.0% бонус  8.00%  источник 0x1a6a7ed6 «Pyth Price Feed for USDHL»
+   USOL       LT  70.0% бонус 12.00%  источник 0xd79b9976 «Pyth Price Feed for USOL»
+   kHYPE      LT  75.0% бонус  8.00%  источник 0xe861f6e8 «KHYPE/USD Oracle»
+   XAUt0      LT  40.0% бонус  8.00%  источник 0xaa5cdceb «XAUt0/USD Oracle»
+   thBILL     LT  60.0% бонус  8.00%  источник 0x592f1db1 «Pyth Price Feed for thBILL/USDC.RR»
+   sUSDe      LT  40.0% бонус  8.00%  источник 0xc2e5f286 «Pyth Price Feed for thBILL/USDC.RR»
+   PT-kHYPE-13NOV2025 LT  20.0% бонус  8.00%  источник 0x291abb9f «PTKHYPE/USD Price Oracle»
+   beHYPE     LT  75.0% бонус  8.00%  источник 0x1d0e4ea6 «A port of a chainlink aggregator powered by pyth network feeds»
+   USDC       LT  80.0% бонус  8.00%  источник 0x94f71bca «USDC/USD Oracle»
+   USDH       LT  80.0% бонус  8.00%  источник 0x2a6590b3 «Pyth Price Feed for USDH/USD»
+   PT-kHYPE-19MAR2026 LT  20.0% бонус  8.00%  источник 0x000c297b «PTKHYPE/USD Price Oracle»
+aave 0xfb73d0a7 id=HyperLend TEST Market резервов 2
+   WHYPE      LT  75.0% бонус 10.00%  источник 0xde8d22d0 «Pyth-HYPE/USD»
+   wstHYPE    LT  65.0% бонус 10.00%  источник 0x92e86f45 «Pyth(redemption rate+market)-wstHYPE/USD»
+morpho рынков 65:
+   AVLT/USD₮0 lltv 0.915 LIF 1.0262 долг сейчас 8,735,581 событий $5,340,096 оракул ['RedStone Price Feed for AVLT_FUNDAMENTAL/USD']
+   WHYPE/USDC lltv 0.770 LIF 1.0741 долг сейчас 8,368,972 событий $3,460,996 оракул ['RedStone Price Feed for HYPE']
+   kHYPE/USD₮0 lltv 0.770 LIF 1.0741 долг сейчас 370,899 событий $2,334,318 оракул ['RedStone Price Feed for kHYPE', 'RedStone Price Feed for USDT']
+   lstHYPE/WHYPE lltv 0.915 LIF 1.0262 долг сейчас 13,083 событий $2,200,729 оракул ['RedStone Price Feed for lstHYPE_FUNDAMENTAL']
+   kHYPE/WHYPE lltv 0.860 LIF 1.0438 долг сейчас 82,436 событий $1,243,139 оракул ['RedStone Price Feed for kHYPE_FUNDAMENTAL']
+   UBTC/USDC lltv 0.770 LIF 1.0741 долг сейчас 559,811 событий $1,079,372 оракул ['RedStone Price Feed for UBTC', 'RedStone Price Feed for USDC']
+   UBTC/USD₮0 lltv 0.770 LIF 1.0741 долг сейчас 1,053,193 событий $1,012,636 оракул ['RedStone Price Feed for UBTC', 'RedStone Price Feed for USDT']
+   kHYPE/USD₮0 lltv 0.625 LIF 1.1268 долг сейчас 5,185,392 событий $828,217 оракул ['RedStone Price Feed for kHYPE_FUNDAMENTAL/USD', 'RedStone Price Feed for USDT']
+   kHYPE/USDC lltv 0.625 LIF 1.1268 долг сейчас 7,704,744 событий $796,818 оракул ['RedStone Price Feed for kHYPE_FUNDAMENTAL', 'RedStone Price Feed for HYPE']
+   WHYPE/USD₮0 lltv 0.625 LIF 1.1268 долг сейчас 4,095,132 событий $791,362 оракул ['RedStone Price Feed for HYPE', 'RedStone Price Feed for USDT']
+   kHYPE/USDC lltv 0.770 LIF 1.0741 долг сейчас 5,484,521 событий $756,649 оракул ['RedStone Price Feed for kHYPE', 'RedStone Price Feed for USDC']
+   WHYPE/USDe lltv 0.625 LIF 1.1268 долг сейчас 112,483 событий $730,834 оракул ['RedStone Price Feed for HYPE', 'RedStone Price Feed for USDe']
+   WHYPE/USDC lltv 0.625 LIF 1.1268 долг сейчас 1,118,891 событий $669,097 оракул ['RedStone Price Feed for HYPE']
+   WHYPE/USDHL lltv 0.625 LIF 1.1268 долг сейчас 5,207 событий $599,286 оракул ['RedStone Price Feed for HYPE']
+   WHYPE/USD₮0 lltv 0.770 LIF 1.0741 долг сейчас 60,570 событий $588,061 оракул ['RedStone Price Feed for HYPE', 'RedStone Price Feed for USDC', 'RedStone Price Feed for USDT']
+   PT-kHYPE-13NOV2025/WHYPE lltv 0.860 LIF 1.0438 долг сейчас 272 событий $536,193 оракул ['0xe2684d91']
+   UBTC/USD₮0 lltv 0.860 LIF 1.0438 долг сейчас 153,729 событий $465,743 оракул ['RedStone Price Feed for UBTC', 'RedStone Price Feed for USDT']
+   PT-kHYPE-13NOV2025/USD₮0 lltv 0.625 LIF 1.1268 долг сейчас 2 событий $402,982 оракул ['Pendle Hype/KHype exchange rate', 'RedStone Price Feed for kHYPE', 'RedStone Price Feed for USDT']
+   beHYPE/USD₮0 lltv 0.625 LIF 1.1268 долг сейчас 7 событий $400,835 оракул ['RedStone Price Feed for beHYPE_FUNDAMENTAL', 'HypeUSD Oracle Aggregator', 'RedStone Price Feed for USDT']
+   beHYPE/WHYPE lltv 0.860 LIF 1.0438 долг сейчас 2,921 событий $379,649 оракул ['RedStone Price Feed for beHYPE_FUNDAMENTAL']
+   UBTC/USDHL lltv 0.770 LIF 1.0741 долг сейчас 884 событий $223,283 оракул ['RedStone Price Feed for UBTC']
+   UBTC/USDe lltv 0.770 LIF 1.0741 долг сейчас 242,360 событий $209,807 оракул ['RedStone Price Feed for UBTC', 'RedStone Price Feed for USDe']
+   UETH/USD₮0 lltv 0.770 LIF 1.0741 долг сейчас 34,676 событий $172,253 оракул ['RedStone Price Feed for ETH', 'RedStone Price Feed for USDT']
+   PT-kHYPE-13NOV2025/USDHL lltv 0.625 LIF 1.1268 долг сейчас 0 событий $154,588 оракул ['Pendle Hype/KHype exchange rate', 'RedStone Price Feed for kHYPE', 'Fixed USD price']
+   PT-kHYPE-19MAR2026/USD₮0 lltv 0.625 LIF 1.1268 долг сейчас 0 событий $122,032 оракул ['Pendle Hype/KHype exchange rate', 'RedStone Price Feed for kHYPE', 'RedStone Price Feed for USDT']
+atlas код 24564 Б; логов по неделям: 10.09:0 10.16:0 10.23:0 10.29:0 11.05:2 11.12:2 11.19:6 11.26:0 12.03:0 12.10:0 12.17:2 12.23:0 12.30:0 01.06:0 01.13:0 01.20:34 01.27:0 02.03:0 02.10:0 02.17:0 02.23:0 03.02:0 03.09:0 03.16:0 03.23:0 03.30:0 04.06:0 04.13:0 04.20:0 04.26:0 05.03:0 05.10:0 05.17:0 05.24:0 05.31:0 06.07:0 06.14:0 06.21:0 06.27:0 07.04:0 07.11:0 07.18:0 07.25:0 08.01:0 08.08:0 08.15:0 08.22:0 08.28:0 09.04:0 09.11:0 09.18:0 09.25:0 10.02:0 10.09:0

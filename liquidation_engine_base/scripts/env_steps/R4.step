@@ -1,0 +1,15 @@
+# R4 (BR0 §6.3a, BR3): свежесть вердикта confirm Morpho — ответ ниже головы цепи не вердикт (FRESH_GUARD), все ниже — переспрос 150 мс.
+# Разбор тени 06.10 (05.10 10:17 → 06.10 10:52, 75 строк): answers 369, would_stale 1 (0.3%, lag 1 блок), would_overrule 0,
+#   would_unconfirmed 11, all_stale 0 → без STALE_TOLERANCE_BLOCKS (порог ~20%) и без NEG_CONFIRM (нужен would_overrule > 0).
+# После: stale ≈ would_stale «до» (единицы за сутки), recheck_* — только при all_stale. Поведение почти не меняется: confirm с 05.10 на latest.
+# Строка [CONFIRM_VERDICT] — только при ответах (фантом F8 пачками); паузы за сутки до 82 мин → приёмка 120 мин, MUST по ней нет
+#   (стартовой печати флага нет) — урок R2 05.10: событийный ACCEPT при 65 мин откатил чистый шаг.
+ENV MORPHO_CONFIRM_FRESH_GUARD=1
+ENV MORPHO_CONFIRM_RECHECK_MS=150
+MUST prices bootstrapped: 17/17 Chainlink
+FAIL \[CONFIRM_VERDICT\] error
+FAIL 'verify_err': [1-9]
+ACCEPT \[CONFIRM_VERDICT\] [0-9]+s: .*fresh_guard=on .*recheck_ms=150
+SHOW \[CONFIRM_VERDICT\] [0-9]+s:
+SHOW \[SVR_SHOT\] stats
+ACCEPT_MIN 120

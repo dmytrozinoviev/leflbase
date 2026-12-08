@@ -1,0 +1,748 @@
+{
+  "days": 90,
+  "n_tx": 92,
+  "total_gross": 393317.90789126,
+  "atlas_gross": 159834.20548129,
+  "direct_gross": 233483.70240997,
+  "n_atlas_events": 10,
+  "n_atlas_wins": 10,
+  "bid_usd_total": 7790.2866841429595,
+  "per_tx": [
+    {
+      "tx": "0x006b160b5c97b4699b1b862b8573a6fa95262886a61629db29384e2c89264d1f",
+      "gross": 8642.4711563,
+      "via_atlas": true,
+      "bid_wei": 160362724654190436,
+      "success": true,
+      "absorber": "0xF00003BF2dCfeb166e3DEe7D0E0ffF197cdFcaBd"
+    },
+    {
+      "tx": "0x04614746fb5a2b7552c8e7a4caaefc1ae08c178e5d8c54177bd3d4aa064fa838",
+      "gross": 0.02113735,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x05dc6b9eb9658310618a44d11c262f8ddd9a122d83ae09a09f76222f5a19ea98",
+      "gross": 0.3232262,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x1f78eC28469737E2773191795E9078C943f2D0eA"
+    },
+    {
+      "tx": "0x0c5199301a6e52b8ae485645e91803de52f6ed6b55cb2623434c87ed1682d39e",
+      "gross": 0.01315083,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x1085df57054284eb1b1b6a6e8c29f515d8d106e28313952ed954426b249725dd",
+      "gross": 17.76951421,
+      "via_atlas": true,
+      "bid_wei": 67295398864104,
+      "success": true,
+      "absorber": "0x24889147Fcdd6e3931F96339c4380EF025067b7f"
+    },
+    {
+      "tx": "0x10d421e732f939836f6d4660aa25b7cae51cde5b49c3305dfbc860982d3a8840",
+      "gross": 0.16426092,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xE9FB9875169E65aecAF686e20433726d12D667E4"
+    },
+    {
+      "tx": "0x10d9f9f7db53d606b6696e9e38db107a8467d98ee100c942d9e4863667f89dbd",
+      "gross": 0.3202696900000001,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x489CaC3919058169771be84DEf6F7fD9Ea88eD89"
+    },
+    {
+      "tx": "0x13e54dde1cc425704d01be5d8a973b1fd73fd552f1d6016c11ed723f946c22b2",
+      "gross": 16.2350538,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x1B66AB8c13C0b6d0CfcE9F31AE84440be450F729"
+    },
+    {
+      "tx": "0x173786d7dc37f2fe08e952c62ec1d1697655c9dba58f1d393fa3c04727360d6f",
+      "gross": 1.99e-06,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6804CFd931653a1F93ce75d3C6A68CDcEB58808E"
+    },
+    {
+      "tx": "0x1a38f0264e3f2f708da49cc3c358ba21989baebd9a4eb92c5ed43496e8e1655d",
+      "gross": 5030.57559833,
+      "via_atlas": true,
+      "bid_wei": 152218093813653510,
+      "success": true,
+      "absorber": "0xA00003B2e58e808bCb536041045a5d0F7750c777"
+    },
+    {
+      "tx": "0x1d5098b21f581fa51959ae3366da18512b50cf04a12acf508a5a4ab48176e48f",
+      "gross": 187.00211839,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x9afE7F60844CEF1D4502dd7148fcCD3c6B478b98"
+    },
+    {
+      "tx": "0x1f38a2cffb78d5cf95ce97db800e14d4e9bf1a2de6aac2760946593749b33e01",
+      "gross": 5305.6760669,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x2000e122c5ff27e810d1e7127bb772ad422616eb0f1405bd8c1fde6f0ea71bc4",
+      "gross": 5.898264930000002,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x2136f84702babb6f513646c27eec35731803713d82f3372ba72ad309c0cb9b47",
+      "gross": 0.26491175,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xE9FB9875169E65aecAF686e20433726d12D667E4"
+    },
+    {
+      "tx": "0x224c75841954c10ae239f4cfe65fa13be17108e62843bad75a57d9c85ec54691",
+      "gross": 164.15213594,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x79634206817162961423cCB9f6e532730639E4F9"
+    },
+    {
+      "tx": "0x25507568aab6f065ca7270f45d46f4cdd15a89f750ada86bc16330e5fc07a9df",
+      "gross": 0.00029488,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xd00b399bf2B3C0b3bcdd54CE8aAf1701EDa27901"
+    },
+    {
+      "tx": "0x28a1e10122dd5cceb8a4ace344c23880bc959b816fe2b1fc66bc628ec3c83f50",
+      "gross": 4492.85549253,
+      "via_atlas": true,
+      "bid_wei": 7984489593236746,
+      "success": true,
+      "absorber": "0x03A369d626e2407e265aE9aDE05e25771b5c7246"
+    },
+    {
+      "tx": "0x290f8fff9d7b91c3ef11e2ca81ee9162147c5fcd96c98170ff74a44cb5b42cd0",
+      "gross": 1.3640485500000001,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x489CaC3919058169771be84DEf6F7fD9Ea88eD89"
+    },
+    {
+      "tx": "0x2b57887a39455b72b535db2fd4b4e7809dca02e7929f714b10baab2dcb8a08bf",
+      "gross": 1.59215954,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x2bf6ad4b4f4900a5f060ff3ede29bf1a1a47a05ccc7853a24aafe1983c45044b",
+      "gross": 5.86575261,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x2d64f59ca12accd2fa577da6a87bfc508225d2c4817d038ddcd12ca5dfb13e50",
+      "gross": 0.01889799,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8a9ffAD05f2a952761C3906033d50f01d70571F2"
+    },
+    {
+      "tx": "0x2de5295ad3936e8308dcac5096730af3f9fb14699c856a62e8ca0f4e350a38b0",
+      "gross": 0.00035078,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x2fd3537168cfeff1a30e53ebdc75c8feb9062af672b7caa8f8819b0ca63503fe",
+      "gross": 64.53754718,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x34689f5d76f231c1e8a1e6256c4c66b4b12a990f28f3091faba2105feecfeb61",
+      "gross": 0.13535602000000002,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x489CaC3919058169771be84DEf6F7fD9Ea88eD89"
+    },
+    {
+      "tx": "0x3976e66b363f804c58f88bce4a73b98ea5c512b4143e9ae46a34cac4ee735225",
+      "gross": 0.00044881,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xd00b399bf2B3C0b3bcdd54CE8aAf1701EDa27901"
+    },
+    {
+      "tx": "0x40f671c1f1f767a58b483b81d066082a7afe64cc4b7bb47a2eb021174d3e96de",
+      "gross": 0.00018476999999999998,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x45ac2d8a9815a80b80dbe6913159f167fdd36a5e12ad4fd16d279662be8202f2",
+      "gross": 79.91300683,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x331a1c42A3A578FE6e5B7C6528521F3fA46edE77"
+    },
+    {
+      "tx": "0x4609669fc0ed45930e113feb7469bf5240134b189b16cae8ebcc70c8878d4826",
+      "gross": 84213.62778337,
+      "via_atlas": true,
+      "bid_wei": 1283068281843856785,
+      "success": true,
+      "absorber": "0xA00003B2e58e808bCb536041045a5d0F7750c777"
+    },
+    {
+      "tx": "0x463d98803e43ae400719f6c744c210b04059ef2be5ffdcb937740e648e28232b",
+      "gross": 1.48297416,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x48942d437821c594094f6abcd8c8beb3dcb86ab88e740c742e1ba035788f8202",
+      "gross": 140887.10190256,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6A80209681E7E1fFF47fcaEFBBB35Da5F5f814f2"
+    },
+    {
+      "tx": "0x4a0e0c42ed821e5ff8944d07cb381ad95329c7dbe97a32f9491b64ae082c4d2c",
+      "gross": 47771.68825091,
+      "via_atlas": true,
+      "bid_wei": 810432116725433457,
+      "success": true,
+      "absorber": "0xA00003B2e58e808bCb536041045a5d0F7750c777"
+    },
+    {
+      "tx": "0x4a3bc4984e818539e94ede3dc0fb75d9a1be2175aa9bdcbbead9e69090c646c3",
+      "gross": 0.0083223,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x4b7fbb50782471878a14e5f238bd9903c0ef54b2ccd2aedc2327c885b0c2f521",
+      "gross": 0.86270374,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x503c1e14bf47132ab58cb9f40d85503e9742bd792a4d0ba9a7616285da4def41",
+      "gross": 2137.42016105,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x9afE7F60844CEF1D4502dd7148fcCD3c6B478b98"
+    },
+    {
+      "tx": "0x50a75efcac09216db145cd4e7f99f1c17f506551a426a5b02ff7bcafbf942ca0",
+      "gross": 2967.99478576,
+      "via_atlas": true,
+      "bid_wei": 50181971812185848,
+      "success": true,
+      "absorber": "0xF00003BF2dCfeb166e3DEe7D0E0ffF197cdFcaBd"
+    },
+    {
+      "tx": "0x53ca7ea7217bd0774781a29c9d26dd4d98f276c942b151a166d46aca07eca9ea",
+      "gross": 1.56680942,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x59ac3f206749d4e656d0d0af798b79ad82088c5fa271ee2aef0555e12da030f6",
+      "gross": 1.1044778,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x1f78eC28469737E2773191795E9078C943f2D0eA"
+    },
+    {
+      "tx": "0x5a02993be5dfb6be79a4ae2a2f7e817096f0bebeadf3ef81d27272556d4627e5",
+      "gross": 9.9e-07,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6804CFd931653a1F93ce75d3C6A68CDcEB58808E"
+    },
+    {
+      "tx": "0x5a3c845f676861aaabfd1bf2954cf1fe6378f620d3699f9985b84e78b793914a",
+      "gross": 0.0017293699999999996,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x5c84e02f3f3dcad9c932e0814243cae2d63646a6f14c69bbf4259fabcd004682",
+      "gross": 1.08002292,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xE9FB9875169E65aecAF686e20433726d12D667E4"
+    },
+    {
+      "tx": "0x5d794c6a79e770fc8e06a32946bce6ec7ddf05f728785b0ae87b8ccde8af0e8b",
+      "gross": 58362.03513195,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xF00003BF2dCfeb166e3DEe7D0E0ffF197cdFcaBd"
+    },
+    {
+      "tx": "0x5eb567f473a277fc0376e00b688d1f3d720790c76047c77ff113cf4f93fb6c31",
+      "gross": 13.21607067,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x331a1c42A3A578FE6e5B7C6528521F3fA46edE77"
+    },
+    {
+      "tx": "0x5f2ddb4c1add53890b0d1225ad4c792e233f2cd9f1fbb547b8f65c6dfbf7bbc3",
+      "gross": 0.07234944000000001,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x605fd87a4014d87e1e25403ac757363c7934f90c39f36e81b3dbaffb986d8a5d",
+      "gross": 396.38823495,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x331a1c42A3A578FE6e5B7C6528521F3fA46edE77"
+    },
+    {
+      "tx": "0x6505511bfcce56532e15e87560b9a16e8a8f9b18b432e448197bc2edcab9230c",
+      "gross": 0.00025477,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x66bbb5e0faca242d03f8fd0fbec7d6c6f411c4c5b04f31a877e2aee7130f7cb9",
+      "gross": 1.05533539,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x66ff3ef9732da7a7ac54df55d3476904a724a1f0037df5a4eb1d306be9266690",
+      "gross": 0.00028279,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x7009402c0e86891ed98a58e04f7af5bd5dec82bee660409346e7d237716238ce",
+      "gross": 3.41474431,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8a9ffAD05f2a952761C3906033d50f01d70571F2"
+    },
+    {
+      "tx": "0x713a3a632b3af6e0abff908dbd9965d6cdf84b4687c7fbee7ac546c1c9ef36bb",
+      "gross": 0.22388873,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xE9FB9875169E65aecAF686e20433726d12D667E4"
+    },
+    {
+      "tx": "0x7198863be68f921ddd830e17043bea6fb87202b9afa935ffdfdf68b8202fed6e",
+      "gross": 3330.15786656,
+      "via_atlas": true,
+      "bid_wei": 57123036007085766,
+      "success": true,
+      "absorber": "0xF00003BF2dCfeb166e3DEe7D0E0ffF197cdFcaBd"
+    },
+    {
+      "tx": "0x727ebd42a7ac014a9d61beebeba35c288ed8b7159737b6170e9afea167671b33",
+      "gross": 0.66633626,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x761814fd3f62a2516054e3536b284a09eadd53bc1af45e322574cfe4d67a9e16",
+      "gross": 5.59266402,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x769463f35fefb7ffa4ab475e6def920418f56a0174aef9ae1a9a0975e4329877",
+      "gross": 0.51875413,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x7f04469ee2c64c517c281951553599a2a907cac84dc271301d7194f61d725002",
+      "gross": 1.69564198,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x80f2e0ee071ba045a98387dbed99fcf1addc1e3fcb0518495ecab8592df662d5",
+      "gross": 0.00027788,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xd00b399bf2B3C0b3bcdd54CE8aAf1701EDa27901"
+    },
+    {
+      "tx": "0x81be460bc876b6323ae4670e4d2b6cef1669b3ae7bc237b67e9e0acafa8721ec",
+      "gross": 1.77121902,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x81bf91922eba4bcf3e4fe52713bb32c5b25b249da68f7bad052e8243853a41b1",
+      "gross": 0.00304497,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xBaBF9877F06E5DCB19f7a633823ab1b3d45142b7"
+    },
+    {
+      "tx": "0x84da206a1b8c08226807a7daf7a08d6c40e7d782721081fe54e761bc0931411c",
+      "gross": 3.38762447,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x86bc6979c3893e73f727004da4fb836d3deb8763d387bc8fb9eabfc9bd787a3d",
+      "gross": 2.67161371,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0x8845c71f057882f5ae51f629bd6801c2b12bc7d99dd036a7ae6ea4294e44cc65",
+      "gross": 1.60159224,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x8a114eaae6b3c898728bcb1751e860b2e18644659e4322f1a448c2ef76a06433",
+      "gross": 3.19268716,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x8b217c58988c16ef3d065da65791e0103ede645bbdc99ecce1a9c9b3babc3d01",
+      "gross": 1.60159224,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0x8b5ccda841f87ec7ffe0f84324efc8b245e8cbe24f1c097888bb55187fb95168",
+      "gross": 43.48157406,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x331a1c42A3A578FE6e5B7C6528521F3fA46edE77"
+    },
+    {
+      "tx": "0x93cc4a30aa93ae7322d4ca3ce5cc8cb5ebde4899584683b67bc63df6b56c7b84",
+      "gross": 0.01666512,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6804CFd931653a1F93ce75d3C6A68CDcEB58808E"
+    },
+    {
+      "tx": "0x9612054b58f876af976f9033c406b69baa1baa584ec99662aa1e40c163bee90e",
+      "gross": 151.84072565,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8560d1171A93b27eD982a88Eff31AE3c7ED65813"
+    },
+    {
+      "tx": "0x9e2f97e46a9963a2eb010a92f7ef6d29b2731b139793b3d78b90c4fc98251deb",
+      "gross": 0.81361773,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xa14fd86f40ef393fb19ca5b1514f2a87867555d3600de40db4cde602b2d3dff4",
+      "gross": 2105.49362641,
+      "via_atlas": true,
+      "bid_wei": 55442670424401207,
+      "success": true,
+      "absorber": "0xA00003B2e58e808bCb536041045a5d0F7750c777"
+    },
+    {
+      "tx": "0xa2da542f6353585ba92c9148aab48d8c8ec27d62420e7ba2287d3116a7a2bc1e",
+      "gross": 16297.43342705,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x66CD6fdae4521587F0061923D8FB7dbf5f37E07b"
+    },
+    {
+      "tx": "0xa4713abdce7b008a6aa025e7060a46aca87a4c59c4ed05c4c2a7e0019298b129",
+      "gross": 1.3981655,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xa47c9dbb0f22fc0aaa27b883b04391cd2aa8d922caeaa349d279d8239dae2469",
+      "gross": 0.016022520000000002,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x489CaC3919058169771be84DEf6F7fD9Ea88eD89"
+    },
+    {
+      "tx": "0xa6cfff4081e1cc2ae53d95582e34717c5141f17c98220740d5c0e99a5add3d65",
+      "gross": 1.60489309,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xa7ad6a7be3405da83a265366fb536f771b2140bd35a1177b2d9e99d8eaac7746",
+      "gross": 6.50378008,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xb6a6ad3625ce302d2fb4e7e37f59820a2d7be557ab0ae123a6b31db7941e530d",
+      "gross": 0.51684863,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xb8fc171a4ceaf1f61ab884169219cef80cae1a08c194952197e7851368241180",
+      "gross": 1.07900241,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xbafcc131f7f10d071373aac392bd7396b7da4b35f122ce9e46de07b659b8f5b7",
+      "gross": 0.27812875,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xbc6ebf0e853b7b1662986a1ec63fd28cc086808bd4ebb51c8ae765d70e7d9655",
+      "gross": 1.60489309,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xc70ee14634f42f4ca4b0e33c19014aeab5809ad3e92dfb42dd801b0268fd9391",
+      "gross": 0.56789627,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8a9ffAD05f2a952761C3906033d50f01d70571F2"
+    },
+    {
+      "tx": "0xc7c8ff2e7bfbdeccde289bf6cb2c542a99a2a4cb42e996b3e43fb3123f971024",
+      "gross": 873.36045301,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x5b6109ABE0935482eB14484C496215EC37eBF917"
+    },
+    {
+      "tx": "0xd98134a0ad82f5d0c87723c687fdaf3af80692b8359afaa2ecf12284b65f004c",
+      "gross": 1.95294861,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xdbcbcde3ea57007cea0a62a0c054817e0230c519dddd7d4ce2639c2d55ce1fd4",
+      "gross": 0.02661775,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x24889147Fcdd6e3931F96339c4380EF025067b7f"
+    },
+    {
+      "tx": "0xddf71b104f4a5cdfc2c6de4db5b5fbc35d05a855ecce241d529a9af4443d1539",
+      "gross": 84.06382657,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xdfa0d7930cfcc1a67879a6b6004f6b9e3e3adb607d683ff75070d204a95b9ad5",
+      "gross": 1.69564198,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xdfe8b64a1dce8cb935b7cea43c2c26e5d8e421e7df09a44bc95e6780cd9ad540",
+      "gross": 1.73062456,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xe55f284456cf48b1fc0011aff77a86bb59eacea13963c7136cc2d0f9855df9a8",
+      "gross": 1261.57140691,
+      "via_atlas": true,
+      "bid_wei": 19881547774745385,
+      "success": true,
+      "absorber": "0xA00003B2e58e808bCb536041045a5d0F7750c777"
+    },
+    {
+      "tx": "0xe6dfcf71c71118994b6525af9a7a847cb32984ed8fa68f93d8bd078909d1d0a5",
+      "gross": 0.00212921,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8a9ffAD05f2a952761C3906033d50f01d70571F2"
+    },
+    {
+      "tx": "0xec367cf41bf8b7421f6009311f2fba5b82cca5cc17a0144997d4df921d6fd7ef",
+      "gross": 1.99e-06,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0xE72ad14506c7d277f2Cb18e23084A184664FF7B6"
+    },
+    {
+      "tx": "0xfb395558b4dfea07227c70a784ef2876e98d5dce0b75637e9a62f220d0ad4423",
+      "gross": 8.10030889,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x6AF6aE0d90aB7abF6eC8dbD9f1Da69E9d07D6C28"
+    },
+    {
+      "tx": "0xfbf6324dd520495d8357e0171209ef95b2c23b929a3dcd90f549b83e54238a4a",
+      "gross": 149.30612828,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x525b5127a5D1509dff1cc75233021346b62673D2"
+    },
+    {
+      "tx": "0xfc0bd91e3a541d9f48bdb21d9dd214420ccad0d6d49cc3f5c9e77ade01eabcda",
+      "gross": 8122.71729958,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x040C438C737715d6988E36A0DF314223EF2De2e4"
+    },
+    {
+      "tx": "0xfe70dab47397aba834d0a2ed29499bc3ca31e8b43d13729e6eb9208c3b91d245",
+      "gross": 0.05242158999999999,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x489CaC3919058169771be84DEf6F7fD9Ea88eD89"
+    },
+    {
+      "tx": "0xfeff901daafdbb34ab0cea899de2738537ef1570ec59c75fe663521902be1661",
+      "gross": 3.77271663,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x8407699e359aE158bd7ec0668600cc19A79F17c3"
+    },
+    {
+      "tx": "0xffbbe3f5b8551179e038121a36aea6a82fd7d93de438ca55ae0e58c0491f2aba",
+      "gross": 66.52855933,
+      "via_atlas": false,
+      "bid_wei": 0,
+      "success": false,
+      "absorber": "0x24889147Fcdd6e3931F96339c4380EF025067b7f"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+# Foundry — AaveLiquidatorV5 (копия из liquidation_engine_base/contracts, a1e6d052, 15.10).
+# Fork-тест Gnosis: FORK_URL_GNOSIS=https://rpc.gnosischain.com forge test --isolate --mc AaveV5Gnosis -vv
+[profile.default]
+src = "src"
+test = "foundry"
+out = "out_forge"
+cache_path = "cache_forge"
+libs = []
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 1000
+via_ir = true

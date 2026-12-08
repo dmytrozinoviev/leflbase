@@ -1,0 +1,16 @@
+# Foundry — only for MorphoLiquidatorV5 (B5, 2026-09-28). Hardhat (hardhat.config.js) keeps
+# building/deploying v4; the two toolchains share src/ but not their output dirs.
+[profile.default]
+src = "src"
+test = "foundry"
+out = "out_forge"
+cache_path = "cache_forge"
+libs = []
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 1000
+via_ir = true
+# v4 sources need viaIR (stack too deep) and are built by Hardhat — keep them out of forge.
+fs_permissions = [{ access = "read", path = "./foundry/data" }]
+skip = ["src/FlashLiquidator.sol", "src/FlashLiquidatorProtocol.sol", "src/Mock*.sol"]

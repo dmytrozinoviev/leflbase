@@ -1,0 +1,100 @@
+A1 Avalanche census 2026-10-09 19:17:37 UTC, head 97,146,257
+
+Aave V3 0x794a61358d6845594f94dc1db02a252b5b4814ad provider 0xa97684ead0e402dc232d5a977953df7ecbab3cdb oracle 0xebd36016b3ed09d4693ed4251c67bd858c3c7c9c
+   DAI.e     LT  77.0% бонус  5.00% src 0x0b47c51c «Capped DAI.e/USD» tv=«None» агр None «None» базовый «DAI / USD»
+   LINK.e    LT  71.0% бонус  7.50% FROZEN src 0x49ccd9ca «LINK / USD» tv=«None» агр 0x9fc8683e «AccessControlledOCR2Aggregator 1.0.0» 
+   USDC      LT  79.5% бонус  4.00% src 0xb0d7a8bb «Capped USDC/USD» tv=«None» агр None «None» базовый «USDC / USD»
+   WBTC.e    LT  67.0% бонус  6.25% FROZEN src 0x2779d32d «BTC / USD» tv=«None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» 
+   WETH.e    LT  83.0% бонус  5.00% src 0x976b3d03 «ETH / USD» tv=«None» агр 0x9ff52092 «AccessControlledOCR2Aggregator 1.0.0» 
+   USDt      LT  78.0% бонус  5.00% src 0x5b7810a9 «Capped USDt/USD» tv=«None» агр None «None» базовый «USDT / USD»
+   AAVE.e    LT  70.0% бонус  7.50% FROZEN src 0x3ca13391 «AAVE / USD» tv=«None» агр 0xc03c3393 «AccessControlledOCR2Aggregator 1.0.0» 
+   WAVAX     LT  73.0% бонус  9.00% src 0x0a77230d «AVAX / USD» tv=«None» агр 0xcfbfe648 «AccessControlledOCR2Aggregator 1.0.0» 
+   sAVAX     LT  55.0% бонус 10.00% src 0xb2b332f2 «Capped sAVAX / AVAX / USD» tv=«None» агр None «None» базовый «AVAX / USD»
+   FRAX      LT  77.0% бонус  5.00% src 0x0b7c356d «Capped FRAX/USD» tv=«None» агр None «None» базовый «FRAX / USD»
+   MAI       LT   1.0% бонус  5.00% FROZEN src 0x85142981 «Capped MAI/USD» tv=«None» агр None «None» базовый «MIMATIC / USD»
+   BTC.b     LT  75.0% бонус  6.50% src 0x2779d32d «BTC / USD» tv=«None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» 
+   AUSD      LT  72.0% бонус  6.00% src 0x83f32c08 «Capped AUSD / USD» tv=«None» агр None «None» базовый «AUSD / USD»
+   GHO       LT   0.0% бонус  0.00% src 0x360d8aa8 «None» tv=«None» агр None «None» 
+   EURC      LT  78.0% бонус  5.00% src 0x3368310b «EURC / USD» tv=«None» агр 0xd2eb0f96 «AccessControlledOCR2Aggregator 1.0.0» 
+   USDe      LT  73.0% бонус  8.50% src 0x5b7810a9 «Capped USDt/USD» tv=«None» агр None «None» базовый «USDT / USD»
+   sUSDe     LT  73.0% бонус  8.50% src 0x8fb2db0a «Capped sUSDe / USDe / USD» tv=«None» агр None «None» базовый «Capped USDt/USD»
+   wrsETH    LT   0.1% бонус  7.00% FROZEN src 0xe5af98d1 «Capped wrsETH / ETH / USD» tv=«None» агр None «None» базовый «ETH / USD»
+
+Aave V2 0x4f01aed16d97e3ab5ab2b501154dc9bb0f1a5a2c provider 0xb6a86025f0fe1862b372cb0ca18ce3ede02a318f oracle 0xdc336cd4769f4cc7e9d726da53e6d3fc710ceb89
+   WETH.e    LT  82.5% бонус  5.00% FROZEN src 0x976b3d03 «ETH / USD» tv=«None» агр 0x9ff52092 «AccessControlledOCR2Aggregator 1.0.0» 
+   DAI.e     LT  77.0% бонус  5.00% FROZEN src 0x0b47c51c «Capped DAI.e/USD» tv=«None» агр None «None» базовый «DAI / USD»
+   USDT.e    LT   0.0% бонус  0.00% FROZEN src 0x5b7810a9 «Capped USDt/USD» tv=«None» агр None «None» базовый «USDT / USD»
+   USDC.e    LT  78.0% бонус  5.00% FROZEN src 0xb0d7a8bb «Capped USDC/USD» tv=«None» агр None «None» базовый «USDC / USD»
+   AAVE.e    LT  65.0% бонус 10.00% FROZEN src 0x3ca13391 «AAVE / USD» tv=«None» агр 0xc03c3393 «AccessControlledOCR2Aggregator 1.0.0» 
+   WBTC.e    LT  70.0% бонус  5.00% FROZEN src 0x2779d32d «BTC / USD» tv=«None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» 
+   WAVAX     LT  65.0% бонус 10.00% FROZEN src 0x0a77230d «AVAX / USD» tv=«None» агр 0xcfbfe648 «AccessControlledOCR2Aggregator 1.0.0» 
+
+Aave V2 0xc246579105cd52a40c0e654cadeb34c39f2dbe3f provider 0xab534e276fae6b2f3b30eb3fcbb495304d808603 oracle 0xfc5c922b6a0137fd33e3604663ab468d15c9d4f5
+   sAVAX     LT  85.0% бонус 15.00% src 0x49bdf032 «None» tv=«None» агр None «None» 
+   USDC      LT  95.0% бонус  5.00% src 0xf0968726 «USDC / USD» tv=«None» агр 0xb051a0a1 «AccessControlledOCR2Aggregator 1.0.0» 
+   USDt      LT  95.0% бонус  5.00% src 0xebe676ee «USDT / USD» tv=«None» агр 0x05d9c76a «AccessControlledOCR2Aggregator 1.0.0» 
+   DAI.e     LT  95.0% бонус  5.00% src 0x51d7180e «DAI / USD» tv=«None» агр 0x94bddfa6 «AccessControlledOCR2Aggregator 1.0.0» 
+   WETH.e    LT  85.0% бонус 15.00% src 0x976b3d03 «ETH / USD» tv=«None» агр 0x9ff52092 «AccessControlledOCR2Aggregator 1.0.0» 
+   BTC.b     LT  85.0% бонус 15.00% src 0x2779d32d «BTC / USD» tv=«None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» 
+   GRAPE     LT  65.0% бонус 10.00% src 0xad42d3f8 «None» tv=«None» агр None «None» 
+   WAVAX     LT  85.0% бонус 15.00% src 0x0a77230d «AVAX / USD» tv=«None» агр 0xcfbfe648 «AccessControlledOCR2Aggregator 1.0.0» 
+
+Aave V2 0xb702ce183b4e1faa574834715e5d4a6378d0eed3 provider 0xedc83309549e36f3c7fd8c2c5c54b4c8e5fa00fc oracle 0x5a3423210536d930150080f699248edebc65e2b4
+   DAI.e     LT  85.0% бонус  5.00% src 0x51d7180e «DAI / USD» tv=«None» агр 0x94bddfa6 «AccessControlledOCR2Aggregator 1.0.0» 
+   USDC.e    LT  85.0% бонус  5.00% src 0xf0968726 «USDC / USD» tv=«None» агр 0xb051a0a1 «AccessControlledOCR2Aggregator 1.0.0» 
+   USDT.e    LT  85.0% бонус  5.00% src 0xebe676ee «USDT / USD» tv=«None» агр 0x05d9c76a «AccessControlledOCR2Aggregator 1.0.0» 
+   WBTC.e    LT  85.0% бонус  5.00% FROZEN src 0x2779d32d «BTC / USD» tv=«None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» 
+   WETH.e    LT  85.0% бонус  5.00% src 0x976b3d03 «ETH / USD» tv=«None» агр 0x9ff52092 «AccessControlledOCR2Aggregator 1.0.0» 
+   WAVAX     LT  85.0% бонус 10.00% src 0x0a77230d «AVAX / USD» tv=«None» агр 0xcfbfe648 «AccessControlledOCR2Aggregator 1.0.0» 
+   XAVA      LT  70.0% бонус  7.50% FROZEN src 0x4cf57dc9 «XAVA / USD» tv=«None» агр 0x5049d792 «AccessControlledOCR2Aggregator 1.0.0» 
+
+Aave V2 0xb9257597eddfa0ecaff04ff216939fbc31aac026 provider 0xad1ecb393f084403acca9da6f71d4477745af85e oracle 0x26d5477ecc064d075df6033704fb524a529e8b46
+   WETH.e    LT  82.5% бонус  5.00% src 0x976b3d03 «ETH / USD» tv=«None» агр 0x9ff52092 «AccessControlledOCR2Aggregator 1.0.0» 
+   DAI.e     LT  80.0% бонус  5.00% src 0x51d7180e «DAI / USD» tv=«None» агр 0x94bddfa6 «AccessControlledOCR2Aggregator 1.0.0» 
+   USDT.e    LT  85.0% бонус  5.00% src 0xebe676ee «USDT / USD» tv=«None» агр 0x05d9c76a «AccessControlledOCR2Aggregator 1.0.0» 
+   USDC.e    LT  85.0% бонус  5.00% src 0xf0968726 «USDC / USD» tv=«None» агр 0xb051a0a1 «AccessControlledOCR2Aggregator 1.0.0» 
+   WBTC.e    LT  75.0% бонус  7.50% src 0x2779d32d «BTC / USD» tv=«None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» 
+   WAVAX     LT  65.0% бонус 10.00% src 0x0a77230d «AVAX / USD» tv=«None» агр 0xcfbfe648 «AccessControlledOCR2Aggregator 1.0.0» 
+   CRV.e     LT  65.0% бонус 10.00% FROZEN src 0x7cf8a609 «CRV / USD» tv=«None» агр 0xdae179d0 «AccessControlledOCR2Aggregator 1.0.0» 
+   JOE       LT  60.0% бонус 10.00% src 0x02d35d3a «JOE / USD» tv=«None» агр 0x5be27741 «AccessControlledOCR2Aggregator 1.0.0» 
+   UST       LT  80.0% бонус  5.00% FROZEN src 0xf58b7858 «USTC / USD» tv=«None» агр 0x54870ed0 «AccessControlledOCR2Aggregator 1.0.0» 
+   CRV       LT  65.0% бонус 10.00% src 0x7cf8a609 «CRV / USD» tv=«None» агр 0xdae179d0 «AccessControlledOCR2Aggregator 1.0.0» 
+   WXT       LT   0.0% бонус  0.00% src 0xc22a84ce «WXT/USDT» tv=«None» агр 0x4ca5dd57 «None» 
+
+Comp-v2 comptroller 0x486af39519b4dc9a7fccd318217352830e8ad9b4 (год $772,224) oracle 0xf81b4c4abf7de8b8fc560d66f0eb70598d8bf15e «None» код 8039 Б; incentive 1.100 close 0.50; admin=0xb952c860f1296eae87494c7d8a4c96edd43adb3d
+   qiUSDCn    USDC         CF 0.80 seize 0.030 долг $  14.99M  фид None «None» агр «None»
+   qiBTC.b    BTC.b        CF 0.69 seize 0.030 долг $  14.30M  фид None «None» агр «None»
+   qiAVAX     AVAX(native) CF 0.74 seize 0.030 долг $   3.37M  фид None «None» агр «None»
+   qiUSDTn    USDt         CF 0.72 seize 0.030 долг $   2.82M  фид None «None» агр «None»
+   qiETH      WETH.e       CF 0.75 seize 0.030 долг $   1.20M  фид None «None» агр «None»
+   qiUSDT     USDT.e       CF 0.72 seize 0.030 долг $   0.13M  фид None «None» агр «None»
+   qiAUSD     AUSD         CF 0.72 seize 0.030 долг $   0.10M  фид None «None» агр «None»
+   qiDAI      DAI.e        CF 0.85 seize 0.030 долг $   0.08M  фид None «None» агр «None»
+   qiUSDC     USDC.e       CF 0.80 seize 0.030 долг $   0.07M  фид None «None» агр «None»
+   qisAVAX    sAVAX        CF 0.70 seize 0.030 долг $   0.06M  фид None «None» агр «None»
+   qiEURC     EURC         CF 0.00 seize 0.030 долг $   0.02M  фид None «None» агр «None»
+   qiBUSD     BUSD         CF 0.00 seize 0.030 долг $   0.02M  фид None «None» агр «None»
+   qiBTC      WBTC.e       CF 0.72 seize 0.030 долг $   0.02M  фид None «None» агр «None»
+   qiLINK     LINK.e       CF 0.68 seize 0.030 долг $   0.01M  фид None «None» агр «None»
+   qiQI       QI           CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+
+Comp-v2 comptroller None (год $34,661) oracle None «None» код None Б; incentive 0.000 close 0.00; 
+
+Comp-v2 comptroller 0xd7c4006d33da2a0a8525791ed212bbcd7aca763f (год $10,910) oracle 0x926c0857bcb6b109c1260c3b6660efa8e633d73a «None» код 8039 Б; incentive 1.100 close 0.50; admin=0xb952c860f1296eae87494c7d8a4c96edd43adb3d
+   qiAvalancheEcosystemMarketsUSDC USDC         CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+   qiAvalancheEcosystemMarketsAUSD AUSD         CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+   qiAvalancheEcosystemMarketsSolvBTC SolvBTC      CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+   qiAvalancheEcosystemMarketsCOQ COQ          CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+   qiAvalancheEcosystemMarketsJOE JOE          CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+   qiAvalancheEcosystemMarketsQI QI           CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+   qiAvalancheEcosystemMarketsNXPC NXPC         CF 0.00 seize 0.030 долг $   0.00M  фид None «None» агр «None»
+
+Euler 0xa446938b0204aa4055cdfed68ddf0e0d1bab3e9e «EVK Vault eUSDt-3» asset 0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7 oracle 0xe284db35b16b59274668f8549934512189027bdc год $194,489
+
+Euler 0x6072a6d18446278bb5a43eb747de8f61e34cb77f «EVK Vault eBTC.b-5» asset 0x152b9d0fdc40c096757f570a51e494bd4b943e50 oracle 0xe284db35b16b59274668f8549934512189027bdc год $82,687
+
+Euler 0x6c718a70239fa548c0bd268fe88f37ebe8b6e2ea «EVK Vault eWAVAX-2» asset 0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7 oracle 0x2db6e83a17d2b9404262d17d9495c20311371266 год $25,490
+
+Euler 0x2137568666f12fc5a026f5430ae7194f1c1362ab «EVK Vault eAUSD-2» asset 0x00000000efe302beaa2b3e6e1b18d08d69a9012a oracle 0x2db6e83a17d2b9404262d17d9495c20311371266 год $4,148
+
+Euler 0xe91841f707936faf515ff6d478624a325a4f9199 «EVK Vault eWAVAX-5» asset 0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7 oracle 0xe284db35b16b59274668f8549934512189027bdc год $1,834

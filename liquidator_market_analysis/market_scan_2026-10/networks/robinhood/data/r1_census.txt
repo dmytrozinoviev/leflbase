@@ -1,0 +1,17 @@
+
+=== wsNET/USDG  0xaa586d26a6  LLTV 0.625  Morpho 0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010
+  долг 866,614 USDG, предложение 959,112
+  залог 0x63c12667638f2ae6fc6ae09b43d98ec84a8586ea «Wrapped Staked NET» dec 18 supply 7,022 code 2804 impl None owner None
+  оракул 0xcde9599059f8ae6d6b9f33a0af7877827ec75f16 code 1550 impl None owner None → цена залога 891.368992 USDG
+
+=== PONS/USDG  0xaba3ac501c  LLTV 0.385  Morpho 0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010
+  долг 49,806 USDG, предложение 51,550
+  залог 0x39dbed3a2bd333467115de45665cc57f813c4571 «Pons» dec 18 supply 1,000,000,000 code 5274 impl None owner None
+  оракул 0x935ceeb089c0e76d6820cea563baa55dc8d053d0 code 2557 impl None owner None → цена залога 0.367332 USDG
+   BASE_FEED_1 0x89862bb8dffc4de3a85d7f5b1f0634ed0b229a8d «Uniswap V3 Pool Price in USD»  ответ 0.36730430818655174 возраст 3 с aggregator None impl None code 5207
+   QUOTE_FEED_1 0x61b7e5650328764b076a108eff5fa7282a1b9ad2 «USDG / USD»  ответ 0.99992438 возраст 4435 с aggregator 0x8beee3503f6860d5dac4ce26b5eee92982951c2e impl None code 9571
+
+=== TSLA/USDG  0x7b0a7e8941  LLTV 0.625  Morpho 0xf0a0a33729270586cdd66010b1cede649745c3a5
+  долг 80 USDG, предложение 4,404
+  залог 0x322f0929c4625ed5bad873c95208d54e1c003b2d «Tesla • Robinhood Token» dec 18 supply 11,117 code 283 impl None owner None
+  оракул 0xb2df94538ba8c6273a528617a9d16e48ee082dbc code 1917 impl None owner None → цена залога 382.978961 USDG

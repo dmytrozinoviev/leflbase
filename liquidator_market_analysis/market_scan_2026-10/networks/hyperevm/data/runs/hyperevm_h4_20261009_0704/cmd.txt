@@ -1,0 +1,2 @@
+start 2026-10-09T07:04:43Z /home/ubuntu/research/venv/bin/python hyperevm/h4_book.py --chains chains.json --h1 /home/ubuntu/research/runs/hyperevm_h1_20261009_0643/h1_census.json --out /home/ubuntu/research/runs/hyperevm_h4_20261009_0704/h4_book.json.gz
+end 2026-10-09T07:23:23Z rc=0

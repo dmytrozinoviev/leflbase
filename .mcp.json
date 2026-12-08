@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "coinpaprika": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@coinpaprika/mcp"
+      ],
+      "env": {}
+    },
+    "dexpaprika": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "dexpaprika-mcp"
+      ],
+      "env": {}
+    }
+  }
+}

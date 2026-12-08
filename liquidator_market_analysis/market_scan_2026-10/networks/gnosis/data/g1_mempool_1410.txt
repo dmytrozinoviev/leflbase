@@ -1,0 +1,17 @@
+G1/G3 Gnosis, 180 мин, блоки 48754262…48756390 (2129), tx 57165, опрос 0.75 с
+transmit Aave-фидов за сутки до старта: {'GNO/USD': 17, 'ETH/USD': 20, 'EUR/USD': 8, 'DAI/USD': 1, 'USDC/USD': 1}; ошибки: {'pending@gnosischain': 13, 'head https://rpc.gnosis.gateway.fm': 20, 'pending@gateway': 7, 'head https://rpc.gnosischain.com': 17, 'txpool@publicnode': 2}
+
+── G1: видели ли tx до прихода блока (опережение, мс: p10 / p50 / p90) ──
+класс            tx  заранее (любой)   опережение       pending@gnosischain   pending@gateway   txpool@publicnode
+transmit          0
+ликвидация        0
+прочие        57165           95.0%   726 / 3155 / 5186   93.9%   93.8%    1.2%
+
+── G3: опоздание блока к Хельсинки относительно начала слота (мс; timestamp блока = начало слота) ──
+  rpc.gnosischain.com              n  2128  p10 295  p50 561  p90 1069
+  gnosis-rpc.publicnode.com        n  2129  p10 227  p50 505  p90 1442
+  gnosis.drpc.org                  n  2128  p10 275  p50 516  p90 732
+  rpc.gnosis.gateway.fm            n  2128  p10 304  p50 545  p90 1055
+  первый из узлов                  n  2129  p10 206  p50 332  p90 575
+  первым приходил: gnosis-rpc.publicnode.co 40%, gnosis.drpc.org 26%, rpc.gnosischain.com 21%, rpc.gnosis.gateway.fm 13%
+  блоков без tx: 0.0%

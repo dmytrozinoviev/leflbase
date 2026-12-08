@@ -1,0 +1,852 @@
+{
+ "p1": {
+  "https://api.avax.network/ext/bc/C/rpc": {
+   "url": "https://api.avax.network/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "lat_ms": 38,
+   "lat_p50_ms": 1001,
+   "client": "avalanchego/1.15.3 [database=v1.4.5, rpcchainvm=47, commit=983815fd993acf846a27749b598f0fea4d876a75, go=1.26.10]",
+   "head": 99746186,
+   "lag_blocks": 672,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100,
+   "logs_noaddr_err": "{'code': -32602, 'message': 'block range too large: total block range in this request exceeds the maximum of 100 blocks'",
+   "logs_addr_window": 0,
+   "logs_addr_err": "{'code': -32602, 'message': 'block range too large: total block range in this request exceeds the maximum of 100 blocks'",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "{'code': -32601, 'message': 'the method debug_traceTransaction does not exist'}",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'the method trace_transaction does not exist'}",
+   "block_receipts": false,
+   "txpool_status": "err {'code': -32601, 'message': 'the method txpool_status does n",
+   "txpool_content": "err {'code': -32601, 'message': 'the method txpool_content does "
+  },
+  "https://avalanche-mainnet.gateway.tenderly.co": {
+   "url": "https://avalanche-mainnet.gateway.tenderly.co",
+   "heavy_ok": true,
+   "lat_ms": 96,
+   "lat_p50_ms": 999,
+   "client": "Tenderly/1.0",
+   "head": 99746195,
+   "lag_blocks": 663,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100000,
+   "logs_addr_window": 500000,
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 429: Too Many Requests",
+   "trace_transaction": false,
+   "trace_transaction_err": "HTTP Error 429: Too Many Requests",
+   "block_receipts": true,
+   "txpool_status": "err {'code': -32601, 'message': 'method not found'}",
+   "txpool_content": "err {'code': -32601, 'message': 'method not found'}"
+  },
+  "https://ava-mainnet.public.blastapi.io/ext/bc/C/rpc": {
+   "url": "https://ava-mainnet.public.blastapi.io/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "error": "HTTP Error 403: Forbidden"
+  },
+  "https://avalanche-c-chain-rpc.publicnode.com": {
+   "url": "https://avalanche-c-chain-rpc.publicnode.com",
+   "heavy_ok": false,
+   "lat_ms": 104,
+   "lat_p50_ms": 998,
+   "client": "avalanchego/1.15.3 [database=v1.4.5, rpcchainvm=47, commit=983815fd993acf846a27749b598f0fea4d876a75, go=1.26.10]",
+   "head": 99746199,
+   "lag_blocks": 659,
+   "hist_2m": false,
+   "hist_2m_err": "The read operation timed out",
+   "hist_20m": false,
+   "hist_20m_err": "The read operation timed out",
+   "logs_noaddr_window": 0,
+   "logs_noaddr_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restrictions, order a dedicated ful",
+   "logs_addr_window": 10000,
+   "old_tx": false,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "{'code': -32601, 'message': 'the method debug_traceTransaction does not exist/is",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'the method trace_transaction does not exist/is not ",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0xc', 'queued': '0x0'}",
+   "txpool_content": 4353
+  },
+  "https://avalanche.drpc.org": {
+   "url": "https://avalanche.drpc.org",
+   "heavy_ok": false,
+   "lat_ms": 99,
+   "lat_p50_ms": 1005,
+   "client": "Geth/v10.0.0/drpc",
+   "head": 99746205,
+   "lag_blocks": 653,
+   "hist_2m": true,
+   "hist_20m": false,
+   "hist_20m_err": "HTTP Error 408: Request Timeout",
+   "logs_noaddr_window": 100,
+   "logs_noaddr_err": "HTTP Error 400: Bad Request",
+   "logs_addr_window": 0,
+   "logs_addr_err": "HTTP Error 400: Bad Request",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 500: Internal Server Error",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'method error; invalid method: trace_transaction', '",
+   "block_receipts": true,
+   "txpool_status": "err HTTP Error 400: Bad Request",
+   "txpool_content": "err HTTP Error 400: Bad Request"
+  },
+  "https://public.1rpc.io/avax/c": {
+   "url": "https://public.1rpc.io/avax/c",
+   "heavy_ok": false,
+   "lat_ms": 181,
+   "lat_p50_ms": 968,
+   "client": "avalanchego/1.15.0 [database=v1.4.5, rpcchainvm=46, commit=70bd6d063b7343fd2cd8217200aaf77b57f19f68, go=1.25.10]",
+   "head": 99746208,
+   "lag_blocks": 650,
+   "hist_2m": false,
+   "hist_2m_err": "{'code': -32000, 'message': 'missing trie node 8af5c030588debc08054004963fb042879bf0deff5e1b83ce66be",
+   "hist_20m": false,
+   "hist_20m_err": "{'code': -32000, 'message': 'missing trie node 136fcc462e189aaa17798bd7aebbb4c41e3fd0af8314dc37275b3",
+   "logs_noaddr_window": 0,
+   "logs_noaddr_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}",
+   "logs_addr_window": 0,
+   "logs_addr_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "{'code': -32600, 'message': 'Method debug_traceTransaction not allowed'}",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32600, 'message': 'Method trace_transaction not allowed'}",
+   "block_receipts": false,
+   "txpool_status": "{'pending': '0x14', 'queued': '0x0'}",
+   "txpool_content": 1367
+  },
+  "https://avalanche-public.nodies.app/ext/bc/C/rpc": {
+   "url": "https://avalanche-public.nodies.app/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "error": "HTTP Error 403: Forbidden"
+  },
+  "https://avalanche.api.onfinality.io/public/ext/bc/C/rpc": {
+   "url": "https://avalanche.api.onfinality.io/public/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "lat_ms": 386,
+   "lat_p50_ms": 1005,
+   "client": "avalanchego/1.15.2 [database=v1.4.5, rpcchainvm=47, commit=4bb5c1dc13e1b6ff4eaf49fe8674666fbb342a17, go=1.26.10]",
+   "head": 99746216,
+   "lag_blocks": 642,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 10000,
+   "logs_noaddr_err": "{'code': -32602, 'message': \"You've exceeded the RPS limit available on the current plan. Learn more how to increase the",
+   "logs_addr_window": 10000,
+   "logs_addr_err": "{'code': -32602, 'message': \"You've exceeded the RPS limit available on the current plan. Learn more how to increase the",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 429: Too Many Requests",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'the method trace_transaction does not exist/is not ",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0x0', 'queued': '0x0'}",
+   "txpool_content": "err HTTP Error 429: Too Many Requests"
+  },
+  "https://endpoints.omniatech.io/v1/avax/mainnet/public": {
+   "url": "https://endpoints.omniatech.io/v1/avax/mainnet/public",
+   "heavy_ok": true,
+   "error": "HTTP Error 521: <none>"
+  },
+  "https://avax.meowrpc.com": {
+   "url": "https://avax.meowrpc.com",
+   "heavy_ok": true,
+   "error": "<urlopen error [Errno -2] Name or service not known>"
+  },
+  "https://api.zan.top/avax-mainnet/ext/bc/C/rpc": {
+   "url": "https://api.zan.top/avax-mainnet/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "lat_ms": 273,
+   "lat_p50_ms": 1003,
+   "client": "avalanchego/1.15.2 [database=v1.4.5, rpcchainvm=47, commit=4bb5c1dc13e1b6ff4eaf49fe8674666fbb342a17, go=1.26.10]",
+   "head": 99746217,
+   "lag_blocks": 641,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 0,
+   "logs_noaddr_err": "HTTP Error 429: ",
+   "logs_addr_window": 0,
+   "logs_addr_err": "HTTP Error 429: ",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 429: ",
+   "trace_transaction": false,
+   "trace_transaction_err": "HTTP Error 400: ",
+   "block_receipts": false,
+   "txpool_status": "err HTTP Error 400: ",
+   "txpool_content": "err HTTP Error 429: "
+  },
+  "https://public.stackup.sh/api/v1/node/avalanche-mainnet": {
+   "url": "https://public.stackup.sh/api/v1/node/avalanche-mainnet",
+   "heavy_ok": true,
+   "error": "<urlopen error [Errno -2] Name or service not known>"
+  },
+  "https://avax-mainnet.gateway.tatum.io": {
+   "url": "https://avax-mainnet.gateway.tatum.io",
+   "heavy_ok": true,
+   "lat_ms": 88,
+   "lat_p50_ms": 998,
+   "client": "avalanchego/1.15.3 [database=v1.4.5, rpcchainvm=47, commit=983815fd993acf846a27749b598f0fea4d876a75, go=1.26.10]",
+   "head": 99746221,
+   "lag_blocks": 637,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100,
+   "logs_noaddr_err": "{'code': -16412, 'message': 'Requested range is over limit of 100'}",
+   "logs_addr_window": 0,
+   "logs_addr_err": "{'code': -16412, 'message': 'Requested range is over limit of 100'}",
+   "old_tx": false,
+   "old_tx_err": "HTTP Error 429: Too Many Requests",
+   "debug_traceTransaction": true,
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'the method trace_transaction does not exist/is not ",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0x0', 'queued': '0x0'}",
+   "txpool_content": 29
+  },
+  "https://avax-x-mainnet.gateway.tatum.io": {
+   "url": "https://avax-x-mainnet.gateway.tatum.io",
+   "heavy_ok": true,
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  "https://spectrum-01.simplystaking.xyz/avalanche-mn-rpc/ext/bc/C/rpc": {
+   "url": "https://spectrum-01.simplystaking.xyz/avalanche-mn-rpc/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "lat_ms": 314,
+   "lat_p50_ms": 995,
+   "client": "avalanchego/1.15.3 [database=v1.4.5, rpcchainvm=47, commit=983815fd993acf846a27749b598f0fea4d876a75, go=1.26.10]",
+   "head": 99746223,
+   "lag_blocks": 635,
+   "hist_2m": false,
+   "hist_2m_err": "The read operation timed out",
+   "hist_20m": false,
+   "hist_20m_err": "{'code': -32000, 'message': 'block not found'}",
+   "logs_noaddr_window": 100000,
+   "logs_addr_window": 100000,
+   "logs_addr_err": "{'code': -32000, 'message': 'not found'}",
+   "old_tx": false,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "{'code': -32000, 'message': 'transaction not found'}",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'the method trace_transaction does not exist/is not ",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0x0', 'queued': '0x0'}",
+   "txpool_content": 29
+  },
+  "https://avalanche.therpc.io": {
+   "url": "https://avalanche.therpc.io",
+   "heavy_ok": true,
+   "error": "Expecting value: line 2 column 1 (char 1)"
+  },
+  "https://rpc.poolz.finance/avalanche": {
+   "url": "https://rpc.poolz.finance/avalanche",
+   "heavy_ok": true,
+   "error": "<urlopen error [Errno -2] Name or service not known>"
+  },
+  "https://avax.api.pocket.network": {
+   "url": "https://avax.api.pocket.network",
+   "heavy_ok": true,
+   "lat_ms": 163,
+   "lat_p50_ms": 1012,
+   "client": "avalanchego/1.15.2 [database=v1.4.5, rpcchainvm=47, commit=4bb5c1dc13e1b6ff4eaf49fe8674666fbb342a17, go=1.26.10]",
+   "head": 99746228,
+   "lag_blocks": 630,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100000,
+   "logs_addr_window": 500000,
+   "old_tx": false,
+   "debug_traceTransaction": true,
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'Method not supported'}",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0x2', 'queued': '0x0'}",
+   "txpool_content": 29
+  },
+  "https://avalanche.rpc.sentio.xyz": {
+   "url": "https://avalanche.rpc.sentio.xyz",
+   "heavy_ok": true,
+   "lat_ms": 241,
+   "lat_p50_ms": 993,
+   "client": "sentio-super-node/v2.589.0-ab05d590d213a6c963a7de5cc7818a015b9b600e/linux-amd64/go1.26.3",
+   "head": 99746234,
+   "lag_blocks": 624,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100,
+   "logs_noaddr_err": "HTTP Error 429: Too Many Requests",
+   "logs_addr_window": 0,
+   "logs_addr_err": "HTTP Error 429: Too Many Requests",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 404: Not Found",
+   "trace_transaction": false,
+   "trace_transaction_err": "HTTP Error 404: Not Found",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0x0', 'queued': '0x0'}",
+   "txpool_content": 29
+  },
+  "https://rpc.swiftnodes.io/rpc/avalanche": {
+   "url": "https://rpc.swiftnodes.io/rpc/avalanche",
+   "heavy_ok": true,
+   "lat_ms": 197,
+   "lat_p50_ms": 1042,
+   "client": "Geth/v10.0.0/drpc",
+   "head": 99746238,
+   "lag_blocks": 620,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100,
+   "logs_noaddr_err": "HTTP Error 403: Forbidden",
+   "logs_addr_window": 0,
+   "logs_addr_err": "HTTP Error 403: Forbidden",
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 403: Forbidden",
+   "trace_transaction": false,
+   "trace_transaction_err": "HTTP Error 403: Forbidden",
+   "block_receipts": true,
+   "txpool_status": "{'pending': '0xc', 'queued': '0x0'}",
+   "txpool_content": 14382
+  },
+  "https://avax-rpc.keccak.io": {
+   "url": "https://avax-rpc.keccak.io",
+   "heavy_ok": true,
+   "error": "HTTP Error 403: Forbidden"
+  },
+  "https://rpc-avalanche.blockmachine.io": {
+   "url": "https://rpc-avalanche.blockmachine.io",
+   "heavy_ok": true,
+   "error": "HTTP Error 530: <none>"
+  },
+  "https://43114.rpc.thirdweb.com": {
+   "url": "https://43114.rpc.thirdweb.com",
+   "heavy_ok": true,
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  "https://xrpc.cl/avalanche": {
+   "url": "https://xrpc.cl/avalanche",
+   "heavy_ok": true,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  "https://rpc.hostdefi.com/api/rpc/avalanche": {
+   "url": "https://rpc.hostdefi.com/api/rpc/avalanche",
+   "heavy_ok": true,
+   "error": "HTTP Error 403: Forbidden"
+  },
+  "https://lb.routeme.sh/rpc/evm/43114": {
+   "url": "https://lb.routeme.sh/rpc/evm/43114",
+   "heavy_ok": true,
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  "https://rpc.nodeflare.app/avax/public": {
+   "url": "https://rpc.nodeflare.app/avax/public",
+   "heavy_ok": true,
+   "lat_ms": 123,
+   "bn_err": "HTTP Error 429: Too Many Requests",
+   "lat_p50_ms": 300231,
+   "client": "avalanchego/1.15.0 [database=v1.4.5, rpcchainvm=46, commit=70bd6d063b7343fd2cd8217200aaf77b57f19f68, go=1.25.10]",
+   "head": 99746543,
+   "lag_blocks": 315,
+   "hist_2m": false,
+   "hist_2m_err": "{'code': -32000, 'message': 'missing trie node 209585b19a5b14bde28e71497e3c115b1d66bea5f89561b7d4bda",
+   "hist_20m": false,
+   "hist_20m_err": "HTTP Error 429: Too Many Requests",
+   "logs_noaddr_window": 0,
+   "logs_noaddr_err": "{'code': -32000, 'message': 'not found'}",
+   "logs_addr_window": 0,
+   "logs_addr_err": "HTTP Error 429: Too Many Requests",
+   "old_tx": false,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 429: Too Many Requests",
+   "trace_transaction": false,
+   "trace_transaction_err": "{'code': -32601, 'message': 'the method trace_transaction does not exist/is not ",
+   "block_receipts": false,
+   "txpool_status": "err {'code': -32601, 'message': 'the method txpool_status does n",
+   "txpool_content": "err HTTP Error 429: Too Many Requests"
+  },
+  "https://avalanche.public-rpc.com": {
+   "url": "https://avalanche.public-rpc.com",
+   "heavy_ok": true,
+   "error": "HTTP Error 403: Forbidden"
+  },
+  "https://avalancheapi.terminet.io/ext/bc/C/rpc": {
+   "url": "https://avalancheapi.terminet.io/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "error": "<urlopen error timed out>"
+  },
+  "https://rpc.ankr.com/avalanche": {
+   "url": "https://rpc.ankr.com/avalanche",
+   "heavy_ok": true,
+   "error": "{'code': -32000, 'message': 'Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr.com/rpc"
+  },
+  "https://avalanche.blockpi.network/v1/rpc/public": {
+   "url": "https://avalanche.blockpi.network/v1/rpc/public",
+   "heavy_ok": true,
+   "error": "HTTP Error 503: Service Unavailable"
+  },
+  "https://avax.rpc.subquery.network/public": {
+   "url": "https://avax.rpc.subquery.network/public",
+   "heavy_ok": true,
+   "error": "<urlopen error [Errno -2] Name or service not known>"
+  },
+  "https://avalanche.gateway.tenderly.co": {
+   "url": "https://avalanche.gateway.tenderly.co",
+   "heavy_ok": true,
+   "lat_ms": 60,
+   "lat_p50_ms": 999,
+   "client": "Tenderly/1.0",
+   "head": 99746858,
+   "lag_blocks": 0,
+   "hist_2m": true,
+   "hist_20m": true,
+   "logs_noaddr_window": 100000,
+   "logs_addr_window": 500000,
+   "old_tx": true,
+   "debug_traceTransaction": false,
+   "debug_traceTransaction_err": "HTTP Error 429: Too Many Requests",
+   "trace_transaction": false,
+   "trace_transaction_err": "HTTP Error 429: Too Many Requests",
+   "block_receipts": true,
+   "txpool_status": "err {'code': -32601, 'message': 'method not found'}",
+   "txpool_content": "err {'code': -32601, 'message': 'method not found'}"
+  },
+  "https://avax-pokt.nodies.app/ext/bc/C/rpc": {
+   "url": "https://avax-pokt.nodies.app/ext/bc/C/rpc",
+   "heavy_ok": true,
+   "error": "HTTP Error 403: Forbidden"
+  },
+  "https://avalanche.llamarpc.com": {
+   "url": "https://avalanche.llamarpc.com",
+   "heavy_ok": true,
+   "error": "<urlopen error [Errno -2] Name or service not known>"
+  },
+  "https://rpc.owlracle.info/avax/70d38ce1826c4a60bb2a8e05a6c8b20f": {
+   "url": "https://rpc.owlracle.info/avax/70d38ce1826c4a60bb2a8e05a6c8b20f",
+   "heavy_ok": true,
+   "error": "HTTP Error 401: Unauthorized"
+  }
+ },
+ "p2": {
+  "wss://avalanche-mainnet.gateway.tenderly.co": {
+   "pending_msgs": 9,
+   "pending_full_objs": 9,
+   "heads": 1858,
+   "errors": [],
+   "n_err": 0,
+   "head_lag_ms_p50": 290,
+   "head_lag_ms_p90": 456,
+   "block_tx": 4569,
+   "early_share": 0.002,
+   "seen_in_blocks": 9,
+   "lead_ms_p50": 875,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avax.meowrpc.com": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:05 gaierror: [Errno -2] Name or service not known",
+    "10:28:16 gaierror: [Errno -2] Name or service not known",
+    "10:28:26 gaierror: [Errno -2] Name or service not known",
+    "10:28:36 gaierror: [Errno -2] Name or service not known",
+    "10:28:46 gaierror: [Errno -2] Name or service not known"
+   ],
+   "n_err": 180,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche.blockpi.network/v1/ws/public": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:16 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:26 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:36 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:46 InvalidStatus: server rejected WebSocket connection: HTTP 403"
+   ],
+   "n_err": 178,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche.drpc.org": {
+   "pending_msgs": 189,
+   "pending_full_objs": 0,
+   "heads": 1857,
+   "errors": [],
+   "n_err": 0,
+   "head_lag_ms_p50": 0,
+   "head_lag_ms_p90": 124,
+   "block_tx": 4569,
+   "early_share": 0.0414,
+   "seen_in_blocks": 189,
+   "lead_ms_p50": 1303,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avax-pokt.nodies.app/ext/bc/C/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:16 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:26 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:36 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:46 InvalidStatus: server rejected WebSocket connection: HTTP 403"
+   ],
+   "n_err": 178,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche-c-chain-rpc.publicnode.com": {
+   "pending_msgs": 189,
+   "pending_full_objs": 0,
+   "heads": 1857,
+   "errors": [],
+   "n_err": 0,
+   "head_lag_ms_p50": 175,
+   "head_lag_ms_p90": 463,
+   "block_tx": 4569,
+   "early_share": 0.0414,
+   "seen_in_blocks": 189,
+   "lead_ms_p50": 1307,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche.callstaticrpc.com": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:05 gaierror: [Errno -2] Name or service not known",
+    "10:28:16 gaierror: [Errno -2] Name or service not known",
+    "10:28:26 gaierror: [Errno -2] Name or service not known",
+    "10:28:36 gaierror: [Errno -2] Name or service not known",
+    "10:28:46 gaierror: [Errno -2] Name or service not known"
+   ],
+   "n_err": 180,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://rpc.ankr.com/avalanche/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 404",
+    "10:28:16 InvalidStatus: server rejected WebSocket connection: HTTP 404",
+    "10:28:26 InvalidStatus: server rejected WebSocket connection: HTTP 404",
+    "10:28:36 InvalidStatus: server rejected WebSocket connection: HTTP 404",
+    "10:28:46 InvalidStatus: server rejected WebSocket connection: HTTP 404"
+   ],
+   "n_err": 179,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://ava-mainnet.public.blastapi.io/ext/bc/C/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:16 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:26 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:36 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:46 InvalidStatus: server rejected WebSocket connection: HTTP 403"
+   ],
+   "n_err": 179,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://api.avax.network/ext/bc/C/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 1857,
+   "errors": [],
+   "n_err": 0,
+   "head_lag_ms_p50": 43,
+   "head_lag_ms_p90": 215,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://spectrum-01.simplystaking.xyz/avalanche-mn-rpc/ext/bc/C/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:16 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:26 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:36 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:47 InvalidStatus: server rejected WebSocket connection: HTTP 403"
+   ],
+   "n_err": 177,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche-public.nodies.app/ext/bc/C/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 0,
+   "errors": [
+    "10:28:06 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:16 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:26 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:36 InvalidStatus: server rejected WebSocket connection: HTTP 403",
+    "10:28:46 InvalidStatus: server rejected WebSocket connection: HTTP 403"
+   ],
+   "n_err": 178,
+   "head_lag_ms_p50": null,
+   "head_lag_ms_p90": null,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche.rpc.sentio.xyz": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 1560,
+   "errors": [
+    "sub2: {'code': -32000, 'message': 'subscribe type \"newPendingTransactions\" is not supported'}",
+    "10:29:08 ConnectionClosedError: no close frame received or sent",
+    "sub2: {'code': -32000, 'message': 'subscribe type \"newPendingTransactions\" is not supported'}",
+    "10:30:21 ConnectionClosedError: no close frame received or sent",
+    "sub2: {'code': -32000, 'message': 'subscribe type \"newPendingTransactions\" is not supported'}"
+   ],
+   "n_err": 49,
+   "head_lag_ms_p50": 372,
+   "head_lag_ms_p90": 542,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  },
+  "wss://avalanche.api.onfinality.io/public-ws/ext/bc/C/ws": {
+   "pending_msgs": 0,
+   "pending_full_objs": 0,
+   "heads": 1857,
+   "errors": [
+    "sub2: {'code': -32029, 'message': 'Too Many Requests, Please apply an OnFinality API key or contact us to "
+   ],
+   "n_err": 1,
+   "head_lag_ms_p50": 326,
+   "head_lag_ms_p90": 501,
+   "block_tx": 4569,
+   "early_share": 0.0,
+   "seen_in_blocks": 0,
+   "lead_ms_p50": null,
+   "fwd_tx": 83,
+   "fwd_early": 0,
+   "fwd_early_share": 0.0,
+   "fwd_lead_ms_p50": null
+  }
+ },
+ "blocks_stats": {
+  "blocks": 1857,
+  "keys": [
+   "baseFeePerGas",
+   "blobGasUsed",
+   "blockGasCost",
+   "difficulty",
+   "excessBlobGas",
+   "extDataGasUsed",
+   "extDataHash",
+   "extraData",
+   "gasLimit",
+   "gasUsed",
+   "hash",
+   "logsBloom",
+   "miner",
+   "mixHash",
+   "nonce",
+   "number",
+   "parentBeaconBlockRoot",
+   "parentHash",
+   "receiptsRoot",
+   "sha3Uncles",
+   "size",
+   "stateRoot",
+   "timestamp",
+   "totalDifficulty",
+   "transactions",
+   "transactionsRoot",
+   "uncles"
+  ],
+  "has_ms": false,
+  "block_ms_p10_50_90": [
+   0,
+   1000,
+   1000
+  ],
+  "tx_per_block_p50": 2,
+  "base_gwei_p50": 2.5,
+  "forward_tx": 49,
+  "forward_by_feed": {
+   "other": {
+    "n": 29,
+    "gp_gwei_p10_50_90": [
+     2.6,
+     3.675,
+     25.0
+    ],
+    "distinct_gp": 18
+   },
+   "AVAX": {
+    "n": 18,
+    "gp_gwei_p10_50_90": [
+     2.50863572,
+     3.29174208,
+     7.5
+    ],
+    "distinct_gp": 15
+   },
+   "BTC": {
+    "n": 2,
+    "gp_gwei_p10_50_90": [
+     2.568,
+     3.50000015,
+     3.50000015
+    ],
+    "distinct_gp": 2
+   }
+  }
+ },
+ "pool_stats": {
+  "https://avalanche.gateway.tenderly.co": {
+   "ok": 1858,
+   "err": 0,
+   "limit": 0
+  }
+ },
+ "subs": [
+  [
+   "wss://avalanche-mainnet.gateway.tenderly.co",
+   "pending"
+  ],
+  [
+   "wss://avalanche-mainnet.gateway.tenderly.co",
+   "heads"
+  ],
+  [
+   "wss://api.avax.network/ext/bc/C/ws",
+   "pending"
+  ],
+  [
+   "wss://api.avax.network/ext/bc/C/ws",
+   "heads"
+  ],
+  [
+   "wss://avalanche-c-chain-rpc.publicnode.com",
+   "heads"
+  ],
+  [
+   "wss://avalanche-c-chain-rpc.publicnode.com",
+   "pending"
+  ],
+  [
+   "wss://avalanche.drpc.org",
+   "heads"
+  ],
+  [
+   "wss://avalanche.drpc.org",
+   "pending"
+  ],
+  [
+   "wss://avalanche.api.onfinality.io/public-ws/ext/bc/C/ws",
+   "heads"
+  ],
+  [
+   "wss://avalanche.rpc.sentio.xyz",
+   "heads"
+  ]
+ ]
+}

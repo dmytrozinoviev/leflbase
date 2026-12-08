@@ -1,0 +1,29 @@
+AV4 live · блоки 99,755,991…99,931,345 (172,553 шт., 48.0 ч)
+время блока мс p10/50/90: 700/700/1403; base fee gwei p50 2.500; tx/блок p50 2
+порядок по цене газа: соседних пар по убыванию 94%; блоков (≥3 tx) целиком по убыванию 77% из 69554
+forward/transmit tx: 14286 (298/ч); по фидам (логи): другие фиды 10685 gp p50 4.307, AVAX 2430 gp p50 5.429, ETH 677 gp p50 4.624, BTC 490 gp p50 4.576, USDC 2 gp p50 8.920, USDT 2 gp p50 7.550
+  превышение цены transmit над base, gwei p10/50/90: 0.637/1.616/10.430; индекс transmit в блоке p50 1; различных gp 6934
+
+Боты (tx на контракты лидеров/ревертеров, 4 активных):
+  0xd1f6ca075b tx 4092 (85.3/ч) · {'нет tr': 3378, '+2': 29, 'до tr': 242, '+1': 29, '+3..': 414} · =gp transmit 0 · tx/блок max 12 · gp p50 4.809
+  0x777e0fc6d7 tx 1939 (40.4/ч) · {'нет tr': 1127, '+3..': 415, 'до tr': 377, '+2': 13, '+1': 7} · =gp transmit 1 · tx/блок max 35 · gp p50 26.500
+  0x925f76a7d2 tx 3 (0.1/ч) · {'нет tr': 1, '+3..': 2} · =gp transmit 0 · tx/блок max 1 · gp p50 28.611
+  0x5083404f60 tx 3 (0.1/ч) · {'нет tr': 3} · =gp transmit 0 · tx/блок max 2 · gp p50 194.823
+
+Ликвидаций в логах: 11
+  блок 99794844 idx 92 benqi to 0x777e0fc6d7 gp 15.969417464 · transmit в блоке [(91, 'AVAX')]
+  блок 99794845 idx 2 aave to 0x6ebfb34731 gp 22357.239857164 · transmit в блоке []
+  блок 99794845 idx 22 aave to 0xd1f6ca075b gp 1000.0 · transmit в блоке []
+  блок 99794845 idx 28 benqi to 0x98653fc37e gp 627.193437115 · transmit в блоке []
+  блок 99794848 idx 8 aave to 0x6ebfb34731 gp 2859.010679501 · transmit в блоке []
+  блок 99794852 idx 0 benqi to 0x23f17a30be gp 14128.531557124 · transmit в блоке []
+  блок 99794852 idx 33 benqi to 0xfb0da97c08 gp 518.939888881 · transmit в блоке []
+  блок 99794853 idx 90 benqi to 0xd1f6ca075b gp 53.163978672 · transmit в блоке []
+  блок 99795762 idx 2 benqi to 0x0eb7572827 gp 3.077307969 · transmit в блоке []
+  блок 99856133 idx 7 aave to 0x857aabb1a4 gp 10.0 · transmit в блоке [(6, 'AVAX')]
+  блок 99914309 idx 11 benqi to 0x5ac9bc1437 gp 7.550963057 · transmit в блоке []
+
+Мемпул публичных WS: доля tx блоков, увиденных в pending до заголовка:
+  avalanche-c-chain-rpc.publicnode.com: pending 30,351; рано 24297/698368 (3.48%); transmit рано 11/14286
+  avalanche-mainnet.gateway.tenderly.co: pending 694; рано 616/698368 (0.09%); transmit рано 0/14286
+  avalanche.drpc.org: pending 10,659; рано 8790/698368 (1.26%); transmit рано 77/14286

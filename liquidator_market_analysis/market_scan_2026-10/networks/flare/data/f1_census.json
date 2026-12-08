@@ -1,0 +1,161 @@
+{
+ "comptrollers": {
+  "0x8041680fb73e1fe5f851e76233dcdfa0f2d2d7c8": {
+   "oracle": "0xc1d7029c970d9b683da9d37b49d84d081dbed54c",
+   "admin": "0x81274d9250c8a36c62d3f45f18bd34d44d433b45",
+   "liq_incentive": 1.1,
+   "close_factor": 0.5,
+   "markets": [
+    {
+     "ctoken": "0xdeebabe05bda7e8c1740873abf715f16164c29b8",
+     "symbol": "kUSDC.E",
+     "underlying": "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6",
+     "usym": "USDC.e",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.8,
+     "oracle_price_raw": 1000040000000000000000000000000,
+     "in_scan": 732
+    },
+    {
+     "ctoken": "0x1e5bbc19e0b17d7d38f318c79401b3d16f2b93bb",
+     "symbol": "kUSDT",
+     "underlying": "0x0b38e83b86d491735feaa0a791f65c2b99535396",
+     "usym": "USDT",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.8,
+     "oracle_price_raw": 999280000000000000000000000000,
+     "in_scan": 76
+    },
+    {
+     "ctoken": "0x291487bec339c2fe5d83dd45f0a15efc9ac45656",
+     "symbol": "kSFLR",
+     "underlying": "0x12e605bc104e93b45e1ad99f9e555f659051c2bb",
+     "usym": "sFLR",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.7082,
+     "oracle_price_raw": 13301633077226117,
+     "in_scan": 130
+    },
+    {
+     "ctoken": "0x5c2400019017ae61f811d517d088df732642dbd0",
+     "symbol": "kWETH",
+     "underlying": "0x1502fa4be69d526124d453619276faccab275d3d",
+     "usym": "WETH",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.625,
+     "oracle_price_raw": 2482317000000000000000,
+     "in_scan": 158
+    },
+    {
+     "ctoken": "0x40ee5dfe1d4a957ca8ac4dd4adaf8a8fa76b1c16",
+     "symbol": "kFLRETH",
+     "underlying": "0x26a1fab310bd080542dc864647d05985360b16a5",
+     "usym": "flrETH",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.625,
+     "oracle_price_raw": 2656289554933808859853,
+     "in_scan": 5
+    },
+    {
+     "ctoken": "0x76809abd690b77488ffb5277e0a8300a7e77b779",
+     "symbol": "kUSDT0",
+     "underlying": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+     "usym": "USD\u20ae0",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.8,
+     "oracle_price_raw": 999080000000000000000000000000,
+     "in_scan": 463
+    },
+    {
+     "ctoken": "0xb84f771305d10607dd086b2f89712c0ced379407",
+     "symbol": "kFLR",
+     "underlying": null,
+     "usym": "native",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.7027,
+     "oracle_price_raw": 7037240000000000,
+     "in_scan": 30
+    }
+   ],
+   "oracle_code_len": 7791
+  },
+  "0xdcce91d46ecb209645a26b5885500127819beadd": {
+   "oracle": "0x30edf82b2b75bbbf8e0b04b0f59086d321af964d",
+   "admin": "0x37c6c7c719db93085678ce72981cdd96219c9b72",
+   "liq_incentive": 1.1,
+   "close_factor": 0.5,
+   "markets": [
+    {
+     "ctoken": "0x1bb34a8360a09f3166574a331b941cd7e4463ab7",
+     "symbol": "isoUSDC",
+     "underlying": "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6",
+     "usym": "USDC.e",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.835,
+     "oracle_price_raw": 999940000000000000000000000000,
+     "in_scan": 2656
+    },
+    {
+     "ctoken": "0x7b6fcf27e6fc63aaee93295b8d116eeff11983d3",
+     "symbol": "isoJOULE",
+     "underlying": "0xe6505f92583103af7ed9974dec451a7af4e3a3be",
+     "usym": "JOULE",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.0,
+     "oracle_price_raw": 10000000000000,
+     "in_scan": 0
+    },
+    {
+     "ctoken": "0xd7291d5001693d15b6e4d56d73b5d2cd7ecfe5c6",
+     "symbol": "isoFLR",
+     "underlying": null,
+     "usym": "native",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.7027,
+     "oracle_price_raw": 7036340000000000,
+     "in_scan": 2
+    }
+   ],
+   "oracle_code_len": 8200
+  },
+  "0x15f69897e6aebe0463401345543c26d1fd994abb": {
+   "oracle": "0x61f77ef0064736ffa68c31d960e55baf67f79a4b",
+   "admin": "0x37c6c7c719db93085678ce72981cdd96219c9b72",
+   "liq_incentive": 1.1,
+   "close_factor": 0.5,
+   "markets": [
+    {
+     "ctoken": "0xad7e7989796414c9572da9854deb1b920724fd09",
+     "symbol": "isoUSDT0",
+     "underlying": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+     "usym": "USD\u20ae0",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.8,
+     "oracle_price_raw": 999300000000000000000000000000,
+     "in_scan": 363
+    },
+    {
+     "ctoken": "0xd1b7a5efa9bd88f291f7a4563a8f6185c0249cb3",
+     "symbol": "isoFXRP",
+     "underlying": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+     "usym": "FXRP",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.7,
+     "oracle_price_raw": 1387395000000000000000000000000,
+     "in_scan": 67
+    },
+    {
+     "ctoken": "0x870f7b89f0d408d7ca2e6586df26d00ea03aa358",
+     "symbol": "isoSTXRP",
+     "underlying": "0x4c18ff3c89632c3dd62e796c0afa5c07c4c1b2b3",
+     "usym": "stXRP",
+     "protocol_seize_share": 0.03,
+     "collateral_factor": 0.0,
+     "oracle_price_raw": 1387564000000000000000000000000,
+     "in_scan": 0
+    }
+   ],
+   "oracle_code_len": 7791
+  }
+ }
+}

@@ -1,0 +1,38 @@
+S4 реплей выстрела по событиям года (архив, виртуальный контракт): событий 204, премия $52,664
+  вердикты: shot 154, no_profit 30, no_transmit 13, no_route 7
+  🎯 выстрел с профитом: 154 событий, премия этих событий $49,601 (94%), наш профит симуляции $715,281
+  профит / премия победителя: p10 0.84, p50 1.37, p90 418.59; ≥ 0.9 — 132/154
+  пары: WETH/EURe 39, wstETH/EURe 37, wstETH/GNO 22, WETH/USDCe 13, WETH/WXDAI 13, USDCe/GNO 5, WXDAI/GNO 4, GNO/USDCe 3, GNO/EURe 3, GNO/wstETH 2, WETH/GNO 2, WXDAI/EURe 2, wstETH/WXDAI 2, sDAI/GNO 2, wstETH/USDCe 2, sDAI/USDCe 1, sDAI/EURe 1, GNO/WXDAI 1
+  флеш: pool 119, balancer 35; размер: close50 98, full 45, coll_cap 7, dust 4
+  пути: v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → v3_USDCe_sDAI_1 → v3_USDCe_EURe_5 — 31; v3_wstETH_sDAI_5 → vault_sDAI → v3_USDCe_WXDAI_1 → v3_USDCe_EURe_5 — 28; v3_wstETH_WETH_5 → v3_GNO_WETH_30 — 20; v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → vault_sDAI — 12; v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → vault_sDAI → v3_USDCe_WXDAI_1 — 8; v3_GNO_WETH_30 → v3_GNO_USDCe_30 → v3_USDCe_EURe_5 — 5; v3_wstETH_WETH_5 → v3_GNO_WETH_30 → v3_GNO_USDCe_30 → v3_USDCe_EURe_5 — 4; v3_wstETH_GNO_5 → v3_wstETH_sDAI_5 → vault_sDAI → v3_USDCe_WXDAI_1 — 3
+  план + симуляция (архив), мс: p50 558, p90 1355
+  без выстрела (кроме «нет transmit»): 37, премия $1,727
+    ✗ b0 42558435 $147 0x690cb599 no_route ['WETH/GHO'] {} 
+    ✗ b0 46536195 $143 0x95cebf9e no_route ['GNO/USDC'] {} 
+    ✗ b0 42959386 $124 0xe1cdeedf no_profit ['WETH/USDCe'] {'profit': 9} 
+    ✗ b0 44494142 $112 0x690cb599 no_route ['WETH/GHO'] {} 
+    ✗ b0 42979365 $86 0xb83ad7d7 no_profit ['WETH/EURe'] {'profit': 8} 
+    ✗ b0 42979394 $77 0xf2ff7afc no_profit ['WETH/USDCe'] {'profit': 9} 
+    ✗ b0 42979400 $72 0x41b861d9 no_profit ['WETH/EURe'] {'profit': 8} 
+    ✗ b0 42979156 $63 0xe1cdeedf no_profit ['WETH/USDCe'] {'profit': 9} 
+    ✗ b0 42976944 $60 0xb83ad7d7 no_profit ['WETH/EURe'] {'profit': 8} 
+    ✗ b0 42977835 $59 0xb83ad7d7 no_profit ['WETH/EURe'] {'profit': 8} 
+    ✗ b0 46534389 $58 0x690cb599 no_route ['WETH/GHO'] {} 
+    ✗ b0 44529403 $57 0x690cb599 no_route ['WETH/GHO'] {} 
+    ✗ b0 45970104 $51 0x8349e897 no_profit ['wstETH/GNO', 'WXDAI/GNO', 'USDCe/GNO'] {'profit': 11, 'revert': 16} Error: BAL#528; {"code": 3, "message": "execution reverted"}
+    ✗ b0 44525280 $46 0x8fb46b1a no_profit ['WETH/GNO'] {'profit': 2, 'revert': 2} {"code": 3, "message": "execution reverted"}
+    ✗ b0 42979383 $42 0x4b839e33 no_profit ['WETH/EURe', 'USDC/EURe', 'sDAI/EURe'] {'profit': 3} 
+  профит < 80% премии: 15
+    · b0 44442712 $8,391 → $6,507 GNO/USDCe v3_wstETH_GNO_5 → v3_wstETH_sDAI_5 → vault_sDAI → v3_USDCe_WXDAI_1 (full, размер 1.0)
+    · b0 42558398 $7,731 → $5,617 GNO/USDCe v3_wstETH_GNO_5 → v3_wstETH_sDAI_5 → vault_sDAI → v3_USDCe_WXDAI_1 (close50, размер 0.877)
+    · b0 44442714 $1,845 → $1,219 WETH/EURe v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → v3_USDCe_sDAI_1 → v3_USDCe_EURe_5 (close50, размер 0.5)
+    · b0 46522392 $1,268 → $839 wstETH/EURe v3_wstETH_WETH_5 → v3_GNO_WETH_30 → v3_GNO_USDCe_30 → v3_USDCe_EURe_5 (close50, размер 0.5)
+    · b0 46541389 $769 → $109 wstETH/USDCe curve_WETH_wstETH → v3_GNO_WETH_30 → v3_GNO_USDCe_30 (full, размер 1.0)
+    · b0 44510580 $453 → $354 wstETH/EURe v3_wstETH_sDAI_5 → vault_sDAI → v3_USDCe_WXDAI_1 → v3_USDCe_EURe_5 (close50, размер 0.5)
+    · b0 44443805 $360 → $95 WETH/EURe v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → v3_USDCe_sDAI_1 → v3_USDCe_EURe_5 (close50, размер 0.25)
+    · b0 44466602 $272 → $111 WXDAI/EURe v3_USDCe_WXDAI_1 → v3_USDCe_EURe_5 (coll_cap, размер 0.132)
+    · b0 44463660 $171 → $131 WETH/EURe v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → v3_USDCe_sDAI_1 → v3_USDCe_EURe_5 (close50, размер 0.501)
+    · b0 44532214 $170 → $35 GNO/WXDAI v3_wstETH_GNO_5 → v3_wstETH_sDAI_5 → vault_sDAI (full, размер 1.0)
+    · b0 43228570 $87 → $53 WETH/EURe v3_wstETH_WETH_5 → v3_wstETH_sDAI_5 → v3_USDCe_sDAI_1 → v3_USDCe_EURe_5 (full, размер 1.0)
+    · b0 43220814 $73 → $3 sDAI/USDCe vault_sDAI → v3_USDCe_WXDAI_1 (full, размер 1.0)
+  (558 с)

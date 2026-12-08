@@ -1,0 +1,8 @@
+# R8a (BR0 §6.3a, BR9c): тень модели свопа v5 по тикам — тики читаются, решает старая модель, тиковая рядом.
+# Приёмка: ticks_fresh ≥ 90% пулов, fail 0 (сводка [V5_TICK] раз в 60 с). R8b (on + колпак 8%) — ≥ сутки тени, вручную.
+ENV MORPHO_V5_TICK_MODEL=shadow
+MUST \[V5_POOLS\] worker started.*tick_model=shadow
+ACCEPT \[V5_TICK\] mode=shadow
+SHOW \[V5_TICK\] mode=
+SHOW \[V5_POOLS\] .*last_err
+ACCEPT_MIN 65

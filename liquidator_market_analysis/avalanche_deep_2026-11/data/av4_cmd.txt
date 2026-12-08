@@ -1,0 +1,2 @@
+start 2026-11-08T11:05:07Z /home/ubuntu/research/venv/bin/python av4_live.py --dir /home/ubuntu/research/av/live --hours 48 --nodes https://api.zan.top/avax-mainnet/ext/bc/C/rpc,https://avalanche.rpc.sentio.xyz,https://avalanche.gateway.tenderly.co --gap 1.5
+end 2026-11-10T11:07:45Z rc=0

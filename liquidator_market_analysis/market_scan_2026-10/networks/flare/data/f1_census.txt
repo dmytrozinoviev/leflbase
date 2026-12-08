@@ -1,0 +1,22 @@
+
+=== comptroller 0x8041680fb73e1fe5f851e76233dcdfa0f2d2d7c8 (эмиттеров в скане: 7)
+  oracle 0xc1d7029c970d9b683da9d37b49d84d081dbed54c (код 7791 Б), admin 0x81274d9250c8a36c62d3f45f18bd34d44d433b45, liqIncentive 1.1, closeFactor 0.5
+  0xdeebabe05bda7e8c1740873abf715f16164c29b8    kUSDC.E und     USDC.e CF 0.8 seizeShare 0.03 px 1000040000000000000000000000000 событий 732
+  0x1e5bbc19e0b17d7d38f318c79401b3d16f2b93bb      kUSDT und       USDT CF 0.8 seizeShare 0.03 px 999280000000000000000000000000 событий 76
+  0x291487bec339c2fe5d83dd45f0a15efc9ac45656      kSFLR und       sFLR CF 0.7082 seizeShare 0.03 px 13301633077226117 событий 130
+  0x5c2400019017ae61f811d517d088df732642dbd0      kWETH und       WETH CF 0.625 seizeShare 0.03 px 2482317000000000000000 событий 158
+  0x40ee5dfe1d4a957ca8ac4dd4adaf8a8fa76b1c16    kFLRETH und     flrETH CF 0.625 seizeShare 0.03 px 2656289554933808859853 событий 5
+  0x76809abd690b77488ffb5277e0a8300a7e77b779     kUSDT0 und      USD₮0 CF 0.8 seizeShare 0.03 px 999080000000000000000000000000 событий 463
+  0xb84f771305d10607dd086b2f89712c0ced379407       kFLR und     native CF 0.7027 seizeShare 0.03 px 7037240000000000 событий 30
+
+=== comptroller 0xdcce91d46ecb209645a26b5885500127819beadd (эмиттеров в скане: 2)
+  oracle 0x30edf82b2b75bbbf8e0b04b0f59086d321af964d (код 8200 Б), admin 0x37c6c7c719db93085678ce72981cdd96219c9b72, liqIncentive 1.1, closeFactor 0.5
+  0x1bb34a8360a09f3166574a331b941cd7e4463ab7    isoUSDC und     USDC.e CF 0.835 seizeShare 0.03 px 999940000000000000000000000000 событий 2656
+  0x7b6fcf27e6fc63aaee93295b8d116eeff11983d3   isoJOULE und      JOULE CF 0.0 seizeShare 0.03 px 10000000000000 событий 0
+  0xd7291d5001693d15b6e4d56d73b5d2cd7ecfe5c6     isoFLR und     native CF 0.7027 seizeShare 0.03 px 7036340000000000 событий 2
+
+=== comptroller 0x15f69897e6aebe0463401345543c26d1fd994abb (эмиттеров в скане: 2)
+  oracle 0x61f77ef0064736ffa68c31d960e55baf67f79a4b (код 7791 Б), admin 0x37c6c7c719db93085678ce72981cdd96219c9b72, liqIncentive 1.1, closeFactor 0.5
+  0xad7e7989796414c9572da9854deb1b920724fd09   isoUSDT0 und      USD₮0 CF 0.8 seizeShare 0.03 px 999300000000000000000000000000 событий 363
+  0xd1b7a5efa9bd88f291f7a4563a8f6185c0249cb3    isoFXRP und       FXRP CF 0.7 seizeShare 0.03 px 1387395000000000000000000000000 событий 67
+  0x870f7b89f0d408d7ca2e6586df26d00ea03aa358   isoSTXRP und      stXRP CF 0.0 seizeShare 0.03 px 1387564000000000000000000000000 событий 0

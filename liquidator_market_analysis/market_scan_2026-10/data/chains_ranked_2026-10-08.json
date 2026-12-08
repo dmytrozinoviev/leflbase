@@ -1,0 +1,1083 @@
+[
+ {
+  "chain": "Ethereum",
+  "evm": true,
+  "borrowed": 19935076441.371803,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 9839133026.980839,
+    "family": "aave3"
+   },
+   {
+    "name": "SparkLend",
+    "cat": "Lending",
+    "borrowed": 2815727503.2599907,
+    "family": "aave3-fork"
+   },
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 2604505581.7904973,
+    "family": "morpho"
+   },
+   {
+    "name": "Maple",
+    "cat": "Lending",
+    "borrowed": 1775406136.7890406,
+    "family": "?"
+   },
+   {
+    "name": "Compound V3",
+    "cat": "Lending",
+    "borrowed": 604775049.2427814,
+    "family": "comet"
+   },
+   {
+    "name": "Fluid Lending",
+    "cat": "Lending",
+    "borrowed": 574686685.8075765,
+    "family": "fluid"
+   },
+   {
+    "name": "Fira",
+    "cat": "Lending",
+    "borrowed": 437952016.2461064,
+    "family": "?"
+   },
+   {
+    "name": "Dolomite",
+    "cat": "Lending",
+    "borrowed": 345027408.74650586,
+    "family": "dolomite"
+   },
+   {
+    "name": "Aave V4",
+    "cat": "Lending",
+    "borrowed": 300482405.5888699,
+    "family": "aave4"
+   },
+   {
+    "name": "Cooler Loans",
+    "cat": "Lending",
+    "borrowed": 133297722.2697297,
+    "family": "?"
+   },
+   {
+    "name": "Aave Horizon RWA",
+    "cat": "Lending",
+    "borrowed": 125538810.0587811,
+    "family": "?"
+   },
+   {
+    "name": "cap",
+    "cat": "Lending",
+    "borrowed": 55435351.559607826,
+    "family": "?"
+   },
+   {
+    "name": "Arkis",
+    "cat": "Lending",
+    "borrowed": 49032769.25022415,
+    "family": "?"
+   },
+   {
+    "name": "Curve LlamaLend",
+    "cat": "Lending",
+    "borrowed": 46292773.73342318,
+    "family": "?"
+   },
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 38735051.81029206,
+    "family": "euler2"
+   },
+   {
+    "name": "Flux Finance",
+    "cat": "Lending",
+    "borrowed": 34652219.7128873,
+    "family": "?"
+   },
+   {
+    "name": "Curve LlamaLend V2",
+    "cat": "Lending",
+    "borrowed": 28787009.846709993,
+    "family": "?"
+   },
+   {
+    "name": "TermMax",
+    "cat": "Lending",
+    "borrowed": 21342156.132399235,
+    "family": "?"
+   },
+   {
+    "name": "Aave V2",
+    "cat": "Lending",
+    "borrowed": 16156838.109225672,
+    "family": "aave2"
+   },
+   {
+    "name": "Lista Lending",
+    "cat": "Lending",
+    "borrowed": 14191950.70647529,
+    "family": "morpho-fork?"
+   },
+   {
+    "name": "Seamless V2",
+    "cat": "Lending",
+    "borrowed": 13369660.230712548,
+    "family": "?"
+   },
+   {
+    "name": "Gearbox",
+    "cat": "Lending",
+    "borrowed": 13221511.88071612,
+    "family": "gearbox"
+   },
+   {
+    "name": "Compound V2",
+    "cat": "Lending",
+    "borrowed": 11915858.125593476,
+    "family": "?"
+   },
+   {
+    "name": "Capyfi",
+    "cat": "Lending",
+    "borrowed": 7698513.858054786,
+    "family": "?"
+   },
+   {
+    "name": "Fraxlend",
+    "cat": "Lending",
+    "borrowed": 5768854.004903939,
+    "family": "?"
+   },
+   {
+    "name": "Native Credit Pool",
+    "cat": "Lending",
+    "borrowed": 4505338.928482789,
+    "family": "?"
+   },
+   {
+    "name": "Flying Tulip Lend",
+    "cat": "Lending",
+    "borrowed": 4221974.416918452,
+    "family": "?"
+   },
+   {
+    "name": "TermFinance Lend",
+    "cat": "Lending",
+    "borrowed": 2995984.9679993056,
+    "family": "?"
+   },
+   {
+    "name": "Twyne",
+    "cat": "Lending",
+    "borrowed": 2146143.247166982,
+    "family": "?"
+   },
+   {
+    "name": "Moonwell Lending",
+    "cat": "Lending",
+    "borrowed": 1408378.4459534436,
+    "family": "comp2-fork"
+   }
+  ]
+ },
+ {
+  "chain": "Base",
+  "evm": true,
+  "borrowed": 2579007640.031257,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 2146997244.3797042,
+    "family": "morpho"
+   },
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 361534925.7209168,
+    "family": "aave3"
+   },
+   {
+    "name": "Fluid Lending",
+    "cat": "Lending",
+    "borrowed": 18422775.6071177,
+    "family": "fluid"
+   },
+   {
+    "name": "Moonwell Lending",
+    "cat": "Lending",
+    "borrowed": 14523303.206962649,
+    "family": "comp2-fork"
+   },
+   {
+    "name": "Compound V3",
+    "cat": "Lending",
+    "borrowed": 13071439.91094652,
+    "family": "comet"
+   },
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 10866014.484994065,
+    "family": "euler2"
+   },
+   {
+    "name": "40 Acres",
+    "cat": "Lending",
+    "borrowed": 5994846.887357175,
+    "family": "?"
+   },
+   {
+    "name": "Morpho Midnight",
+    "cat": "Lending",
+    "borrowed": 3164565.3108805805,
+    "family": "?"
+   },
+   {
+    "name": "Exactly",
+    "cat": "Lending",
+    "borrowed": 2228041.251001496,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Solana",
+  "evm": false,
+  "borrowed": 2297475646.300085,
+  "protocols": [
+   {
+    "name": "Jupiter Lend",
+    "cat": "Lending",
+    "borrowed": 1060738950.6035067,
+    "family": "?"
+   },
+   {
+    "name": "Kamino Lend",
+    "cat": "Lending",
+    "borrowed": 971619125.7454991,
+    "family": "?"
+   },
+   {
+    "name": "Save",
+    "cat": "Lending",
+    "borrowed": 161840406.697804,
+    "family": "?"
+   },
+   {
+    "name": "Loopscale Lending",
+    "cat": "Lending",
+    "borrowed": 51073446.80066177,
+    "family": "?"
+   },
+   {
+    "name": "Project 0",
+    "cat": "Lending",
+    "borrowed": 25446389.940058425,
+    "family": "?"
+   },
+   {
+    "name": "marginfi Lending",
+    "cat": "Lending",
+    "borrowed": 25444514.427314933,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Plasma",
+  "evm": true,
+  "borrowed": 925926086.9174598,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 767494972.1716298,
+    "family": "aave3"
+   },
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 104507452.50662863,
+    "family": "euler2"
+   },
+   {
+    "name": "Fluid Lending",
+    "cat": "Lending",
+    "borrowed": 53868351.13776163,
+    "family": "fluid"
+   }
+  ]
+ },
+ {
+  "chain": "Binance",
+  "evm": true,
+  "borrowed": 923673992.6963584,
+  "protocols": [
+   {
+    "name": "Lista Lending",
+    "cat": "Lending",
+    "borrowed": 439619964.92706364,
+    "family": "morpho-fork?"
+   },
+   {
+    "name": "Venus Core Pool",
+    "cat": "Lending",
+    "borrowed": 387140352.0041922,
+    "family": "comp2-fork"
+   },
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 77291119.22581357,
+    "family": "aave3"
+   },
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 12524263.779661769,
+    "family": "euler2"
+   },
+   {
+    "name": "Native Credit Pool",
+    "cat": "Lending",
+    "borrowed": 2135066.9759136974,
+    "family": "?"
+   },
+   {
+    "name": "Venus Flux",
+    "cat": "Lending",
+    "borrowed": 1759406.1313433738,
+    "family": "?"
+   },
+   {
+    "name": "Kinza Finance",
+    "cat": "Lending",
+    "borrowed": 1116708.835755574,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Provenance",
+  "evm": false,
+  "borrowed": 586949261.54631,
+  "protocols": [
+   {
+    "name": "Figure Markets Democratized Prime",
+    "cat": "Lending",
+    "borrowed": 586949261.54631,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Monad",
+  "evm": true,
+  "borrowed": 570457689.3742503,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 254500398.28530547,
+    "family": "aave3"
+   },
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 120606304.87184918,
+    "family": "morpho"
+   },
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 106561842.67853723,
+    "family": "euler2"
+   },
+   {
+    "name": "Curvance",
+    "cat": "Lending",
+    "borrowed": 78398387.07913639,
+    "family": "own"
+   },
+   {
+    "name": "Neverland",
+    "cat": "Lending",
+    "borrowed": 9871245.832399061,
+    "family": "aave3-fork?"
+   }
+  ]
+ },
+ {
+  "chain": "Arbitrum",
+  "evm": true,
+  "borrowed": 540188223.8702801,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 359405355.784649,
+    "family": "aave3"
+   },
+   {
+    "name": "Fluid Lending",
+    "cat": "Lending",
+    "borrowed": 118125736.99162623,
+    "family": "fluid"
+   },
+   {
+    "name": "Compound V3",
+    "cat": "Lending",
+    "borrowed": 24578822.254409432,
+    "family": "comet"
+   },
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 21936495.08844243,
+    "family": "morpho"
+   },
+   {
+    "name": "Dolomite",
+    "cat": "Lending",
+    "borrowed": 10745050.954276904,
+    "family": "dolomite"
+   },
+   {
+    "name": "Silo V2",
+    "cat": "Lending",
+    "borrowed": 1349007.5116736307,
+    "family": "silo2"
+   }
+  ]
+ },
+ {
+  "chain": "Robinhood Chain",
+  "evm": true,
+  "borrowed": 485845556.6119401,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 484713570.2436019,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Arc",
+  "evm": true,
+  "borrowed": 285449090.2840859,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 196134769.3082206,
+    "family": "morpho"
+   },
+   {
+    "name": "Aave V4",
+    "cat": "Lending",
+    "borrowed": 89314320.97586533,
+    "family": "aave4"
+   }
+  ]
+ },
+ {
+  "chain": "Avalanche",
+  "evm": true,
+  "borrowed": 263978124.40121987,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 172399882.21593153,
+    "family": "aave3"
+   },
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 39408141.85332619,
+    "family": "euler2"
+   },
+   {
+    "name": "Benqi Lending",
+    "cat": "Lending",
+    "borrowed": 38485641.295649864,
+    "family": "comp2-fork"
+   },
+   {
+    "name": "Aave V4",
+    "cat": "Lending",
+    "borrowed": 8149547.46255906,
+    "family": "aave4"
+   },
+   {
+    "name": "Folks Finance xChain",
+    "cat": "Lending",
+    "borrowed": 1642415.7263533212,
+    "family": "own"
+   },
+   {
+    "name": "40 Acres",
+    "cat": "Lending",
+    "borrowed": 1496399.5642559563,
+    "family": "?"
+   },
+   {
+    "name": "Aave V2",
+    "cat": "Lending",
+    "borrowed": 1430352.660788913,
+    "family": "aave2"
+   }
+  ]
+ },
+ {
+  "chain": "Hyperliquid L1",
+  "evm": true,
+  "borrowed": 253589823.32620484,
+  "protocols": [
+   {
+    "name": "HyperLend Pooled",
+    "cat": "Lending",
+    "borrowed": 195420022.7799359,
+    "family": "aave3-fork?"
+   },
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 53579518.86297402,
+    "family": "morpho"
+   },
+   {
+    "name": "HypurrFi Pooled",
+    "cat": "Lending",
+    "borrowed": 2783652.351007607,
+    "family": "aave3-fork?"
+   }
+  ]
+ },
+ {
+  "chain": "Sui",
+  "evm": false,
+  "borrowed": 230746913.1579361,
+  "protocols": [
+   {
+    "name": "NAVI Lending",
+    "cat": "Lending",
+    "borrowed": 78351855.08295292,
+    "family": "?"
+   },
+   {
+    "name": "Suilend",
+    "cat": "Lending",
+    "borrowed": 77051480.017746,
+    "family": "?"
+   },
+   {
+    "name": "Current",
+    "cat": "Lending",
+    "borrowed": 72429744.7549087,
+    "family": "?"
+   },
+   {
+    "name": "Scallop Lend",
+    "cat": "Lending",
+    "borrowed": 2452967.2552541923,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Tron",
+  "evm": false,
+  "borrowed": 208241764.5941794,
+  "protocols": [
+   {
+    "name": "JustLend V1",
+    "cat": "Lending",
+    "borrowed": 207725867.29920563,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Mantle",
+  "evm": true,
+  "borrowed": 154220768.33640233,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 153871507.7364812,
+    "family": "aave3"
+   }
+  ]
+ },
+ {
+  "chain": "Optimism",
+  "evm": true,
+  "borrowed": 80225981.16688521,
+  "protocols": [
+   {
+    "name": "EtherFi Borrowing Market",
+    "cat": "Lending",
+    "borrowed": 40394073.74383538,
+    "family": "aave3-fork?"
+   },
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 31055383.73087874,
+    "family": "aave3"
+   },
+   {
+    "name": "Compound V3",
+    "cat": "Lending",
+    "borrowed": 4099552.6446433766,
+    "family": "comet"
+   },
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 2768583.2370413276,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "X Layer",
+  "evm": true,
+  "borrowed": 65330986.26846857,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 65258281.50718732,
+    "family": "aave3"
+   }
+  ]
+ },
+ {
+  "chain": "Polygon",
+  "evm": true,
+  "borrowed": 65191178.48798774,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 57612724.51849236,
+    "family": "aave3"
+   },
+   {
+    "name": "Aave V2",
+    "cat": "Lending",
+    "borrowed": 2523340.0049970723,
+    "family": "aave2"
+   },
+   {
+    "name": "Fluid Lending",
+    "cat": "Lending",
+    "borrowed": 1723145.9728233751,
+    "family": "fluid"
+   },
+   {
+    "name": "Compound V3",
+    "cat": "Lending",
+    "borrowed": 1649250.1531860514,
+    "family": "comet"
+   }
+  ]
+ },
+ {
+  "chain": "Ink",
+  "evm": true,
+  "borrowed": 62752264.16753006,
+  "protocols": [
+   {
+    "name": "Tydro",
+    "cat": "Lending",
+    "borrowed": 62745338.734270886,
+    "family": "aave3-fork?"
+   }
+  ]
+ },
+ {
+  "chain": "Stellar",
+  "evm": false,
+  "borrowed": 56220286.42748511,
+  "protocols": [
+   {
+    "name": "Blend Pools V2",
+    "cat": "Lending",
+    "borrowed": 43786681.877883404,
+    "family": "?"
+   },
+   {
+    "name": "Templar Protocol",
+    "cat": "Lending",
+    "borrowed": 12375997.109175568,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Stacks",
+  "evm": false,
+  "borrowed": 43012632.577741444,
+  "protocols": [
+   {
+    "name": "Zest V2",
+    "cat": "Lending",
+    "borrowed": 42844642.158773884,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Morph",
+  "evm": true,
+  "borrowed": 36412697.39821956,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 36184735.20967543,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Flare",
+  "evm": true,
+  "borrowed": 33253960.056238975,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 21491345.438480206,
+    "family": "morpho"
+   },
+   {
+    "name": "Kinetic",
+    "cat": "Lending",
+    "borrowed": 11762614.61775877,
+    "family": "comp2-fork?"
+   }
+  ]
+ },
+ {
+  "chain": "xDai",
+  "evm": true,
+  "borrowed": 30322005.66104783,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 15613416.078769583,
+    "family": "aave3"
+   },
+   {
+    "name": "RealT RMM Marketplace V2",
+    "cat": "Lending",
+    "borrowed": 14703256.1530001,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Sonic",
+  "evm": true,
+  "borrowed": 28842555.61050555,
+  "protocols": [
+   {
+    "name": "Euler V2",
+    "cat": "Lending",
+    "borrowed": 25299063.672742333,
+    "family": "euler2"
+   },
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 1879206.7260875464,
+    "family": "aave3"
+   },
+   {
+    "name": "Flying Tulip Lend",
+    "cat": "Lending",
+    "borrowed": 1629164.3649870441,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Near",
+  "evm": false,
+  "borrowed": 24193449.1435751,
+  "protocols": [
+   {
+    "name": "Rhea Lend",
+    "cat": "Lending",
+    "borrowed": 24193382.466577392,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "HydraDX",
+  "evm": false,
+  "borrowed": 18310639.007983148,
+  "protocols": [
+   {
+    "name": "Hydration Lending",
+    "cat": "Lending",
+    "borrowed": 18310639.007983148,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Aptos",
+  "evm": false,
+  "borrowed": 17809527.278019533,
+  "protocols": [
+   {
+    "name": "Echelon Market",
+    "cat": "Lending",
+    "borrowed": 12987705.360716652,
+    "family": "?"
+   },
+   {
+    "name": "Aptin Finance V2",
+    "cat": "Lending",
+    "borrowed": 4320983.611295324,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Katana",
+  "evm": true,
+  "borrowed": 15803396.165649187,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 15803396.165649187,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Ontology",
+  "evm": false,
+  "borrowed": 14977926.69089,
+  "protocols": [
+   {
+    "name": "Wing Finance",
+    "cat": "Lending",
+    "borrowed": 14977926.69089,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Stable",
+  "evm": true,
+  "borrowed": 14954378.885635821,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 14954378.885635821,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Waves",
+  "evm": false,
+  "borrowed": 14522245.400498327,
+  "protocols": [
+   {
+    "name": "Vires Finance",
+    "cat": "Lending",
+    "borrowed": 14513436.238090435,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Sei",
+  "evm": true,
+  "borrowed": 13398765.426882321,
+  "protocols": [
+   {
+    "name": "YeiLend",
+    "cat": "Lending",
+    "borrowed": 8789802.009132167,
+    "family": "aave3-fork?"
+   },
+   {
+    "name": "Takara Lend",
+    "cat": "Lending",
+    "borrowed": 3283579.913812255,
+    "family": "comp2-fork?"
+   },
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 1324247.2312000135,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Algorand",
+  "evm": false,
+  "borrowed": 13007355.928100789,
+  "protocols": [
+   {
+    "name": "Folks Finance Lending",
+    "cat": "Lending",
+    "borrowed": 12936631.957165066,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Pharos",
+  "evm": true,
+  "borrowed": 12749758.174442096,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 12302917.33030618,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Proton",
+  "evm": false,
+  "borrowed": 12567925.860861061,
+  "protocols": [
+   {
+    "name": "MetalX Lending",
+    "cat": "Lending",
+    "borrowed": 12567925.860861061,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "Cardano",
+  "evm": false,
+  "borrowed": 12008044.246243905,
+  "protocols": [
+   {
+    "name": "Liqwid",
+    "cat": "Lending",
+    "borrowed": 10429115.899140337,
+    "family": "?"
+   },
+   {
+    "name": "FluidTokens",
+    "cat": "Lending",
+    "borrowed": 1568568.908679968,
+    "family": "?"
+   }
+  ]
+ },
+ {
+  "chain": "World Chain",
+  "evm": true,
+  "borrowed": 11518306.32054174,
+  "protocols": [
+   {
+    "name": "Morpho Blue",
+    "cat": "Lending",
+    "borrowed": 10833294.989540653,
+    "family": "morpho"
+   }
+  ]
+ },
+ {
+  "chain": "Berachain",
+  "evm": true,
+  "borrowed": 10736287.864806166,
+  "protocols": [
+   {
+    "name": "BEND",
+    "cat": "Lending",
+    "borrowed": 8290201.330466492,
+    "family": "?"
+   },
+   {
+    "name": "Dolomite",
+    "cat": "Lending",
+    "borrowed": 2431752.4158704774,
+    "family": "dolomite"
+   }
+  ]
+ },
+ {
+  "chain": "Linea",
+  "evm": true,
+  "borrowed": 7117737.581764508,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 6526520.779228191,
+    "family": "aave3"
+   }
+  ]
+ },
+ {
+  "chain": "Blast",
+  "evm": true,
+  "borrowed": 6809449.007179402,
+  "protocols": [
+   {
+    "name": "Pac Finance",
+    "cat": "Lending",
+    "borrowed": 6567852.214761739,
+    "family": "aave3-fork?"
+   }
+  ]
+ },
+ {
+  "chain": "MegaETH",
+  "evm": true,
+  "borrowed": 6759071.7873731665,
+  "protocols": [
+   {
+    "name": "Aave V3",
+    "cat": "Lending",
+    "borrowed": 6330799.969180847,
+    "family": "aave3"
+   }
+  ]
+ },
+ {
+  "chain": "BSquared",
+  "evm": true,
+  "borrowed": 6691123.365074986,
+  "protocols": [
+   {
+    "name": "TermMax",
+    "cat": "Lending",
+    "borrowed": 6687696.955072173,
+    "family": "?"
+   }
+  ]
+ }
+]

@@ -1,0 +1,2 @@
+start 2026-10-09T06:43:20Z /home/ubuntu/research/venv/bin/python hyperevm/h3_ordering.py --chains chains.json --events out/999.json.gz --out /home/ubuntu/research/runs/hyperevm_h3_20261009_0643/h3_ordering.json.gz
+end 2026-10-09T06:52:11Z rc=0

@@ -1,0 +1,2 @@
+start 2026-10-09T08:00:59Z /home/ubuntu/research/venv/bin/python hyperevm/h10_trigger.py --chains chains.json --events out/999.json.gz --h1 /home/ubuntu/research/runs/hyperevm_h1_20261009_0643/h1_census.json --h3 /home/ubuntu/research/runs/hyperevm_h3_20261009_0643/h3_ordering.json.gz --out /home/ubuntu/research/runs/hyperevm_h10_20261009_0800/h10.json.gz
+end 2026-10-09T08:03:33Z rc=0

@@ -1,0 +1,20 @@
+Ran 7 tests for foundry/AaveLiquidatorV5.fork.t.sol:AaveV5GnosisForkTest
+[PASS] test_GA_balancerTooThin_reverts() (gas: 3424344)
+[PASS] test_GA_early_skipHealthy() (gas: 3378491)
+  GA early: skip reason 1
+[PASS] test_GA_wethUsdce_poolFlash() (gas: 4032180)
+  GA pool flash: profit USDC.e (6 dec) 1748650177
+  GA pool flash: seized WETH 13145429731273769149
+  GA pool flash: gas 866778
+[PASS] test_GB_gnoUsdce_poolFlash() (gas: 4122404)
+  GB pool flash: profit USDC.e 4205543812
+  GB pool flash: seized GNO 717559892407213930921
+  GB pool flash: gas 956981
+[PASS] test_GC_balancerFlash_reachesExit() (gas: 6516697)
+[PASS] test_GC_balancerPausedPool_reverts() (gas: 4075953)
+[PASS] test_GC_wethGno_poolFlash_curveHop() (gas: 4224685)
+  GC pool flash + curve hop: profit GNO (18 dec) 56777296585614490460
+  GC pool flash + curve hop: seized WETH 26457802005296995965
+  GC pool flash + curve hop: gas 1027761
+Suite result: ok. 7 passed; 0 failed; 0 skipped; finished in 2.94s (2.94s CPU time)
+Ran 1 test suite in 2.95s (2.94s CPU time): 7 tests passed, 0 failed, 0 skipped (7 total tests)

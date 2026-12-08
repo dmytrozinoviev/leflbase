@@ -1,0 +1,12 @@
+H8 HyperEVM с хоста hetzner-hel, 600 с, 2026-10-09 07:14:47 UTC
+узел                                        IP                connect p50  RTT p50    p90  отст. p50/max  ошибок
+hyperevm.rpc.sentio.xyz                     172.67.74.152            29мс    252мс  266мс            2/8       0
+hyperliquid-json-rpc.stakely.io             172.67.135.150           29мс    130мс  388мс           7/13       1
+hyperliquid-rpc.publicnode.com              104.20.24.117            29мс    121мс  138мс            2/4       0
+hyperliquid.drpc.org                        172.66.146.203           30мс    124мс  136мс            1/2       0
+rpc.hyperliquid.xyz/evm                     52.85.154.25              1мс    261мс  330мс            1/2       3
+rpc.hypurrscan.io                           13.230.78.76            257мс    782мс  814мс            0/0       0
+возраст головы (сейчас − ts блока) p50 1.62 с, p90 2.03 с (с учётом часов хоста)
+connect api.hyperliquid.xyz: 18.165.122.108 p50 1 мс
+connect rpc.hyperliquid.xyz: 52.85.154.99 p50 1 мс
+блоков увидено 601 (номера 48060759…48061368), газ-лимиты {3000000: 591, 30000000: 10}; интервал ts p50 1 с; больших блоков 10; tx в малом блоке p50 2, загрузка газа малых p50 9%

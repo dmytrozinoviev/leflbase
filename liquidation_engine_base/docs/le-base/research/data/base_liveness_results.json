@@ -1,0 +1,40 @@
+{
+  "snapshot_ts": 1785833035,
+  "aave": {
+    "raw": 92746,
+    "live": 61497,
+    "unknown": 200,
+    "zombie": 31049,
+    "live_pct": 66.30690272356759
+  },
+  "compound": {
+    "raw": 1570,
+    "live": 1570,
+    "unknown": 0,
+    "zombie": 0,
+    "live_pct": 100.0
+  },
+  "morpho": {
+    "raw": 52297,
+    "live": 52296,
+    "unknown": 0,
+    "zombie": 1,
+    "live_pct": 99.99808784442702
+  },
+  "rpc_stats": {
+    "fail_count": {
+      "https://mainnet.base.org": 269,
+      "https://base.llamarpc.com": 0,
+      "https://base-rpc.publicnode.com": 269,
+      "https://base.meowrpc.com": 685,
+      "https://base.drpc.org": 269,
+      "https://1rpc.io/base": 620,
+      "https://rpc.ankr.com/base": 0
+    },
+    "paid_calls": 134
+  },
+  "multicall_stats": {
+    "batches_ok": 1312,
+    "batches_failed_dropped": 65
+  }
+}

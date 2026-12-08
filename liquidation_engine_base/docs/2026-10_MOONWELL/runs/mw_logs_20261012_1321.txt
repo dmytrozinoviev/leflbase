@@ -1,0 +1,52 @@
+окно 48426126..52510722 (94.6 сут), адресов 49, окон 4085
+логов 688532, потерянных окон 0
+  Redeem                             283827
+  Mint                               278087
+  AnswerUpdated                       52153
+  RepayBorrow                         35686
+  Borrow                              34629
+  ReservesAdded                        2024
+  LiquidateBorrow                      1975
+  PriceUpdatedEarlyAndLiquidated        123
+  ReservesReduced                        28
+по адресам (топ-40):
+  USDC                   Redeem                            239243
+  USDC                   Mint                              232231
+  WETH                   Redeem                             23332
+  cbBTC                  Borrow                             22411
+  cbBTC                  Mint                               20773
+  cbBTC                  RepayBorrow                        20317
+  WETH                   Mint                               17232
+  cbBTC                  Redeem                             10814
+  агр. cbBTC             AnswerUpdated                       9068
+  агр. VVV               AnswerUpdated                       8751
+  агр. WETH              AnswerUpdated                       7650
+  агр. VIRTUAL           AnswerUpdated                       5904
+  агр. AERO              AnswerUpdated                       5837
+  USDC                   RepayBorrow                         5554
+  AERO                   RepayBorrow                         5322
+  агр. MORPHO            AnswerUpdated                       5230
+  USDC                   Borrow                              4934
+  агр. WELL              AnswerUpdated                       4670
+  AERO                   Borrow                              4547
+  EURC                   Redeem                              2835
+  wstETH                 Redeem                              2627
+  EURC                   Mint                                2399
+  WETH                   RepayBorrow                         2356
+  wstETH                 Mint                                2343
+  агр. MAMO              AnswerUpdated                       2125
+  агр. cbXRP             AnswerUpdated                       1701
+  AERO                   Redeem                              1688
+  WETH                   Borrow                              1567
+  AERO                   Mint                                1080
+  агр. tBTC              AnswerUpdated                        859
+  MAMO                   Redeem                               696
+  EURC                   Borrow                               693
+  EURC                   RepayBorrow                          647
+  cbXRP                  Mint                                 632
+  MAMO                   ReservesAdded                        605
+  cbXRP                  Redeem                               590
+  USDC                   LiquidateBorrow                      582
+  cbBTC                  LiquidateBorrow                      579
+  VIRTUAL                Redeem                               480
+  wstETH                 RepayBorrow                          464

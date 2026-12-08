@@ -1,0 +1,19 @@
+# R5 (BR0 §6.3a, BR6): cbZEC/USDC в периметр — фид ZEC/USD (18 знаков), SVR-планировщик (cutoff 1 с), пулы v5.
+# «До»: prices bootstrapped 16/16 Chainlink; [SVR_SCHED] armed: 7 Dual feeds; cbZEC — только collateral_not_whitelisted.
+# После: 17/17, armed 8, строка cbZEC в SVR_SCHED. Цена cbZEC ≈ $1.3k; ×1e10 (масштаб 1e8 вместо 1e18) или < $10 — откат.
+# По событию (не таймер): первая ликвидация cbZEC — [SVR_SHOT] live подписан или too_late с lead; разбор — сессией.
+ENV PERIMETER_CBZEC=1
+MUST \[SVR_SCHED\] cbZEC: agg=0x[bB]00[eE]68[fF][bB] cutoff=1s
+MUST prices bootstrapped: 17/17 Chainlink
+# armed — число АГРЕГАТОРОВ (cbBTC+tBTC делят один): до 7, с ZEC/USD 8.
+MUST \[SVR_SCHED\] armed: 8 Dual feeds
+FAIL \[SVR_SHOT\] round [^ ]*cbZEC[^ ]* round=[0-9]+ price=([0-9]{6,}|[0-9]?\.)
+FAIL 'verify_err': [1-9]
+ACCEPT \[V5_TICK\] mode=
+SHOW prices bootstrapped
+SHOW \[SVR_SCHED\] armed
+SHOW \[SVR_SHOT\] round [^ ]*cbZEC
+SHOW \[SVR_SHOT\] verify cbZEC
+SHOW \[V5_POOLS\] .*last_err
+SHOW \[V5_TICK\] mode=
+ACCEPT_MIN 65

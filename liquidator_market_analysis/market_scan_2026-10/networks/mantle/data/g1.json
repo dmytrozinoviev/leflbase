@@ -1,0 +1,1256 @@
+{
+ "generated": "2026-10-11 08:28:05 UTC",
+ "chain": 5000,
+ "head": 101788486,
+ "aave": [
+  {
+   "pool": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
+   "provider": null,
+   "reserves": [
+    {
+     "asset": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+     "sym": "USDC",
+     "ltv": 8500,
+     "lt": 9000,
+     "bonus": 10700,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+     "sym": "USDT",
+     "ltv": 8500,
+     "lt": 9000,
+     "bonus": 10700,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xcabae6f6ea1ecab08ad02fe02ce9a44f09aebfa2",
+     "sym": "WBTC",
+     "ltv": 4000,
+     "lt": 6000,
+     "bonus": 11500,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 8250,
+     "lt": 8600,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+     "sym": "WMNT",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xcda86a272531e8640cd7f1a92c01839911b90bb0",
+     "sym": "mETH",
+     "ltv": 8250,
+     "lt": 8600,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+     "sym": "FBTC",
+     "ltv": 7000,
+     "lt": 7700,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xe6829d9a7ee3040e1276fa75293bde931859e8fa",
+     "sym": "cmETH",
+     "ltv": 8250,
+     "lt": 8600,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+     "sym": "AUSD",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    }
+   ],
+   "events": 5925
+  },
+  {
+   "pool": "0x7c9c6f5bed9cfe5b9070c7d3322cf39ead2f9492",
+   "provider": null,
+   "reserves": [
+    {
+     "asset": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+     "sym": "USDC",
+     "ltv": 8000,
+     "lt": 9000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+     "sym": "USDT",
+     "ltv": 8000,
+     "lt": 9000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xcabae6f6ea1ecab08ad02fe02ce9a44f09aebfa2",
+     "sym": "WBTC",
+     "ltv": 6000,
+     "lt": 7500,
+     "bonus": 10750,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+     "sym": "WMNT",
+     "ltv": 5000,
+     "lt": 6500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xcda86a272531e8640cd7f1a92c01839911b90bb0",
+     "sym": "mETH",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 7000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x5be26527e817998a7206475496fde1e68957c5a6",
+     "sym": "USDY",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+     "sym": "FBTC",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xe6829d9a7ee3040e1276fa75293bde931859e8fa",
+     "sym": "cmETH",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    }
+   ],
+   "events": 34
+  },
+  {
+   "pool": "0x458f293454fe0d67ec0655f3672301301dd51422",
+   "provider": "0xba50cd2a20f6da35d788639e581bca8d0b5d4d5f",
+   "market_id": "Aave V3 Mantle Market",
+   "oracle": "0x47a063cfda980532267970d478ec340c0f80e8df",
+   "reserves": [
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 0,
+     "lt": 8300,
+     "bonus": 10550,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x5bc7cf88eb131db18b5d7930e793095140799ad5",
+      "code": 9571,
+      "description": "ETH / USD",
+      "tv": null,
+      "latestAnswer": 249760933492,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x1e4677728c66e6db0a4029d6717ff2c7b1cc379b",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+     "sym": "WMNT",
+     "ltv": 0,
+     "lt": 4500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xd97f20bebed74e8144134c4b148fe93417dd0f96",
+      "code": 9571,
+      "description": "MNT / USD",
+      "tv": null,
+      "latestAnswer": 55920172,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xfb1193670633f958f50c0e49688a82e6b73297b1",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+     "sym": "USDT0",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xfa5deced7cdceab065addd0e32d9527abd1069ee",
+      "code": 1717,
+      "description": "Capped USDT/USD",
+      "tv": null,
+      "latestAnswer": 99906000,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xd86048d5e4fe96157ce03ae519a9045bedaa6551",
+       "code": 9571,
+       "description": "USDT / USD",
+       "tv": null,
+       "latestAnswer": 99906000,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0x5a955a9b833487ea7cbb0c092b4488ff51279565",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+     "sym": "USDC",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x3876fb349c14613e0633b5cae08c4e3b1d4904fb",
+      "code": 1717,
+      "description": "Capped USDC/USD",
+      "tv": null,
+      "latestAnswer": 99987281,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x22b422cecb0d4bd5aff3ea999b048fa17f5263bd",
+       "code": 9571,
+       "description": "USDC / USD",
+       "tv": null,
+       "latestAnswer": 99987281,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0xa2196133a692d407bf2529c60269b1eaa9678240",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xfa5deced7cdceab065addd0e32d9527abd1069ee",
+      "code": 1717,
+      "description": "Capped USDT/USD",
+      "tv": null,
+      "latestAnswer": 99906000,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xd86048d5e4fe96157ce03ae519a9045bedaa6551",
+       "code": 9571,
+       "description": "USDT / USD",
+       "tv": null,
+       "latestAnswer": 99906000,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0x5a955a9b833487ea7cbb0c092b4488ff51279565",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x8b47ec48ac560793861d94a997d020872c1ce3f5",
+      "code": 3388,
+      "description": "Capped sUSDe / USDT / USD",
+      "tv": null,
+      "latestAnswer": 125120490,
+      "decimals": 8,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0xfa5deced7cdceab065addd0e32d9527abd1069ee",
+       "code": 1717,
+       "description": "Capped USDT/USD",
+       "tv": null,
+       "latestAnswer": 99906000,
+       "decimals": 8,
+       "ASSET_TO_USD_AGGREGATOR": {
+        "addr": "0xd86048d5e4fe96157ce03ae519a9045bedaa6551",
+        "code": 9571,
+        "description": "USDT / USD",
+        "tv": null,
+        "latestAnswer": 99906000,
+        "decimals": 8,
+        "aggregator": {
+         "addr": "0x5a955a9b833487ea7cbb0c092b4488ff51279565",
+         "code": 22337,
+         "description": null,
+         "tv": "AccessControlledOCR2Aggregator 1.0.0",
+         "latestAnswer": null,
+         "decimals": 8
+        }
+       }
+      },
+      "RATIO_PROVIDER": {
+       "addr": "0x1d28137b7695d1dcd122e5bf0ce7ee92360e83b7",
+       "code": 9571,
+       "description": "SUSDE / USDE Exchange Rate",
+       "tv": null,
+       "latestAnswer": 1252382146268911079,
+       "decimals": 18,
+       "aggregator": {
+        "addr": "0x9c706b84e2dcfe2e6d6eb0bab28929f6ce774654",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 18
+       }
+      }
+     }
+    },
+    {
+     "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+     "sym": "FBTC",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x7db2275279f52d0914a481e14c4ce5a59705a25b",
+      "code": 9571,
+      "description": "BTC / USD",
+      "tv": null,
+      "latestAnswer": 8296928873459,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xc7bb4a63bee54f660ac24dc16c3c00a997b5c659",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x051665f2455116e929b9972c36d23070f5054ce0",
+     "sym": "syrupUSDT",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xcf1700ee060ab65fa16d5f44a6fbf16721eb0d9b",
+      "code": 3388,
+      "description": "Capped SyrupUSDT / USDT / USD",
+      "tv": null,
+      "latestAnswer": 114623674,
+      "decimals": 8,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0xfa5deced7cdceab065addd0e32d9527abd1069ee",
+       "code": 1717,
+       "description": "Capped USDT/USD",
+       "tv": null,
+       "latestAnswer": 99906000,
+       "decimals": 8,
+       "ASSET_TO_USD_AGGREGATOR": {
+        "addr": "0xd86048d5e4fe96157ce03ae519a9045bedaa6551",
+        "code": 9571,
+        "description": "USDT / USD",
+        "tv": null,
+        "latestAnswer": 99906000,
+        "decimals": 8,
+        "aggregator": {
+         "addr": "0x5a955a9b833487ea7cbb0c092b4488ff51279565",
+         "code": 22337,
+         "description": null,
+         "tv": "AccessControlledOCR2Aggregator 1.0.0",
+         "latestAnswer": null,
+         "decimals": 8
+        }
+       }
+      },
+      "RATIO_PROVIDER": {
+       "addr": "0xddeaeadf319bd363120af02fbdb1e2c5a3ce172a",
+       "code": 9571,
+       "description": "SYRUPUSDT / USDT Exchange Rate",
+       "tv": null,
+       "latestAnswer": 1147315224332445344,
+       "decimals": 18,
+       "aggregator": {
+        "addr": "0x6c08c961cbc52d10e970741979c18ee17c313b17",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 18
+       }
+      }
+     }
+    },
+    {
+     "asset": "0x93e855643e940d025be2e529272e4dbd15a2cf74",
+     "sym": "wrsETH",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xfed794060d37391d966f931b9509378063c5b0fb",
+      "code": 3388,
+      "description": "Capped wrsETH / ETH / USD",
+      "tv": null,
+      "latestAnswer": 270176022927,
+      "decimals": 8,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0x5bc7cf88eb131db18b5d7930e793095140799ad5",
+       "code": 9571,
+       "description": "ETH / USD",
+       "tv": null,
+       "latestAnswer": 249760933492,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0x1e4677728c66e6db0a4029d6717ff2c7b1cc379b",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 8
+       }
+      },
+      "RATIO_PROVIDER": {
+       "addr": "0xaa7b3679db156d3773620ebce98e38cd87544c0e",
+       "code": 9571,
+       "description": "RSETH / ETH Exchange Rate",
+       "tv": null,
+       "latestAnswer": 1081738521514750471,
+       "decimals": 18,
+       "aggregator": {
+        "addr": "0x7f172b856540845cd5690707c4474c9bdba4d7a9",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 18
+       }
+      }
+     }
+    },
+    {
+     "asset": "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+     "sym": "GHO",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x360d8aa8f6b09b7bc57af34db2eb84dd87bf4d12",
+      "code": 168,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    }
+   ],
+   "events": 25
+  },
+  {
+   "pool": "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+   "provider": "0xd624345620293a0dbe12812fb3db93e6907a9438",
+   "market_id": "Mantle_Kinza_Market",
+   "oracle": "0x34edc3ee8eab1233a6172c60a495a6480b972891",
+   "reserves": [
+    {
+     "asset": "0x5be26527e817998a7206475496fde1e68957c5a6",
+     "sym": "USDY",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 10300,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xe2fee99cc5274dd085859ccd66de285bf50583c0",
+      "code": 2261,
+      "description": null,
+      "tv": null,
+      "latestAnswer": null,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+     "sym": "USDC",
+     "ltv": 5500,
+     "lt": 6000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1c3a496aabcf25f4503c4f5b1e375020eb6b001a",
+      "code": 2261,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99993268,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+     "sym": "USDT",
+     "ltv": 5500,
+     "lt": 6000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xbb0a4949090c3a468fcd0b2034d240951ac40153",
+      "code": 2261,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99915122,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 8500,
+     "lt": 9000,
+     "bonus": 10300,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x58067dfe11546ed2b7962e2d7889e8bed9bc6d90",
+      "code": 2261,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99965088,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 5500,
+     "lt": 6000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x7d345829eda07f25e61feefbed7a29306cf3bf9b",
+      "code": 2262,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 249775000000,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0xcda86a272531e8640cd7f1a92c01839911b90bb0",
+     "sym": "mETH",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 10300,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x3ab164b1f68c3717467002ec47e31246c76596dc",
+      "code": 2631,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 274860168011,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+     "sym": "WMNT",
+     "ltv": 6000,
+     "lt": 7000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x26b1646b78ec77a8694ada40cb61822ef97e87dc",
+      "code": 2261,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 55972289,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0x709944a48caf83535e43471680fda4905fb3920a",
+       "code": 13240,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": null
+      }
+     }
+    },
+    {
+     "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+     "sym": "FBTC",
+     "ltv": 5500,
+     "lt": 6000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xcfcb4da092f8634f0a54c9254840a351052de042",
+      "code": 3051,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 6626402875181,
+      "decimals": null,
+      "aggregator": {
+       "addr": "0xdc7260edab82ba4cd1f70e64afdd48adcb74e7ae",
+       "code": 20892,
+       "description": null,
+       "tv": "AccessControlledOffchainAggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 7
+  },
+  {
+   "pool": "0x6815b0570ea49ccc09f4d910787b0993013dbdaa",
+   "provider": "0x84dc9d0a07498e89bab967b6bace21ade19cfd1b",
+   "market_id": "Lendle Market cmETH 1",
+   "oracle": "0xab5d84f4b2a13e0b48b0bee7b8e22653d5bd43a5",
+   "reserves": [
+    {
+     "asset": "0xe6829d9a7ee3040e1276fa75293bde931859e8fa",
+     "sym": "cmETH",
+     "ltv": 0,
+     "lt": 9500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xb45d04937398a071a156593a122e475f00faa8b6",
+      "code": 356,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 275270245544,
+      "decimals": null
+     }
+    },
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5bc7cf88eb131db18b5d7930e793095140799ad5",
+      "code": 9571,
+      "description": "ETH / USD",
+      "tv": null,
+      "latestAnswer": 249760933492,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x1e4677728c66e6db0a4029d6717ff2c7b1cc379b",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 6
+  },
+  {
+   "pool": "0xecce86d3d3f1b33fe34794708b7074cde4abe9d4",
+   "provider": "0xd5a52533e982883ff4186b311218f9efea7b04b1",
+   "market_id": "Lendle Market MNT 2",
+   "oracle": "0x48d9a868bcbda38b6cf3e52289b6cfbd618d7a2f",
+   "reserves": [
+    {
+     "asset": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+     "sym": "WMNT",
+     "ltv": 0,
+     "lt": 8000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xd97f20bebed74e8144134c4b148fe93417dd0f96",
+      "code": 9571,
+      "description": "MNT / USD",
+      "tv": null,
+      "latestAnswer": 55920172,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xfb1193670633f958f50c0e49688a82e6b73297b1",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5166fc3adff16e99bb099834a1315e57c5444394",
+      "code": 9571,
+      "description": "USDe / USD",
+      "tv": null,
+      "latestAnswer": 99956387,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x0a0dea520e8659b0d236b35327a40df5c765ad99",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 3
+  },
+  {
+   "pool": "0xee50fb458a41c628e970657e6d0f01728c64545d",
+   "provider": "0x553265ff16efb2e7590941d138273f1649132265",
+   "market_id": "Lendle Market cmETH 2",
+   "oracle": "0xac9602a0fab55bdf13b502eacabc476401d28fed",
+   "reserves": [
+    {
+     "asset": "0xe6829d9a7ee3040e1276fa75293bde931859e8fa",
+     "sym": "cmETH",
+     "ltv": 0,
+     "lt": 8600,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xb45d04937398a071a156593a122e475f00faa8b6",
+      "code": 356,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 275270245544,
+      "decimals": null
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5166fc3adff16e99bb099834a1315e57c5444394",
+      "code": 9571,
+      "description": "USDe / USD",
+      "tv": null,
+      "latestAnswer": 99956387,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x0a0dea520e8659b0d236b35327a40df5c765ad99",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 2
+  },
+  {
+   "pool": "0xeaff9a5f8676d20f5f1c391902d9584c1b6f33f5",
+   "provider": "0x2044b8059533a7d45fc3f70c0e8dfa8555bb10ba",
+   "market_id": "Lendle Market MNT 1",
+   "oracle": "0x1de04a6b9a042fefde2ace05a3d714ca90994282",
+   "reserves": [
+    {
+     "asset": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+     "sym": "WMNT",
+     "ltv": 0,
+     "lt": 8000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xd97f20bebed74e8144134c4b148fe93417dd0f96",
+      "code": 9571,
+      "description": "MNT / USD",
+      "tv": null,
+      "latestAnswer": 55920172,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xfb1193670633f958f50c0e49688a82e6b73297b1",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5bc7cf88eb131db18b5d7930e793095140799ad5",
+      "code": 9571,
+      "description": "ETH / USD",
+      "tv": null,
+      "latestAnswer": 249760933492,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x1e4677728c66e6db0a4029d6717ff2c7b1cc379b",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 1
+  },
+  {
+   "pool": "0x5d7b73f9271c40ff737f98b8f818e7477761041f",
+   "provider": "0xaf1885108e0cda0f0cd05298aa9e01677ca3718f",
+   "market_id": "Lendle Market Pendle 1",
+   "oracle": "0x1a603e9d79ef8e135bc65e63ef3dc7d161a246f7",
+   "reserves": [
+    {
+     "asset": "0x698eb002a4ec013a33286f7f2ba0be3970e66455",
+     "sym": "PT-cmETH-18SEP2025",
+     "ltv": 0,
+     "lt": 9500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xf15b195a3db20e1973da01959c7878121cc5074f",
+      "code": 2158,
+      "description": "PT Capped cmETH (WETH) linear discount 18SEPT2025",
+      "tv": null,
+      "latestAnswer": 249760933492,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x5bc7cf88eb131db18b5d7930e793095140799ad5",
+       "code": 9571,
+       "description": "ETH / USD",
+       "tv": null,
+       "latestAnswer": 249760933492,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0x1e4677728c66e6db0a4029d6717ff2c7b1cc379b",
+        "code": 22337,
+        "description": null,
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": null,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+     "sym": "WETH",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5bc7cf88eb131db18b5d7930e793095140799ad5",
+      "code": 9571,
+      "description": "ETH / USD",
+      "tv": null,
+      "latestAnswer": 249760933492,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x1e4677728c66e6db0a4029d6717ff2c7b1cc379b",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 1
+  },
+  {
+   "pool": "0xa9c90b947a45e70451a9c16a8d5bec2f855dbd1d",
+   "provider": "0x1244f36e812776390b3401e2391bdeb330db97fc",
+   "market_id": "Lendle Market sUSDe 1",
+   "oracle": "0x50a2f17f172db8cc0d347840750d459aca9a08dd",
+   "reserves": [
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 0,
+     "lt": 9500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6d5110fb8f6a65c46b89a64c9ac7e3542d31aba3",
+      "code": 9571,
+      "description": "sUSDe / USD",
+      "tv": null,
+      "latestAnswer": 125143210,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xb16d5c70a9c062ef1604a517e4b80de74670448d",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5166fc3adff16e99bb099834a1315e57c5444394",
+      "code": 9571,
+      "description": "USDe / USD",
+      "tv": null,
+      "latestAnswer": 99956387,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x0a0dea520e8659b0d236b35327a40df5c765ad99",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 1
+  },
+  {
+   "pool": "0x42c5ebfd934923cc2ab6a3fd91a0d92b6064dfbc",
+   "provider": "0x6d15d979e3f99e9bd74a6ba47f7c53c118df217c",
+   "market_id": "Lendle Market fBTC 2",
+   "oracle": "0x504d95722d3cc11d171030f6ae717a3944f65382",
+   "reserves": [
+    {
+     "asset": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+     "sym": "FBTC",
+     "ltv": 0,
+     "lt": 7500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6c8c5add1d6345580726d69afc6fe15dfc818fe7",
+      "code": 356,
+      "description": null,
+      "tv": null,
+      "latestAnswer": null,
+      "decimals": null
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5166fc3adff16e99bb099834a1315e57c5444394",
+      "code": 9571,
+      "description": "USDe / USD",
+      "tv": null,
+      "latestAnswer": 99956387,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x0a0dea520e8659b0d236b35327a40df5c765ad99",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 1
+  },
+  {
+   "pool": "0x82ca5d1117c8499b731423711272c5ad05ad693a",
+   "provider": "0x2e36c74e8c04e30b4a7344e8ba4496a102003afd",
+   "market_id": "Lendle Market sUSDe 2",
+   "oracle": "0x2ef4d670a04b9f8b30c7a6fc41250d630ff14dac",
+   "reserves": [
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 0,
+     "lt": 9300,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6d5110fb8f6a65c46b89a64c9ac7e3542d31aba3",
+      "code": 9571,
+      "description": "sUSDe / USD",
+      "tv": null,
+      "latestAnswer": 125143210,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xb16d5c70a9c062ef1604a517e4b80de74670448d",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+     "sym": "USDT",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xd86048d5e4fe96157ce03ae519a9045bedaa6551",
+      "code": 9571,
+      "description": "USDT / USD",
+      "tv": null,
+      "latestAnswer": 99906000,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x5a955a9b833487ea7cbb0c092b4488ff51279565",
+       "code": 22337,
+       "description": null,
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": null,
+       "decimals": 8
+      }
+     }
+    }
+   ],
+   "events": 1
+  }
+ ],
+ "morpho": [],
+ "euler": [],
+ "comet": [
+  {
+   "addr": "0x606174f62cd968d8e684c645080fa694c1d7786e",
+   "events": 37,
+   "base": "USDe"
+  }
+ ]
+}

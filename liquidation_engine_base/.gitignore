@@ -1,0 +1,16 @@
+contracts/node_modules/
+contracts/artifacts/
+contracts/cache/
+
+# rpc_stress_test.py output can embed real keyed provider URLs when run with
+# a real .env (keys are part of the URL path for several providers) — never
+# auto-track these; commit a specific file by hand only if verified key-free.
+scripts/results_rpc_stress_test/*
+contracts/out_forge/
+contracts/cache_forge/
+
+# С4d (01.11): тёплый старт карты агрегаторов Chainlink — пишет процесс движка
+data/cl_aggregators.json
+
+# 30.11: архив со старого Lightsail le-base-44 (БД + .env с ключами) — никогда не коммитить
+server_archive_*/

@@ -1,0 +1,82 @@
+G1 перепись Mantle (5000), 2026-10-11 08:28:05 UTC, head 101,788,486
+
+Aave-пул 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3 id=None событий 5925 оракул None резервов 11; источники живых залогов: {}
+   USDC           LT  90.0% бонус  7.00% заморожен -
+   USDT           LT  90.0% бонус  7.00% заморожен -
+   WBTC           LT  60.0% бонус 15.00% заморожен -
+   WETH           LT  86.0% бонус 10.00% заморожен -
+   WMNT           LT  80.0% бонус 10.00% заморожен -
+   mETH           LT  86.0% бонус 10.00% заморожен -
+   USDe           LT  85.0% бонус 10.00% заморожен -
+   FBTC           LT  77.0% бонус 10.00% заморожен -
+   cmETH          LT  86.0% бонус 10.00% заморожен -
+   AUSD           LT  85.0% бонус 10.00% заморожен -
+   sUSDe          LT  85.0% бонус 10.00% заморожен -
+
+Aave-пул 0x7c9c6f5bed9cfe5b9070c7d3322cf39ead2f9492 id=None событий 34 оракул None резервов 11; источники живых залогов: {}
+   USDC           LT  90.0% бонус  5.00% заморожен -
+   USDT           LT  90.0% бонус  5.00% заморожен -
+   WBTC           LT  75.0% бонус  7.50% заморожен -
+   WETH           LT  80.0% бонус 10.00% заморожен -
+   WMNT           LT  65.0% бонус 10.00% заморожен -
+   mETH           LT  80.0% бонус 10.00% заморожен -
+   USDe           LT  85.0% бонус 10.00% заморожен -
+   USDY           LT  85.0% бонус 10.00% заморожен -
+   FBTC           LT  80.0% бонус 10.00% заморожен -
+   cmETH          LT  85.0% бонус 10.00% заморожен -
+   sUSDe          LT  85.0% бонус 10.00% заморожен -
+
+Aave-пул 0x458f293454fe0d67ec0655f3672301301dd51422 id='Aave V3 Mantle Market' событий 25 оракул 0x47a063cfda980532267970d478ec340c0f80e8df резервов 10; источники живых залогов: {'chainlink': 2}
+   WETH           LT  83.0% бонус  5.50%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WMNT           LT  45.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDT0          LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDC           LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDe           LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   sUSDe          LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   FBTC           LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   syrupUSDT      LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   wrsETH         LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   GHO            LT   0.0% бонус  0.00%           ? «»
+
+Aave-пул 0x5757b15f60331ef3edb11b16ab0ae72ae678ed51 id='Mantle_Kinza_Market' событий 7 оракул 0x34edc3ee8eab1233a6172c60a495a6480b972891 резервов 8; источники живых залогов: {'?': 7, 'chainlink': 1}
+   USDY           LT  85.0% бонус  3.00%           ? «»
+   USDC           LT  60.0% бонус  5.00%           ? «»
+   USDT           LT  60.0% бонус  5.00%           ? «»
+   USDe           LT  90.0% бонус  3.00%           ? «»
+   WETH           LT  60.0% бонус  5.00%           ? «»
+   mETH           LT  85.0% бонус  3.00%           ? «»
+   WMNT           LT  70.0% бонус  5.00%           ? «»
+   FBTC           LT  60.0% бонус  5.00%           chainlink «» AccessControlledOffchainAggregator 1.0.0
+
+Aave-пул 0x6815b0570ea49ccc09f4d910787b0993013dbdaa id='Lendle Market cmETH 1' событий 6 оракул 0xab5d84f4b2a13e0b48b0bee7b8e22653d5bd43a5 резервов 2; источники живых залогов: {}
+   cmETH          LT  95.0% бонус  5.00% заморожен ? «»
+   WETH           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0xecce86d3d3f1b33fe34794708b7074cde4abe9d4 id='Lendle Market MNT 2' событий 3 оракул 0x48d9a868bcbda38b6cf3e52289b6cfbd618d7a2f резервов 2; источники живых залогов: {}
+   WMNT           LT  80.0% бонус  5.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDe           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0xee50fb458a41c628e970657e6d0f01728c64545d id='Lendle Market cmETH 2' событий 2 оракул 0xac9602a0fab55bdf13b502eacabc476401d28fed резервов 2; источники живых залогов: {}
+   cmETH          LT  86.0% бонус  5.00% заморожен ? «»
+   USDe           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0xeaff9a5f8676d20f5f1c391902d9584c1b6f33f5 id='Lendle Market MNT 1' событий 1 оракул 0x1de04a6b9a042fefde2ace05a3d714ca90994282 резервов 2; источники живых залогов: {}
+   WMNT           LT  80.0% бонус  5.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WETH           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0x5d7b73f9271c40ff737f98b8f818e7477761041f id='Lendle Market Pendle 1' событий 1 оракул 0x1a603e9d79ef8e135bc65e63ef3dc7d161a246f7 резервов 2; источники живых залогов: {}
+   PT-cmETH-18SEP LT  95.0% бонус  5.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WETH           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0xa9c90b947a45e70451a9c16a8d5bec2f855dbd1d id='Lendle Market sUSDe 1' событий 1 оракул 0x50a2f17f172db8cc0d347840750d459aca9a08dd резервов 2; источники живых залогов: {}
+   sUSDe          LT  95.0% бонус  5.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDe           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0x42c5ebfd934923cc2ab6a3fd91a0d92b6064dfbc id='Lendle Market fBTC 2' событий 1 оракул 0x504d95722d3cc11d171030f6ae717a3944f65382 резервов 2; источники живых залогов: {}
+   FBTC           LT  75.0% бонус  5.00% заморожен ? «»
+   USDe           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0x82ca5d1117c8499b731423711272c5ad05ad693a id='Lendle Market sUSDe 2' событий 1 оракул 0x2ef4d670a04b9f8b30c7a6fc41250d630ff14dac резервов 2; источники живых залогов: {}
+   sUSDe          LT  93.0% бонус  5.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDT           LT   0.0% бонус  0.00% заморожен chainlink «» AccessControlledOCR2Aggregator 1.0.0
+Comet 0x606174f6 база USDe событий 37

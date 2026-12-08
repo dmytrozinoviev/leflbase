@@ -1,0 +1,173 @@
+[
+ {
+  "morpho": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+  "morpho_code": 15582,
+  "id": "0xaa586d26a6fe62d9c0f0948fede6e2130500ac7a655587447e2d4a37e6330589",
+  "loan": {
+   "addr": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+   "code": 170,
+   "impl": "0x68184c449e1a8f34fa18d289737129fd27b66f8f",
+   "name": "Global Dollar",
+   "symbol": "USDG",
+   "decimals": 6,
+   "totalSupply": 701030244881218,
+   "owner": "0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f"
+  },
+  "collateral": {
+   "addr": "0x63c12667638f2ae6fc6ae09b43d98ec84a8586ea",
+   "code": 2804,
+   "impl": null,
+   "name": "Wrapped Staked NET",
+   "symbol": "wsNET",
+   "decimals": 18,
+   "totalSupply": 7021533595841480777373,
+   "owner": null
+  },
+  "oracle": {
+   "addr": "0xcde9599059f8ae6d6b9f33a0af7877827ec75f16",
+   "code": 1550,
+   "impl": null,
+   "price": 891368992238403089528000000,
+   "owner": null,
+   "typeAndVersion": null,
+   "SCALE_FACTOR": null,
+   "BASE_VAULT_CONVERSION_SAMPLE": null
+  },
+  "irm": "0x2bd3d5965b26b51814ac95127b2b80dd6ccc0fa1",
+  "lltv": 0.625,
+  "state": {
+   "totalSupplyAssets": 959111528840,
+   "totalSupplyShares": 911049198735713735,
+   "totalBorrowAssets": 866614329971,
+   "totalBorrowShares": 820349622805171379,
+   "lastUpdate": 1791650889,
+   "fee": 0
+  }
+ },
+ {
+  "morpho": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+  "morpho_code": 15582,
+  "id": "0xaba3ac501ce4c6b80c08ed0dba19e1ac0de495f17af3ed692a38e92d176a6c9e",
+  "loan": {
+   "addr": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+   "code": 170,
+   "impl": "0x68184c449e1a8f34fa18d289737129fd27b66f8f",
+   "name": "Global Dollar",
+   "symbol": "USDG",
+   "decimals": 6,
+   "totalSupply": 701030244881218,
+   "owner": "0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f"
+  },
+  "collateral": {
+   "addr": "0x39dbed3a2bd333467115de45665cc57f813c4571",
+   "code": 5274,
+   "impl": null,
+   "name": "Pons",
+   "symbol": "PONS",
+   "decimals": 18,
+   "totalSupply": 1000000000000000000000000000,
+   "owner": null
+  },
+  "oracle": {
+   "addr": "0x935ceeb089c0e76d6820cea563baa55dc8d053d0",
+   "code": 2557,
+   "impl": null,
+   "price": 367332085838882883323636,
+   "owner": null,
+   "typeAndVersion": null,
+   "BASE_FEED_1": {
+    "addr": "0x89862bb8dffc4de3a85d7f5b1f0634ed0b229a8d",
+    "code": 5207,
+    "impl": null,
+    "description": "Uniswap V3 Pool Price in USD",
+    "decimals": 18,
+    "version": null,
+    "latestRoundData": [
+     0,
+     367304308186551747,
+     1791651353,
+     1791651353,
+     0
+    ],
+    "aggregator": null,
+    "typeAndVersion": null,
+    "age_s": 3
+   },
+   "QUOTE_FEED_1": {
+    "addr": "0x61b7e5650328764b076a108eff5fa7282a1b9ad2",
+    "code": 9571,
+    "impl": null,
+    "description": "USDG / USD",
+    "decimals": 8,
+    "version": 6,
+    "latestRoundData": [
+     18446744073709551744,
+     99992438,
+     1791646921,
+     1791646933,
+     18446744073709551744
+    ],
+    "aggregator": "0x8beee3503f6860d5dac4ce26b5eee92982951c2e",
+    "typeAndVersion": null,
+    "age_s": 4435
+   },
+   "SCALE_FACTOR": 100000000000000,
+   "BASE_VAULT_CONVERSION_SAMPLE": 1
+  },
+  "irm": "0x2bd3d5965b26b51814ac95127b2b80dd6ccc0fa1",
+  "lltv": 0.385,
+  "state": {
+   "totalSupplyAssets": 51549997811,
+   "totalSupplyShares": 51247904774591238,
+   "totalBorrowAssets": 49805748024,
+   "totalBorrowShares": 49491961004741786,
+   "lastUpdate": 1791641253,
+   "fee": 0
+  }
+ },
+ {
+  "morpho": "0xf0a0a33729270586cdd66010b1cede649745c3a5",
+  "morpho_code": 16902,
+  "id": "0x7b0a7e894164df14f0422c18c218f6104c5ca5a626c33e2f0e9f77189bbd42f2",
+  "loan": {
+   "addr": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+   "code": 170,
+   "impl": "0x68184c449e1a8f34fa18d289737129fd27b66f8f",
+   "name": "Global Dollar",
+   "symbol": "USDG",
+   "decimals": 6,
+   "totalSupply": 701030244881218,
+   "owner": "0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f"
+  },
+  "collateral": {
+   "addr": "0x322f0929c4625ed5bad873c95208d54e1c003b2d",
+   "code": 283,
+   "impl": null,
+   "name": "Tesla \u2022 Robinhood Token",
+   "symbol": "TSLA",
+   "decimals": 18,
+   "totalSupply": 11117308100000000000000,
+   "owner": null
+  },
+  "oracle": {
+   "addr": "0xb2df94538ba8c6273a528617a9d16e48ee082dbc",
+   "code": 1917,
+   "impl": null,
+   "price": 382978960869020915361619645,
+   "owner": null,
+   "typeAndVersion": null,
+   "SCALE_FACTOR": 1000000000000000000000000,
+   "BASE_VAULT_CONVERSION_SAMPLE": null
+  },
+  "irm": "0x9316e7edab60ef0f489b1e4d11ddcdaa560acbfd",
+  "lltv": 0.625,
+  "state": {
+   "totalSupplyAssets": 4404274875,
+   "totalSupplyShares": 4404272308335086,
+   "totalBorrowAssets": 80002503,
+   "totalBorrowShares": 80000336534776,
+   "lastUpdate": 1791207056,
+   "fee": 100000000000000000
+  }
+ }
+]

@@ -1,0 +1,33 @@
+всего n=997 $137,101
+atlas_unlock    a) 1–3 tx за триггером (бэкран)     n=  92 $   14,872
+atlas_unlock    b) 4–30 tx                          n=  65 $   11,275
+atlas_unlock    c) 31–300 tx                        n= 260 $   27,571
+atlas_unlock    d) >300 tx                          n= 299 $   11,197
+no_price_change z) нет триггера                     n=   2 $        1
+svr_cutoff      a) 1–3 tx за триггером (бэкран)     n=  10 $   25,802
+svr_cutoff      b) 4–30 tx                          n=  30 $   13,846
+svr_cutoff      c) 31–300 tx                        n=  31 $    3,715
+svr_cutoff      d) >300 tx                          n=  15 $    4,487
+transmit        a) 1–3 tx за триггером (бэкран)     n=   9 $      829
+transmit        b) 4–30 tx                          n=   8 $      599
+transmit        c) 31–300 tx                        n= 175 $   22,907
+transmit        d) >300 tx                          n=   1 $        1
+
+БЭКРАН (gap<=3): n=111 $41,503 = 30% от не-Atlas
+   transmit      n=   9 $      829
+   atlas_unlock  n=  92 $   14,872
+   svr_cutoff    n=  10 $   25,802
+
+кто бэкранит (топ по премии):
+   svr_cutoff 0xceE74050 2 $14,982
+   svr_cutoff 0x759915f8 6 $10,615
+   atlas_unlock 0x97c4e986 57 $8,803
+   atlas_unlock 0xb4458D59 30 $6,033
+   transmit 0x5eF5ffC1 3 $753
+   svr_cutoff 0xbe3b7E4E 2 $204
+   transmit 0x2b68CA50 5 $68
+   atlas_unlock 0xb0E7caFa 4 $30
+   transmit 0xdd1C219f 1 $8
+   atlas_unlock 0xc4bfb65f 1 $6
+
+по дням: [('2026-09-15', 11, 25810), ('2026-10-08', 85, 15551), ('2026-10-13', 9, 98), ('2026-10-07', 6, 44)]

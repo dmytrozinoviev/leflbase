@@ -1,0 +1,13 @@
+# BR13b (BR13 §8): TG «наш раунд» — раунд с целями, который Atlas не разлочил до момента отправки: приз, наши
+# выстрелы (ставка, N*/idx по квитанции), победители (адрес, idx, ставка). Вне горячего пути (таймер сверки N*+5 с).
+# Строка `[SVR_SHOT] our_round … tg=on|off` — в обоих состояниях; событие редкое (с 28.09 — 0 настоящих), поэтому
+# ACCEPT — живой конвейер раундов (урок R2), как R9/F17. Код — тот же деплой, что F18.
+ENV SVR_SHOT_TG_ROUND=1
+MUST \[SVR_SCHED\] .*agg=.*cutoff=
+FAIL our_round error
+FAIL 'verify_err': [1-9]
+FAIL nonce too low
+ACCEPT \[SVR_SHOT\] round
+SHOW \[SVR_SHOT\] our_round
+SHOW \[SVR_SHOT\] live skip
+ACCEPT_MIN 65

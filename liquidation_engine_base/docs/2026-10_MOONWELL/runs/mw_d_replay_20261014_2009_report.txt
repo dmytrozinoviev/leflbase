@@ -1,0 +1,11 @@
+MW-D дым (блок 52609619): классы {'ocr2_wrapper': 12, 'dual_wrapper': 3, 'composite': 6, 'self_check_fail': 0}
+  агрегаторов: флаг off 11, флаг on 14
+  WETH   self_check=True delay=10 proxy=0x71041ddd agg=0x05c84a58
+  cbBTC  self_check=True delay=10 proxy=0x64c91199 agg=0xe5ec87a3
+  cbXRP  self_check=True delay=10 proxy=0x9f0c1dd7 agg=0xfa9ebd1f
+
+реплей: раундов 213
+  решение на T+3: совпало 213, раньше цены 0 (пустой выстрел), позже 0 (проигрыш), P не найден 0
+  решение на T+2: совпало 213, раньше цены 0 (пустой выстрел), позже 0 (проигрыш), P не найден 0
+  R−T: {1: 41, 6: 164, 2: 8}
+  P−T: {5: 49, 6: 164}

@@ -1,0 +1,216 @@
+{
+ "generated": "2026-10-11 07:36:51 UTC",
+ "usdc": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+ "rows": [
+  {
+   "token": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+   "sym": "WETH",
+   "price": 2501.3375753453142,
+   "events": 110,
+   "quotes": {
+    "1000": {
+     "cost": 0.003802434999999993,
+     "tool": "nordstern"
+    },
+    "10000": {
+     "cost": 0.03956016830000009,
+     "tool": "paraswap"
+    },
+    "100000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 1147.920693483366,
+   "seized_p90": 10273.365135540165,
+   "seized_max": 49723.23267526109
+  },
+  {
+   "token": "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+   "sym": "wstETH",
+   "price": 3120.0403536104627,
+   "events": 96,
+   "quotes": {
+    "1000": {
+     "cost": 0.0046778389999999614,
+     "tool": "paraswap"
+    },
+    "10000": {
+     "cost": 0.0057904264999999455,
+     "tool": "paraswap"
+    },
+    "100000": {
+     "cost": 0.01698088518999996,
+     "tool": "paraswap"
+    },
+    "500000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 1115.6047257812145,
+   "seized_p90": 11056.29866211844,
+   "seized_max": 31425.419323943323
+  },
+  {
+   "token": "0xd3dff217818b4f33eb38a243158fbed2bbb029d3",
+   "sym": "RTW-USD-01",
+   "price": 0.9928993613489117,
+   "events": 1040,
+   "quotes": {
+    "1000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    },
+    "10000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    },
+    "100000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 56.95528015573,
+   "seized_p90": 501.4975009582121,
+   "seized_max": 31536.4245516642
+  },
+  {
+   "token": "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+   "sym": "GNO",
+   "price": 115.24959557022912,
+   "events": 26,
+   "quotes": {
+    "1000": {
+     "cost": 0.008501423000000008,
+     "tool": "nordstern"
+    },
+    "10000": {
+     "cost": 0.010183496600000064,
+     "tool": "paraswap"
+    },
+    "100000": {
+     "cost": 0.016378766900000064,
+     "tool": "paraswap"
+    },
+    "500000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 591.5142915139284,
+   "seized_p90": 28510.235913006225,
+   "seized_max": 104562.0317828908
+  },
+  {
+   "token": "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+   "sym": "sDAI",
+   "price": 1.260938984118924,
+   "events": 14,
+   "quotes": {
+    "1000": {
+     "cost": 0.002631759999999983,
+     "tool": "1inch"
+    },
+    "10000": {
+     "cost": 0.0024557119999999433,
+     "tool": "paraswap"
+    },
+    "100000": {
+     "cost": 0.0025855232000000505,
+     "tool": "paraswap"
+    },
+    "500000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 1509.0723842636914,
+   "seized_p90": 10229.64726576601,
+   "seized_max": 93520.3100261948
+  },
+  {
+   "token": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+   "sym": "WXDAI",
+   "price": 0.9999063852453137,
+   "events": 41,
+   "quotes": {
+    "1000": {
+     "cost": 0.0027168149999999835,
+     "tool": "1inch"
+    },
+    "10000": {
+     "cost": 0.002540758599999915,
+     "tool": "paraswap"
+    },
+    "100000": {
+     "cost": 0.0026704231600001016,
+     "tool": "paraswap"
+    },
+    "500000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 119.44865876001668,
+   "seized_p90": 1968.091942175477,
+   "seized_max": 7802.420253974447
+  },
+  {
+   "token": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+   "sym": "USDC",
+   "skip": "USDC"
+  },
+  {
+   "token": "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+   "sym": "USDC.e",
+   "price": 0.9996804946902895,
+   "events": 20,
+   "quotes": {
+    "1000": {
+     "cost": 0.0021811919999999985,
+     "tool": "paraswap"
+    },
+    "10000": {
+     "cost": 0.0021811916000000764,
+     "tool": "paraswap"
+    },
+    "100000": {
+     "cost": 0.0021811915899999645,
+     "tool": "paraswap"
+    },
+    "500000": {
+     "cost": 0.002181191593999987,
+     "tool": "paraswap"
+    },
+    "1000000": {
+     "cost": 0.002181191593000009,
+     "tool": "paraswap"
+    }
+   },
+   "seized_p50": 664.6917381384399,
+   "seized_p90": 1535.6527620116888,
+   "seized_max": 1700.9395191831702
+  },
+  {
+   "token": "0x8e5bbbb09ed1ebde8674cda39a0c169401db4252",
+   "sym": "WBTC",
+   "price": 83045.44715719251,
+   "events": 0,
+   "quotes": {
+    "1000": {
+     "cost": 0.010135623000000038,
+     "tool": "nordstern"
+    },
+    "10000": {
+     "cost": 0.06724736539999998,
+     "tool": "nordstern"
+    },
+    "100000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   }
+  }
+ ]
+}

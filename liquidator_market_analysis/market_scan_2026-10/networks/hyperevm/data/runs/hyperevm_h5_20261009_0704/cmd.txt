@@ -1,0 +1,2 @@
+start 2026-10-09T07:04:43Z /home/ubuntu/research/venv/bin/python hyperevm/h5_exit.py --h1 /home/ubuntu/research/runs/hyperevm_h1_20261009_0643/h1_census.json --events out/999.json.gz --out /home/ubuntu/research/runs/hyperevm_h5_20261009_0704/h5_exit.json
+end 2026-10-09T07:08:32Z rc=0

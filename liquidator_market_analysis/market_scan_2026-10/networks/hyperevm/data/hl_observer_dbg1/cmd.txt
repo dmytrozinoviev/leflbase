@@ -1,0 +1,2 @@
+start 2026-10-09T09:56:21Z /home/ubuntu/research/venv/bin/python hyperevm/observer/hl_observer.py --h1 /home/ubuntu/research/ms/hyperevm/observer/h1_census.json --h4 /home/ubuntu/research/runs/hyperevm_h4_20261009_0704/h4_book.json.gz --out /home/ubuntu/research/runs/hl_observer_dbg1_20261009_0956 --duration 43200
+end 2026-10-09T21:56:24Z rc=0

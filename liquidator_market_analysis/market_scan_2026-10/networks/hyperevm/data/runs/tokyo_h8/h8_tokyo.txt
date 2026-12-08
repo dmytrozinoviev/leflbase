@@ -1,0 +1,13 @@
+H8 HyperEVM с хоста tokyo-apne1c, 600 с, 2026-10-09 07:52:30 UTC
+узел                                        IP                connect p50  RTT p50    p90  отст. p50/max  ошибок
+hyperevm.rpc.sentio.xyz                     104.26.13.205             2мс    118мс  127мс            1/3       0
+hyperliquid-json-rpc.stakely.io             104.21.26.66              2мс    303мс  658мс           6/12       0
+hyperliquid-rpc.publicnode.com              104.20.24.117             2мс     30мс   38мс            0/1       0
+hyperliquid.drpc.org                        172.66.146.203            2мс     29мс   39мс            0/1       0
+rpc.hyperliquid.xyz/evm                     3.173.219.82              2мс     16мс   25мс            0/1       0
+rpc.hypurrscan.io                           13.230.78.76              2мс     16мс   21мс            0/0       0
+rpc.ankr.com/hyperevm/<ключ>                206.223.224.224          69мс    218мс  397мс            0/1       0
+возраст головы (сейчас − ts блока) p50 1.09 с, p90 1.62 с (с учётом часов хоста)
+connect api.hyperliquid.xyz: 99.86.195.32 p50 2 мс
+connect rpc.hyperliquid.xyz: 3.173.219.124 p50 2 мс
+блоков увидено 602 (номера 48063063…48063672), газ-лимиты {3000000: 592, 30000000: 10}; интервал ts p50 1 с; больших блоков 10; tx в малом блоке p50 2.0, загрузка газа малых p50 9%

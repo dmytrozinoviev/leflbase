@@ -1,0 +1,18 @@
+# R3 (BR0 §6.3a, BR4): полосы и nonce — безопасный откат/ресинк nonce, годность полосы по балансу, серия kill switch.
+# «До» (flag=off, с R1 10:17 05.10): [NONCE_SYNC] … mismatch=0 flag=off; MISMATCH 0, [NONCE_SYNC] error 0, [KILL SWITCH] 0.
+# LANE_BALANCE_FIT: порог OPERATOR_LOW_ETH 0.0002 (дефолт); 06.10 полосы 0.0014–0.0049 ETH — все годны, выбор не меняется.
+# [NONCE_SYNC] — первая печать через 60 с после старта (sniper_loop: _last_nonce_sync = now − SEC + 60), дальше раз в 300 с.
+ENV NONCE_SAFE_RESYNC=1
+ENV LANE_BALANCE_FIT=1
+ENV KILL_STREAK_FIX=1
+MUST \[NONCE_SYNC\] .*flag=on
+MUST \[OP_POOL\] registered
+FAIL nonce too low|replacement underpriced
+FAIL \[NONCE_SYNC\] error
+# Без выстрелов серия ревертов не растёт: срабатывание kill switch в тихом рынке = счёт серии по истории неверен.
+FAIL \[KILL SWITCH\]
+FAIL 'verify_err': [1-9]
+ACCEPT \[NONCE_SYNC\] .*mismatch=0 flag=on
+SHOW \[NONCE_SYNC\]
+SHOW \[OPERATORS\] ETH balances
+ACCEPT_MIN 65

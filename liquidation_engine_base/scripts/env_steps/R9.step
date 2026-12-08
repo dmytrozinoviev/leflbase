@@ -1,0 +1,19 @@
+# R9 (BR0 §6.3a, BR9d §5.9d): совместная продажа выстрелов одного N* — confirm целей параллельно, план на пулах
+# после предыдущих выстрелов раунда, полоса по свободному остатку, чаевые не растут по порядку плана; потолок 12.
+# Вход: R8b принят (тики on, 07.10 07:18:31). Реплей BR9d: три раунда каскада $25.5k → $30.8k, реверты 7 → 0.
+# Совместный путь печатает себя только в раунде с целями → приёмка в тихом рынке — по живому конвейеру раундов
+# (правило 7: событийный ACCEPT откатил R2 05.10); по событию — первый раунд с ≥ 2 целями (§6.3a, разбор вручную).
+ENV SVR_SHOT_JOINT=1
+MUST \[SVR_SCHED\] .*agg=.*cutoff=
+FAIL ProfitTooLow
+FAIL nonce too low
+FAIL insufficient funds
+FAIL live skip prep_error
+FAIL joint_overlay
+FAIL 'verify_err': [1-9]
+ACCEPT \[SVR_SHOT\] round
+SHOW \[SVR_SHOT\] joint mode=
+SHOW \[SVR_SHOT\] live skip
+SHOW \[V5_TICK\] mode=
+SHOW \[SVR_SHOT\] round
+ACCEPT_MIN 65

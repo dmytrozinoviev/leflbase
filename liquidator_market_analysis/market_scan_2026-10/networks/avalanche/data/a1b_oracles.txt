@@ -1,0 +1,27 @@
+A1b оракулы Avalanche 2026-10-09 19:26:56 UTC, блоки 97,056,648…97,146,741 (24 ч)
+
+BenqiDualOracle 0xf81b4c4abf7de8b8fc560d66f0eb70598d8bf15e: режим CL_ONLY, edge 0xb73242b15601ee13f447967fdf97600e0460324b, chainlink 0x30fbf3a4cd78bf802d32190db4addb80c8794f12, owner 0xb952c860f1296eae87494c7d8a4c96edd43adb3d, отклонение по умолчанию 0.05
+  USDC          edge      0xcffa8b54 «USDC / USD» tv «None» агр None «None» возраст 9342020 с; stale 90000 с dev 0.02; за 24 ч: логов 0, tx 0, шаг p50 None бл, from [] to []
+  USDC          chainlink 0xf0968726 «USDC / USD» tv «None» агр 0xb051a0a1 «AccessControlledOCR2Aggregator 1.0.0» возраст 18572 с; stale 90000 с dev 0.02; за 24 ч: логов 3, tx 1, шаг p50 None бл, from [('0x5b17db96', 1)] to [('0xf4d909e4', 1)]
+  BTC.b         edge      0x7f92cabc «BTC.b / USD» tv «None» агр None «None» возраст 9343250 с; stale 90000 с dev 0.1; за 24 ч: логов 0, tx 0, шаг p50 None бл, from [] to []
+  BTC.b         chainlink 0x2779d32d «BTC / USD» tv «None» агр 0xa9afa74d «AccessControlledOCR2Aggregator 1.0.0» возраст 1609 с; stale 90000 с dev 0.1; за 24 ч: логов 462, tx 154, шаг p50 335 бл, from [('0x8772ecc8', 14), ('0x8ef62f0b', 14), ('0x5b17db96', 13), ('0xd877d01d', 13)] to [('0xdc0063a4', 14), ('0x3af14112', 14), ('0xf4d909e4', 13)]
+  AVAX(native)  edge      0x66a8cb6c «AVAX / USD» tv «None» агр None «None» возраст 9341315 с; stale 3600 с dev 0.1; за 24 ч: логов 0, tx 0, шаг p50 None бл, from [] to []
+  AVAX(native)  chainlink 0x0a77230d «AVAX / USD» tv «None» агр 0xcfbfe648 «AccessControlledOCR2Aggregator 1.0.0» возраст 290 с; stale 3600 с dev 0.1; за 24 ч: логов 3264, tx 1088, шаг p50 89 бл, from [('0x574a2f48', 32), ('0xfb821dfd', 29), ('0x0499bea3', 29), ('0x8ef62f0b', 28)] to [('0x33d7f4ad', 32), ('0xe2dc74af', 29), ('0x5bcac009', 29)]
+  USDt          edge      0xb6dd1c91 «USDT / USD» tv «None» агр None «None» возраст 9341899 с; stale 90000 с dev 0.02; за 24 ч: логов 0, tx 0, шаг p50 None бл, from [] to []
+  USDt          chainlink 0xebe676ee «USDT / USD» tv «None» агр 0x05d9c76a «AccessControlledOCR2Aggregator 1.0.0» возраст 18440 с; stale 90000 с dev 0.02; за 24 ч: логов 3, tx 1, шаг p50 None бл, from [('0x2b0a62d7', 1)] to [('0xb8ce5e56', 1)]
+  WETH.e        edge      0xc33fd9cc «WETH / USD» tv «None» агр None «None» возраст 9343436 с; stale 90000 с dev 0.1; за 24 ч: логов 0, tx 0, шаг p50 None бл, from [] to []
+  WETH.e        chainlink 0x976b3d03 «ETH / USD» tv «None» агр 0x9ff52092 «AccessControlledOCR2Aggregator 1.0.0» возраст 286 с; stale 90000 с dev 0.1; за 24 ч: логов 777, tx 259, шаг p50 207 бл, from [('0x8ef62f0b', 25), ('0x0499bea3', 22), ('0xd877d01d', 21), ('0xfb821dfd', 20)] to [('0x3af14112', 25), ('0x5bcac009', 22), ('0x5d8c90c9', 21)]
+  USDT.e        edge      0xb6dd1c91 «USDT / USD» tv «None» агр None «None» возраст 9341899 с; stale 90000 с dev 0.02; за 24 ч: логов 0, tx 0, шаг p50 None бл, from [] to []
+  USDT.e        chainlink 0xebe676ee «USDT / USD» tv «None» агр 0x05d9c76a «AccessControlledOCR2Aggregator 1.0.0» возраст 18440 с; stale 90000 с dev 0.02; за 24 ч: логов 3, tx 1, шаг p50 None бл, from [('0x2b0a62d7', 1)] to [('0xb8ce5e56', 1)]
+  AUSD          edge      0x46ec14c9 «AUSD / USD» tv «None» агр None «None» возраст 9342014 с; stale 90000 с dev 0.1; за 24 ч: логов None, tx None, шаг p50 None бл, from [] to []
+  AUSD          chainlink 0x5c2d5862 «AUSD / USD» tv «None» агр 0x4a5ce69a «AccessControlledOCR2Aggregator 1.0.0» возраст 83689 с; stale 90000 с dev 0.1; за 24 ч: логов None, tx None, шаг p50 None бл, from [] to []
+  DAI.e         edge      0x2eeca8c0 «DAI/USD» tv «None» агр None «None» возраст 9342098 с; stale 90000 с dev 0.2; за 24 ч: логов None, tx None, шаг p50 None бл, from [] to []
+  DAI.e         chainlink 0x51d7180e «DAI / USD» tv «None» агр 0x94bddfa6 «AccessControlledOCR2Aggregator 1.0.0» возраст 49299 с; stale 90000 с dev 0.2; за 24 ч: логов None, tx None, шаг p50 None бл, from [] to []
+
+Aave V3:
+  USDC    0xb0d7a8bb «Capped USDC/USD» → 0xf0968726 «USDC / USD» агр «AccessControlledOCR2Aggregator 1.0.0» за 24 ч: логов 3, tx 1, шаг p50 None бл, from [('0x5b17db96', 1)] to [('0xf4d909e4', 1)]
+  WETH.e  0x976b3d03 «ETH / USD» → 0x976b3d03 «ETH / USD» агр «AccessControlledOCR2Aggregator 1.0.0» за 24 ч: логов 777, tx 259, шаг p50 207 бл, from [('0x8ef62f0b', 25), ('0x0499bea3', 22), ('0xd877d01d', 21), ('0xfb821dfd', 20)] to [('0x3af14112', 25), ('0x5bcac009', 22), ('0x5d8c90c9', 21)]
+  USDt    0x5b7810a9 «Capped USDt/USD» → 0xebe676ee «USDT / USD» агр «AccessControlledOCR2Aggregator 1.0.0» за 24 ч: логов 3, tx 1, шаг p50 None бл, from [('0x2b0a62d7', 1)] to [('0xb8ce5e56', 1)]
+  WAVAX   0x0a77230d «AVAX / USD» → 0x0a77230d «AVAX / USD» агр «AccessControlledOCR2Aggregator 1.0.0» за 24 ч: логов 3264, tx 1088, шаг p50 89 бл, from [('0x574a2f48', 32), ('0xfb821dfd', 29), ('0x0499bea3', 29), ('0x8ef62f0b', 28)] to [('0x33d7f4ad', 32), ('0xe2dc74af', 29), ('0x5bcac009', 29)]
+  sAVAX   0xb2b332f2 «Capped sAVAX / AVAX / USD» → 0x0a77230d «AVAX / USD» агр «AccessControlledOCR2Aggregator 1.0.0» за 24 ч: логов 3264, tx 1088, шаг p50 89 бл, from [('0x574a2f48', 32), ('0xfb821dfd', 29), ('0x0499bea3', 29), ('0x8ef62f0b', 28)] to [('0x33d7f4ad', 32), ('0xe2dc74af', 29), ('0x5bcac009', 29)]
+  BTC.b   0x2779d32d «BTC / USD» → 0x2779d32d «BTC / USD» агр «AccessControlledOCR2Aggregator 1.0.0» за 24 ч: логов 462, tx 154, шаг p50 335 бл, from [('0x8772ecc8', 14), ('0x8ef62f0b', 14), ('0x5b17db96', 13), ('0xd877d01d', 13)] to [('0xdc0063a4', 14), ('0x3af14112', 14), ('0xf4d909e4', 13)]

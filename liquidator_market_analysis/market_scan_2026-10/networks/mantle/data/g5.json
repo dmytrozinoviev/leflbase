@@ -1,0 +1,208 @@
+{
+ "generated": "2026-10-11 09:21:30 UTC",
+ "usdc": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+ "rows": [
+  {
+   "token": "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111",
+   "sym": "WETH",
+   "price": 2498.582657984564,
+   "events": 48,
+   "quotes": {
+    "1000": {
+     "cost": 0.003381171000000016,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": 0.008546819900000058,
+     "tool": "okx"
+    },
+    "100000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 393.00514952150314,
+   "seized_p90": 24843.33093723744,
+   "seized_max": 51482.19265493407
+  },
+  {
+   "token": "0xcda86a272531e8640cd7f1a92c01839911b90bb0",
+   "sym": "mETH",
+   "price": 2771.2419938541043,
+   "events": 506,
+   "quotes": {
+    "1000": {
+     "cost": 0.010355274000000025,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": 0.012816177799999995,
+     "tool": "okx"
+    },
+    "100000": {
+     "cost": 0.03315089021000006,
+     "tool": "okx"
+    },
+    "500000": {
+     "cost": 0.11822686247399994,
+     "tool": "okx"
+    },
+    "1000000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 71.1644547308847,
+   "seized_p90": 683.6739915695413,
+   "seized_max": 19620.956253792814
+  },
+  {
+   "token": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+   "sym": "WMNT",
+   "price": 0.5585075431036486,
+   "events": 199,
+   "quotes": {
+    "1000": {
+     "cost": 0.0035677910000000423,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": 0.004532749399999925,
+     "tool": "okx"
+    },
+    "100000": {
+     "cost": 0.010553814580000043,
+     "tool": "okx"
+    },
+    "500000": {
+     "cost": 0.038486094417999994,
+     "tool": "okx"
+    },
+    "1000000": {
+     "cost": 0.07238638159600008,
+     "tool": "okx"
+    }
+   },
+   "seized_p50": 73.44395410148074,
+   "seized_p90": 1934.5783189907897,
+   "seized_max": 20732.62768246417
+  },
+  {
+   "token": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+   "sym": "FBTC",
+   "price": 83003.70749577708,
+   "events": 28,
+   "quotes": {
+    "1000": {
+     "cost": 0.006516356999999973,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": 0.009151776199999961,
+     "tool": "okx"
+    },
+    "100000": {
+     "cost": 0.03501275846999996,
+     "tool": "okx"
+    },
+    "500000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 63.38606996726105,
+   "seized_p90": 2236.50546084101,
+   "seized_max": 18655.632739393193
+  },
+  {
+   "token": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+   "sym": "USDC",
+   "skip": "USDC"
+  },
+  {
+   "token": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+   "sym": "USDT",
+   "price": 0.9991176816332071,
+   "events": 15,
+   "quotes": {
+    "1000": {
+     "cost": 0.0026416769999999534,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": 0.0027515663000000634,
+     "tool": "okx"
+    },
+    "100000": {
+     "cost": 0.003059246180000086,
+     "tool": "okx"
+    },
+    "500000": {
+     "cost": 0.0045429224080000274,
+     "tool": "okx"
+    },
+    "1000000": {
+     "cost": 0.0064799892540000625,
+     "tool": "okx"
+    }
+   },
+   "seized_p50": 62.56643665492077,
+   "seized_p90": 157.57421626130662,
+   "seized_max": 243.29565404383928
+  },
+  {
+   "token": "0x5be26527e817998a7206475496fde1e68957c5a6",
+   "sym": "USDY",
+   "price": 1.148866992767819,
+   "events": 4,
+   "quotes": {
+    "1000": {
+     "cost": 0.10594930400000002,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    },
+    "100000": {
+     "cost": null,
+     "tool": "No available quotes for the requested transfer"
+    }
+   },
+   "seized_p50": 86.16823928211478,
+   "seized_p90": 94.66369949302751,
+   "seized_max": 94.66369949302751
+  },
+  {
+   "token": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "sym": "USDe",
+   "price": 0.9991870223811614,
+   "events": 3,
+   "quotes": {
+    "1000": {
+     "cost": 0.0023362209999999717,
+     "tool": "okx"
+    },
+    "10000": {
+     "cost": 0.0023747256000000716,
+     "tool": "okx"
+    },
+    "100000": {
+     "cost": 0.002648315960000036,
+     "tool": "okx"
+    },
+    "500000": {
+     "cost": 0.003791814050000064,
+     "tool": "okx"
+    },
+    "1000000": {
+     "cost": 0.0051625381769999645,
+     "tool": "okx"
+    }
+   },
+   "seized_p50": 18.3474408049692,
+   "seized_p90": 92.8922511326824,
+   "seized_max": 92.8922511326824
+  }
+ ]
+}

@@ -1,0 +1,34 @@
+[PASS] test_A_earlyLanding_returnsCheaply() (gas: 2662731)
+Logs:
+  A early landing (N-1): skip gas, execution only 207167
+[PASS] test_A_fxrp_algebra() (gas: 4768537)
+Logs:
+  A FXRP->USDT0 Algebra: gas, execution only 2475095
+  A profit USDT0 (6 dec) 2226884196
+[PASS] test_A_fxrp_enosys30() (gas: 3816207)
+Logs:
+  A FXRP->USDT0 Enosys 0.3%: gas, execution only 1273132
+  A profit USDT0 (6 dec) 2223298490
+  A winner kept FXRP (6 dec) 1484652320
+[PASS] test_B_lostRace_returnsCheaply() (gas: 3615954)
+Logs:
+  B lost race: skip reason 1
+  B lost race: skip gas, execution only 199322
+[PASS] test_B_stxrp_enosys05_equalsWinner() (gas: 3590109)
+Logs:
+  B stXRP->FXRP Enosys 0.05%: gas, execution only 1111313
+  B profit FXRP (6 dec) 1147678387
+  B winner kept FXRP (6 dec) 1147678387
+[PASS] test_C_stxrp_twoHops_algebra() (gas: 5175550)
+Logs:
+  C stXRP->FXRP->USDT0 Enosys/Algebra: gas, execution only 2986861
+  C profit USDT0 (6 dec) 394156403
+[PASS] test_C_stxrp_twoHops_enosys() (gas: 4047924)
+Logs:
+  C stXRP->FXRP->USDT0 Enosys/Enosys: gas, execution only 1523447
+  C profit USDT0 (6 dec) 386693924
+  C repaid USDT0 (6 dec) 3162014608
+[PASS] test_algebraCallback_fromStranger_reverts() (gas: 2296524)
+[PASS] test_enosysCallback_fromStranger_reverts() (gas: 2296541)
+[PASS] test_profitGuard_reverts() (gas: 3283568)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 2.72s (14.14s CPU time)

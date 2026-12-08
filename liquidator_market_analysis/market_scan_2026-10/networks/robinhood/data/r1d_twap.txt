@@ -1,0 +1,282 @@
+{
+ "twap": {
+  "twapMinWindow": 1800,
+  "twapMaxWindow": 14400,
+  "lastCheckpointAt": 1791651600,
+  "priceScale": 1000000000000000000000,
+  "twapNetUsdg": 227439008360202342051,
+  "head_ts": 1791651624,
+  "obs0": "0x000000000000000000000000000000000000000000000000000000006aca67d20000000000000000000000000000003228d26ec671a6918666b7b71b52655d18",
+  "obs1": "0x000000000000000000000000000000000000000000000000000000006ac9facf0000000000000000000000000000003212af3b3823842e6d8a9961f430cee2e2",
+  "obs2": "0x000000000000000000000000000000000000000000000000000000006aca6f10000000000000000000000000000000322a781fc517653ee2205933eb678bf0ce",
+  "obs3": "0x000000000000000000000000000000000000000000000000000000006aca09940000000000000000000000000000003215a3ed198b58b6c0cf9d11972fe05d0f"
+ },
+ "staking": {
+  "size": 4821,
+  "selectors": {
+   "bfe10928": [
+    "distributor()"
+   ],
+   "c2fff4a5": [
+    "net()"
+   ],
+   "8a94fafb": [
+    "warmup(address)"
+   ],
+   "c2a672e0": [
+    "unstake(address,uint256)"
+   ],
+   "adc9772e": [
+    "stake(address,uint256)"
+   ],
+   "900cf0cf": [
+    "epoch()"
+   ],
+   "a6082d5b": [
+    "warmupEpochs()"
+   ],
+   "748a0ab0": [
+    "genesisBond()"
+   ],
+   "af14052c": [
+    "rebase()"
+   ],
+   "a3907d71": [
+    "enable()"
+   ],
+   "7dc0d1d0": [
+    "oracle()"
+   ],
+   "39d57b02": [
+    "wired()"
+   ],
+   "1adb8eb6": [
+    "sNet()"
+   ],
+   "1e83409a": [
+    "claim(address)"
+   ],
+   "238dafe0": [
+    "enabled()"
+   ],
+   "817b1cd2": [
+    "totalStaked()"
+   ],
+   "1a4b6b48": [
+    "wire(address,address,address)"
+   ]
+  },
+  "epoch": [
+   28800,
+   256,
+   1791678812,
+   335976414712
+  ],
+  "distributor": "0x79e71f8a8a2912e40687a8820b2dc0fdd2f686b3"
+ },
+ "morpho": {
+  "size": 15582,
+  "selectors": {
+   "2b4f013c": [
+    "setFee((address,address,address,address,uint256),uint256)"
+   ],
+   "13af4035": [
+    "setOwner(address)"
+   ],
+   "151c1ade": [
+    "accrueInterest((address,address,address,address,uint256))"
+   ],
+   "20b76e81": [
+    "repay((address,address,address,address,uint256),uint256,uint256,address,bytes)"
+   ],
+   "238d6579": [
+    "supplyCollateral((address,address,address,address,uint256),uint256,address,bytes)"
+   ],
+   "2c3c9157": [
+    "idToMarketParams(bytes32)"
+   ],
+   "3644e515": [
+    "DOMAIN_SEPARATOR()"
+   ],
+   "50d8cd4b": [
+    "borrow((address,address,address,address,uint256),uint256,uint256,address,address)"
+   ],
+   "46904840": [
+    "feeRecipient()"
+   ],
+   "4d98a93b": [
+    "enableLltv(uint256)"
+   ],
+   "5a64f51e": [
+    "enableIrm(address)"
+   ],
+   "5c2bea49": [
+    "withdraw((address,address,address,address,uint256),uint256,uint256,address,address)"
+   ],
+   "5c60e39a": [
+    "market(bytes32)"
+   ],
+   "65e4ad9e": [
+    "isAuthorized(address,address)"
+   ],
+   "7784c685": [
+    "extSloads(bytes32[])"
+   ],
+   "70ae92d2": [
+    "nonce(address)"
+   ],
+   "8069218f": [
+    "setAuthorizationWithSig((address,address,bool,uint256,uint256),(uint8,bytes32,bytes32))"
+   ],
+   "8720316d": [
+    "withdrawCollateral((address,address,address,address,uint256),uint256,address,address)"
+   ],
+   "8c1358a2": [
+    "createMarket((address,address,address,address,uint256))"
+   ],
+   "8da5cb5b": [
+    "owner()"
+   ],
+   "93c52062": [
+    "position(bytes32,address)"
+   ],
+   "a99aad89": [
+    "supply((address,address,address,address,uint256),uint256,uint256,address,bytes)"
+   ],
+   "d8eabcb8": [
+    "liquidate((address,address,address,address,uint256),address,uint256,uint256,bytes)"
+   ],
+   "b485f3b8": [
+    "isLltvEnabled(uint256)"
+   ],
+   "e0232b42": [
+    "flashLoan(address,uint256,bytes)"
+   ],
+   "e74b981b": [
+    "setFeeRecipient(address)"
+   ],
+   "eecea000": [
+    "setAuthorization(address,bool)"
+   ],
+   "f2b863ce": [
+    "isIrmEnabled(address)"
+   ]
+  }
+ },
+ "txs": [
+  {
+   "tx": "0x63986a9f1d123b4c2bc55ccc3cb0a048bccf44f4a9eb952c5461a826ca71f75a",
+   "from": "0x04299c9f18e1fead1464bd5503acde0badf7bcc3",
+   "to": "0x72512e63c0c70797b96902228fa8acc1211b7cee",
+   "input4": "0xc7bdbe21",
+   "gasUsed": 1566374,
+   "idx": 1,
+   "logs": [
+    "log 0x2bd3d596 0x7120161a",
+    "log 0x9d53d5e3 0x9d9bd501",
+    "log 0x9d53d5e3 0xc76f1b4f",
+    "Transfer USDG 64,850.6552 9d53d5e3\u219272512e63",
+    "log 0x9d53d5e3 0xa4946ede",
+    "Transfer wsNET 36.2301 9d53d5e3\u219272512e63",
+    "Transfer USDG 31,634.4660 72512e63\u21929d53d5e3",
+    "log 0x63c12667 0xe8e8d391",
+    "Transfer wsNET 36.2301 72512e63\u219200000000",
+    "Transfer sNET 145.2531 63c12667\u219272512e63",
+    "Transfer sNET 101.6772 72512e63\u2192b078cc30",
+    "Transfer NET 101.6772 b078cc30\u219259f95461",
+    "log 0xb078cc30 0xd8654fcc",
+    "Transfer USDG 25,017.9921 59f95461\u219272512e63",
+    "log 0x59f95461 0x1c411e9a",
+    "log 0x59f95461 0xd78ad95f",
+    "log 0x8366a39c 0x40e9cecb",
+    "Transfer sNET 43.5759 72512e63\u2192b078cc30",
+    "Transfer NET 43.5759 b078cc30\u21928366a39c",
+    "log 0xb078cc30 0xd8654fcc",
+    "Transfer USDG 10,811.9753 8366a39c\u219272512e63",
+    "log 0x72512e63 0x0754dfea",
+    "Transfer USDG 64,850.6552 72512e63\u21929d53d5e3",
+    "Transfer USDG 4,195.5014 72512e63\u21922206a579"
+   ]
+  },
+  {
+   "tx": "0x41dee7182f8e3f63b59cd75f73009337b015acfcf6c6255bd41da6c0929255bc",
+   "from": "0x43ab19a53ce4eecd03db3ff72733481a48bb7205",
+   "to": "0x1977174e0f1fd81e67514019107dde0790028fa4",
+   "input4": "0xd2126a98",
+   "gasUsed": 1669828,
+   "idx": 1,
+   "logs": [
+    "log 0x2bd3d596 0x7120161a",
+    "log 0x9d53d5e3 0x9d9bd501",
+    "log 0x9d53d5e3 0xa4946ede",
+    "Transfer wsNET 0.0713 9d53d5e3\u21923586aa1d",
+    "log 0x63c12667 0xe8e8d391",
+    "Transfer wsNET 0.0713 3586aa1d\u219200000000",
+    "Transfer sNET 0.2697 63c12667\u21923586aa1d",
+    "log 0xb773ec2c 0x8c5be1e5",
+    "Transfer sNET 0.2697 3586aa1d\u2192b078cc30",
+    "Transfer NET 0.2697 b078cc30\u21923586aa1d",
+    "log 0xb078cc30 0xd8654fcc",
+    "log 0x8366a39c 0x40e9cecb",
+    "Transfer NET 0.2697 3586aa1d\u21928366a39c",
+    "Transfer USDG 103.3972 8366a39c\u21923586aa1d",
+    "log 0x5fc5360d 0x8c5be1e5",
+    "log 0x3586aa1d 0x945e9813",
+    "Transfer USDG 86.3663 3586aa1d\u21929d53d5e3",
+    "log 0x3586aa1d 0x09c223cf",
+    "log 0x9d53d5e3 0xa4946ede",
+    "Transfer wsNET 13.2773 9d53d5e3\u21923586aa1d",
+    "log 0x63c12667 0xe8e8d391",
+    "Transfer wsNET 13.2773 3586aa1d\u219200000000",
+    "Transfer sNET 50.2343 63c12667\u21923586aa1d",
+    "log 0xb773ec2c 0x8c5be1e5",
+    "Transfer sNET 50.2343 3586aa1d\u2192b078cc30",
+    "Transfer NET 50.2343 b078cc30\u21923586aa1d",
+    "log 0xb078cc30 0xd8654fcc",
+    "log 0x8366a39c 0x40e9cecb",
+    "Transfer NET 17.2420 3586aa1d\u21928366a39c",
+    "Transfer USDG 6,330.0271 8366a39c\u21923586aa1d",
+    "Transfer NET 1.6496 3586aa1d\u2192086c5840",
+    "log 0xca9c78dd 0x5d37fd68",
+    "Transfer NET 31.3426 3586aa1d\u219259f95461",
+    "Transfer USDG 11,064.0083 59f95461\u21923586aa1d",
+    "log 0x59f95461 0x1c411e9a",
+    "log 0x59f95461 0xd78ad95f",
+    "log 0x5fc5360d 0x8c5be1e5",
+    "log 0x3586aa1d 0x945e9813",
+    "Transfer USDG 16,086.6888 3586aa1d\u21929d53d5e3",
+    "log 0x3586aa1d 0x09c223cf",
+    "Transfer USDG 1,324.3773 3586aa1d\u2192afc98778",
+    "log 0x3586aa1d 0x2ca20474"
+   ]
+  },
+  {
+   "tx": "0x1587ff36a749248565802c6d90ac296def2aec833266e66a4a66fc98e8b7d32b",
+   "from": "0xee43fd91509fa6c34b9eefe7c706db15b446366b",
+   "to": "0x088725dab04dbf125e7f6ff777ef715a402bbc7e",
+   "input4": "0x9f79dc45",
+   "gasUsed": 498536,
+   "idx": 4,
+   "logs": [
+    "log 0x2bd3d596 0x7120161a",
+    "log 0x9d53d5e3 0x9d9bd501",
+    "log 0x9d53d5e3 0xa4946ede",
+    "Transfer wsNET 14.9638 9d53d5e3\u2192088725da",
+    "log 0x63c12667 0x8c5be1e5",
+    "log 0x63c12667 0xe8e8d391",
+    "Transfer wsNET 14.9638 088725da\u219200000000",
+    "Transfer sNET 49.4633 63c12667\u2192088725da",
+    "log 0xb773ec2c 0x8c5be1e5",
+    "Transfer sNET 49.4633 088725da\u2192b078cc30",
+    "Transfer NET 49.4633 b078cc30\u219259f95461",
+    "log 0xb078cc30 0xd8654fcc",
+    "Transfer USDG 32,843.7667 59f95461\u2192088725da",
+    "log 0x59f95461 0x1c411e9a",
+    "log 0x59f95461 0xd78ad95f",
+    "log 0x5fc5360d 0x8c5be1e5",
+    "Transfer USDG 29,087.7249 088725da\u21929d53d5e3",
+    "log 0x088725da 0x5b139eba"
+   ]
+  }
+ ]
+}

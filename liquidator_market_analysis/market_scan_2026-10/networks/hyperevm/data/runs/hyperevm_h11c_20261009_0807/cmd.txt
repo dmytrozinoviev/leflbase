@@ -1,0 +1,2 @@
+start 2026-10-09T08:07:38Z /home/ubuntu/research/venv/bin/python hyperevm/h11_exit_winners.py --chains chains.json --events out/999.json.gz --h1 /home/ubuntu/research/runs/hyperevm_h1_20261009_0643/h1_census.json --h3 /home/ubuntu/research/runs/hyperevm_h3_20261009_0643/h3_ordering.json.gz --out /home/ubuntu/research/runs/hyperevm_h11c_20261009_0807/h11.json.gz
+end 2026-10-09T08:09:39Z rc=0

@@ -1,0 +1,14 @@
+# R6 (BR0 §6.3a, BR7): применение цены SVR — по фиду (latestRoundData) и блоку N*, не по AaveOracle Арбитрума.
+# «До» (flag=off, 05.10 20:10 → 06.10 05:27): applied source: AaveOracle.getAssetPrice; stats scheduled 135,
+#   applied_fired 0, timeouts 140, wake_early 110, wake_ok 0; MORPHO_WAKE via=cutoff vs_N*≈−1.8…−2.0 с.
+# После: applied source: feed…; APPLIED … N*= на раундах без разлока (~15 cutoff-раундов/ч); wake_ok ≫ wake_early;
+#   [SVR_SHOT] stats (verified, nstar_match) — как до. Нет APPLIED за час — фид не читается → откат.
+ENV SVR_APPLIED_BY_FEED=1
+MUST \[SVR_SCHED\] applied source: feed latestRoundData
+FAIL 'verify_err': [1-9]
+ACCEPT \[SVR_SCHED\] APPLIED(\(nh\))? .*N\*=
+SHOW \[SVR_SCHED\] APPLIED
+SHOW \[SVR_SCHED\] MORPHO_WAKE .*vs_N\*
+SHOW \[SVR_SCHED\] stats
+SHOW \[SVR_SHOT\] stats
+ACCEPT_MIN 65

@@ -1,0 +1,487 @@
+[
+ {
+  "asset": "0x4200000000000000000000000000000000000006",
+  "symbol": "WETH",
+  "price": 2324.58907609,
+  "source": "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+    "ETH / USD"
+   ],
+   [
+    1,
+    "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 80.0,
+  "lt": 83.0,
+  "bonus": 5.0,
+  "supply_usd": 220437823,
+  "debt_usd": 178330646
+ },
+ {
+  "asset": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+  "symbol": "cbETH",
+  "price": 2655.49921696,
+  "source": "0xb6e9fbba669763bd811b10a761110c449824b5bb",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0xb6e9fbba669763bd811b10a761110c449824b5bb",
+    "Capped cbETH / ETH / USD"
+   ],
+   [
+    1,
+    "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+    "ETH / USD"
+   ],
+   [
+    2,
+    "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0x868a501e68f3d1e89cfc0d22f6b22e8dabce5f04",
+    "cbETH-ETH Exchange Rate"
+   ],
+   [
+    2,
+    "0x4c78dea223b013511e40b2a08282631a47c53cde",
+    "AccessControlledOCR2Aggregator 1.0.0"
+   ]
+  ],
+  "ltv": 75.0,
+  "lt": 79.0,
+  "bonus": 7.5,
+  "supply_usd": 147069272,
+  "debt_usd": 523459
+ },
+ {
+  "asset": "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca",
+  "symbol": "USDbC",
+  "price": 0.9998039,
+  "source": "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+    "Capped USDC/USD"
+   ],
+   [
+    1,
+    "0x1550207eaeb590d1557a6e6c066d3d57b5a4dc65",
+    "USDC / USD"
+   ],
+   [
+    2,
+    "0x01bab8761d882a3d34690f515eb3126455501bb5",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 78.0,
+  "bonus": 5.0,
+  "supply_usd": 150944,
+  "debt_usd": 110064
+ },
+ {
+  "asset": "0xc1cba3fcea344f92d9239c08c0568f6f2f0ee452",
+  "symbol": "wstETH",
+  "price": 2894.6093532,
+  "source": "0x1afc5010fb182b6e62d6a3b522f09f644fb62efd",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x1afc5010fb182b6e62d6a3b522f09f644fb62efd",
+    "Capped wstETH / stETH(ETH) / USD"
+   ],
+   [
+    1,
+    "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+    "ETH / USD"
+   ],
+   [
+    2,
+    "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0x2d4b8b1083a7c278b4c45c598de155e5f9b7a8d5",
+    "WSTETH / STETH Exchange Rate"
+   ],
+   [
+    2,
+    "0x926e0bba53f2deeb8a2bd0138fdd3dc675830399",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 75.0,
+  "lt": 79.0,
+  "bonus": 6.0,
+  "supply_usd": 24987086,
+  "debt_usd": 993663
+ },
+ {
+  "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+  "symbol": "USDC",
+  "price": 0.9998039,
+  "source": "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+    "Capped USDC/USD"
+   ],
+   [
+    1,
+    "0x1550207eaeb590d1557a6e6c066d3d57b5a4dc65",
+    "USDC / USD"
+   ],
+   [
+    2,
+    "0x01bab8761d882a3d34690f515eb3126455501bb5",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 75.0,
+  "lt": 78.0,
+  "bonus": 5.0,
+  "supply_usd": 195911561,
+  "debt_usd": 177269144
+ },
+ {
+  "asset": "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+  "symbol": "weETH",
+  "price": 2568.13594931,
+  "source": "0x0a0ffc2952b682eb36cde5bdb03169c2c5f5305c",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x0a0ffc2952b682eb36cde5bdb03169c2c5f5305c",
+    "Capped weETH / eETH(ETH) / USD"
+   ],
+   [
+    1,
+    "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+    "ETH / USD"
+   ],
+   [
+    2,
+    "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0x807f6da67498ae4185cd45deab9e803eddd151bf",
+    "WEETH / EETH Exchange Rate"
+   ],
+   [
+    2,
+    "0x6d96f90d0db82903406e97dda54969ea58a82ec8",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 75.0,
+  "lt": 77.0,
+  "bonus": 7.5,
+  "supply_usd": 39033763,
+  "debt_usd": 6716
+ },
+ {
+  "asset": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+  "symbol": "cbBTC",
+  "price": 80112.09062078,
+  "source": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+    "BTC / USD"
+   ],
+   [
+    1,
+    "0x137233996b6586a110bb7a753248e26cc0307b1b",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 73.0,
+  "lt": 78.0,
+  "bonus": 7.5,
+  "supply_usd": 243586408,
+  "debt_usd": 6537089
+ },
+ {
+  "asset": "0x2416092f143378750bb29b79ed961ab195cceea5",
+  "symbol": "ezETH",
+  "price": 2526.57661452,
+  "source": "0x0b472c80caf27b3238ae6cf0f13a362d2522bf6d",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x0b472c80caf27b3238ae6cf0f13a362d2522bf6d",
+    "Capped ezETH / ETH / USD"
+   ],
+   [
+    1,
+    "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+    "ETH / USD"
+   ],
+   [
+    2,
+    "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0xb5dd7388a9ce094dade71bb1dd32dce68da8ac30",
+    "EZETH / ETH Exchange Rate"
+   ],
+   [
+    2,
+    "0x9ef2826f41563b1375a3188c33040e697981f7c5",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 0.1,
+  "bonus": 7.5,
+  "supply_usd": 15402,
+  "debt_usd": 0
+ },
+ {
+  "asset": "0x6bb7a212910682dcfdbd5bcbb3e28fb4e8da10ee",
+  "symbol": "GHO",
+  "price": 1.0,
+  "source": "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+  "dual": false,
+  "chain": [
+   [
+    0,
+    "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+    null
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 0.0,
+  "bonus": 0,
+  "supply_usd": 1372688,
+  "debt_usd": 1234268
+ },
+ {
+  "asset": "0xedfa23602d0ec14714057867a78d01e94176bea0",
+  "symbol": "wrsETH",
+  "price": 2512.98209312,
+  "source": "0x87445df51b4a2e5bbd2f0f8564c5bfe65cc3db61",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x87445df51b4a2e5bbd2f0f8564c5bfe65cc3db61",
+    "Capped rsETH / ETH / USD"
+   ],
+   [
+    1,
+    "0x9da00d23465282005db222a441a663ee7b9dfcc8",
+    "ETH / USD"
+   ],
+   [
+    2,
+    "0xd772f6d9b7a35cb96fddfe569964ab1c05017bf9",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0xf5f4a4de107a46f25cdf08529144b48448dc2f83",
+    "rsETH / ETH Exchange Rate"
+   ],
+   [
+    2,
+    "0xf1a51dc55e6707f5aee7d426110ca50119a5314b",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 0.1,
+  "bonus": 7.5,
+  "supply_usd": 28515148,
+  "debt_usd": 0
+ },
+ {
+  "asset": "0xecac9c5f704e954931349da37f60e39f515c11c1",
+  "symbol": "LBTC",
+  "price": 80531.96547777,
+  "source": "0x7a52aeb0461ff4de29d5849a9e9885ca4e0d62d0",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x7a52aeb0461ff4de29d5849a9e9885ca4e0d62d0",
+    "Capped LBTC / BTC / USD"
+   ],
+   [
+    1,
+    "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+    "BTC / USD"
+   ],
+   [
+    2,
+    "0x137233996b6586a110bb7a753248e26cc0307b1b",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0x1de9fcfedf3e51266c188ee422fba1c7860da0ef",
+    null
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 73.0,
+  "bonus": 8.5,
+  "supply_usd": 1645019,
+  "debt_usd": 0
+ },
+ {
+  "asset": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
+  "symbol": "EURC",
+  "price": 1.12122665,
+  "source": "0x8438ee84b847fa4e462d906bbdf4b11341434d13",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x8438ee84b847fa4e462d906bbdf4b11341434d13",
+    "Capped EURC/USD"
+   ],
+   [
+    1,
+    "0xc91d87e81fab8f93699ecf7ee9b44d11e1d53f0f",
+    "EUR / USD"
+   ],
+   [
+    2,
+    "0x46ba9365c7ce12224504cf8581f061a6942f8516",
+    "AccessControlledOCR2Aggregator 1.0.0"
+   ],
+   [
+    1,
+    "0x8a55b7ab579321eb1adb54bc770308ea0378e287",
+    "EURC / USD"
+   ],
+   [
+    2,
+    "0x042fc0ba0684ede99b751b0931b6d1f590758994",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 78.0,
+  "bonus": 5.0,
+  "supply_usd": 8827657,
+  "debt_usd": 5149901
+ },
+ {
+  "asset": "0x63706e401c06ac8513145b7687a14804d17f814b",
+  "symbol": "AAVE",
+  "price": 135.56510588,
+  "source": "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0xaaebc0287ec3bf3fe56fca1e4bcc793b219de551",
+    "AAVE / USD"
+   ],
+   [
+    1,
+    "0x4b6f092e0e13b94ffaf2c59aabdeb85a5342e9c1",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 65.0,
+  "bonus": 10.0,
+  "supply_usd": 962247,
+  "debt_usd": 0
+ },
+ {
+  "asset": "0x236aa50979d5f3de3bd1eeb40e81137f22ab794b",
+  "symbol": "tBTC",
+  "price": 80112.09062078,
+  "source": "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x3a932b286715abc4a86a4acaf68a6cdd89e0d446",
+    "BTC / USD"
+   ],
+   [
+    1,
+    "0x137233996b6586a110bb7a753248e26cc0307b1b",
+    "DualAggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 78.0,
+  "bonus": 7.5,
+  "supply_usd": 315757,
+  "debt_usd": 39329
+ },
+ {
+  "asset": "0x660975730059246a68521a3e2fbd4740173100f5",
+  "symbol": "syrupUSDC",
+  "price": 1.18955551,
+  "source": "0x5e9ecce4acbbc8172a40f7b8a7c086a4bb5cdeac",
+  "dual": true,
+  "chain": [
+   [
+    0,
+    "0x5e9ecce4acbbc8172a40f7b8a7c086a4bb5cdeac",
+    "Capped SyrupUSDC / USDC / USD"
+   ],
+   [
+    1,
+    "0xf52d010c7d4ecbfda92c2509900593ce34535d86",
+    "Capped USDC/USD"
+   ],
+   [
+    2,
+    "0x1550207eaeb590d1557a6e6c066d3d57b5a4dc65",
+    "USDC / USD"
+   ],
+   [
+    3,
+    "0x01bab8761d882a3d34690f515eb3126455501bb5",
+    "DualAggregator 1.0.0"
+   ],
+   [
+    1,
+    "0x311d3a3faa1d5939c681e33c2cdac041ff388eb2",
+    "syrupUSDC-USDC Exchange Rate"
+   ],
+   [
+    2,
+    "0xc6c99357d01814b7350403dcac16ec66fd797d42",
+    "AccessControlledOCR2Aggregator 1.0.0"
+   ]
+  ],
+  "ltv": 0.0,
+  "lt": 0.0,
+  "bonus": 0,
+  "supply_usd": 67661,
+  "debt_usd": 0
+ }
+]

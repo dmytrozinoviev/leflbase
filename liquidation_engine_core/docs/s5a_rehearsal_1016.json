@@ -1,0 +1,135 @@
+{
+ "contract": "0xB7b8FF73bc1b41feF618f43dfe063f42753470f1",
+ "shocks": {
+  "GNO": 0.2,
+  "ETH": 0.2
+ },
+ "feeds": {
+  "0xe2cd6230a5168932a7908a97e0a84a5e76ac6854": "GNO 115.3459 → 92.2767 (−20%)",
+  "0x89baf01d6e78b1f76922096f711430db2defbba2": "ETH 2462.4878 → 1969.9902 (−20%)"
+ },
+ "hits_live": 3,
+ "hits_top": [
+  [
+   "0x192b3147d30fe60bef09e6a50abf1140e889c5ad",
+   77553.15,
+   0.9463
+  ],
+  [
+   "0xd21fbcd9ac792885e1118bedeb52b9d427791148",
+   3035.98,
+   0.9304
+  ],
+  [
+   "0xb00b4c1e371dee4f6f32072641430656d3f7c064",
+   994.56,
+   0.8779
+  ]
+ ],
+ "hits_fork": [
+  [
+   "0x192b3147d30fe60bef09e6a50abf1140e889c5ad",
+   77553.15,
+   0.9463
+  ],
+  [
+   "0xd21fbcd9ac792885e1118bedeb52b9d427791148",
+   3035.98,
+   0.9304
+  ],
+  [
+   "0xb00b4c1e371dee4f6f32072641430656d3f7c064",
+   994.56,
+   0.8779
+  ]
+ ],
+ "t_build_s": 65.9,
+ "log": [
+  "🎯 выстрел 0x192b3147 блок 48,786,227: GNO/USDCe v3_GNO_USDCe_30 флеш пул, профит сим $26,456.03 (план $6,941.01, full); вариантов 8 {'profit': 2, 'revert': 0, 'skip': 0, 'fail': 6}; отправлено 0x3c2c34c967, газ 1,050,000 × 1.000 gwei; сим 61141 мс, увидели → решение 61149 мс",
+  "🎯 выстрел 0xd21fbcd9 блок 48,786,227: WETH/EURe curve_WETH_wstETH → v3_wstETH_sDAI_5 → curve_USDCe_sDAI → v3_USDCe_EURe_5 флеш пул, профит сим $959.24 (план $162.43, full); вариантов 11 {'profit': 9, 'revert': 0, 'skip': 0, 'fail': 2}; отправлено 0xa0294b3875, газ 1,500,000 × 1.000 gwei; сим 61141 мс, увидели → решение 65715 мс",
+  "🎯 выстрел 0xb00b4c1e блок 48,786,227: WETH/WXDAI curve_WETH_wstETH → v3_wstETH_sDAI_5 → vault_sDAI флеш Balancer, профит сим $316.18 (план $53.10, coll_cap); вариантов 16 {'profit': 16, 'revert': 0, 'skip': 0, 'fail': 0}; отправлено 0x43c617a28b, газ 1,350,000 × 1.000 gwei; сим 61141 мс, увидели → решение 65868 мс"
+ ],
+ "shots": [
+  {
+   "user": "0x192b3147d30fe60bef09e6a50abf1140e889c5ad",
+   "verdict": "shot",
+   "sent": true,
+   "tx": "0x3c2c34c9678176e4edc4e7f72013076771c33fa10bfddf152891f138bbf3d2ff",
+   "gas_limit": 1050000,
+   "pair": "GNO/USDCe",
+   "route": "v3_GNO_USDCe_30",
+   "flash": "pool",
+   "sim_profit": 26459750996,
+   "sim_usd": 26456.03,
+   "min_profit": 7937925298,
+   "status": 1,
+   "gas_used": 642457,
+   "block": 48786227,
+   "nonce": 286,
+   "event": {
+    "liquidated": [
+     916080595821106517001,
+     77564051883,
+     26459750996
+    ]
+   },
+   "owner_got": 26459750996,
+   "owner_usd": 26456.03,
+   "profit_vs_sim": 1.0
+  },
+  {
+   "user": "0xd21fbcd9ac792885e1118bedeb52b9d427791148",
+   "verdict": "shot",
+   "sent": true,
+   "tx": "0xa0294b38758af11284e37147f78dc52c3828c25435c6a9bb180d5877abfbefed",
+   "gas_limit": 1500000,
+   "pair": "WETH/EURe",
+   "route": "curve_WETH_wstETH → v3_wstETH_sDAI_5 → curve_USDCe_sDAI → v3_USDCe_EURe_5",
+   "flash": "pool",
+   "sim_profit": 852132457011582831259,
+   "sim_usd": 959.24,
+   "min_profit": 255639737103474851840,
+   "status": 1,
+   "gas_used": 1095146,
+   "block": 48786228,
+   "nonce": 287,
+   "event": {
+    "liquidated": [
+     1624335963753811401,
+     2696997313334409749914,
+     852132461564693100560
+    ]
+   },
+   "owner_got": 852132461564693100560,
+   "owner_usd": 959.24,
+   "profit_vs_sim": 1.0
+  },
+  {
+   "user": "0xb00b4c1e371dee4f6f32072641430656d3f7c064",
+   "verdict": "shot",
+   "sent": true,
+   "tx": "0x43c617a28b5ad2eb9f0467a41b891d677b5671bdccf755d0ace269cac0c3ab04",
+   "gas_limit": 1350000,
+   "pair": "WETH/WXDAI",
+   "route": "curve_WETH_wstETH → v3_wstETH_sDAI_5 → vault_sDAI",
+   "flash": "balancer",
+   "sim_profit": 316280513577260784188,
+   "sim_usd": 316.18,
+   "min_profit": 94884154073178243072,
+   "status": 1,
+   "gas_used": 740020,
+   "block": 48786229,
+   "nonce": 288,
+   "event": {
+    "liquidated": [
+     530993322820655728,
+     992784910420277025666,
+     315065323840869519701
+    ]
+   },
+   "owner_got": 315065323840869519701,
+   "owner_usd": 314.96,
+   "profit_vs_sim": 0.996158
+  }
+ ]
+}

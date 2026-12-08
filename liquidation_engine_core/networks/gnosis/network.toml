@@ -1,0 +1,130 @@
+# Gnosis (chain 100) — Aave V3. Источники: gnosis README §8 (G0, G7, G9, G10), fork-тест AaveV5Gnosis.
+# Адреса сверены по цепи 14–15.10.2026. Перед деплоем — перепроверить OEV/SVR (§8 G0).
+
+[chain]
+id = 100
+name = "gnosis"
+block_s = 5
+native = "xDAI"
+
+[rpc]
+# RL 30.11.2026: только бесплатные БЕЗ ключа (проба с IP Hetzner: chainId, call, getLogs, pending, 30 подряд, sendRaw 0x00).
+# Мимо: ключ/платно — ankr, 1rpc, thirdweb, tatum; 429/403 — onfinality, swiftnodes, routeme, nodies, blastapi;
+# мёртвые — omniatech, therpc, fastnode, pokt, blockpi, web3endpoints, blockscout. Настоящий pending (+1 блок, пул)
+# — только gnosischain/rpc-gbc/gateway×2; drpc/pocket/oat отдают latest. Окно getLogs 10k — только publicnode
+# (остальные дробятся book.scan_borrowers). Узел с 429 — общий карантин 30 с (core/rpc.py RL).
+pending = ["https://rpc.gnosischain.com", "https://rpc.gnosis.gateway.fm", "https://rpc-gbc.gnosischain.com",
+           "https://rpc.ap-southeast-1.gateway.fm/v4/gnosis/non-archival/mainnet"]   # блок pending = пул узла (G1: 94%)
+send    = ["https://rpc.gnosischain.com", "https://rpc.gnosis.gateway.fm", "https://gnosis.drpc.org",
+           "https://rpc-gbc.gnosischain.com", "https://rpc.ap-southeast-1.gateway.fm/v4/gnosis/non-archival/mainnet",
+           "https://gnosis.api.pocket.network", "https://gnosis.oat.farm"]  # publicnode — 429 на sendRaw
+# горячие пулы (detect, ref, симуляция) — по порядку: быстрые первыми; фоновые (книга, аудит, голова) — по кругу
+read    = ["https://gnosis-rpc.publicnode.com", "https://gnosis.drpc.org", "https://rpc.gnosischain.com",
+           "https://rpc-gbc.gnosischain.com", "https://rpc.gnosis.gateway.fm",
+           "https://rpc.ap-southeast-1.gateway.fm/v4/gnosis/non-archival/mainnet",
+           "https://gnosis.api.pocket.network", "https://gnosis.oat.farm"]
+logs    = ["https://rpc.gnosis.gateway.fm", "https://rpc.gnosischain.com", "https://gnosis-rpc.publicnode.com",
+           "https://rpc-gbc.gnosischain.com", "https://rpc.ap-southeast-1.gateway.fm/v4/gnosis/non-archival/mainnet",
+           "https://gnosis.api.pocket.network", "https://gnosis.oat.farm", "https://gnosis.drpc.org"]  # окно 200k дробится; gnosischain часто «block not found» на свежем блоке (S3, S6) — повтор NF
+pending_poll_s = 1.0   # RL: 4 узла со сдвигом → снимок каждые 0.25 с (было 2 × 0.4 → 0.2 с), нагрузка на узел ×0.4
+
+[aave]
+pool        = "0xb50201558B00496A145fE76f7424749556E326D8"
+oracle      = "0xeb0a051be10228213baeb449db63719d6742f7c4"
+multicall3  = "0xcA11bde05977b3631167028862bE2a173976CA11"
+deploy_block = 30293057   # бисекция getCode (S2, 15.10); POOL_REVISION 11 (e-mode 3.2+), 9 резервов (9-й GHO)
+
+[book]       # S2
+watch_hf           = 1.25     # кандидаты в триггер S3
+min_debt_usd       = 20       # как G8
+full_refresh_s     = 300      # проценты и цены двигают HF без событий пула
+reserves_refresh_s = 3600     # + сразу по логу PoolConfigurator
+logs_window        = 200000
+max_follow_gap     = 60       # отстали больше (≈ 5 мин) — догон окном Borrow + полный пересчёт
+
+[flash]
+default  = "pool"          # FLASH_POOL 0.05%: глубоко во всех резервах (G9)
+balancer = "0xBA12222222228d8Ba445958a75a0704d566BF2C8"   # 0%, только WXDAI / GNO
+balancer_tokens = ["WXDAI", "GNO"]
+
+[contract]
+liquidator = "0x3175E4B2340E4b19dF0e28a810cB08D8c13c3D7A"   # AaveLiquidatorV5, деплой 16.10 (S5b), owner 0x02b1…331A, оператор 0xf24a…8e27
+gas_limit  = 1600000       # потолок; fork: 0.74–1.03M
+
+[tokens]   # адрес, decimals
+WETH   = ["0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1", 18]
+wstETH = ["0x6c76971f98945ae98dd7d4dfca8711ebea946ea6", 18]
+GNO    = ["0x9c58bacc331c9aa871afd802db6379a98e80cedb", 18]
+WXDAI  = ["0xe91d153e0b41518a2ce8dd3d7944fa863463a97d", 18]
+EURe   = ["0xcb444e90d8198415266c6a2724b7900fb12fc56e", 18]
+sDAI   = ["0xaf204776c7245bf4147c2612bf6e5972ee483701", 18]
+USDCe  = ["0x2a22f9c3b484c3629090feed35f17ff8f88f76f0", 6]
+USDC   = ["0xddafbb505ad214d7b80b1f830fccc89b60fb7a83", 6]
+
+[feeds]    # агрегатор OCR2 (transmit через forward 0x6fadcf72) → пара. ОЖИДАЕМЫЕ: триггер берёт набор с цепи
+           # (triggers/chainlink_ocr/feeds.py: AaveOracle → адаптер → прокси → aggregator()), расхождение — тревога TG.
+           # Все пять сменились одной tx 30.07.2026 (блок 47 470 607; до — OCR1 0x059e… ETH, 0xca16… GNO, 0x759b… EUR) —
+           # события G11 года шли через старые: с зашитыми адресами триггер поймал бы 0 / 191 (S3).
+"0x89baf01d6e78b1f76922096f711430db2defbba2" = "ETH/USD"
+"0xe2cd6230a5168932a7908a97e0a84a5e76ac6854" = "GNO/USD"
+"0xd24b7ab13ae7cd8871806f0a1b1ae66c0a225ac2" = "USDC/USD"
+"0xe034125d3c8cccaff97f498f166ff98cd839ee4c" = "DAI/USD"
+"0x0593d34ecb0b490551b8104f93735084b3e1fa49" = "EUR/USD"
+
+[assets]   # резерв → (вид адаптера AaveOracle, адаптер, агрегатор фида) — G10
+WETH   = ["direct", "0xa767f745331d267c7751297d982b050c93985627", "0x89baf01d6e78b1f76922096f711430db2defbba2"]
+wstETH = ["ratio",  "0x8ee42ba520ca106294163fb8b1ffe9c6fba35507", "0x89baf01d6e78b1f76922096f711430db2defbba2"]
+GNO    = ["direct", "0x22441d81416430a54336ab28765abd31a792ad37", "0xe2cd6230a5168932a7908a97e0a84a5e76ac6854"]
+EURe   = ["direct", "0xab70bcb260073d036d1660201e9d5405f5829b7a", "0x0593d34ecb0b490551b8104f93735084b3e1fa49"]
+sDAI   = ["ratio",  "0x620424f393dd413c2f8dc2980905c4daa3619e61", "0xe034125d3c8cccaff97f498f166ff98cd839ee4c"]
+WXDAI  = ["stable", "0x7443afe82986d7475cea0c5b04c6f1581fdace87", "0xe034125d3c8cccaff97f498f166ff98cd839ee4c"]
+USDC   = ["stable", "0x1450c4be9dd66889cddab77e5947b6166acbfae2", "0xd24b7ab13ae7cd8871806f0a1b1ae66c0a225ac2"]
+USDCe  = ["stable", "0x1450c4be9dd66889cddab77e5947b6166acbfae2", "0xd24b7ab13ae7cd8871806f0a1b1ae66c0a225ac2"]
+
+[pools]    # шаги выхода (G9 + фабрика V3 16.10) — граф для маршрутов S4: [вид, адрес, токен A, токен B (, i, j)].
+           # v3 = Uniswap V3 (HOP_V3_POOL, оба направления); curve = HOP_CURVE, i/j — индексы монет A/B в пуле;
+           # erc4626 = HOP_ERC4626, A = vault (shares), B = его asset. Маршрут = простой путь залог → долг ≤ max_hops
+           # шагов; выбирает симуляция (eth_call liquidate под override), поэтому пустые / старые пулы держать можно —
+           # на блоке, где пул пуст или ещё не создан, путь просто отпадёт (GB 10.2025 шёл через wstETH/GNO 0.05%).
+v3_GNO_USDCe_30   = ["v3", "0x777d8fdce12499ae2d66520865811eee8c7de679", "GNO", "USDCe"]       # $1.0M — основной выход GNO
+v3_wstETH_GNO_30  = ["v3", "0x38954fab337e695737a305331d81494bed5f87ea", "wstETH", "GNO"]      # $415k (16.10), в G9 не было
+v3_wstETH_GNO_5   = ["v3", "0x46f2da8a69a150390a87db78e7aad8572c564963", "wstETH", "GNO"]      # пуст с 2026, путь GB краха
+v3_wstETH_sDAI_5  = ["v3", "0xe8a249626d3f3b876b887c30a3355513cb3fa9e4", "wstETH", "sDAI"]     # $2.4M
+v3_USDCe_sDAI_1   = ["v3", "0x5a2fb66e66b2af7f1c2f71c6c695492faab2e587", "USDCe", "sDAI"]      # $45k
+v3_wstETH_WETH_5  = ["v3", "0xbeb0a58e627fee7afc795ee9baaf9e4c934913d7", "wstETH", "WETH"]     # $185k
+v3_USDCe_WXDAI_1  = ["v3", "0xf5e40cc12f69121b0329c256a99f4ab3ebdfaa2e", "USDCe", "WXDAI"]     # $104k
+v3_USDCe_EURe_5   = ["v3", "0xc87442b49d6b18facfb8c95483fbea67c1bb96ce", "USDCe", "EURe"]      # $43k — потолок EUR-выхода
+v3_GNO_WETH_30    = ["v3", "0xe29f8626abf208db55c5d6f0c49e5089bdb2baa8", "GNO", "WETH"]        # пуст (16.10)
+v3_WETH_WXDAI_5   = ["v3", "0x4a562e482e9e6b140b322ca50cc4d8535cdf85c9", "WETH", "WXDAI"]      # пуст (16.10)
+v3_GNO_WXDAI_30   = ["v3", "0xb689d4398c9bbdcfb85292d68ae3c96790569a14", "GNO", "WXDAI"]       # пуст (16.10), fork-тест
+curve_USDCe_sDAI  = ["curve", "0x4a053d86bcccdfb6f85c46b38c5873129212dc1f", "USDCe", "sDAI", 0, 1]   # $403k — горлышко путей в USDC.e
+curve_WETH_wstETH = ["curve", "0x85d62ba914912803588fcd5a722483235b785263", "WETH", "wstETH", 0, 1]
+vault_sDAI        = ["erc4626", "0xaf204776c7245bf4147c2612bf6e5972ee483701", "sDAI", "WXDAI"]  # sDAI ↔ WXDAI по курсу vault
+# GHO, USDC (нативный): пулов V3 нет (фабрика 16.10) — долг в них без маршрута, выстрел только при залоге = долгу.
+
+[shot]     # S4: выстрел
+max_hops        = 4        # GC: WETH → wstETH → sDAI → USDC.e → GNO
+max_routes      = 8        # путей на пару в симуляцию (короткие первыми)
+pairs           = 2        # лучших пар (залог × долг) на позицию в симуляцию
+min_profit_usd  = 1.0      # minProfit = max(это, frac × профит симуляции) — контракт ревертит ниже
+min_profit_frac = 0.3
+flash_margin    = 1.001    # флеш = ожидаемый долг × это (проценты между блоком книги и pn)
+deadline_s      = 10       # deadline = ts(pn) + это: pn, pn + 1, pn + 2
+sim_gate        = true     # стрелять только по симуляции; сбой ВСЕХ симуляций (не реверт) → стреляем лучшим путём
+gas_per_hop     = 150000   # лимит = gas_base + шаги × это, потолок contract.gas_limit; стенд anvil 16.10 (gasUsed):
+gas_base        = 900000   # 1 шаг + флеш Balancer > 640k (OOG при 650k!), 2 — 723k, 3 — 0.79–0.85M, 4 — 1.01–1.09M;
+                           # платится израсходованный газ (1559), запас лимита бесплатен
+liquidity_ttl_s = 300      # снимок ликвидности пулов (balanceOf) для порядка путей; пустой пул / без кода — вон
+blind_late_s    = 4.3      # S8 (17.10): увидели transmit позже этого в слоте → без симуляции, лучший по плану путь
+                           # (промах = ProfitTooLow / precheck — газ, не деньги); 0 — выкл
+sizes           = [0.5, 0.25, 0.1, 0.05]   # вторая волна долями размера (+ ½ узкого места пути), если лучший путь дал
+                                           # < 70% ожидаемого или все в минусе (тонкий выход / позиция больше пулов)
+
+[detect]   # S8 (17.10): HF под ценой transmit локально (опорные цены каждого блока) → выстрел; eth_call — сверка после
+local_hf        = true     # false — как S3: один eth_call до решения (≈ 150 мс)
+ref_max_lag     = 2        # опорные цены не старше pn − 1 − это, иначе eth_call до решения
+local_hf_margin = 1e-6     # HF_лок < 1 + это → попадание (ложное = precheck контракта, ≈ 170k газа; пропуск ловит сверка)
+
+[competitors]   # для журнала сверки
+backrunner_0x378b = "0x378b159c2e710e8bc40c9207d72913e70c622d82"
+backrunner_0x5640 = "0x56406c1d"   # префикс; полный адрес — S6

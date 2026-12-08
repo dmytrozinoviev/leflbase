@@ -1,0 +1,959 @@
+{
+ "generated": "2026-11-08 11:56:30 UTC",
+ "head": 99759173,
+ "aave": [
+  {
+   "pool": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+   "provider": "0xa97684ead0e402dc232d5a977953df7ecbab3cdb",
+   "market_id": "Avalanche Aave Market",
+   "oracle": "0xebd36016b3ed09d4693ed4251c67bd858c3c7c9c",
+   "reserves": [
+    {
+     "asset": "0xd586e7f844cea2f87f50152665bcbc2c279d8d70",
+     "sym": "DAI.e",
+     "ltv": 0,
+     "lt": 7700,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x0b47c51ccd4fade1d93c750bfcab0a5ce8734ed0",
+      "code": 1700,
+      "description": "Capped DAI.e/USD",
+      "decimals": 8,
+      "latestAnswer": 99962795,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x51d7180eda2260cc4f6e4eebb82fef5c3c2b8300",
+       "code": 9571,
+       "description": "DAI / USD",
+       "decimals": 8,
+       "latestAnswer": 99962795,
+       "aggregator": {
+        "addr": "0x94bddfa622fceb1b44e50608cb02f1a583784224",
+        "code": 22337,
+        "description": "DAI / USD",
+        "decimals": 8,
+        "latestAnswer": 99962795,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794070915
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0x5947bb275c521040051d82396192181b413227a3",
+     "sym": "LINK.e",
+     "ltv": 0,
+     "lt": 7100,
+     "bonus": 10750,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x49ccd9ca821efeab2b98c60dc60f518e765ede9a",
+      "code": 9571,
+      "description": "LINK / USD",
+      "decimals": 8,
+      "latestAnswer": 1079261500,
+      "aggregator": {
+       "addr": "0x9fc8683eff42913f0f1f32eec2f21340017fcddb",
+       "code": 22337,
+       "description": "LINK / USD",
+       "decimals": 8,
+       "latestAnswer": 1079261500,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794137157
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+     "sym": "USDC",
+     "ltv": 0,
+     "lt": 7950,
+     "bonus": 10400,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xb0d7a8bbdcdb1203850b742bb4d7f57a1f1c8483",
+      "code": 1700,
+      "description": "Capped USDC/USD",
+      "decimals": 8,
+      "latestAnswer": 99978869,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xf096872672f44d6eba71458d74fe67f9a77a23b9",
+       "code": 9571,
+       "description": "USDC / USD",
+       "decimals": 8,
+       "latestAnswer": 99978869,
+       "aggregator": {
+        "addr": "0xb051a0a13fe913c6c723ac7111a17508081dbd3a",
+        "code": 22337,
+        "description": "USDC / USD",
+        "decimals": 8,
+        "latestAnswer": 99978869,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794061809
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0x50b7545627a5162f82a992c33b87adc75187b218",
+     "sym": "WBTC.e",
+     "ltv": 0,
+     "lt": 6700,
+     "bonus": 10625,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x2779d32d5166baaa2b2b658333ba7e6ec0c65743",
+      "code": 9571,
+      "description": "BTC / USD",
+      "decimals": 8,
+      "latestAnswer": 7585497200000,
+      "aggregator": {
+       "addr": "0xa9afa74ddac812b86eeaa60a035c6592470f4a48",
+       "code": 22337,
+       "description": "BTC / USD",
+       "decimals": 8,
+       "latestAnswer": 7585497200000,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794136699
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+     "sym": "WETH.e",
+     "ltv": 8000,
+     "lt": 8300,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x976b3d034e162d8bd72d6b9c989d545b839003b0",
+      "code": 9571,
+      "description": "ETH / USD",
+      "decimals": 8,
+      "latestAnswer": 223894140000,
+      "aggregator": {
+       "addr": "0x9ff520924dc295074f43a8a01ee30a4d39a4223b",
+       "code": 22337,
+       "description": "ETH / USD",
+       "decimals": 8,
+       "latestAnswer": 223894140000,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794139721
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7",
+     "sym": "USDt",
+     "ltv": 0,
+     "lt": 7800,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x5b7810a910b4a878aaa4800a824e5e5796838009",
+      "code": 1700,
+      "description": "Capped USDt/USD",
+      "decimals": 8,
+      "latestAnswer": 99878340,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+       "code": 9571,
+       "description": "USDT / USD",
+       "decimals": 8,
+       "latestAnswer": 99878340,
+       "aggregator": {
+        "addr": "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25",
+        "code": 22337,
+        "description": "USDT / USD",
+        "decimals": 8,
+        "latestAnswer": 99878340,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794068355
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0x63a72806098bd3d9520cc43356dd78afe5d386d9",
+     "sym": "AAVE.e",
+     "ltv": 0,
+     "lt": 7000,
+     "bonus": 10750,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x3ca13391e9fb38a75330fb28f8cc2eb3d9ceceed",
+      "code": 9571,
+      "description": "AAVE / USD",
+      "decimals": 8,
+      "latestAnswer": 13031173849,
+      "aggregator": {
+       "addr": "0xc03c33937f4ae48f72a9563abfdde76d46b8548f",
+       "code": 22337,
+       "description": "AAVE / USD",
+       "decimals": 8,
+       "latestAnswer": 13031173849,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794140038
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+     "sym": "WAVAX",
+     "ltv": 6800,
+     "lt": 7300,
+     "bonus": 10900,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x0a77230d17318075983913bc2145db16c7366156",
+      "code": 9571,
+      "description": "AVAX / USD",
+      "decimals": 8,
+      "latestAnswer": 817874000,
+      "aggregator": {
+       "addr": "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4",
+       "code": 22337,
+       "description": "AVAX / USD",
+       "decimals": 8,
+       "latestAnswer": 818693700,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794140137
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be",
+     "sym": "sAVAX",
+     "ltv": 5000,
+     "lt": 5500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xb2b332f27e4b7305649a228c31ed9858c5a6bad9",
+      "code": 3392,
+      "description": "Capped sAVAX / AVAX / USD",
+      "decimals": 8,
+      "latestAnswer": 1059258634,
+      "typeAndVersion": null,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0x0a77230d17318075983913bc2145db16c7366156",
+       "code": 9571,
+       "description": "AVAX / USD",
+       "decimals": 8,
+       "latestAnswer": 818693700,
+       "aggregator": {
+        "addr": "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4",
+        "code": 22337,
+        "description": "AVAX / USD",
+        "decimals": 8,
+        "latestAnswer": 818693700,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794140137
+       },
+       "typeAndVersion": null
+      },
+      "RATIO_PROVIDER": "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be"
+     }
+    },
+    {
+     "asset": "0xd24c2ad096400b6fbcd2ad8b24e7acbc21a1da64",
+     "sym": "FRAX",
+     "ltv": 0,
+     "lt": 7700,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xc3b102d52db93fe3b22b356085c5854c6bcc2091",
+      "code": 971,
+      "description": "Fixed FRAX/USD",
+      "decimals": 8,
+      "latestAnswer": 100000000,
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x5c49b268c9841aff1cc3b0a418ff5c3442ee3f3b",
+     "sym": "MAI",
+     "ltv": 0,
+     "lt": 100,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x80e8f4b3698a079d7f2397cd71ab4bb17a12924e",
+      "code": 971,
+      "description": "Fixed MAI/USD",
+      "decimals": 8,
+      "latestAnswer": 95300000,
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x152b9d0fdc40c096757f570a51e494bd4b943e50",
+     "sym": "BTC.b",
+     "ltv": 7000,
+     "lt": 7500,
+     "bonus": 10650,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x2779d32d5166baaa2b2b658333ba7e6ec0c65743",
+      "code": 9571,
+      "description": "BTC / USD",
+      "decimals": 8,
+      "latestAnswer": 7585497200000,
+      "aggregator": {
+       "addr": "0xa9afa74ddac812b86eeaa60a035c6592470f4a48",
+       "code": 22337,
+       "description": "BTC / USD",
+       "decimals": 8,
+       "latestAnswer": 7585497200000,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794136699
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+     "sym": "AUSD",
+     "ltv": 0,
+     "lt": 7200,
+     "bonus": 10600,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x83f32c0882b12ef16214c417eff11fd9e764bf34",
+      "code": 1700,
+      "description": "Capped AUSD / USD",
+      "decimals": 8,
+      "latestAnswer": 99958632,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x5c2d58627fbe746f5ea24ef6d618f09f8e3f0122",
+       "code": 9571,
+       "description": "AUSD / USD",
+       "decimals": 8,
+       "latestAnswer": 99958632,
+       "aggregator": {
+        "addr": "0x4a5ce69a1ada639042b30e1574eb9d6e939388a3",
+        "code": 22337,
+        "description": "AUSD / USD",
+        "decimals": 8,
+        "latestAnswer": 99958632,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794083082
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+     "sym": "GHO",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x360d8aa8f6b09b7bc57af34db2eb84dd87bf4d12",
+      "code": 168,
+      "description": null,
+      "decimals": 8,
+      "latestAnswer": 100000000,
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0xc891eb4cbdeff6e073e859e987815ed1505c2acd",
+     "sym": "EURC",
+     "ltv": 0,
+     "lt": 7800,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x3368310bc4aee5d96486a73bae8e6b49fcde62d3",
+      "code": 6992,
+      "description": "EURC / USD",
+      "decimals": 8,
+      "latestAnswer": 111366680,
+      "aggregator": {
+       "addr": "0xd2eb0f960e2af673c4162c82ffbf7e967534c1d9",
+       "code": 22337,
+       "description": "EURC / USD",
+       "decimals": 8,
+       "latestAnswer": 111366680,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794057124
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 7000,
+     "lt": 7300,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x5b7810a910b4a878aaa4800a824e5e5796838009",
+      "code": 1700,
+      "description": "Capped USDt/USD",
+      "decimals": 8,
+      "latestAnswer": 99878340,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+       "code": 9571,
+       "description": "USDT / USD",
+       "decimals": 8,
+       "latestAnswer": 99878340,
+       "aggregator": {
+        "addr": "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25",
+        "code": 22337,
+        "description": "USDT / USD",
+        "decimals": 8,
+        "latestAnswer": 99878340,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794068355
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 7000,
+     "lt": 7300,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x8fb2db0a3b25db76b9be2013751f8390ea8e5f0a",
+      "code": 3292,
+      "description": "Capped sUSDe / USDe / USD",
+      "decimals": 8,
+      "latestAnswer": 125554613,
+      "typeAndVersion": null,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0x5b7810a910b4a878aaa4800a824e5e5796838009",
+       "code": 1700,
+       "description": "Capped USDt/USD",
+       "decimals": 8,
+       "latestAnswer": 99878340,
+       "typeAndVersion": null,
+       "ASSET_TO_USD_AGGREGATOR": {
+        "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+        "code": 9571,
+        "description": "USDT / USD",
+        "decimals": 8,
+        "latestAnswer": 99878340,
+        "typeAndVersion": null
+       }
+      },
+      "RATIO_PROVIDER": "0xb7441bbd0298aaef4f2bbd40e8025cf59ca6e8d5"
+     }
+    },
+    {
+     "asset": "0x7bfd4ca2a6cf3a3fddd645d10b323031afe47ff0",
+     "sym": "wrsETH",
+     "ltv": 0,
+     "lt": 10,
+     "bonus": 10700,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xe5af98d1c62c7d9c1378af187eefb0bee112ff64",
+      "code": 3388,
+      "description": "Capped wrsETH / ETH / USD",
+      "decimals": 8,
+      "latestAnswer": 242427541822,
+      "typeAndVersion": null,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0x976b3d034e162d8bd72d6b9c989d545b839003b0",
+       "code": 9571,
+       "description": "ETH / USD",
+       "decimals": 8,
+       "latestAnswer": 223654309453,
+       "aggregator": {
+        "addr": "0x9ff520924dc295074f43a8a01ee30a4d39a4223b",
+        "code": 22337,
+        "description": "ETH / USD",
+        "decimals": 8,
+        "latestAnswer": 223654309453,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794140567
+       },
+       "typeAndVersion": null
+      },
+      "RATIO_PROVIDER": "0xfa38289fe9f043ad8ccd8e81b28c1d02666d51b6"
+     }
+    }
+   ],
+   "version": 3
+  },
+  {
+   "pool": "0x4f01aed16d97e3ab5ab2b501154dc9bb0f1a5a2c",
+   "version": 2,
+   "provider": "0xb6a86025f0fe1862b372cb0ca18ce3ede02a318f",
+   "oracle": "0xdc336cd4769f4cc7e9d726da53e6d3fc710ceb89",
+   "reserves": [
+    {
+     "asset": "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+     "sym": "WETH.e",
+     "ltv": 8000,
+     "lt": 8250,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x976b3d034e162d8bd72d6b9c989d545b839003b0",
+      "code": 9571,
+      "description": "ETH / USD",
+      "decimals": 8,
+      "latestAnswer": 223654309453,
+      "aggregator": {
+       "addr": "0x9ff520924dc295074f43a8a01ee30a4d39a4223b",
+       "code": 22337,
+       "description": "ETH / USD",
+       "decimals": 8,
+       "latestAnswer": 223654309453,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794140567
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0xd586e7f844cea2f87f50152665bcbc2c279d8d70",
+     "sym": "DAI.e",
+     "ltv": 6300,
+     "lt": 7700,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x0b47c51ccd4fade1d93c750bfcab0a5ce8734ed0",
+      "code": 1700,
+      "description": "Capped DAI.e/USD",
+      "decimals": 8,
+      "latestAnswer": 99962795,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x51d7180eda2260cc4f6e4eebb82fef5c3c2b8300",
+       "code": 9571,
+       "description": "DAI / USD",
+       "decimals": 8,
+       "latestAnswer": 99962795,
+       "aggregator": {
+        "addr": "0x94bddfa622fceb1b44e50608cb02f1a583784224",
+        "code": 22337,
+        "description": "DAI / USD",
+        "decimals": 8,
+        "latestAnswer": 99962795,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794070915
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0xc7198437980c041c805a1edcba50c1ce5db95118",
+     "sym": "USDT.e",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5b7810a910b4a878aaa4800a824e5e5796838009",
+      "code": 1700,
+      "description": "Capped USDt/USD",
+      "decimals": 8,
+      "latestAnswer": 99878340,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xebe676ee90fe1112671f19b6b7459bc678b67e8a",
+       "code": 9571,
+       "description": "USDT / USD",
+       "decimals": 8,
+       "latestAnswer": 99878340,
+       "aggregator": {
+        "addr": "0x05d9c76a8f5ff38c5040ccb50fff9d6aaa9eeb25",
+        "code": 22337,
+        "description": "USDT / USD",
+        "decimals": 8,
+        "latestAnswer": 99878340,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794068355
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664",
+     "sym": "USDC.e",
+     "ltv": 7500,
+     "lt": 7800,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xb0d7a8bbdcdb1203850b742bb4d7f57a1f1c8483",
+      "code": 1700,
+      "description": "Capped USDC/USD",
+      "decimals": 8,
+      "latestAnswer": 99978869,
+      "typeAndVersion": null,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0xf096872672f44d6eba71458d74fe67f9a77a23b9",
+       "code": 9571,
+       "description": "USDC / USD",
+       "decimals": 8,
+       "latestAnswer": 99978869,
+       "aggregator": {
+        "addr": "0xb051a0a13fe913c6c723ac7111a17508081dbd3a",
+        "code": 22337,
+        "description": "USDC / USD",
+        "decimals": 8,
+        "latestAnswer": 99978869,
+        "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+        "updatedAt": 1794061809
+       },
+       "typeAndVersion": null
+      }
+     }
+    },
+    {
+     "asset": "0x63a72806098bd3d9520cc43356dd78afe5d386d9",
+     "sym": "AAVE.e",
+     "ltv": 4000,
+     "lt": 6500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x3ca13391e9fb38a75330fb28f8cc2eb3d9ceceed",
+      "code": 9571,
+      "description": "AAVE / USD",
+      "decimals": 8,
+      "latestAnswer": 13031173849,
+      "aggregator": {
+       "addr": "0xc03c33937f4ae48f72a9563abfdde76d46b8548f",
+       "code": 22337,
+       "description": "AAVE / USD",
+       "decimals": 8,
+       "latestAnswer": 13031173849,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794140038
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0x50b7545627a5162f82a992c33b87adc75187b218",
+     "sym": "WBTC.e",
+     "ltv": 0,
+     "lt": 7000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x2779d32d5166baaa2b2b658333ba7e6ec0c65743",
+      "code": 9571,
+      "description": "BTC / USD",
+      "decimals": 8,
+      "latestAnswer": 7585497200000,
+      "aggregator": {
+       "addr": "0xa9afa74ddac812b86eeaa60a035c6592470f4a48",
+       "code": 22337,
+       "description": "BTC / USD",
+       "decimals": 8,
+       "latestAnswer": 7585497200000,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794136699
+      },
+      "typeAndVersion": null
+     }
+    },
+    {
+     "asset": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+     "sym": "WAVAX",
+     "ltv": 5000,
+     "lt": 6500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x0a77230d17318075983913bc2145db16c7366156",
+      "code": 9571,
+      "description": "AVAX / USD",
+      "decimals": 8,
+      "latestAnswer": 816975770,
+      "aggregator": {
+       "addr": "0xcfbfe648ba88bf7d9776d970417a0b26c315feb4",
+       "code": 22337,
+       "description": "AVAX / USD",
+       "decimals": 8,
+       "latestAnswer": 816975770,
+       "typeAndVersion": "AccessControlledOCR2Aggregator 1.0.0",
+       "updatedAt": 1794141286
+      },
+      "typeAndVersion": null
+     }
+    }
+   ]
+  }
+ ],
+ "comp": [
+  {
+   "comptroller": "0x486af39519b4dc9a7fccd318217352830e8ad9b4",
+   "code": 1508,
+   "oracle": "0xf81b4c4abf7de8b8fc560d66f0eb70598d8bf15e",
+   "incentive": 1.1,
+   "close_factor": 0.5,
+   "admin": "0xb952c860f1296eae87494c7d8a4c96edd43adb3d",
+   "comptrollerImplementation": "0xd8e426c61b0fbbda06e9f603263abea09d717dbd",
+   "pauseGuardian": "0x10f3dd258707a398964a286d9f2ef556c6ad82e6",
+   "oracle_info": {
+    "code": 8039,
+    "typeAndVersion": null
+   },
+   "markets": [
+    {
+     "ctoken": "0x5c0401e81bc07ca70fad469b451682c0d747ef1c",
+     "sym": "qiAVAX",
+     "underlying": null,
+     "und_sym": "AVAX(native)",
+     "listed": true,
+     "cf": 0.74,
+     "seize_share": 0.03,
+     "price_raw": 8167243570000000000,
+     "borrows": 349970804483477322778032,
+     "dec": 18,
+     "borrows_usd": 2858296.8026054073
+    },
+    {
+     "ctoken": "0xe194c4c5ac32a3c9ffdb358d9bfd523a0b6d1568",
+     "sym": "qiBTC",
+     "underlying": "0x50b7545627a5162f82a992c33b87adc75187b218",
+     "und_sym": "WBTC.e",
+     "listed": true,
+     "cf": 0.725,
+     "seize_share": 0.03,
+     "price_raw": 758374537686700000000000000000000,
+     "borrows": 21762234,
+     "dec": 8,
+     "borrows_usd": 16503.924148779784
+    },
+    {
+     "ctoken": "0x334ad834cd4481bb02d09615e7c11a00579a7909",
+     "sym": "qiETH",
+     "underlying": "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+     "und_sym": "WETH.e",
+     "listed": true,
+     "cf": 0.75,
+     "seize_share": 0.03,
+     "price_raw": 2236543094530000000000,
+     "borrows": 688744707252145500134,
+     "dec": 18,
+     "borrows_usd": 1540407.2188988726
+    },
+    {
+     "ctoken": "0xc9e5999b8e75c3feb117f6f73e664b9f3c8ca65c",
+     "sym": "qiUSDT",
+     "underlying": "0xc7198437980c041c805a1edcba50c1ce5db95118",
+     "und_sym": "USDT.e",
+     "listed": true,
+     "cf": 0.725,
+     "seize_share": 0.03,
+     "price_raw": 998783400000000000000000000000,
+     "borrows": 132646989753,
+     "dec": 6,
+     "borrows_usd": 132485.6114252665
+    },
+    {
+     "ctoken": "0x4e9f683a27a6bdad3fc2764003759277e93696e6",
+     "sym": "qiLINK",
+     "underlying": "0x5947bb275c521040051d82396192181b413227a3",
+     "und_sym": "LINK.e",
+     "listed": true,
+     "cf": 0.675,
+     "seize_share": 0.03,
+     "price_raw": 10792615000000000000,
+     "borrows": 905200508032131819924,
+     "dec": 18,
+     "borrows_usd": 9769.480580995205
+    },
+    {
+     "ctoken": "0x835866d37afb8cb8f8334dccdaf66cf01832ff5d",
+     "sym": "qiDAI",
+     "underlying": "0xd586e7f844cea2f87f50152665bcbc2c279d8d70",
+     "und_sym": "DAI.e",
+     "listed": true,
+     "cf": 0.85,
+     "seize_share": 0.03,
+     "price_raw": 999627950000000000,
+     "borrows": 77052477418380335681875,
+     "dec": 18,
+     "borrows_usd": 77023.81004415682
+    },
+    {
+     "ctoken": "0xbeb5d47a3f720ec0a390d04b4d41ed7d9688bc7f",
+     "sym": "qiUSDC",
+     "underlying": "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664",
+     "und_sym": "USDC.e",
+     "listed": true,
+     "cf": 0.8,
+     "seize_share": 0.03,
+     "price_raw": 999788690000000000000000000000,
+     "borrows": 67034305806,
+     "dec": 6,
+     "borrows_usd": 67020.14078684013
+    },
+    {
+     "ctoken": "0x35bd6aeda81a7e5fc7a7832490e71f757b0cd9ce",
+     "sym": "qiQI",
+     "underlying": "0x8729438eb15e2c8b576fcc6aecda6a148776c0f5",
+     "und_sym": "QI",
+     "listed": true,
+     "cf": 0.0,
+     "seize_share": 0.03,
+     "price_raw": 1707570000000000,
+     "borrows": 0,
+     "dec": 18,
+     "borrows_usd": 0.0
+    },
+    {
+     "ctoken": "0xb715808a78f6041e46d61cb123c9b4a27056ae9c",
+     "sym": "qiUSDCn",
+     "underlying": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+     "und_sym": "USDC",
+     "listed": true,
+     "cf": 0.8,
+     "seize_share": 0.03,
+     "price_raw": 999788690000000000000000000000,
+     "borrows": 14986062108670,
+     "dec": 6,
+     "borrows_usd": 14982895.403885817
+    },
+    {
+     "ctoken": "0xd8fcda6ec4bdc547c0827b8804e89acd817d56ef",
+     "sym": "qiUSDTn",
+     "underlying": "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7",
+     "und_sym": "USDt",
+     "listed": true,
+     "cf": 0.725,
+     "seize_share": 0.03,
+     "price_raw": 998783400000000000000000000000,
+     "borrows": 2867957168286,
+     "dec": 6,
+     "borrows_usd": 2864468.011595063
+    },
+    {
+     "ctoken": "0xf362fea9659cf036792c9cb02f8ff8198e21b4cb",
+     "sym": "qisAVAX",
+     "underlying": "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be",
+     "und_sym": "sAVAX",
+     "listed": true,
+     "cf": 0.7,
+     "seize_share": 0.03,
+     "price_raw": 10548806680000000000,
+     "borrows": 4208749305650012838849,
+     "dec": 18,
+     "borrows_usd": 44397.28278988621
+    },
+    {
+     "ctoken": "0x89a415b3d20098e6a6c8f7a59001c67bd3129821",
+     "sym": "qiBTC.b",
+     "underlying": "0x152b9d0fdc40c096757f570a51e494bd4b943e50",
+     "und_sym": "BTC.b",
+     "listed": true,
+     "cf": 0.69,
+     "seize_share": 0.03,
+     "price_raw": 758549720000000000000000000000000,
+     "borrows": 16635649061,
+     "dec": 8,
+     "borrows_usd": 12618966.937239813
+    },
+    {
+     "ctoken": "0x872670ccae8c19557cc9443eff587d7086b8043a",
+     "sym": "qiBUSD",
+     "underlying": "0x9c9e5fd8bbc25984b178fdce6117defa39d2db39",
+     "und_sym": "BUSD",
+     "listed": true,
+     "cf": 0.0,
+     "seize_share": 0.03,
+     "price_raw": 1000000000000000000,
+     "borrows": 18393138954060377804091,
+     "dec": 18,
+     "borrows_usd": 18393.138954060378
+    },
+    {
+     "ctoken": "0x190d94613a09ad7931fcd17cd6a8f9b6b47ad414",
+     "sym": "qiAUSD",
+     "underlying": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+     "und_sym": "AUSD",
+     "listed": true,
+     "cf": 0.725,
+     "seize_share": 0.03,
+     "price_raw": 999586320000000000000000000000,
+     "borrows": 100091951819,
+     "dec": 6,
+     "borrows_usd": 100050.54578037151
+    },
+    {
+     "ctoken": "0x7fa9442f28948e948e86c0258e361f1208699b41",
+     "sym": "qiEURC",
+     "underlying": "0xc891eb4cbdeff6e073e859e987815ed1505c2acd",
+     "und_sym": "EURC",
+     "listed": true,
+     "cf": 0.0,
+     "seize_share": 0.03,
+     "price_raw": 1113666800000000000000000000000,
+     "borrows": 19992533579,
+     "dec": 6,
+     "borrows_usd": 22265.020894817473
+    }
+   ],
+   "year": 98076.99678446708
+  }
+ ],
+ "euler": [
+  {
+   "vault": "0xe91841f707936faf515ff6d478624a325a4f9199",
+   "name": "EVK Vault eWAVAX-5",
+   "asset": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+   "oracle": "0xe284db35b16b59274668f8549934512189027bdc",
+   "year": 1301.509788609641
+  }
+ ]
+}

@@ -1,0 +1,1421 @@
+{
+ "4663": {
+  "name": "Robinhood Chain",
+  "llama": "robinhood",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://rpc-robinhood.globalstake.io",
+    "lat_ms": 687,
+    "head": 83585085,
+    "block_time": 0.102,
+    "hist": true,
+    "logs_window": 10000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid argument 0: hex string without 0x prefix'}",
+    "logs_note": "10.10: 200k/100k — request timed out (30 с), 30k — 18 с; только резерв"
+   },
+   {
+    "url": "https://rpc.mainnet.chain.robinhood.com",
+    "lat_ms": 398,
+    "head": 83585078,
+    "block_time": 0.102,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query spans 49962 blocks (83535078 to 83585039), but only 300",
+    "logs_window": 30000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid argument 0: hex string without 0x prefix'}",
+    "logs_note": "10.10: лимит узла 30000, 0.2 с на окно, 4 req/s без 429"
+   },
+   {
+    "url": "https://rpc-robinhood.blockmachine.io",
+    "lat_ms": 384,
+    "head": 83585082,
+    "block_time": 0.102,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'data': {'max_blocks': 10000, 'max_step': 9999, 'requested_blocks': 10001",
+    "logs_window": 5000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid params: eth_getLogs: bad block tag'}"
+   },
+   {
+    "url": "https://robinhood-mainnet.gateway.tatum.io",
+    "lat_ms": 308,
+    "head": 83585081,
+    "block_time": 0.102,
+    "hist": false,
+    "logs_err": "HTTP Error 429: Too Many Requests",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: Too Many Requests"
+   },
+   {
+    "url": "https://robinhood-rpc.publicnode.com",
+    "lat_ms": 317,
+    "head": 83585081,
+    "block_time": 0.102,
+    "hist": true,
+    "logs_err": "HTTP Error 403: Forbidden",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid argument 0: hex string without 0x prefix'}"
+   },
+   {
+    "url": "https://robinhood.api.pocket.network",
+    "lat_ms": 482,
+    "head": 83585082,
+    "block_time": 0.102,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid argument 0: hex string without 0x prefix'}"
+   },
+   {
+    "url": "https://rpc.ordofi.network",
+    "lat_ms": 694,
+    "head": 83585084,
+    "block_time": 0.1019,
+    "hist": true,
+    "logs_err": "{'code': -32005, 'message': 'the network is busy, please try again in a moment'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32005, 'message': 'the network is busy, please try again in a moment'}"
+   },
+   {
+    "url": "https://robinhood.rpc.blxrbdn.com",
+    "lat_ms": 1108,
+    "head": 83585089,
+    "block_time": 0.102,
+    "hist": true,
+    "logs_err": "HTTP Error 403: Forbidden",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 403: Forbidden"
+   }
+  ],
+  "block_time": 0.102,
+  "head": 83585089,
+  "pace_s": 1.2
+ },
+ "9745": {
+  "name": "Plasma",
+  "llama": "plasma",
+  "native_cg": "plasma",
+  "nodes": [
+   {
+    "url": "https://rpc.plasma.to",
+    "lat_ms": 579,
+    "head": 34548983,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Request Entity Too Large",
+    "logs_window": 10000,
+    "logs_hist": true
+   }
+  ],
+  "block_time": 1.0,
+  "head": 34548983
+ },
+ "143": {
+  "name": "Monad",
+  "llama": "monad",
+  "native_cg": "monad",
+  "nodes": [
+   {
+    "url": "https://rpc2.monad.xyz",
+    "lat_ms": 493,
+    "head": 111701966,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "{'code': -32012, 'message': 'getLogs request exceeded max allowed range'}",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://monad-mainnet.rpc.sentio.xyz",
+    "lat_ms": 678,
+    "head": 111701962,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block span 50000 of range [111651962, 111701962] exceeds the ",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://infra.originstake.com/monad/evm",
+    "lat_ms": 721,
+    "head": 111701965,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "{'code': -32012, 'message': 'getLogs request exceeded max allowed range', 'data': {'code':",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://monad-mainnet-rpc.spidernode.net",
+    "lat_ms": 428,
+    "head": 111701964,
+    "block_time": 0.3019,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'block range too large'}",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32603, 'message': 'Internal error: error getting block header from triedb and ar"
+   },
+   {
+    "url": "https://monad-rpc.huginn.tech",
+    "lat_ms": 432,
+    "head": 111701964,
+    "block_time": 0.3019,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'block range too large'}",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32603, 'message': 'Internal error: error getting block header from triedb and ar"
+   },
+   {
+    "url": "https://gm.monad.at.htw.tech",
+    "lat_ms": 752,
+    "head": 111701965,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'block range too large'}",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32603, 'message': 'Internal error: error getting block header from triedb and ar"
+   },
+   {
+    "url": "https://rpc1.monad.xyz",
+    "lat_ms": 87,
+    "head": 111701965,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'block range too large'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'block range too large'}"
+   },
+   {
+    "url": "https://monad-mainnet.drpc.org",
+    "lat_ms": 835,
+    "head": 111701966,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://rpc.monad.xyz",
+    "lat_ms": 4434,
+    "head": 111701979,
+    "block_time": 0.302,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Request Entity Too Large",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 413: Request Entity Too Large"
+   }
+  ],
+  "block_time": 0.302,
+  "head": 111701979
+ },
+ "999": {
+  "name": "HyperEVM",
+  "llama": "hyperliquid",
+  "native_cg": "hyperliquid",
+  "nodes": [
+   {
+    "url": "https://hyperevm.rpc.sentio.xyz",
+    "lat_ms": 221,
+    "head": 48020888,
+    "block_time": 0.9836,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block span 50000 of range [47970888, 48020888] exceeds the li",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://hyperliquid-json-rpc.stakely.io",
+    "lat_ms": 396,
+    "head": 48020888,
+    "block_time": 0.9836,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 1000'}",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.hypurrscan.io",
+    "lat_ms": 25819,
+    "head": 48020914,
+    "block_time": 0.9836,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 1000'}",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://hyperliquid-rpc.publicnode.com",
+    "lat_ms": 85,
+    "head": 48020889,
+    "block_time": 0.9836,
+    "hist": false,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 1000'}",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid block range'}"
+   },
+   {
+    "url": "https://hyperliquid.drpc.org",
+    "lat_ms": 278,
+    "head": 48020889,
+    "block_time": 0.9836,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://rpc.hyperliquid.xyz/evm",
+    "lat_ms": 412,
+    "head": 48020889,
+    "block_time": 0.9836,
+    "hist": true,
+    "logs_err": "{'code': -32005, 'message': 'rate limited'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32005, 'message': 'rate limited'}"
+   }
+  ],
+  "block_time": 0.9836,
+  "head": 48020914
+ },
+ "5042": {
+  "name": "Arc",
+  "llama": "arc",
+  "native_cg": "usd-coin",
+  "nodes": [
+   {
+    "url": "https://rpc.blockdaemon.mainnet.arc.io",
+    "lat_ms": 276,
+    "head": 24955351,
+    "block_time": 0.5074,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 100000'}",
+    "logs_window": 100000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'Invalid params', 'data': 'hex string without 0x prefix at lin"
+   },
+   {
+    "url": "https://rpc.mainnet.arc.io",
+    "lat_ms": 50,
+    "head": 24955349,
+    "block_time": 0.5074,
+    "hist": true,
+    "logs_err": "{'code': -32012, 'message': 'requested range too large'}",
+    "logs_window": 5000,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: Too Many Requests"
+   },
+   {
+    "url": "https://rpc.quicknode.mainnet.arc.io",
+    "lat_ms": 54,
+    "head": 24955350,
+    "block_time": 0.5074,
+    "hist": true,
+    "logs_err": "HTTP Error 429: Too Many Requests",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: Too Many Requests"
+   },
+   {
+    "url": "https://arc-rpc.publicnode.com",
+    "lat_ms": 152,
+    "head": 24955350,
+    "block_time": 0.5074,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'Invalid params', 'data': 'hex string without 0x prefix at lin"
+   },
+   {
+    "url": "https://rpc.drpc.mainnet.arc.io",
+    "lat_ms": 221,
+    "head": 24955351,
+    "block_time": 0.5074,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://rpc.beamrpc.com",
+    "lat_ms": 257,
+    "head": 24955350,
+    "block_time": 0.5074,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'invalid params: block range too large (max 1000 blocks per et",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'Invalid params', 'data': 'hex string without 0x prefix at lin"
+   }
+  ],
+  "block_time": 0.5074,
+  "head": 24955351
+ },
+ "43114": {
+  "name": "Avalanche",
+  "llama": "avax",
+  "native_cg": "avalanche-2",
+  "nodes": [
+   {
+    "url": "https://api.avax.network/ext/bc/C/rpc",
+    "lat_ms": 69,
+    "head": 97064157,
+    "block_time": 0.959,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://avalanche-c-chain-rpc.publicnode.com",
+    "lat_ms": 100,
+    "head": 97064157,
+    "block_time": 0.959,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   },
+   {
+    "url": "https://avalanche.drpc.org",
+    "lat_ms": 153,
+    "head": 97064157,
+    "block_time": 0.959,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://api.zan.top/avax-mainnet/ext/bc/C/rpc",
+    "lat_ms": 330,
+    "head": 97064157,
+    "block_time": 0.959,
+    "hist": true,
+    "logs_err": "HTTP Error 429: ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: "
+   },
+   {
+    "url": "https://public.1rpc.io/avax/c",
+    "lat_ms": 438,
+    "head": 97064157,
+    "block_time": 0.959,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}"
+   }
+  ],
+  "block_time": 0.959,
+  "head": 97064157
+ },
+ "5000": {
+  "name": "Mantle",
+  "llama": "mantle",
+  "native_cg": "mantle",
+  "nodes": [
+   {
+    "url": "https://mantle.api.pocket.network",
+    "lat_ms": 221,
+    "head": 101679978,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.mantle.xyz",
+    "lat_ms": 242,
+    "head": 101679974,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://mantle.drpc.org",
+    "lat_ms": 111,
+    "head": 101679978,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://api.zan.top/mantle-mainnet",
+    "lat_ms": 299,
+    "head": 101679978,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 429: ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: "
+   },
+   {
+    "url": "https://mantle-rpc.publicnode.com",
+    "lat_ms": 342,
+    "head": 101679977,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   }
+  ],
+  "block_time": 2.0,
+  "head": 101679978
+ },
+ "10": {
+  "name": "Optimism",
+  "llama": "optimism",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://mainnet.optimism.io",
+    "lat_ms": 701,
+    "head": 157945746,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Request Entity Too Large",
+    "logs_window": 50000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://optimism.public.blockpi.network/v1/rpc/public",
+    "lat_ms": 1077,
+    "head": 157945746,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 1024 block range. Please check the ",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://public.1rpc.io/op",
+    "lat_ms": 172,
+    "head": 157945746,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}"
+   },
+   {
+    "url": "https://optimism-rpc.publicnode.com",
+    "lat_ms": 194,
+    "head": 157945746,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://api.zan.top/opt-mainnet",
+    "lat_ms": 267,
+    "head": 157945746,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 429: ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: "
+   },
+   {
+    "url": "https://optimism-public.nodies.app",
+    "lat_ms": 323,
+    "head": 157945746,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32001, 'message': 'Block range too large: maximum allowed is 50 blocks on your c",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32001, 'message': 'Block range too large: maximum allowed is 50 blocks on your c"
+   }
+  ],
+  "block_time": 2.0,
+  "head": 157945746
+ },
+ "196": {
+  "name": "X Layer",
+  "llama": "xlayer",
+  "native_cg": "okb",
+  "nodes": [
+   {
+    "url": "https://xlayer-mainnet.rpc.sentio.xyz",
+    "lat_ms": 252,
+    "head": 72721232,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 100000'}",
+    "logs_window": 100000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'block range greater than 100 max'}"
+   },
+   {
+    "url": "https://rpc.xlayer.tech",
+    "lat_ms": 230,
+    "head": 72721233,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://xlayerrpc.okx.com",
+    "lat_ms": 355,
+    "head": 72721234,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://xlayer.drpc.org",
+    "lat_ms": 368,
+    "head": 72721233,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 1.0,
+  "head": 72721234
+ },
+ "57073": {
+  "name": "Ink",
+  "llama": "ink",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://rpc-qnd.inkonchain.com",
+    "lat_ms": 272,
+    "head": 57991859,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Payload Too Large",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc-gel.inkonchain.com",
+    "lat_ms": 158,
+    "head": 57991858,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://ink.api.pocket.network",
+    "lat_ms": 214,
+    "head": 57991859,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log ",
+    "logs_window": 0,
+    "logs_hist": true
+   },
+   {
+    "url": "https://ink-rpc.publicnode.com",
+    "lat_ms": 196,
+    "head": 57991859,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   }
+  ],
+  "block_time": 1.0,
+  "head": 57991859
+ },
+ "100": {
+  "name": "Gnosis",
+  "llama": "xdai",
+  "native_cg": "xdai",
+  "nodes": [
+   {
+    "url": "https://rpc.ap-southeast-1.gateway.fm/v4/gnosis/non-archival/mainnet",
+    "lat_ms": 243,
+    "head": 48657264,
+    "block_time": 5.1015,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.gnosischain.com",
+    "lat_ms": 326,
+    "head": 48657264,
+    "block_time": 5.1015,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.gnosis.gateway.fm",
+    "lat_ms": 2208,
+    "head": 48657264,
+    "block_time": 5.1015,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://gnosis.drpc.org",
+    "lat_ms": 420,
+    "head": 48657264,
+    "block_time": 5.1015,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://gnosis-rpc.publicnode.com",
+    "lat_ms": 1535,
+    "head": 48657264,
+    "block_time": 5.1015,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   }
+  ],
+  "block_time": 5.1015,
+  "head": 48657264
+ },
+ "59144": {
+  "name": "Linea",
+  "llama": "linea",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://linea.api.pocket.network",
+    "lat_ms": 226,
+    "head": 32268880,
+    "block_time": 9.1101,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.linea.build",
+    "lat_ms": 226,
+    "head": 32268880,
+    "block_time": 9.1101,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'range 50000 exceeds limit of 10000'}",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://linea.rpc.sentio.xyz",
+    "lat_ms": 685,
+    "head": 32268880,
+    "block_time": 9.1101,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block span 50000 of range [32218880, 32268880] exceeds the li",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://linea.drpc.org",
+    "lat_ms": 131,
+    "head": 32268880,
+    "block_time": 9.1101,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://linea-rpc.publicnode.com",
+    "lat_ms": 180,
+    "head": 32268880,
+    "block_time": 9.1101,
+    "hist": true,
+    "logs_err": "HTTP Error 403: Forbidden",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 403: Forbidden"
+   },
+   {
+    "url": "https://public.1rpc.io/linea",
+    "lat_ms": 775,
+    "head": 32268880,
+    "block_time": 9.1101,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}"
+   }
+  ],
+  "block_time": 9.1101,
+  "head": 32268880
+ },
+ "1329": {
+  "name": "Sei",
+  "llama": "sei",
+  "native_cg": "sei-network",
+  "nodes": [
+   {
+    "url": "https://sei-evm-rpc.stakeme.pro",
+    "lat_ms": 381,
+    "head": 236476924,
+    "block_time": 0.4613,
+    "hist": false,
+    "logs_err": "{'code': -32000, 'message': 'block range too large (5001), maximum allowed is 2000 blocks'",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32000, 'message': 'requested fromBlock 168113603 is before earliest available bl"
+   },
+   {
+    "url": "https://evm-rpc.sei-apis.com",
+    "lat_ms": 424,
+    "head": 236476924,
+    "block_time": 0.4613,
+    "hist": false,
+    "logs_err": "{'code': -32000, 'message': 'block range too large (5001), maximum allowed is 2000 blocks'",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32000, 'message': 'requested fromBlock 168113603 is before earliest available bl"
+   },
+   {
+    "url": "https://sei-evm-rpc.publicnode.com",
+    "lat_ms": 328,
+    "head": 236476925,
+    "block_time": 0.4613,
+    "hist": false,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   },
+   {
+    "url": "https://sei.api.pocket.network",
+    "lat_ms": 891,
+    "head": 236476926,
+    "block_time": 0.4613,
+    "hist": false,
+    "logs_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log "
+   }
+  ],
+  "block_time": 0.4613,
+  "head": 236476926
+ },
+ "146": {
+  "name": "Sonic",
+  "llama": "sonic",
+  "native_cg": "sonic-3",
+  "nodes": [
+   {
+    "url": "https://rpc.soniclabs.com",
+    "lat_ms": 1791,
+    "head": 80598516,
+    "block_time": 1.3055,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://sonic-mainnet.rpc.sentio.xyz",
+    "lat_ms": 217,
+    "head": 80598516,
+    "block_time": 1.3055,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block span 50000 of range [80548516, 80598516] exceeds the li",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://sonic-json-rpc.stakely.io",
+    "lat_ms": 253,
+    "head": 80598511,
+    "block_time": 1.3052,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://sonic.api.pocket.network",
+    "lat_ms": 1151,
+    "head": 80598516,
+    "block_time": 1.3055,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log ",
+    "logs_window": 10000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log "
+   },
+   {
+    "url": "https://sonic.drpc.org",
+    "lat_ms": 259,
+    "head": 80598516,
+    "block_time": 1.3055,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 1.3055,
+  "head": 80598516
+ },
+ "8453": {
+  "name": "Base",
+  "llama": "base",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://base.gateway.tenderly.co",
+    "lat_ms": 76,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'invalid params', 'data': 'Block range too large for public ac",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://gateway.tenderly.co/public/base",
+    "lat_ms": 77,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'invalid params', 'data': 'Block range too large for public ac",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://base.public.blockpi.network/v1/rpc/public",
+    "lat_ms": 268,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": false,
+    "logs_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 1024 block range. Please check the ",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': 4444, 'message': 'pruned history unavailable: requested 36582463, earliest availa"
+   },
+   {
+    "url": "https://public.1rpc.io/base",
+    "lat_ms": 145,
+    "head": 52350461,
+    "block_time": 2.0,
+    "hist": false,
+    "logs_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}"
+   },
+   {
+    "url": "https://base-mainnet.public.blastapi.io",
+    "lat_ms": 168,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://base-public.nodies.app",
+    "lat_ms": 234,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32001, 'message': 'Block range too large: maximum allowed is 50 blocks on your c",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32001, 'message': 'Block range too large: maximum allowed is 50 blocks on your c"
+   },
+   {
+    "url": "https://mainnet.base.org",
+    "lat_ms": 323,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 429: Too Many Requests",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 429: Too Many Requests"
+   },
+   {
+    "url": "https://base-rpc.publicnode.com",
+    "lat_ms": 486,
+    "head": 52350463,
+    "block_time": 2.0,
+    "hist": false,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 403: Forbidden"
+   }
+  ],
+  "block_time": 2.0,
+  "head": 52350463
+ },
+ "14": {
+  "name": "Flare",
+  "llama": "flare",
+  "native_cg": "flare-networks",
+  "nodes": [
+   {
+    "url": "https://rpc.ankr.com/flare",
+    "lat_ms": 90,
+    "head": 71643371,
+    "block_time": 1.057,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.au.cc/flare",
+    "lat_ms": 1217,
+    "head": 71643370,
+    "block_time": 1.057,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32000, 'message': 'not found'}"
+   },
+   {
+    "url": "https://flare-api.flare.network/ext/C/rpc",
+    "lat_ms": 57,
+    "head": 71643370,
+    "block_time": 1.057,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'requested too many blocks from 71642370 to 71643370, maximum ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32000, 'message': 'requested too many blocks from 41807987 to 41808987, maximum "
+   },
+   {
+    "url": "https://flare.drpc.org",
+    "lat_ms": 91,
+    "head": 71643370,
+    "block_time": 1.057,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 1.057,
+  "head": 71643371
+ },
+ "747474": {
+  "name": "Katana",
+  "llama": "katana",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://rpc.katana.network",
+    "lat_ms": 326,
+    "head": 44747464,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://katana.gateway.tenderly.co",
+    "lat_ms": 433,
+    "head": 44747464,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.katanarpc.com",
+    "lat_ms": 1330,
+    "head": 44747465,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://katana.rpc.sentio.xyz",
+    "lat_ms": 332,
+    "head": 44747464,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 100000'}",
+    "logs_window": 100000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://katana.drpc.org",
+    "lat_ms": 520,
+    "head": 44747464,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 1.0,
+  "head": 44747465
+ },
+ "2818": {
+  "name": "Morph",
+  "llama": "morph",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://rpc-quicknode.morphl2.io",
+    "lat_ms": 317,
+    "head": 28001210,
+    "block_time": 1.6531,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Request Entity Too Large",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.morphl2.io",
+    "lat_ms": 569,
+    "head": 28001210,
+    "block_time": 1.6531,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block range is larger than max block range, block range = 500",
+    "logs_window": 1000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://morph.drpc.org",
+    "lat_ms": 1065,
+    "head": 28001210,
+    "block_time": 1.6531,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 1.6531,
+  "head": 28001210
+ },
+ "480": {
+  "name": "World Chain",
+  "llama": "wc",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://worldchain-mainnet.gateway.tenderly.co",
+    "lat_ms": 178,
+    "head": 36077318,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://worldchain-mainnet.g.alchemy.com/public",
+    "lat_ms": 91,
+    "head": 36077318,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   },
+   {
+    "url": "https://worldchain.drpc.org",
+    "lat_ms": 284,
+    "head": 36077318,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 2.0,
+  "head": 36077318
+ },
+ "80094": {
+  "name": "Berachain",
+  "llama": "berachain",
+  "native_cg": "berachain-bera",
+  "nodes": [
+   {
+    "url": "https://rpc.berachain-apis.com",
+    "lat_ms": 302,
+    "head": 27237779,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 100000'}",
+    "logs_window": 100000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://rpc.berachain.com",
+    "lat_ms": 180,
+    "head": 27237779,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Request Entity Too Large",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://berachain.rpc.sentio.xyz",
+    "lat_ms": 644,
+    "head": 27237779,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block span 50000 of range [27187779, 27237779] exceeds the li",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://bera.api.pocket.network",
+    "lat_ms": 191,
+    "head": 27237779,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': \"invalid argument 0: missing required field 'address' for log ",
+    "logs_window": 5000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://berachain-rpc.publicnode.com",
+    "lat_ms": 248,
+    "head": 27237779,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   },
+   {
+    "url": "https://berachain.drpc.org",
+    "lat_ms": 291,
+    "head": 27237779,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 2.0,
+  "head": 27237779
+ },
+ "988": {
+  "name": "Stable",
+  "llama": "stable",
+  "native_cg": "tether",
+  "nodes": [
+   {
+    "url": "https://stable-mainnet.rpc.sentio.xyz",
+    "lat_ms": 1014,
+    "head": 42319200,
+    "block_time": 0.6998,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'block span 50000 of range [42269200, 42319200] exceeds the li",
+    "logs_window": 10000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32000, 'message': 'invalid argument 0: hex string without 0x prefix'}"
+   },
+   {
+    "url": "https://rpc.stable.xyz",
+    "lat_ms": 188,
+    "head": 42319199,
+    "block_time": 0.6997,
+    "hist": true,
+    "logs_err": "{'code': -32000, 'message': 'maximum [from, to] blocks distance: 1024'}",
+    "logs_window": 1000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'invalid argument 0: hex string without 0x prefix'}"
+   }
+  ],
+  "block_time": 0.6998,
+  "head": 42319200
+ },
+ "1672": {
+  "name": "Pharos",
+  "llama": "pharos",
+  "native_cg": "?",
+  "nodes": [
+   {
+    "url": "https://infra.originstake.com/pharos/evm",
+    "lat_ms": 510,
+    "head": 19730784,
+    "block_time": 0.926,
+    "hist": true,
+    "logs_err": "{'code': -32012, 'message': 'getLogs request exceeded max allowed range', 'data': {'code':",
+    "logs_window": 10000,
+    "logs_hist": false,
+    "logs_hist_err": "{'message': 'PARAM_VERIFY_ERROR: cannot unmarshal hex string without 0x prefix', 'data': {"
+   },
+   {
+    "url": "https://rpc.pharos.xyz",
+    "lat_ms": 1370,
+    "head": 19730785,
+    "block_time": 0.926,
+    "hist": true,
+    "logs_err": "HTTP Error 400: ",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'PARAM_VERIFY_ERROR: cannot unmarshal hex string without 0x pr"
+   }
+  ],
+  "block_time": 0.926,
+  "head": 19730785
+ },
+ "4326": {
+  "name": "MegaETH",
+  "llama": "megaeth",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://mainnet.megaeth.com/rpc",
+    "lat_ms": 122,
+    "head": 28693266,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 200000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'Invalid params', 'data': 'fromBlock must be a hex string (got"
+   },
+   {
+    "url": "https://megaeth.rpc.sentio.xyz",
+    "lat_ms": 285,
+    "head": 28693265,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 100000'}",
+    "logs_window": 100000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32000, 'message': 'invalid argument 0: hex string without 0x prefix'}"
+   },
+   {
+    "url": "https://rpc-megaeth-mainnet.globalstake.io",
+    "lat_ms": 1134,
+    "head": 28693267,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "{'code': -32602, 'message': 'query exceeds max block range 100000'}",
+    "logs_window": 100000,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32602, 'message': 'Invalid params', 'data': 'hex string without 0x prefix at lin"
+   },
+   {
+    "url": "https://megaeth.drpc.org",
+    "lat_ms": 250,
+    "head": 28693267,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 1.0,
+  "head": 28693267
+ },
+ "81457": {
+  "name": "Blast",
+  "llama": "blast",
+  "native_cg": "ethereum",
+  "nodes": [
+   {
+    "url": "https://rpc.blast.io",
+    "lat_ms": 375,
+    "head": 41340231,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 413: Request Entity Too Large",
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://blast-rpc.publicnode.com",
+    "lat_ms": 4266,
+    "head": 41340233,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restr"
+   },
+   {
+    "url": "https://blast.drpc.org",
+    "lat_ms": 5605,
+    "head": 41340236,
+    "block_time": 2.0,
+    "hist": true,
+    "logs_err": "HTTP Error 400: Bad Request",
+    "logs_window": 0,
+    "logs_hist": false,
+    "logs_hist_err": "HTTP Error 400: Bad Request"
+   }
+  ],
+  "block_time": 2.0,
+  "head": 41340236
+ }
+}

@@ -1,0 +1,27 @@
+Ran 10 tests for foundry/AaveLiquidatorV5.fork.t.sol:AaveV5MonadForkTest
+[PASS] test_A_thinPool_reverts() (gas: 4200621)
+[PASS] test_A_wmonAusd_viaUsdc_curve() (gas: 4205242)
+  A via USDC + curve: profit AUSD (6 dec) 870465260
+  A via USDC + curve: seized WMON 253037419419443829233117
+  A via USDC + curve: gas 992753
+[PASS] test_B_early_skipHealthy() (gas: 3450451)
+  B early: skip reason 1
+  B early: gas 223900
+[PASS] test_B_maxCover() (gas: 4094217)
+  B max cover: profit USDC 729643474
+  B max cover: seized WMON 227325894940842492493974
+[PASS] test_B_poolFlash() (gas: 4083631)
+  B pool flash: profit USDC 701669590
+  B pool flash: gas 882628
+[PASS] test_B_split_uni_cake() (gas: 4208061)
+  B uni30+cake5: profit USDC 718636328
+  B uni30+cake5: gas 1003617
+[PASS] test_B_wmonUsdc_morphoFlash_uni() (gas: 4077179)
+  B uni30: profit USDC (6 dec) 729643472
+  B uni30: seized WMON (18 dec) 227325894168838068229093
+  B uni30: gas 872942
+[PASS] test_C_noRoute_reverts() (gas: 4043329)
+[PASS] test_guards() (gas: 3570200)
+[PASS] test_minProfit_reverts() (gas: 4039543)
+Suite result: ok. 10 passed; 0 failed; 0 skipped; finished in 3.63s (3.63s CPU time)
+Ran 1 test suite in 3.64s (3.63s CPU time): 10 tests passed, 0 failed, 0 skipped (10 total tests)

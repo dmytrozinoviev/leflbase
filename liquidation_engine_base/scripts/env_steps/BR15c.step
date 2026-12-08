@@ -1,0 +1,20 @@
+# BR15c (каскад 08.10: skip confirm_rpc на $10.7k — 429 от фона на узлах confirm): выделенный узел confirm Ankr B
+# (аккаунт только под Base, PAYG — ревизия RPC 08.10 §5.2a/§5.3a) первым на каждом confirm, вне раскладки и вне фона;
+# квитанции — последним запасным (с BR15b). Потолок MORPHO_CONFIRM_RESERVED_DAILY_CAP — дефолт кода 20 000/сутки.
+# Keepalive 45 с (Ankr холодеет после 2 мин простоя: +55–100 мс) — он же гарантирует ACCEPT `resv=Ankr:N` в тишине.
+# 🔑 URL с ключом — только в серверной копии шага (~/probes/bin/BR15c.step), здесь заглушка.
+ENV MORPHO_CONFIRM_RESERVED_URLS=Ankr=https://rpc.ankr.com/base/<КЛЮЧ_ANKR_B>
+ENV MORPHO_CONFIRM_RESERVED_KEEPALIVE_SEC=45
+MUST \[CONFIRM_RESERVED\] keepalive every=
+MUST \[MORPHO_GATE\] confirm chain: Ankr
+MUST \[SVR_SCHED\] .*agg=.*cutoff=
+FAIL \[CONFIRM_RESERVED\] keepalive err
+FAIL cap reached
+FAIL never retrieved
+FAIL nonce too low
+FAIL 'verify_err': [1-9]
+ACCEPT resv=Ankr:[1-9]
+ACCEPT \[SVR_SHOT\] round
+SHOW \[MORPHO_GATE\] confirm chain
+SHOW \[CONFIRM_RESERVED\]
+ACCEPT_MIN 65

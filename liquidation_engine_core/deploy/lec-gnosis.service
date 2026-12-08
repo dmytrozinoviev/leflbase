@@ -1,0 +1,26 @@
+# lec — ядро ликвидаций, сеть gnosis (S6, 16.10.2026). Ставит deploy/deploy.sh --go --install.
+# .env юнит НЕ подключает (EnvironmentFile не срезает хвостовые комментарии) — main.py читает /opt/lec/.env сам.
+# Машина общая (pylnist: cms, боты, postgres) — лимиты, чтобы ядро не мешало и чужое не съело ядро.
+[Unit]
+Description=lec liquidation core — gnosis (Aave V3 backrun transmit)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/lec
+ExecStart=/opt/lec/venv/bin/python -u main.py --network gnosis
+Restart=always
+# RL 30.11: 5 с раскручивали петлю 429 → старт книги → 429 (755 рестартов за 7 сут)
+RestartSec=60
+# сторож выходит с кодом 3 — это штатный рестарт
+StartLimitIntervalSec=0
+MemoryMax=600M
+CPUQuota=60%
+Nice=-5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=lec-gnosis
+
+[Install]
+WantedBy=multi-user.target

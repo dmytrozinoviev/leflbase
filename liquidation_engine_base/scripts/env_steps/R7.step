@@ -1,0 +1,15 @@
+# R7 (BR0 §6.3a, BR8): HF Morpho у якоря — только по фидам оракула рынка; курс-оракул LST/WETH без USD-фидов → HF = якорь скана (фантом F8).
+# «До» (flag=off, 05.10 10:17 → 06.10 10:52): [MORPHO_HF_BASIS] раз в 60 с (первая ~80 с после старта), error 0; usd_only>0 в 68 окнах
+#   (рынки 6aa81f51df, 78d11c0394, 84662b4f95 — их флаг снимет), basis_only 0 во всех.
+# После: flag=on; usd_only — те же окна (счётчик сравнения, не вердикт); [CONFIRM_VERDICT] реже (меньше фантомных confirm) — ожидаемо.
+# basis_only > 0 — новые цели, которых старая модель не видела: не откат, разбор сессией по строке SHOW.
+ENV MORPHO_HF_ORACLE_BASIS=1
+# MUST: первая строка [MORPHO_HF_BASIS] через 70–83 с после рестарта (4 рестарта 05–06.10) — укладывается в 120 с.
+MUST \[MORPHO_HF_BASIS\] 60s .*flag=on
+FAIL \[MORPHO_HF_BASIS\] error
+FAIL 'verify_err': [1-9]
+ACCEPT \[MORPHO_HF_BASIS\] 60s .*flag=on
+SHOW \[MORPHO_HF_BASIS\] 60s
+SHOW \[CONFIRM_VERDICT\] [0-9]+s:
+SHOW \[SVR_SHOT\] stats
+ACCEPT_MIN 65

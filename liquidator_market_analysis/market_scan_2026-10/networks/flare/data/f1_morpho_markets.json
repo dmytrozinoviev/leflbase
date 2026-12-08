@@ -1,0 +1,242 @@
+{
+ "markets": [
+  {
+   "id": "0x2f31ab3fc12d6d10d1de9e5c74053126f03ac1f80a2e6d69d36a411fef7d942f",
+   "loan": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+   "coll": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+   "oracle": "0x183fe314130c9d4c1dcdc9695dae6c92d913d29a",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.77,
+   "debt_year": 494677,
+   "debt_90": 69304
+  },
+  {
+   "id": "0xd5e4b41136c0c044d39adb553a57d15630fd32b80a90557248632600236d7798",
+   "loan": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+   "coll": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+   "oracle": "0x99a8a6435f270e189ae7a29de27e7bc7514a90c9",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.77,
+   "debt_year": 284366,
+   "debt_90": 844
+  },
+  {
+   "id": "0x6b8a18ea4606d1acf814d6038cbbc80e828c165a436b988abe60f2e25a73386e",
+   "loan": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+   "coll": "0x4c18ff3c89632c3dd62e796c0afa5c07c4c1b2b3",
+   "oracle": "0x9643f47040f747dce1b48979f87644f72dd48843",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.625,
+   "debt_year": 98241,
+   "debt_90": 33813
+  },
+  {
+   "id": "0x1f02ffda2cd240629b81d4d2547ef53f5e28231a997d643ec3db96d06b0172ef",
+   "loan": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+   "coll": "0x4c18ff3c89632c3dd62e796c0afa5c07c4c1b2b3",
+   "oracle": "0x82f9cfe4f07f7668bf74a882d3920d8f3d5a82d9",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.625,
+   "debt_year": 20510,
+   "debt_90": 13909
+  },
+  {
+   "id": "0xe2e99372706821cd408529c1cca9f33b8d2df52eaf35bc4796952f1be4b87402",
+   "loan": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+   "coll": "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d",
+   "oracle": "0x695260bf73335e056d2533f93f9e03176a0491df",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.625,
+   "debt_year": 12000,
+   "debt_90": 3491
+  },
+  {
+   "id": "0xf87b6fecf09dc0b726d16ac28dfcbe6a9fe9605d352cade79ca4e81fd5b19c90",
+   "loan": "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d",
+   "coll": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+   "oracle": "0xa043b64aba1735f409847eb52c83036d519e0211",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.625,
+   "debt_year": 10516,
+   "debt_90": 11
+  },
+  {
+   "id": "0xffa7966185f66180f974e5d71ff49eba82db60c522c4ac19797c3874f272415a",
+   "loan": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+   "coll": "0x04304b039ae6c02acd9830e1bb0e8f529cb9a2a6",
+   "oracle": "0x230b428f22f8e8573ca7d32011468f1bc4c125d1",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.77,
+   "debt_year": 8906,
+   "debt_90": 0
+  },
+  {
+   "id": "0xabe03a9a16a9790a064611f4ef2218ba32015a757ce8832152dbad59f2fa7d54",
+   "loan": "0xad552a648c74d49e10027ab8a618a3ad4901c5be",
+   "coll": "0xa7cb1fa9aab0157f0380b29e48dfe2b305171181",
+   "oracle": "0x6032b6ab2a71826024ce72addc2450fb9f3af86a",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.77,
+   "debt_year": 1894,
+   "debt_90": 1894
+  },
+  {
+   "id": "0xd5548b8148543ccc3ccd189dc6d9a5c5692398f70148f84619c016cce5ee921a",
+   "loan": "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d",
+   "coll": "0xe7cd86e13ac4309349f30b3435a9d337750fc82d",
+   "oracle": "0x8992dd10623acd3a91bfce46fec0113693b81d4b",
+   "irm": "0xe5b5627c5973afae1928a6b8e5c1d6aabfec8a7a",
+   "lltv": 0.625,
+   "debt_year": 243,
+   "debt_90": 61
+  }
+ ],
+ "liq90": [
+  [
+   "0x415da9a9a7573a9a3ede42b64696aed56772f125",
+   35390.191134640256
+  ],
+  [
+   "0x11e8c4e6840a6f61e4579de70c16bd667c0c09da",
+   33857.85560988234
+  ],
+  [
+   "0x59178bd348efafaa32c217ef9147688023442e5f",
+   18684.840564600854
+  ],
+  [
+   "0x4a38eaad9310d08dd05d9ee71fd4095a4293895b",
+   9415.535006367658
+  ],
+  [
+   "0xbf1ef7bfc759f80d4c2127d63b462b4b9948114e",
+   8404.924175649556
+  ],
+  [
+   "0xd4cedb493bf5621c0c9d7033303e99c64ab4032c",
+   7455.050029003611
+  ],
+  [
+   "0x878cb915195a351cf684e5e3047bfa2bb3c8a6f5",
+   4157.630972259489
+  ],
+  [
+   "0x31a42a58a4dad44b100b937549588333a2da628f",
+   1884.3554376255731
+  ],
+  [
+   "0xb74fcb36297831728add9bc6cdc4c2108ca184c9",
+   1801.2180599979122
+  ],
+  [
+   "0xd1a249729884856dda3d44d273ba9e5a3528443c",
+   1128.3291753978453
+  ],
+  [
+   "0xdc42d85bdb0b9e45bf4ba29452b810e00406a22b",
+   708.6668035218484
+  ],
+  [
+   "0xea3ab823b4a784bcb5ea8da3130b2699a0c0e4a2",
+   271.8006576053866
+  ],
+  [
+   "0x7d35559c7192ae1392eb0d7a25ab1cb1d73fe341",
+   94.77070785566828
+  ],
+  [
+   "0x3459a306933a32c98534cfd895a39f5910210b6b",
+   53.06761562315066
+  ],
+  [
+   "0x1041e0ee727acf0c9c493589c8020a5b29ff17d6",
+   14.360567859118941
+  ],
+  [
+   "0xdca3892dbb1db52321285500a6ef4cd5f5f41eaf",
+   1.715760415264504
+  ],
+  [
+   "0xab91ba5d1d7efcf358f85aabb66eb43ec0a98d8f",
+   1.0498773151763199
+  ],
+  [
+   "0xeb591cc999bc34c5775d56bcbc0b58b46bf28c87",
+   0.6631955919852737
+  ]
+ ],
+ "to90": [
+  [
+   "0x415da9a9a7573a9a3ede42b64696aed56772f125",
+   35390.191134640256
+  ],
+  [
+   "0x11e8c4e6840a6f61e4579de70c16bd667c0c09da",
+   33857.85560988234
+  ],
+  [
+   "0x59178bd348efafaa32c217ef9147688023442e5f",
+   18684.840564600854
+  ],
+  [
+   "0x4a38eaad9310d08dd05d9ee71fd4095a4293895b",
+   9415.535006367658
+  ],
+  [
+   "0xd364350087b7e0c78508a54c2720fd7a4d95e89d",
+   8404.924175649556
+  ],
+  [
+   "0xcc1fda52170c47b8323330d7d9628a622b57ae5d",
+   7455.050029003611
+  ],
+  [
+   "0x878cb915195a351cf684e5e3047bfa2bb3c8a6f5",
+   4157.630972259489
+  ],
+  [
+   "0x31a42a58a4dad44b100b937549588333a2da628f",
+   1884.3554376255731
+  ],
+  [
+   "0xb74fcb36297831728add9bc6cdc4c2108ca184c9",
+   1801.2180599979122
+  ],
+  [
+   "0xd1a249729884856dda3d44d273ba9e5a3528443c",
+   1128.3291753978453
+  ],
+  [
+   "0xdc42d85bdb0b9e45bf4ba29452b810e00406a22b",
+   708.6668035218484
+  ],
+  [
+   "0xea3ab823b4a784bcb5ea8da3130b2699a0c0e4a2",
+   271.8006576053866
+  ],
+  [
+   "0x7d35559c7192ae1392eb0d7a25ab1cb1d73fe341",
+   94.77070785566828
+  ],
+  [
+   "0x3459a306933a32c98534cfd895a39f5910210b6b",
+   53.06761562315066
+  ],
+  [
+   "0x1041e0ee727acf0c9c493589c8020a5b29ff17d6",
+   14.360567859118941
+  ],
+  [
+   "0xdca3892dbb1db52321285500a6ef4cd5f5f41eaf",
+   1.715760415264504
+  ],
+  [
+   "0xab91ba5d1d7efcf358f85aabb66eb43ec0a98d8f",
+   1.0498773151763199
+  ],
+  [
+   "0xeb591cc999bc34c5775d56bcbc0b58b46bf28c87",
+   0.6631955919852737
+  ]
+ ]
+}

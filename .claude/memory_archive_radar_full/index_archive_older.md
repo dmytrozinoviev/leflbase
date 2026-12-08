@@ -1,0 +1,167 @@
+---
+name: index-archive-older
+description: Архив старых строк MEMORY.md — ранние проекты (до ~12.08) и баг-уроки v2/v3 Arbitrum (май–июль 2026); искать здесь по ключевым словам
+metadata:
+  type: reference
+---
+
+Вынесено из MEMORY.md 27.09.2026 (индекс превысил лимит чтения). Каждая строка — ссылка на отдельный файл памяти.
+
+## Projects (старые)
+- [Base précheck 2026-08-03](project_base_precheck_2026-08-03.md) — Aave 8.6% captured, Morpho 0.1%, Compound 4.9%; второго Atlas-relay на Base нет
+- [market_map — многочейновая воронка](project_market_map_multichain_funnel.md) — TVL всех lending-протоколов (DefiLlama), Base #2 после Ethereum
+- [Base sequencer location: AWS us-east-1](project_base_sequencer_location.md) — подтверждено EC2-тестом sub-1ms
+- [le-base: сначала движок локально, сервер потом](project_le_base_dev_order_2026-08-04.md) — порядок работы, не наоборот
+- [Арб-edge нет](project_cross_pool_arb_no_edge.md) — cross-pool/venue/peg/NAV мёртвы; **CEX-DEX добит замером 13.09 (18/18)**; единственный edge = ликвидации
+- [Atlas/SVR экономика](project_atlas_net_economics.md) — солвер отдаёт ~99% протоколу → невыгодно; edge в сетях без SVR
+- [SVR-проверка рынков](project_svr_expansion_research.md) — сиквенс Arb Morpho/Compound → Base Morpho 🎯
+- [Arbitrum стратегия](project_arbitrum_strategy_decision.md) — пивот на DIRECT-рынки; план A(Aave)→B(Compound)→C(Morpho)→D/E(Fluid)
+- [Phase A+B: ProtocolAdapter + Compound LIVE](project_v3_adapter_layer.md) — Compound LIVE; дальше Фаза C Morpho
+- [Малый census Compound/Morpho = размер рынка](project_borrower_counts_market_size.md) — не дыра; ловим и мелких заёмщиков
+- [Aave/Compound коллатераль vs whitelist](project_aave_compound_collateral_whitelist_gap.md) — whitelist покрывает всё живое; ezETH мёртв на всех DEX
+- [Morpho RWA-хвост неликвидируем](project_morpho_rwa_tail_unliquidatable.md) — whitelist верен; XAUt0 единственный borderline
+- [Phase C: Morpho Blue — ✅ LIVE 2026-07-20](project_morpho_phase_c_plan.md) — контракт `0x807e357f…`; первого реального fire ещё не было — наблюдать §3.7
+- [Compound Comet WBTC feed vs Chainlink](project_compound_oracle_discrepancy.md) — composite oracle лаг → fail-CLOSED
+- [Реверт ARB/LINK 07-26](project_arb_revert_dual_liq_price_2026-07-26.md) — рецидив FIX-LIQ-FORMULA-DUAL, конкурент забрал позицию
+- [SVR apply-window fire](project_svr_apply_window_fire.md) — боевой проверки ещё не было
+- [Аудит contested-рынка + kill switch](project_contested_market_audit_2026-07-19.md) — 11 промахов = баги Gate 12s (починены); kill switch безопасен
+- [Фантомный краш WETH −14% от stale RPC](project_phantom_crash_stale_rpc_2026-07-18.md) — 17-дневный round пролез через _ROUND_RESET_GAP
+- [Полуночная смерть воркеров](project_midnight_thread_deaths_2026_07_04.md) — SQLite lock убил breakdown ×4, Atlas забрал $53; фиксы: supervision/busy_timeout
+- [Coverage gap: deep-scan + воскресшие заёмщики](project_coverage_gap_deepscan_starvation.md) — mark_borrower_inactive была дверью в одну сторону, вернули 511 заёмщиков…
+- [GIL/CPU → calldata_codec](project_gil_cpu_calldata_codec.md) — per-call ABI-encoding; CPU 101%→49%
+- [Дашборд мультипротокольность](dashboard/docs/multiprotocols/PLAN_MULTIPROTOCOL_DASHBOARD.md) — слои 0-4 LIVE
+- [CPU-троттлинг t3.medium](project_cpu_throttle_root_cause.md) — 80% steal, фикс инфраструктурный
+- [Фиксы пролива ETH 2026-03-29](project_fixes_mar30.md) — FIX-1..11
+- [RPC Cold Pool state](project_rpc_cold_pool_state.md) — 12M CU инцидент; [RPC Audit 57](project_rpc_audit_57.md) — sequencer PRIMARY rule
+- [CrossPoolArbExecutor v2](project_cross_pool_arb_contract.md) — `0x533cBBFA...`
+- [v3 деплой + даунгрейд](project_v3_deploy_2026-06-03.md) — активный код v3/, DB = liquidation_engine_v3.db
+- [Аудит пролива 06-05](project_audit_proliv_2026-06-05.md); [верификация фиксов](project_proliv_fix_verification_2026-06-15.md) — 59/59 тестов green
+- [Факт-разбор пропущенных ликвидаций](project_missed_liq_investigation_jun15.md) — 95% = каскад 06-05
+- [coverage_gap 203: 0 true miss](project_coverage_gap_borrowers.md) — движок корректен
+- [Дашборд: движок не трогаем](project_dashboard_no_engine_changes.md); [G1 full](project_g1_full_watchlist_live.md) — daemon-publisher, 6 экранов live
+- [Патч A: логирование гейт-скипов](project_gate_logging_patch_a.md) — ~55 reasons в liq_gate_skips
+- [Дашборд Borrowers редизайн](project_dashboard_borrowers.md) — _hf_tier/_eff_hf, actionable-таблица
+- [Стейбл-коллатераль + same-asset не приоритет](project_stable_collateral_decision.md) — 2026-06-14
+- [RSS-течь = gen2 GC](project_rss_leak_gc_gen2.md) — gc_daemon collect(2) раз в ~10мин
+
+## le-base ранние фазы (04–14.08)
+- [v3 Telegram-бот сменён на @liquidationenginefl2_bot 2026-08-19](project_telegram_bot_change_2026-08-19.md) — CHAT_ID не менялся; SSH-ключ Ohio переехал в…
+- [Ohio реально стоит $135/мес, не $67](project_ohio_egress_cost_breakdown_2026-08-12.md) — egress = 45% счёта, весь принадлежит radar (не соседям), Cost Explorer разбивка
+- [Virginia le-base — реальный EC2, 🔴 LIVE с 21:12 UTC 12.08](project_virginia_le_base_instance_2026-08-12.md) — контракт верифицирован байткодом, t3.micro не апгрейднут…
+- [liquidation_engine_base/ форк + Postgres + Base config](project_liquidation_engine_base_fork_2026-08-04.md) — 2026-08-04: Phases 0-2 готовы; статус далее →
+- [le-base: Morpho собран (61,742), Aave/Compound ещё нет](project_le_base_borrower_db_empty_2026-08-12.md) — 2026-08-12: standalone раннер без Alchemy/контракта; 3 бага…
+- ✅ [le-base: закрыты все кодовые пункты вердикта готовности 2026-08-14](project_le_base_readiness_fixes_2026-08-14.md) — №1,3,4,6-10 сделаны (527 тестов); открыты только…
+- 🎯 [le-base Virginia: сервер НЕ узкое место каскада, газ на кошельках — узкое](project_le_base_virginia_cascade_diagnostics_2026-08-14.md) — CPU flat ~10.5% при…
+- 🎯 [le-base: вердикт готовности к бою 2026-08-14](project_le_base_readiness_verdict_2026-08-14.md) — логика готова, контур нет; C1 отменил D1 (реплей type-2 ревертит)…
+- ✅ [le-base: D1+D4 закрыты, весь код-периметр ревью пройден 2026-08-14](project_le_base_d1_d4_fixes_2026-08-14.md) — «position is healthy» больше не кормит kill switch…
+- ✅ [le-base: контракт v4 с Aerodrome, B3в закрыт](project_le_base_aerodrome_v4_contract_2026-08-14.md) — `0x204Ff7DB…` задеплоен 14.08; venue по прибыли; LBTC…
+- ✅ [le-base: C1-C2 закрыты, C4 замерен косвенно 2026-08-14](project_le_base_c1_c2_c4_fixes_2026-08-14.md) — type-2 газ + profit-tip, confirm на Alchemy вне event loop; цикл…
+- ✅ [le-base: B1-B4 закрыты 2026-08-14](project_le_base_b1_b4_fixes_2026-08-14.md) — repaid через inv_lif, calldata по confirm, кап по глубине пула, deadline; DRY_RUN всё…
+- 🔴 [le-base: ревью пайплайна + план фиксов 2026-08-14](project_le_base_review_fixplan_2026-08-14.md) — БЛОКЕР B1: неверная формула repaid → revert на каждом файре; чек-лист…
+- [le-base: полный пайплайн по коду 2026-08-14](project_le_base_pipeline_doc_2026-08-14.md) — docs/2026-08-14_PIPELINE_ACTUAL.md; аудит: OP=8-комментарий и мёртвый код…
+- [le-base: план чистки Arbitrum-артефактов](project_le_base_arbitrum_decoupling_plan_2026-08-04.md) — мастер-план, детали по фазам в файле. Phases 3-5 закрыты 05.08; Phase…
+- [le-base Phase 6: preconf-фид Base](project_le_base_phase6_preconf_feed_2026-08-11.md) — 2026-08-11: Flashblocks-WS недоступен, фид на HTTP `pending` → ~2с форы
+- [le-base §7-R: 10 фиксов ревью Phase 7](project_le_base_phase7_review_fixes_2026-08-12.md) — 2026-08-12: Fluid отключён, tick-spacing fail-closed, dead code удалён…
+- [le-base Phase 7: контракт — pay_kairos удалён, Camelot→Aerodrome](project_le_base_phase7_contract_2026-08-12.md) — 2026-08-12: 2 бага деплой-скриптов найдены+закрыты…
+- [le-base Phase 6: Flashblocks/OEV research](project_le_base_phase6_flashblocks_oev_research_2026-08-11.md) — нет Timeboost-эквивалента на Base; OEV-relay = тот же Atlas/SVR
+- [le-base Phase 6: "публичный мемпул" опровергнут](project_le_base_phase6_public_mempool_hypothesis_2026-08-11.md) — приватный sequencer-only мемпул как у Arbitrum
+- [le-base Phase 6: DEX venue = Aerodrome SlipStream](project_le_base_phase6_dex_venue_research_2026-08-11.md) — LBTC неликвидируем через UniV3, $3.46M на Aerodrome
+
+## Feedback (старые баг-уроки)
+- [web3.py hex + Cloudflare гочи](feedback_web3py_hex_and_cloudflare_gotchas.md) — HexBytes.hex() без 0x в web3 7.x
+- [Форензика "второго OEV-relay"](feedback_oev_relay_forensics_method.md) — захардкоженный на 1 адрес скан пропустит скрытого монополиста
+- [Основной принцип бота](feedback_core_principle.md) — ничего не пропускать, свежие данные, стрелять первыми и точно
+- [v2 заморожен](feedback_v2_frozen.md) — каждый новый чат = v3 по умолчанию
+- [Рестарт radar: WAL-гонка](feedback_restart_wal_lock_hf_batch.md) — busy_timeout=30s + supervision, health-check после рестарта обязателен
+- 🔴 [Bootstrap liq_price: помечать УСТАРЕВШИМ, не time.time()](feedback_bootstrap_liq_price_timestamp.md) — обе отметки парные, иначе реверт на тёплом старте
+- [BUG-88 hf_batch stale eviction](feedback_bug88_hf_batch_stale_watchlist.md) — STALE_BLOCK loop cross-asset пар
+- [BUG-OOM-1 _NEAR_SCAN_HF](feedback_bug_oom1_near_scan_hf.md) — 2.0→1.40, OOM за 9ч
+- [BUG-90 multi-collateral stale](feedback_bug90_multicollateral_stale.md) — _remove_from_health в skip path
+- [Compound fire loops: C24/C26](feedback_compound_fire_loop.md), [C28/C29](feedback_compound_zombie_fire_loop.md), [C31/C32/C33](feedback_compound_zombie_loop_c31.md)
+- [Аудит P0/P1 2026-05-24](feedback_audit_p0p1_fixes_may24.md) — force_fetch→pool, eviction, Kairos alert
+- [BUG-STALE: silent skip в except](feedback_breakdown_silent_skip_fix.md) — continue в except → 78% stale
+- [Oracle_lag corr-пары + boundary](feedback_oracle_lag_corr_pairs_fix.md) — corr_onchain_not_liq check
+- [BUG-DUP-WBTC round_id guard](feedback_price_cache_round_id_guard.md) — `<` → `<=`
+- [LST pipeline throughput](feedback_lst_pipeline_throughput.md) — dedup, cap top-20
+- [DUAL-FEED: два WSS sequencer](feedback_dual_sequencer_feed.md) — FEED-A+B, blind window ~0%
+- [decision_worker parallel](feedback_decision_worker_parallel.md) — ThreadPoolExecutor(2); никогда 2 subscriber'а pub/sub
+- [BUG-STALE-CORR timer reset](feedback_bug_stale_corr_timer_reset.md) — `hf < 1.005 or _corr_stale_block`
+- [attack_window_refresh_worker](feedback_attack_window_refresh_worker.md) — multicall3 HF<1.05 каждые 20s
+- [BUG-10+11 cold contention](feedback_bug10_11_pipeline_fixes_may25.md) — 4-й breakdown, direct publicnode
+- [BUG-12 attack_refresh 60s hang](feedback_bug12_attack_refresh_60s_hang.md) — 25s hard timeout + reset Alchemy
+- [BUG-POOL-20A/B + RACE-1](feedback_bug_pool20_pipeline_fixes_may26.md); [BUG-20B retry](feedback_bug20b_call_executor_timeout.md) — timeout на каждый aggregate3
+- [Gate 12b poisoning](feedback_gate12b_poisoning_inclusion_race.md) — confirmed из on-chain, не из кэша
+- [CDN toBlock=-2→-4](feedback_cdn_toblock2_oracle_lag_cooldown.md) — CDN 3-4 блока впереди
+- [BUG-WS_LEAD_LST zero liquidations](feedback_bug_ws_lead_lst_2026-06-05.md) — gate 16 блокировал LST-пары
+- [Ghost reverse-pair: 3 бага Gate 11](feedback_bug_reverse_corr_ghost_2026-06-25.md) — _on_r_d_ok + CRL_DIVERGE_REV
+- [_GS_CTX течёт → liq_gate_skips врёт](feedback_gs_ctx_leak_gate_skips.md) — данные ДО фикса 26.07 не верны
+- [Сентинел -999_999 в аналитике](feedback_profit_sentinel_in_analytics.md) — флаг «нельзя исполнить» ≠ деньги
+
+## Перенесено из MEMORY.md 12.10.2026 (записи до 15.09 и устаревшие RPC)
+- ✅ [le-base 15.09: H2 — cutoff Base 10с, apply-блок честная гонка БЕЗ Atlas](project_le_base_proliv_2026-09-15_tip_ahead_of_unlock.md)
+- 🟢 [T5 листинги Binance: реальный edge +24.0% vs −0.6% плацебо, но это гонка на ~минуту](project_t5_listings_edge_found_2026-09-14.md)
+- ✅ [arbitrage-services.com T1 фандинг ЗАКРЫТ: 6-21% ГОДОВЫХ, а не 30-100%/мес](project_arbitrage_services_t1_funding_2026-09-13.md)
+- ✅ [CEX↔DEX спот-арбитраж: ОБЕ СЕТИ ЗАКРЫТЫ, edge НЕТ](project_cex_dex_roundtrip_research_2026-09-13.md)
+- 🔴 [Ohio 01–05.09: 4 суток паралича — дедлок web3, движок не мог стрелять](project_ohio_web3_deadlock_2026-09-01.md)
+- ✅ [le-base 03-04.09: G1–G7 + отказ от платного Alchemy на Virginia](project_le_base_fixes_2026-09-03_proliv_cbxrp.md)
+- 🔴 [Пролив 02.09: первые файры le-base, оба реверт; Atlas держит 98.6% премии Base](project_le_base_proliv_2026-09-02_atlas_98_percent.md)
+- ✅ [le-base 01.09: F1–F6 пролива 30/31.08 задеплоены — confirm судит по preconf-состоянию](project_le_base_fixes_2026-09-01_preconf_confirm.md)
+- 🔴 [Вердикт готовности le-base 01.09: НЕ готовы — периметр на SVR-фидах](project_le_base_svr_readiness_verdict_2026-09-01.md)
+- 🎯 [Atlas на Base: ВСЕ USD-фиды периметра — SVR DualAggregator](project_atlas_on_base_confirmed.md)
+- ✅ [le-base 30/31.08: $5,120 премии мимо — confirm на `latest` структурно убивал preconf-фору](project_le_base_proliv_2026-08-31_confirm_blocks_preconf.md)
+- ✅ [Пролив 30/31.08: 2 ликвидации Arbitrum, обе Atlas — UNLOCK_LIQ подтверждён](project_proliv_2026-08-30_atlas_unlock_confirmed.md)
+- ✅ [le-base 28.08: код-план фиксов закрыт + РЕЖИМ ВЕРИФИКАЦИИ](project_le_base_fixes_2026-08-28.md)
+- 🎯 [Пролив 28.08 le-base: упущены $2362 на cbADA/USDC — гейты ни при чём](project_le_base_proliv_2026-08-28_cbada.md)
+- 🎯 [Пролив 22.08: все 3 ликвидации Arbitrum забрал Atlas через unlock ВНУТРИ своей tx](project_proliv_2026-08-22_atlas_svr_unlock.md)
+- 🔴 [le-base: P0+P1+P2 ЗАДЕПЛОЕНЫ на Virginia 21.08 13:49 UTC — открыт только газ на операторах](project_le_base_p1_p2_deployed_2026-08-21.md)
+- [le-base: P0-1/P0-2 — что именно чинили (детали кода)](project_le_base_p0_fixes_2026-08-21.md)
+- 🎯 [le-base 21.08: 0 файров за 9 сут, 5 дефектов, рынок Base $5.7k/9.6д](project_le_base_execution_review_2026-08-21.md)
+- 🔔 [v3: три borderline-fallback'а (debt/corr/coll) — коллатеральный флаг ЖДЁТ включения](project_three_borderline_fallbacks_2026-08-21.md)
+- 🔔 [v3: два borderline-fallback'а включены 2026-08-21 — ПРОВЕРИТЬ 22.08](project_borderline_fallbacks_live_2026-08-21.md)
+- [Ohio: с 05.09 только radar — прочее на Hetzner](project_ohio_shared_multitenant_server.md)
+- ✅ [le-base: полный деплой код+контракт v4 на Virginia 2026-08-14 18:34 UTC](project_le_base_full_deploy_2026-08-14.md)
+- [✅ le-base: адреса Fluid-пулов были арбитрумовскими](project_le_base_fluid_pools_wrong_addresses.md)
+- ✅ [v3: arbitrum.lava.build мёртв (410 Gone с 28.08) — карантин _DEAD_RPC_URLS портирован в v3](feedback_v3_rpc_lava_dead_quarantine.md)
+- ✅ [base.lava.build мёртв — карантин в config._DEAD_RPC_URLS, переживает серверный .env](feedback_le_base_rpc_lava_dead_quarantine.md)
+- 🔴 [le-base: RPC_WARM=base.lava.build мёртв (410 Gone), price_worker ротирует обратно в него](feedback_le_base_rpc_warm_lava_dead.md)
+- [Не включать RPC_FLASHBLOCKS_PRECONF_WS (le-base)](feedback_flashblocks_ws_alchemy_cu_burn.md)
+- [Не использовать Alchemy для разовых проверок](feedback_no_alchemy_for_adhoc_checks.md)
+
+## Перенесено из MEMORY.md 15.10 (проекты сентября)
+- 🔴 [v3 ревью раунд 4 29.09: деплой J 30.09 19:36 (8352c8dd) — J1–J12, J5 enforce с L1; J6 Atlas-солвер …](project_v3_review_round4_2026-09-29.md)
+- 🔴 [v3 финальное ревью 29.09: деплой H 29.09 17:57 (61ace9ba), H1–H5, флаги §4.6](project_v3_final_review_2026-09-29.md)
+- 🔴 [v3 ревью раунд 2 29.09: деплой G 29.09 12:07 (8c46c4c6), G0–G5, флаги §4.7](project_v3_review_round2_2026-09-29.md)
+- ✅ [v3 E8.2+E2d 29.09: pre-event/E10 под sim; arb1/blastapi/drpc/Alchemy отстают на блок+ → E2d 5d10b084 ARB_SIM_F …](project_v3_e82_sim_node_stale_2026-09-29.md)
+- ✅ [v3 E3b 28.09 (ветка e3b-rseth 98598bd7, НЕ влита): rsETH видим за ARB_RSETH_EMODE, но $36M e-mode 5 не наши …](project_v3_e3b_rseth_2026-09-28.md)
+- ✅ [v3 E10 28.09 (c696e419): OEV-бот входит по РАЗЛОКУ SVR через 2–3 с, не по cutoff; окно LST (120/120) …](project_v3_e10_svr_unlock_not_cutoff_2026-09-28.md)
+- 🎯 [v3 E5b 28.09: реверты в крах — размер (лишний флеш, close factor от резерва, пыль) + OOG 1.2M, НЕ цена DEX …](project_v3_e5b_sizing_2026-09-28.md)
+- ✅ [v3 E4b 28.09: перевод aToken → HOT-пересчёт (ARB_EVENT_RECOMPUTE) …](project_v3_e4b_atoken_transfer_rseth_2026-09-28.md)
+- 🎯 [v3 E4 28.09: залог в стейблах невидим (USDC=None в fetcher) с 15.06 — 408 заёмщиков/день …](project_v3_e4_stable_collateral_invisible_2026-09-28.md)
+- 🎯 [v3 E2b 28.09: реплей рынка 01.06–28.09 — код взял бы 83% достижимой премии ($20.8k), факт $197 …](project_v3_e2b_market_replay_2026-09-28.md)
+- ✅ [v3 E3 28.09 (6009ec4a): фантомы weETH/WETH = композит LST отстаёт от WETH (5 путей записи WETH) …](project_v3_e3_corr_model_aave_source_2026-09-28.md)
+- 🔴 [v3 Arbitrum ревью 28.09: деплой E 28.09 21:51 (ed81a6b0), E1–E10, sim-гейт E2, E8a/E8b](project_v3_arbitrum_full_review_2026-09-28.md)
+- 🔴 [le-base ревью 27.09: B1–B7a, деплой 28.09 10:30 (1db41a54) на v5 0xABCDC1df…; чек-лист §10.5.2](project_le_base_full_review_2026-09-27.md)
+- ✅ [v3 RPC-ревизия ЗАКРЫТА 28.09: 41→19.5 req/s, chainId→0, CPU 16→12.5%; хотфикс oracle_tx/SVR на проде](project_v3_rpc_revision_2026-09-27.md)
+- ✅ [Ohio факт 27.09: ~$56/мес до налога (было ~$148), прод здоров; интерфейс ens34](project_ohio_actual_cost_2026-09-27.md)
+- ❌ [Lightsail $12 для Ohio отвергнут 27.09: t3.small, presign 5.2 мс vs 2.5 на c8g; сеть паритет](project_ohio_lightsail_rejected_2026-09-27.md)
+- 🟡 [le-base RPC-ревизия 27.09: R1–R8 ЗАДЕПЛОЕНО 27.09 12:26, preconf-ошибки 79→0; 28.09 → чек-лист §4a ревизии …](project_le_base_rpc_revision_2026-09-27.md)
+- 🔴 [le-base LIVE на Lightsail 100.60.101.139 с 27.09, EC2 Virginia удалён](project_virginia_cost_plan_2026-09-26.md)
+- 🟡 [S23 предв. 26.09: ставки сошлись; egress Virginia ~$27/мес — больше Ohio](project_s23_cost_explorer_prelim_2026-09-26.md)
+- ✅ [v4 итог 26.09: egress 357→95 КБ/с (~$80→$18), COLD не переносим, Блок B отменён](project_v4_egress_result_2026-09-26.md)
+- 🔴 [Агрессия v3 ≈2/3 времени неделями: петли weETH/WETH в фрагильности, min_profit $0→$0.50](project_s36_aggression_weeth_loops_2026-09-26.md)
+- 🔴 [Morpho Arbitrum: $71 премии за 90 сут, наших файров 0 — ВЫКЛЮЧЕН в коде 26.09](project_morpho_arbitrum_no_market_2026-09-25.md)
+- 🟡 [S32 на проде 25.09 20:20, флаги false: warm-пул = атрибуция, Dwellir мёртв и первый у сканера](project_s32_rpc_failure_not_verdict_2026-09-25.md)
+- ✅ [S20 закрыта 25.09: сплит OFF до S22; просадка свежести HOT = свип RESURRECT, не сплит](project_s20_split_measurement_2026-09-25.md)
+- 🎯 [S13 25.09: −1814 строк мёртвого кода; OP=8 опровергнут ончейн — redeploy Morpho НЕ нужен](project_s13_dead_code_2026-09-25.md)
+- 🟡 [S26 24.09: ревизия RPC, платные RPC убраны](project_s26_rpc_revision_2026-09-24.md)
+- 🔴 [v3 слеп к судьбе своих tx: receipt-путь на мёртвом Alchemy](project_v3_receipt_blind_alchemy_2026-09-24.md)
+- ✅ [S19: сплит работал 24.09 18:39→25.09 07:06, выключен до S22](project_s19_split_launch_2026-09-24.md)
+- 🔴 [Compound Arbitrum ВЫКЛЮЧЕН 24.09 — 2 события за 90 сут, 44% egress](project_compound_disabled_2026-09-24.md)
+- 🎯 [S2a 24.09: профиль RPC — дубли 20.8%, серая зона; 42.6% egress держал Compound](project_s2a_rpc_profile_2026-09-24.md)
+- ✅ [S16 24.09: транспорт HOT/COLD готов, запас 98×, msgpack](project_s16_ipc_transport_2026-09-24.md)
+- 🎯 [S24 23.09: ARM годен, но только Graviton4 — c7g на 9% ХУЖЕ x86, c8g на 32% лучше](project_s24_arm_graviton4_faster_than_x86.md)
+- 🎯 [S15 23.09: граница HOT/COLD спроектирована — «фиды у hot свои» неверно для LST, поток nonce не нужен](project_s15_split_boundary_2026-09-23.md)
+- 🎯 [v4: рефакторинг v3 задокументирован, блокеры сплита сняты](project_v4_refactor_plan_2026-09-22.md)
+- 🔴 [v3 ОСТАЁТСЯ в AWS us-east-2: прямой EC2-секвенсер 2.3мс vs ~10мс вне AWS](project_v3_resources_stay_on_aws_2026-09-21.md)
+- 🎯 [le-base переезд с AWS: Ashburn 1-2.3мс от us-east-1; Helsinki +117мс отпал](project_le_base_move_off_aws_2026-09-21.md)
+- ✅ [le-base 21.09: debt-side Morpho = ratio-оракул, не машинерия Aave](project_le_base_morpho_loan_leg_wake_2026-09-21.md)

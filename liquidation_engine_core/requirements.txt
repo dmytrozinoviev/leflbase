@@ -1,0 +1,9 @@
+# Без web3.py: eth_abi + сырой JSON-RPC (как пробы G4/G7/G11). Python 3.11 (uv), не системный 3.14 Hetzner.
+eth-abi>=5,<6
+eth-account>=0.13
+eth-keys>=0.5
+coincurve>=20        # подпись: без него eth_keys на чистом Python 6–31 мс (feedback 15.10)
+eth-utils>=4
+requests>=2.31
+tomli; python_version < "3.11"
+pytest>=8

@@ -1,0 +1,19 @@
+# R2 (BR0 §6.3a, BR2b шаги б, в): пул узлов для балансов операторов + фабрика web3 без повторов.
+# «До» (flag=off, с R1 10:17): [WEB3_RETRY] err_ms_p50 ~1 900 мс на 429; ожидание после — десятки мс, ok_slow → 0.
+ENV OPERATORS_BALANCE_POOL=1
+ENV WEB3_NO_RETRY=1
+MUST \[WEB3_RETRY\] .*flag=on
+MUST \[OPERATORS\] ETH balances
+FAIL \[OPERATORS\] balance check error
+FAIL nonce too low|replacement underpriced
+# 05.10: ACCEPT — только строки, которые печатаются безусловно. [CONFIRM_VERDICT] печатается лишь при ответах confirm
+# (drain_line → None в тишине) — первый прогон откатил R2 «нет ACCEPT» в рынке без confirm (BR0 §6.3b). Теперь — SHOW.
+# Ротация [ORACLE_AIO] — замысел флага (критерий снят, §6.3a); регрессия — «весь пул отказал» и сбои сверки SVR.
+FAIL \[ORACLE_AIO\] get_logs: весь пул
+FAIL 'verify_err': [1-9]
+ACCEPT \[WEB3_RETRY\] .*flag=on
+SHOW \[WEB3_RETRY\] 60s
+SHOW \[OPERATORS\] ETH balances
+SHOW \[OPERATORS\] balance check partial
+SHOW \[CONFIRM_VERDICT\]
+ACCEPT_MIN 65

@@ -1,0 +1,1414 @@
+[
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 30,
+  "kind": "REACT",
+  "block": 48547502,
+  "pp": 7.21,
+  "winner": "0xa00003b2",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0x9e0c9d6518a48689e2bbe69d8b0391ed7d3c191dd8bba5dfd95280ec8dfa52f8"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 275.01,
+   "theirs_usd": 275.01,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 18.43
+  },
+  "tx_index": 35,
+  "kind": "REACT",
+  "block": 48721288,
+  "pp": 18.43,
+  "winner": "0xa00003b2",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x9746abd49e3be763e86d475d4c677c063d5787b839f74ca00f186c2e424f4593"
+ },
+ {
+  "verdict": "висел уже на N−2 (не переход)",
+  "sf": [
+   true,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 63.43,
+   "theirs_usd": 59.39,
+   "ratio": 1.068,
+   "same_pair": true,
+   "pair": "USDC/cbXRP",
+   "gross_usd": 4.25
+  },
+  "tx_index": 53,
+  "kind": "REACT",
+  "block": 49323238,
+  "pp": 3.98,
+  "winner": "0xb669ce0f",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0xf82a31d8de5296be551284772cb4a696d761d91486debe710576d9a16a50c956"
+ },
+ {
+  "verdict": "висел уже на N−2 (не переход)",
+  "sf": [
+   true,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 33.73,
+   "theirs_usd": 31.59,
+   "ratio": 1.068,
+   "same_pair": true,
+   "pair": "USDC/cbXRP",
+   "gross_usd": 2.26
+  },
+  "tx_index": 120,
+  "kind": "REACT",
+  "block": 49323262,
+  "pp": 2.12,
+  "winner": "0xb669ce0f",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0x3c185a1a869a1fa4686835ef490fc48b73a2f0111ec13bb648c938fa4dad5d1b"
+ },
+ {
+  "T": 49458153,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 49458158,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 6677.12,
+   "theirs_usd": 6614.48,
+   "ratio": 1.009,
+   "same_pair": true,
+   "pair": "AERO/USDC",
+   "gross_usd": 447.37
+  },
+  "transmits": 1,
+  "tx_index": 42,
+  "kind": "OCR2",
+  "block": 49458158,
+  "pp": 441.76,
+  "winner": "0xda5953da",
+  "pair_r3": "AERO/USDC",
+  "tx": "0x7543fdd7c4ae3f6867e95bd1208cdde8bff7c3aed913ddeabd928f80180477d4"
+ },
+ {
+  "T": 49525501,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 49525506,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 2261.45,
+   "theirs_usd": 1927.6,
+   "ratio": 1.173,
+   "same_pair": false,
+   "pair": "wstETH/USDC",
+   "gross_usd": 151.52
+  },
+  "transmits": 2,
+  "tx_index": 85,
+  "kind": "OCR2",
+  "block": 49525506,
+  "pp": 128.83,
+  "winner": "0xda5953da",
+  "pair_r3": "AERO/USDC",
+  "tx": "0x2e8263392ac4949b19928704202b40fe1501e82d2629efe7cc5e0bc67501c6a5"
+ },
+ {
+  "verdict": "нужна проекция на ts(N)",
+  "sf": [
+   false,
+   false,
+   true
+  ],
+  "size": {
+   "ours_usd": 611.48,
+   "theirs_usd": 611.48,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/cbBTC",
+   "gross_usd": 40.97
+  },
+  "tx_index": 7,
+  "kind": "REACT",
+  "block": 49537879,
+  "pp": 40.96,
+  "winner": "0xa1cd9b3d",
+  "pair_r3": "USDC/cbBTC",
+  "tx": "0xd82d26fb79201454f4858c31cfa051f62e3e58120860091d6fdb9cdc84105e00"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 26.96,
+   "theirs_usd": 26.96,
+   "ratio": 1.0,
+   "same_pair": false,
+   "pair": "USDC/VIRTUAL",
+   "gross_usd": 1.81
+  },
+  "tx_index": 48,
+  "kind": "REACT",
+  "block": 49711778,
+  "pp": 1.81,
+  "winner": "0xaf6b4841",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x692765c3406d4f503411569175507751f6d148115ac87cebf9a5e1326c0d0134"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 92,
+  "kind": "REACT",
+  "block": 49760525,
+  "pp": 1.16,
+  "winner": "0xcba4bb1a",
+  "pair_r3": "USDC/AERO",
+  "tx": "0xdce27f53ff97498e2101e81ab56a38955f272ce7e994ce40fcbcb8b48c0c3fa6"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 404.07,
+   "theirs_usd": 404.01,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/cbXRP",
+   "gross_usd": 27.07
+  },
+  "tx_index": 64,
+  "kind": "REACT",
+  "block": 49836763,
+  "pp": 27.07,
+  "winner": "0xf00003bf",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0x29429b35b981ee16c6da6d93e0503fcc136fb635a07574fe10fbfd83df3a7444"
+ },
+ {
+  "T": 49874198,
+  "agg": "0x0e3dc8a6",
+  "sym": "cbBTC",
+  "n_star": 49874203,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 61.18,
+   "theirs_usd": 61.12,
+   "ratio": 1.001,
+   "same_pair": true,
+   "pair": "cbBTC/USDC",
+   "gross_usd": 4.1
+  },
+  "transmits": 2,
+  "tx_index": 60,
+  "kind": "OCR2",
+  "block": 49874203,
+  "pp": 4.09,
+  "winner": "0xaf6b4841",
+  "pair_r3": "cbBTC/USDC",
+  "tx": "0xe7acd50ae9718f44fe98b7c62d328b5bd26ba8782c285543924bcbfb1fc93ceb"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 1621,
+  "kind": "REACT",
+  "block": 50181981,
+  "pp": 1.19,
+  "winner": "0xb669ce0f",
+  "pair_r3": "cbBTC/USDC",
+  "tx": "0x8507dbc54246d6c5de1a55e1c558eeda0b32f4cc25b2851e5ec376238d68cc9c"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 233,
+  "kind": "REACT",
+  "block": 50183027,
+  "pp": 249.18,
+  "winner": "0x8acf7afc",
+  "pair_r3": "USDC/USDC",
+  "tx": "0x31cd49ad52546896fe80ac4e64ec5ccb70dc55e6998e0b8ec29de7839f1df059"
+ },
+ {
+  "T": 50191666,
+  "agg": "0x1e0b2c38",
+  "sym": "WETH",
+  "n_star": 50191671,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 11126.38,
+   "theirs_usd": 10790.39,
+   "ratio": 1.031,
+   "same_pair": true,
+   "pair": "WETH/USDC",
+   "gross_usd": 745.47
+  },
+  "transmits": 2,
+  "tx_index": 925,
+  "kind": "OCR2",
+  "block": 50191671,
+  "pp": 709.74,
+  "winner": "0x8acf7afc",
+  "pair_r3": "WETH/USDC",
+  "tx": "0xf9592a951e33227d6f02ba50bf664e7604409b58b9e48455e48cce9695a32712"
+ },
+ {
+  "T": 50191907,
+  "agg": "0x1e0b2c38",
+  "sym": "WETH",
+  "n_star": 50191912,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 1409.43,
+   "theirs_usd": 1405.82,
+   "ratio": 1.003,
+   "same_pair": true,
+   "pair": "WETH/USDC",
+   "gross_usd": 94.43
+  },
+  "transmits": 1,
+  "tx_index": 83,
+  "kind": "OCR2",
+  "block": 50191912,
+  "pp": 89.64,
+  "winner": "0x8acf7afc",
+  "pair_r3": "WETH/USDC",
+  "tx": "0x4487744e77e51fa6b052626fd939bccfb711095731cc4ed164bc6f15b0939322"
+ },
+ {
+  "T": 50192162,
+  "agg": "0x1e0b2c38",
+  "sym": "WETH",
+  "n_star": 50192167,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 5265.85,
+   "theirs_usd": 5170.89,
+   "ratio": 1.018,
+   "same_pair": true,
+   "pair": "WETH/EURC",
+   "gross_usd": 352.81
+  },
+  "transmits": 2,
+  "tx_index": 526,
+  "kind": "OCR2",
+  "block": 50192167,
+  "pp": 335.49,
+  "winner": "0xda5953da",
+  "pair_r3": "WETH/EURC",
+  "tx": "0x81b33db28eb4c6d34bc6b53c6604078821b0f755ef4233951a3abcf4e3230355"
+ },
+ {
+  "T": 50256387,
+  "agg": "0x0e3dc8a6",
+  "sym": "cbBTC",
+  "n_star": 50256392,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 85879.1,
+   "theirs_usd": 68396.47,
+   "ratio": 1.256,
+   "same_pair": true,
+   "pair": "cbBTC/USDC",
+   "gross_usd": 5753.9
+  },
+  "transmits": 2,
+  "tx_index": 252,
+  "kind": "OCR2",
+  "block": 50256392,
+  "pp": 4488.49,
+  "winner": "0x8acf7afc",
+  "pair_r3": "cbBTC/USDC",
+  "tx": "0x3d55c99162c139d3dc0c6a3b11f2df523581cc100e09716904ae8ebcec36d75e"
+ },
+ {
+  "T": 50265333,
+  "agg": "0xf9036c27",
+  "sym": "VIRTUAL",
+  "n_star": 50265338,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 280.07,
+   "theirs_usd": 399.25,
+   "ratio": 0.702,
+   "same_pair": false,
+   "pair": "cbBTC/EURC",
+   "gross_usd": 18.76
+  },
+  "transmits": 1,
+  "tx_index": 91,
+  "kind": "OCR2",
+  "block": 50265338,
+  "pp": 26.43,
+  "winner": "0x8acf7afc",
+  "pair_r3": "VIRTUAL/EURC",
+  "tx": "0x60196f025f803d9888a38542c04500c7d80a7ca014c064c87a912f78c76121fc"
+ },
+ {
+  "T": 50288191,
+  "agg": "0xf9036c27",
+  "sym": "VIRTUAL",
+  "n_star": 50288196,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 142.06,
+   "theirs_usd": 167.67,
+   "ratio": 0.847,
+   "same_pair": false,
+   "pair": "cbBTC/EURC",
+   "gross_usd": 9.52
+  },
+  "transmits": 1,
+  "tx_index": 92,
+  "kind": "OCR2",
+  "block": 50288196,
+  "pp": 11.18,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "VIRTUAL/EURC",
+  "tx": "0x110148505191958bbdad419cd90bb126ed305f712f82f965c5c2a6ed40bbfa94"
+ },
+ {
+  "T": 50396281,
+  "agg": "0xf9036c27",
+  "sym": "VIRTUAL",
+  "n_star": 50396286,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 71.97,
+   "theirs_usd": 87.05,
+   "ratio": 0.827,
+   "same_pair": false,
+   "pair": "cbBTC/EURC",
+   "gross_usd": 4.82
+  },
+  "transmits": 3,
+  "tx_index": 1,
+  "kind": "OCR2",
+  "block": 50396286,
+  "pp": 5.73,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "VIRTUAL/EURC",
+  "tx": "0xbd37014a5983c73c487d6fb429c6c8d412c8ccb79a149addbf86844a59800896"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 1,
+  "kind": "REACT",
+  "block": 50396601,
+  "pp": 4.75,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "cbBTC/EURC",
+  "tx": "0xf239f9b97be2c6bfdc8f2c2ffe198fba94b35f4cb4388882334e3ede9f89c9af"
+ },
+ {
+  "T": 50397229,
+  "agg": "0xf9036c27",
+  "sym": "VIRTUAL",
+  "n_star": 50397234,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 36.02,
+   "theirs_usd": 45.72,
+   "ratio": 0.788,
+   "same_pair": false,
+   "pair": "cbBTC/EURC",
+   "gross_usd": 2.41
+  },
+  "transmits": 2,
+  "tx_index": 4,
+  "kind": "OCR2",
+  "block": 50397234,
+  "pp": 3.02,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "VIRTUAL/EURC",
+  "tx": "0x18a3c418fd9af8050996314fc8fee17a24de378cd5eb7166b2b6a271a17f542a"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 5,
+  "kind": "REACT",
+  "block": 50418213,
+  "pp": 1.52,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "VIRTUAL/EURC",
+  "tx": "0x1550bfc26237df9388e8aaf7dc56bff3af9e972c0639b6e58a02fb280a3e575d"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 77,
+  "kind": "REACT",
+  "block": 50516388,
+  "pp": 7.61,
+  "winner": "0xa00003b2",
+  "pair_r3": "cbXRP/EURC",
+  "tx": "0xe4174a5aaf5ff6919f293ce6242e0189bc8c37cbc92c86377f324089bc2c060b"
+ },
+ {
+  "T": 50516683,
+  "agg": "0x6f49f444",
+  "sym": "MAMO",
+  "n_star": 50516688,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "пары нет (исключённый долг / нулевой размер)",
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "transmits": 2,
+  "tx_index": 699,
+  "kind": "OCR2",
+  "block": 50516688,
+  "pp": 51.17,
+  "winner": "0x8407699e",
+  "pair_r3": "MAMO/EURC",
+  "tx": "0xea58ca5650a523089f4d9024046fcb658faaec88dab6b26298cc5addcd57b3de"
+ },
+ {
+  "T": 50516683,
+  "agg": "0x6f49f444",
+  "sym": "MAMO",
+  "n_star": 50516688,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "пары нет (исключённый долг / нулевой размер)",
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "transmits": 2,
+  "tx_index": 1001,
+  "kind": "OCR2",
+  "block": 50516688,
+  "pp": 32.12,
+  "winner": "0x8407699e",
+  "pair_r3": "MAMO/EURC",
+  "tx": "0xcb34fccb15875366f93fd744e3f9ee403ec5bd781d86acddb27e2f94b8ea5601"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 163,
+  "kind": "REACT",
+  "block": 50518814,
+  "pp": 2.98,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/cbBTC",
+  "tx": "0x9f13e653aefff5adc88922afe14e4ea80bba6e0720bb4bfd828213c2d856c07a"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 143.25,
+   "theirs_usd": 143.25,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/cbBTC",
+   "gross_usd": 9.6
+  },
+  "tx_index": 60,
+  "kind": "REACT",
+  "block": 50593144,
+  "pp": 9.6,
+  "winner": "0xf00003bf",
+  "pair_r3": "USDC/cbBTC",
+  "tx": "0x25c197406c1567b8da0b965fdbce6552b6ae622339a75c7b3d7a2d6a80521587"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 43,
+  "kind": "REACT",
+  "block": 50649893,
+  "pp": 87.3,
+  "winner": "0xda5953da",
+  "pair_r3": "USDC/cbBTC",
+  "tx": "0x5574d1a7718950dbb5aafa1f604c99d03adb88532e6fb6f134c8851370ebadb2"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 78,
+  "kind": "REACT",
+  "block": 50681094,
+  "pp": 5.13,
+  "winner": "0xb798135b",
+  "pair_r3": "cbBTC/cbBTC",
+  "tx": "0x06b2b38702e8e49e133a9145a20e9eae61505affcd4487d42a27bdf48d5d1df0"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 51,
+  "kind": "REACT",
+  "block": 50804219,
+  "pp": 197.99,
+  "winner": "0xda5953da",
+  "pair_r3": "USDC/cbBTC",
+  "tx": "0x91403a240e20a7cfff77d549b434824d60ae6e7f0d44b7bcadd091d71664a2bd"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 362.29,
+   "theirs_usd": 362.29,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 24.27
+  },
+  "tx_index": 44,
+  "kind": "REACT",
+  "block": 50887325,
+  "pp": 24.27,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x18586e8b08bca9e260bf4a6f914dc8e2f4c318524376820fd4b87ecf4cd2bc5d"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 108,
+  "kind": "REACT",
+  "block": 50916841,
+  "pp": 2.26,
+  "winner": "0xb798135b",
+  "pair_r3": "USDC/WETH",
+  "tx": "0x0868d0809bd8d41269f893a8f9cb88bffafcfd58e0f574f19716711488da3b6f"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 145,
+  "kind": "REACT",
+  "block": 50918973,
+  "pp": 398.6,
+  "winner": "0x8acf7afc",
+  "pair_r3": "cbBTC/cbBTC",
+  "tx": "0xc3cbeaf3786b3a4f138d9dc908859c50ed243303b063bf33768407a307d4adb9"
+ },
+ {
+  "verdict": "висел уже на N−2 (не переход)",
+  "sf": [
+   true,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 113,
+  "kind": "REACT",
+  "block": 50994474,
+  "pp": 2.74,
+  "winner": "0xe3fd3874",
+  "pair_r3": "USDC/USDC",
+  "tx": "0x3ec4c3ba31ed7f85e0a8b8192ad65ba53e9edbc159c8b94868c9025421d58a0d"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 64,
+  "kind": "REACT",
+  "block": 51018233,
+  "pp": 100.68,
+  "winner": "0xf00003bf",
+  "pair_r3": "USDC/USDC",
+  "tx": "0x1361a3b17b5b75b854c556e827c03b2f1f4238d47541ffc4ea233e7695d28db1"
+ },
+ {
+  "verdict": "нужна проекция на ts(N)",
+  "sf": [
+   false,
+   false,
+   true
+  ],
+  "size": {
+   "ours_usd": 19617.04,
+   "theirs_usd": 19616.32,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "cbBTC/USDC",
+   "gross_usd": 1314.34
+  },
+  "tx_index": 75,
+  "kind": "REACT",
+  "block": 51018339,
+  "pp": 1314.76,
+  "winner": "0xf00003bf",
+  "pair_r3": "cbBTC/USDC",
+  "tx": "0x1a319e76f3d254c1f1565e01e077a407bfc0a50ac2236371bda1410cea751ce1"
+ },
+ {
+  "T": 51018930,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 51018935,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 745.94,
+   "theirs_usd": 742.06,
+   "ratio": 1.005,
+   "same_pair": true,
+   "pair": "AERO/USDC",
+   "gross_usd": 49.98
+  },
+  "transmits": 1,
+  "tx_index": 1,
+  "kind": "OCR2",
+  "block": 51018935,
+  "pp": 48.39,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "AERO/USDC",
+  "tx": "0xc438678c9b3e50b810e6fd007eb3852bfcdee3151310cf67e841415e828e6da3"
+ },
+ {
+  "T": 51021421,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 51021426,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 319.18,
+   "theirs_usd": 317.42,
+   "ratio": 1.006,
+   "same_pair": true,
+   "pair": "AERO/tBTC",
+   "gross_usd": 21.38
+  },
+  "transmits": 1,
+  "tx_index": 1,
+  "kind": "OCR2",
+  "block": 51021426,
+  "pp": 20.85,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "AERO/tBTC",
+  "tx": "0x504a03918d604d69c305d3c337b11cf1bf1a4eb158f0ce7164c606735ca0dc3d"
+ },
+ {
+  "T": 51046862,
+  "agg": "0xe18a8d43",
+  "sym": "VVV",
+  "n_star": 51046867,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 366.47,
+   "theirs_usd": 364.4,
+   "ratio": 1.006,
+   "same_pair": true,
+   "pair": "VVV/VIRTUAL",
+   "gross_usd": 24.55
+  },
+  "transmits": 1,
+  "tx_index": 1,
+  "kind": "OCR2",
+  "block": 51046867,
+  "pp": 22.65,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "VVV/VIRTUAL",
+  "tx": "0xecbaf8b61d97a1615023c849ae3559f36009e4730e32a65029646263a0a25a26"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 964.06,
+   "theirs_usd": 963.98,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/cbBTC",
+   "gross_usd": 64.59
+  },
+  "tx_index": 86,
+  "kind": "REACT",
+  "block": 51093915,
+  "pp": 64.58,
+  "winner": "0xf00003bf",
+  "pair_r3": "USDC/cbBTC",
+  "tx": "0xf5fdf3bc38ff1a6293080f905d4bdd779e19f84193d81a75857271e983e402e6"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 16.89,
+   "theirs_usd": 16.89,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/cbXRP",
+   "gross_usd": 1.13
+  },
+  "tx_index": 2,
+  "kind": "REACT",
+  "block": 51112464,
+  "pp": 1.13,
+  "winner": "0xdab5084d",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0xf8cf2f8ec201432520d024c0991e1251c8884a49604d7f089bb26abbdb8f425b"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 18.59,
+   "theirs_usd": 18.59,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/cbXRP",
+   "gross_usd": 1.25
+  },
+  "tx_index": 52,
+  "kind": "REACT",
+  "block": 51215262,
+  "pp": 1.25,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0x4e56e6bee1e4d93aec1d1733e71e97f68674c0a7f591843492b5b67a180533fc"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 38.0,
+   "theirs_usd": 38.0,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/WETH",
+   "gross_usd": 2.55
+  },
+  "tx_index": 49,
+  "kind": "REACT",
+  "block": 51232142,
+  "pp": 2.55,
+  "winner": "0x3f50e78e",
+  "pair_r3": "USDC/WETH",
+  "tx": "0x74609a87279873f4d53d85280620bf353ca07008ab4b9547506b99b8d43f6d85"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 42,
+  "kind": "REACT",
+  "block": 51294374,
+  "pp": 253.12,
+  "winner": "0x57fceb8d",
+  "pair_r3": "cbXRP/cbXRP",
+  "tx": "0xbc2c7671d3bfeb4d98b50962a0306c4617bed748f9c446cd99250149be5c80ee"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 227,
+  "kind": "REACT",
+  "block": 51326405,
+  "pp": 2.11,
+  "winner": "0x57fceb8d",
+  "pair_r3": "EURC/cbBTC",
+  "tx": "0xfc10878247c6114f9aabe6ce08cc0cc7d5e0f71f3f929f6f3187976a5e35f1d1"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 16,
+  "kind": "REACT",
+  "block": 51354427,
+  "pp": 1.06,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "EURC/AERO",
+  "tx": "0x97c5ce67487d8e2f29b7a7a7c36703c332be046353854d25ce64d61112d43f5b"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 3,
+  "kind": "REACT",
+  "block": 51391406,
+  "pp": 1.03,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/VIRTUAL",
+  "tx": "0xad062b01cec915d036ab43c28bb2a4b7c5c9b79a2400e09c120086aac61f27bf"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 82,
+  "kind": "REACT",
+  "block": 51734189,
+  "pp": 23.72,
+  "winner": "0xf00003bf",
+  "pair_r3": "EURC/cbBTC",
+  "tx": "0x37f04d9e88d7d890fcb79106fa8dfae88390820780559580cbb85ddb71a97f2b"
+ },
+ {
+  "T": 51782666,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 51782671,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 303.62,
+   "theirs_usd": 302.05,
+   "ratio": 1.005,
+   "same_pair": true,
+   "pair": "AERO/WETH",
+   "gross_usd": 20.34
+  },
+  "transmits": 1,
+  "tx_index": 1,
+  "kind": "OCR2",
+  "block": 51782671,
+  "pp": 19.66,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "AERO/WETH",
+  "tx": "0x4a239d4fe6dfc906b906cce12bab83a262f674afa85de1f859fb439cf35a050c"
+ },
+ {
+  "T": 51783161,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 51783166,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 16.09,
+   "theirs_usd": 15.97,
+   "ratio": 1.008,
+   "same_pair": true,
+   "pair": "AERO/cbBTC",
+   "gross_usd": 1.08
+  },
+  "transmits": 1,
+  "tx_index": 2,
+  "kind": "OCR2",
+  "block": 51783166,
+  "pp": 1.07,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "AERO/cbBTC",
+  "tx": "0x7ddaeac8edbb0ab339d2cf82574620a91f502865f350e5aa03ae36d4d61a7c4c"
+ },
+ {
+  "T": 51800249,
+  "agg": "0xfcddfb22",
+  "sym": "AERO",
+  "n_star": 51800254,
+  "n_star_ok": true,
+  "lead_blocks": 5,
+  "verdict": "✅ кандидат",
+  "size": {
+   "ours_usd": 163.1,
+   "theirs_usd": 162.1,
+   "ratio": 1.006,
+   "same_pair": true,
+   "pair": "AERO/WETH",
+   "gross_usd": 10.93
+  },
+  "transmits": 1,
+  "tx_index": 2,
+  "kind": "OCR2",
+  "block": 51800254,
+  "pp": 10.55,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "AERO/WETH",
+  "tx": "0x075f5a67e7a0397f2c561fc3cf826f64dc033c961b376c76b7c64a79954e6814"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 491.5,
+   "theirs_usd": 491.5,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 32.93
+  },
+  "tx_index": 67,
+  "kind": "REACT",
+  "block": 51825102,
+  "pp": 32.93,
+  "winner": "0xa00003b2",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x0beda6820f18917ae19e953227a0b7b51a90805b07881e6b484b91dc177a9aa2"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 245.75,
+   "theirs_usd": 245.75,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 16.47
+  },
+  "tx_index": 59,
+  "kind": "REACT",
+  "block": 51825111,
+  "pp": 16.46,
+  "winner": "0xa00003b2",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x3c3cec33f5b8c5faff3e884305035e8ebae6511fd6a75507f195fff57852b52e"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 122.88,
+   "theirs_usd": 122.88,
+   "ratio": 1.0,
+   "same_pair": false,
+   "pair": "USDC/AERO",
+   "gross_usd": 8.23
+  },
+  "tx_index": 56,
+  "kind": "REACT",
+  "block": 51825121,
+  "pp": 8.23,
+  "winner": "0xf00003bf",
+  "pair_r3": "USDC/WETH",
+  "tx": "0x1aeecc0ab8d9224c8737a8e7c4f64482fd502d4fa2504abb1d1b668375007825"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 61.44,
+   "theirs_usd": 61.44,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 4.12
+  },
+  "tx_index": 65,
+  "kind": "REACT",
+  "block": 51825171,
+  "pp": 4.12,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x7282eb19e43b837e5df692835b1485a866f0f8ffef93eb95bddde9c9fa5c3be0"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 30.72,
+   "theirs_usd": 30.72,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 2.06
+  },
+  "tx_index": 58,
+  "kind": "REACT",
+  "block": 51825182,
+  "pp": 2.06,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/AERO",
+  "tx": "0x435f9723b12e5a55aa4d7eaf4f900d5d7d3c20fa322574497c581fd1983dd5e2"
+ },
+ {
+  "verdict": "✅ код успевает (переход на тике N−1)",
+  "sf": [
+   false,
+   true,
+   true
+  ],
+  "size": {
+   "ours_usd": 15.36,
+   "theirs_usd": 15.36,
+   "ratio": 1.0,
+   "same_pair": true,
+   "pair": "USDC/AERO",
+   "gross_usd": 1.03
+  },
+  "tx_index": 51,
+  "kind": "REACT",
+  "block": 51826683,
+  "pp": 1.03,
+  "winner": "0xfa35cf1a",
+  "pair_r3": "USDC/AERO",
+  "tx": "0xe6ed8826d7e8cc9375a92cd0213ee4e8bd61932ebe7e198e1b5d22dda84b65a4"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 394,
+  "kind": "REACT",
+  "block": 51907886,
+  "pp": 150.67,
+  "winner": "0xda5953da",
+  "pair_r3": "USDC/cbXRP",
+  "tx": "0x2c817f17934f7dd864d3038a57f3036ba294156a324c466b649ab98ee9361b39"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 61,
+  "kind": "REACT",
+  "block": 51912434,
+  "pp": 7.27,
+  "winner": "0xff0d3273",
+  "pair_r3": "AERO/AERO",
+  "tx": "0x1c137491e1032d09421f513b291a907a1734b37787f1cb6629328f89abc70a87"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 246,
+  "kind": "REACT",
+  "block": 52000969,
+  "pp": 8.6,
+  "winner": "0x41ecc061",
+  "pair_r3": "USDC/WETH",
+  "tx": "0x122f75b9d8b303329829d4ba58f2688308bc71a9e2cdfdffcbfe1404e9216f11"
+ },
+ {
+  "verdict": "не предсказуем из запечатанных (действие в N)",
+  "sf": [
+   false,
+   false,
+   false
+  ],
+  "size": {
+   "ours_usd": 0.0,
+   "theirs_usd": 0.0,
+   "ratio": null,
+   "same_pair": false
+  },
+  "tx_index": 2,
+  "kind": "REACT",
+  "block": 52209562,
+  "pp": 14.82,
+  "winner": "0x72066cca",
+  "pair_r3": "USDC/AERO",
+  "tx": "0xbbe2e19c8d3a5d7ec43c9e445662a9e404cde0b67907100605e881d760463f43"
+ }
+]

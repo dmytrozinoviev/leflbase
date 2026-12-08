@@ -1,0 +1,44 @@
+# Точные версии venv прод-сервера le-base (Virginia, Python 3.11.0rc1), pip freeze 2026-09-26.
+# Для переезда (V8): ставить по этому файлу, а не по requirements.txt — иначе транзитивные
+# зависимости уезжают (eth-account 0.13.7 → 0.14.0 — подпись tx). Тесты на 3.12: 795/0.
+aiohttp==3.9.1
+aiosignal==1.4.0
+annotated-types==0.8.0
+attrs==26.1.0
+bitarray==3.10.1
+certifi==2026.7.22
+charset-normalizer==3.5.0
+ckzg==2.1.8
+cytoolz==1.1.0
+eth-account==0.13.7
+eth-hash==0.8.0
+eth-keyfile==0.8.1
+eth-keys==0.7.0
+eth-rlp==2.2.0
+eth-typing==6.0.0
+eth-utils==6.0.0
+eth_abi==5.2.0
+frozenlist==1.8.0
+hexbytes==1.3.1
+idna==3.18
+multidict==6.7.1
+parsimonious==0.10.0
+propcache==0.5.2
+psycopg2-binary==2.9.12
+pycryptodome==3.23.0
+pydantic==2.13.4
+pydantic_core==2.46.4
+python-dotenv==1.0.1
+pyunormalize==17.0.0
+regex==2026.7.19
+requests==2.31.0
+rlp==4.1.0
+toolz==1.1.0
+types-requests==2.33.0.20260712
+typing-inspection==0.4.4
+typing_extensions==4.16.0
+urllib3==2.7.0
+web3==7.14.1
+websocket-client==1.9.0
+websockets==12.0
+yarl==1.24.5

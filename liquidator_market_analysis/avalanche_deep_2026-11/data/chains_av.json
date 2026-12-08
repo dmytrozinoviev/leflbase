@@ -1,0 +1,56 @@
+{
+ "43114": {
+  "name": "Avalanche",
+  "llama": "avax",
+  "native_cg": "avalanche-2",
+  "block_time": 1.0,
+  "pace_s": 0.7,
+  "nodes": [
+   {
+    "url": "https://avax.api.pocket.network",
+    "lat_ms": 1000,
+    "head": 0,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 100000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://avalanche-mainnet.gateway.tenderly.co",
+    "lat_ms": 1000,
+    "head": 0,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 100000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://avalanche.api.onfinality.io/public/ext/bc/C/rpc",
+    "lat_ms": 1000,
+    "head": 0,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 10000,
+    "logs_hist": true
+   },
+   {
+    "url": "https://api.avax.network/ext/bc/C/rpc",
+    "lat_ms": 1000,
+    "head": 0,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 100,
+    "logs_hist": true
+   },
+   {
+    "url": "https://avax-mainnet.gateway.tatum.io",
+    "lat_ms": 1000,
+    "head": 0,
+    "block_time": 1.0,
+    "hist": true,
+    "logs_window": 100,
+    "logs_hist": true
+   }
+  ]
+ }
+}

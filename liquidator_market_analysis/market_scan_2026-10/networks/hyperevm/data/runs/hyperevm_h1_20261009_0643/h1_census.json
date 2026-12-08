@@ -1,0 +1,3187 @@
+{
+ "generated": "2026-10-09 06:43:21 UTC",
+ "head": 48059455,
+ "aave": [
+  {
+   "pool": "0x00a89d7a5a02160f20150ebea7a2b5e4879a1a8b",
+   "provider": "0x72c98246a98bfe64022a3190e7710e157497170c",
+   "market_id": "HyperLend Market",
+   "oracle": "0xc9fb4fbe842d57eac1df3e641a281827493a630e",
+   "reserves": [
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 6500,
+     "lt": 8147,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xb60224122830fd6cf5119f548477a190310d2c94",
+      "code": 2227,
+      "description": "RedStone Price Feed for HYPE",
+      "decimals": 8,
+      "latestAnswer": 8564021739
+     }
+    },
+    {
+     "asset": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+     "sym": "wstHYPE",
+     "ltv": 5900,
+     "lt": 7400,
+     "bonus": 11500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xd2b2bbce4ec87b31277eda5af7aa585b2f7e4649",
+      "code": 4025,
+      "description": "wstHYPE-prim:redstone/fundam-sec:chainlink/fundam-emerg:redstone/market",
+      "decimals": 8,
+      "latestAnswer": 8865909671
+     }
+    },
+    {
+     "asset": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+     "sym": "UBTC",
+     "ltv": 5900,
+     "lt": 6550,
+     "bonus": 12000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x89621c11aad52c1535e36eb9dbf43e638e9a3e9a",
+      "code": 2227,
+      "description": "RedStone Price Feed for BTC",
+      "decimals": 8,
+      "latestAnswer": 8244839968740
+     }
+    },
+    {
+     "asset": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+     "sym": "UETH",
+     "ltv": 6500,
+     "lt": 7550,
+     "bonus": 11500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+      "code": 2227,
+      "description": "RedStone Price Feed for ETH",
+      "decimals": 8,
+      "latestAnswer": 249749034440
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x18c9b9500d8006574329ff95deb47f9576011a9f",
+      "code": 2227,
+      "description": "RedStone Price Feed for USDe",
+      "decimals": 8,
+      "latestAnswer": 99948976
+     }
+    },
+    {
+     "asset": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+     "sym": "USD\u20ae0",
+     "ltv": 6200,
+     "lt": 7140,
+     "bonus": 10800,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x61376924babe5a0fa982fff2c8be8013be3d6bb6",
+      "code": 2227,
+      "description": "RedStone Price Feed for USDT",
+      "decimals": 8,
+      "latestAnswer": 99919000
+     }
+    },
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 5900,
+     "lt": 6800,
+     "bonus": 10800,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x573bb572049ff50156e94823bb99920d406e96f8",
+      "code": 2227,
+      "description": "RedStone Price Feed for sUSDe",
+      "decimals": 8,
+      "latestAnswer": 125149216
+     }
+    },
+    {
+     "asset": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+     "sym": "USDHL",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xa19b7fe6ffd492dd84adf38d37b974cb52f40267",
+      "code": 3538,
+      "description": "Pyth-USDHL/USD",
+      "decimals": 8,
+      "latestAnswer": 99779574,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+     "sym": "kHYPE",
+     "ltv": 5900,
+     "lt": 7400,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x55678157828fea293ae3415c417e4417a940c6e0",
+      "code": 3906,
+      "description": "kHYPE-prim:redstone/fundam-sec:chainlink/fundam-emerg:redstone/market",
+      "decimals": 8,
+      "latestAnswer": 8788086521
+     }
+    },
+    {
+     "asset": "0x0ad339d66bf4aed5ce31c64bc37b3244b6394a77",
+     "sym": "USR",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xeb9db1e4e85377b5f2248974aa87de683ca883fb",
+      "code": 1037,
+      "description": "USR/USD fixed",
+      "decimals": 8,
+      "latestAnswer": 50000000
+     }
+    },
+    {
+     "asset": "0x311db0fde558689550c68355783c95efdfe25329",
+     "sym": "PT-kHYPE-13NOV2025",
+     "ltv": 5,
+     "lt": 10,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+      "code": 2227,
+      "description": "RedStone Price Feed for HYPE",
+      "decimals": 8,
+      "latestAnswer": 8550033833
+     }
+    },
+    {
+     "asset": "0xb7379d395f3c83952ad794896205f7e33e358735",
+     "sym": "PT-sUSDE-25SEP2025",
+     "ltv": 5,
+     "lt": 10,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x8514d528275025ad9be6019e6e189dfef1db6c5e",
+      "code": 2436,
+      "description": "PT Capped sUSDe/USD linear discount 25SEP2025",
+      "decimals": 8,
+      "latestAnswer": 99904247
+     }
+    },
+    {
+     "asset": "0x068f321fa8fb9f0d135f290ef6a3e2813e1c8a29",
+     "sym": "USOL",
+     "ltv": 5600,
+     "lt": 6454,
+     "bonus": 12000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xe5c1a89887c572c3c345efe2bbbe797ac5b22461",
+      "code": 2227,
+      "description": "RedStone Price Feed for SOL",
+      "decimals": 8,
+      "latestAnswer": 11052707920
+     }
+    },
+    {
+     "asset": "0xd8fc8f0b03eba61f64d08b0bef69d80916e5dda9",
+     "sym": "beHYPE",
+     "ltv": 5900,
+     "lt": 7400,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x890fc5ef93889f833f5030eac6fdb78496ed9c7a",
+      "code": 3851,
+      "description": "RedStone(HYPE/USD)*RedStone(beHYPE/HYPE)",
+      "decimals": 8,
+      "latestAnswer": 8754636223
+     }
+    },
+    {
+     "asset": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+     "sym": "USDC",
+     "ltv": 6200,
+     "lt": 7140,
+     "bonus": 10800,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xedc6287d3d41b322af600317628d7e226dd3add4",
+      "code": 2227,
+      "description": "RedStone Price Feed for USDC",
+      "decimals": 8,
+      "latestAnswer": 99982474
+     }
+    },
+    {
+     "asset": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+     "sym": "USDH",
+     "ltv": 6200,
+     "lt": 7140,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xedc6287d3d41b322af600317628d7e226dd3add4",
+      "code": 2227,
+      "description": "RedStone Price Feed for USDC",
+      "decimals": 8,
+      "latestAnswer": 99982474
+     }
+    },
+    {
+     "asset": "0xea84ca9849d9e76a78b91f221f84e9ca065fc9f5",
+     "sym": "PT-kHYPE-19MAR2026",
+     "ltv": 5,
+     "lt": 10,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xb805b04117f9cde6110b9e5bd1ca79062754770d",
+      "code": 2552,
+      "description": "PT Capped kHYPE/USD linear discount 19MAR2026",
+      "decimals": 8,
+      "latestAnswer": 8550033833
+     }
+    },
+    {
+     "asset": "0x50fc4edc6346f36993bb30fe60e932504ed17391",
+     "sym": "PT-kHYPE-24SEP2026",
+     "ltv": 5,
+     "lt": 10,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x19f83c380f600f162514ccfec9bfebbab1ea6795",
+      "code": 2552,
+      "description": "PT Capped kHYPE/USD linear discount 24SEP2026",
+      "decimals": 8,
+      "latestAnswer": 8564021739
+     }
+    }
+   ]
+  },
+  {
+   "pool": "0x41f2235b6a620f81db6d750b8489da410f417cc0",
+   "provider": "0x4ea33e327eb24c4753ee0feef325ae56231d6ef3",
+   "market_id": "Peaches",
+   "oracle": "0xcd5fda18d9d9c6cb828a28d5b3dacc17e35bd7b2",
+   "reserves": [
+    {
+     "asset": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+     "sym": "USDC",
+     "ltv": 8000,
+     "lt": 8100,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x4c7b17c8b4f3ff766889aaf2ac5a6db565fd61a9",
+      "code": 2854,
+      "description": "Chainlink-USDC/USD",
+      "decimals": 8,
+      "latestAnswer": 99973102,
+      "source": "0x2f81b130ce13337f4eac9e205e5ea710b492dba4"
+     }
+    },
+    {
+     "asset": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+     "sym": "USD\u20ae0",
+     "ltv": 8000,
+     "lt": 8100,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x5d5ee47c6bcf6b05b2a3f65c4e37312dc978d30d",
+      "code": 2397,
+      "description": null,
+      "decimals": 8,
+      "latestAnswer": 99912000,
+      "source": "0x2f81b130ce13337f4eac9e205e5ea710b492dba4"
+     }
+    },
+    {
+     "asset": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+     "sym": "UETH",
+     "ltv": 8000,
+     "lt": 8100,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+      "code": 2227,
+      "description": "RedStone Price Feed for ETH",
+      "decimals": 8,
+      "latestAnswer": 249749034440
+     }
+    },
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 8000,
+     "lt": 8100,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xf1cee6fd8464a059b6d2f3e8a0754cd530e78c17",
+      "code": 2397,
+      "description": null,
+      "decimals": 8,
+      "latestAnswer": 5128467000,
+      "source": "0x2f81b130ce13337f4eac9e205e5ea710b492dba4"
+     }
+    },
+    {
+     "asset": "0xb2410f8bb246eebbf969e8cdaba3035f31bba836",
+     "sym": "PEACHES",
+     "ltv": 5000,
+     "lt": 7500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x03185f21a7c4cbc6e74a2cf8125061fa11071b2d",
+      "code": 261,
+      "description": null,
+      "decimals": null,
+      "latestAnswer": 1000000
+     }
+    }
+   ]
+  },
+  {
+   "pool": "0x8cc02b048dea40d8d0d13eac9866f5bb42d3f4e9",
+   "provider": "0x5dcb4c8c080ced472ac765ce3918003e0cee5da2",
+   "market_id": "HyperLiquid Looped Hype Market",
+   "oracle": "0xa9e767e74aaaf77419a10f8c58535a785321647a",
+   "reserves": [
+    {
+     "asset": "0x5748ae796ae46a4f1348a1693de4b50560485562",
+     "sym": "LHYPE",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1d0e4ea616a749c1620118f7d97c111e8ec36e8b",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 8542770372,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1d0e4ea616a749c1620118f7d97c111e8ec36e8b",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 8542770372,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    }
+   ]
+  },
+  {
+   "pool": "0xab9adcd398ec5b14a3dc50f82780e9a4baa42e34",
+   "provider": "0x0f65a7fbcb69074cf8be8de1e01ef573da34bd59",
+   "market_id": "Hyper Ploutos Market",
+   "oracle": "0x6a9b632010226f9bbbf2b6cb8b6990be3f90cb0e",
+   "reserves": [
+    {
+     "asset": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+     "sym": "USDC",
+     "ltv": 7000,
+     "lt": 7500,
+     "bonus": 12500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x4c7b17c8b4f3ff766889aaf2ac5a6db565fd61a9",
+      "code": 2854,
+      "description": "Chainlink-USDC/USD",
+      "decimals": 8,
+      "latestAnswer": 99973102,
+      "source": "0x2f81b130ce13337f4eac9e205e5ea710b492dba4"
+     }
+    },
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 6000,
+     "lt": 6500,
+     "bonus": 12500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x40ea33ea76fbe35e9fb422edd175b8c8d84a63cc",
+      "code": 2227,
+      "description": "RedStone Price Feed for HYPE",
+      "decimals": 8,
+      "latestAnswer": 8550033833
+     }
+    },
+    {
+     "asset": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+     "sym": "kHYPE",
+     "ltv": 5000,
+     "lt": 5500,
+     "bonus": 12500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1973dc63b8412ff6e81ff655594909b0e14fced6",
+      "code": 2806,
+      "description": "KHYPE / USD",
+      "decimals": 8,
+      "latestAnswer": 8789217500
+     }
+    }
+   ]
+  },
+  {
+   "pool": "0xc0fd3f8e8b0334077c9f342671be6f1a53001f12",
+   "provider": "0x23c2797ce39bc6925933dca0447798cd850f6a34",
+   "market_id": "HyperLiquid HyperYield Market",
+   "oracle": "0x2a740743fc385197a71f0d1773e419715b88d734",
+   "reserves": [
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 8000,
+     "lt": 8250,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1d0e4ea616a749c1620118f7d97c111e8ec36e8b",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 8542770372,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+     "sym": "wstHYPE",
+     "ltv": 5000,
+     "lt": 5500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x5777a35eed45cfd605dad5d3d7b531ac2f409cd1",
+      "code": 3065,
+      "description": "wstHYPE/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 8843952617
+     }
+    },
+    {
+     "asset": "0x02c6a2fa58cc01a18b8d9e00ea48d65e4df26c70",
+     "sym": "feUSD",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xe52085b9bbc0bef8294ecd0546f8cb5158bb2eaa",
+      "code": 168,
+      "description": null,
+      "decimals": 8,
+      "latestAnswer": 100000000
+     }
+    },
+    {
+     "asset": "0xca79db4b49f608ef54a5cb813fbed3a6387bc645",
+     "sym": "USDXL",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xe52085b9bbc0bef8294ecd0546f8cb5158bb2eaa",
+      "code": 168,
+      "description": null,
+      "decimals": 8,
+      "latestAnswer": 100000000
+     }
+    },
+    {
+     "asset": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+     "sym": "UETH",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x06744eef3dc6a42cf388791f78a65c33da5fab91",
+      "code": 3252,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 248967932364,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x9b498c3c8a0b8cd8ba1d9851d40d186f1872b44e",
+     "sym": "PURR",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x99f2838c2465bb9c26aa5c5d00185977830af31b",
+      "code": 3252,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": null,
+      "latestAnswer": null,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    }
+   ]
+  },
+  {
+   "pool": "0xcecce0eb9dd2ef7996e01e25dd70e461f918a14b",
+   "provider": "0xa73ff12d177d8f1ec938c3ba0e87d33524dd5594",
+   "market_id": "HypurrFi Mainnet",
+   "oracle": "0x9be2ac1ff80950dceb816842834930887249d9a8",
+   "reserves": [
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 6800,
+     "lt": 8000,
+     "bonus": 11200,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1d0e4ea616a749c1620118f7d97c111e8ec36e8b",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 8542770372,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+     "sym": "wstHYPE",
+     "ltv": 6000,
+     "lt": 7500,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x5777a35eed45cfd605dad5d3d7b531ac2f409cd1",
+      "code": 3065,
+      "description": "wstHYPE/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 8843952716
+     }
+    },
+    {
+     "asset": "0xca79db4b49f608ef54a5cb813fbed3a6387bc645",
+     "sym": "USDXL",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xe52085b9bbc0bef8294ecd0546f8cb5158bb2eaa",
+      "code": 168,
+      "description": null,
+      "decimals": 8,
+      "latestAnswer": 100000000
+     }
+    },
+    {
+     "asset": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+     "sym": "UBTC",
+     "ltv": 6000,
+     "lt": 7000,
+     "bonus": 11200,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xfd5c563391cda3b290394da1d6c6a36a3cbf401d",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 8230804480096,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+     "sym": "UETH",
+     "ltv": 6800,
+     "lt": 8300,
+     "bonus": 11200,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x44bbb85e5b1799569dd02054cfb38028656ae30a",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 248967932364,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+     "sym": "USDe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x564c53322ea51992fbcb943ac3ceb8cdcd078e0d",
+      "code": 4763,
+      "description": "USDe/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 99953797,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x02c6a2fa58cc01a18b8d9e00ea48d65e4df26c70",
+     "sym": "feUSD",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x7b06aac85966e045e73d2f41c5e5b5dc2caa2ec5",
+      "code": 4763,
+      "description": "feUSD/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 99730188,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+     "sym": "USD\u20ae0",
+     "ltv": 6500,
+     "lt": 8000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x58ea071bed56c6c606686035edb5270d9920ca95",
+      "code": 4763,
+      "description": "USDT/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 99917506,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+     "sym": "USDHL",
+     "ltv": 6000,
+     "lt": 8000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x1a6a7ed67d52f9712c5f8150c773dd08b21cdec7",
+      "code": 3467,
+      "description": "Pyth Price Feed for USDHL",
+      "decimals": 8,
+      "latestAnswer": 99779574,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x068f321fa8fb9f0d135f290ef6a3e2813e1c8a29",
+     "sym": "USOL",
+     "ltv": 6000,
+     "lt": 7000,
+     "bonus": 11200,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xd79b997699c9a917c7ce8e63483dbb2fa6526b07",
+      "code": 3467,
+      "description": "Pyth Price Feed for USOL",
+      "decimals": 8,
+      "latestAnswer": 11021926146,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+     "sym": "kHYPE",
+     "ltv": 6000,
+     "lt": 7500,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xe861f6e8d140d78effae6dd1755e8c6962bb1f4f",
+      "code": 3867,
+      "description": "KHYPE/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 8766283245
+     }
+    },
+    {
+     "asset": "0xf4d9235269a96aadafc9adae454a0618ebe37949",
+     "sym": "XAUt0",
+     "ltv": 2000,
+     "lt": 4000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xaa5cdceb1aa866e89968f22ce7f17d330e43ed01",
+      "code": 5700,
+      "description": "XAUt0/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 419427600000,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xfdd22ce6d1f66bc0ec89b20bf16ccb6670f55a5a",
+     "sym": "thBILL",
+     "ltv": 4000,
+     "lt": 6000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x592f1db133f1e8f20253cbe506b0b393fce7afbf",
+      "code": 3467,
+      "description": "Pyth Price Feed for thBILL/USDC.RR",
+      "decimals": 8,
+      "latestAnswer": 103623383,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+     "sym": "sUSDe",
+     "ltv": 2000,
+     "lt": 4000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xc2e5f286caf47257c42397518caf41987a34a582",
+      "code": 3467,
+      "description": "Pyth Price Feed for thBILL/USDC.RR",
+      "decimals": 8,
+      "latestAnswer": 125214250,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x311db0fde558689550c68355783c95efdfe25329",
+     "sym": "PT-kHYPE-13NOV2025",
+     "ltv": 100,
+     "lt": 2000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x291abb9f62f0152b441d4c6ecc03765439572168",
+      "code": 4065,
+      "description": "PTKHYPE/USD Price Oracle",
+      "decimals": 8,
+      "latestAnswer": 8542770372
+     }
+    },
+    {
+     "asset": "0xd8fc8f0b03eba61f64d08b0bef69d80916e5dda9",
+     "sym": "beHYPE",
+     "ltv": 6000,
+     "lt": 7500,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x1d0e4ea616a749c1620118f7d97c111e8ec36e8b",
+      "code": 2490,
+      "description": "A port of a chainlink aggregator powered by pyth network feeds",
+      "decimals": 8,
+      "latestAnswer": 8542770372,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+     "sym": "USDC",
+     "ltv": 6500,
+     "lt": 8000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x94f71bca20954a1e2ced722e4a9798baaa8df45f",
+      "code": 5700,
+      "description": "USDC/USD Oracle",
+      "decimals": 8,
+      "latestAnswer": 99985108,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+     "sym": "USDH",
+     "ltv": 6500,
+     "lt": 8000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x2a6590b3054d6024b3afe0e6e86f1ec9df7e8cb1",
+      "code": 3467,
+      "description": "Pyth Price Feed for USDH/USD",
+      "decimals": 8,
+      "latestAnswer": 99536976,
+      "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+     }
+    },
+    {
+     "asset": "0xea84ca9849d9e76a78b91f221f84e9ca065fc9f5",
+     "sym": "PT-kHYPE-19MAR2026",
+     "ltv": 100,
+     "lt": 2000,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x000c297b3b094624ae96c33a7411b7ea9ba7a397",
+      "code": 4046,
+      "description": "PTKHYPE/USD Price Oracle",
+      "decimals": 8,
+      "latestAnswer": 8542770372
+     }
+    }
+   ]
+  },
+  {
+   "pool": "0xfb73d0a7a67a30b79c0d0047e65a9b0d78de5921",
+   "provider": "0x992f147f2339b89df7e87c9d7403e869e6c423f8",
+   "market_id": "HyperLend TEST Market",
+   "oracle": "0xbac408e0098df7cf1fb7e0509ab104441eeadb58",
+   "reserves": [
+    {
+     "asset": "0x5555555555555555555555555555555555555555",
+     "sym": "WHYPE",
+     "ltv": 6000,
+     "lt": 7500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xde8d22d022261c9fb4b5338da8cefb029175d0f5",
+      "code": 3339,
+      "description": "Pyth-HYPE/USD",
+      "decimals": 8,
+      "latestAnswer": 8542770372
+     }
+    },
+    {
+     "asset": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+     "sym": "wstHYPE",
+     "ltv": 5000,
+     "lt": 6500,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x92e86f458ca07351cc31f9dbeeb55715fcf9c272",
+      "code": 3851,
+      "description": "Pyth(redemption rate+market)-wstHYPE/USD",
+      "decimals": 8,
+      "latestAnswer": 8843939163
+     }
+    }
+   ]
+  }
+ ],
+ "morpho": [
+  {
+   "id": "0x8eecdd03f1e12e03c04abefdb3f536067e071ad2c3f63e7b04c9a034889d0ba5",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xd0ee0cf300dfb598270cd7f4d0c6e0d8f6e13f29",
+   "coll_sym": "AVLT",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 8735580.851605,
+   "borrow_now": 8735580.851605,
+   "oracle": {
+    "addr": "0xf3faf23d8485bc0b37e15e3cf28e178330f05b0a",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x6ed89c637a6a42e0dc625fbc16888263fa724d51",
+     "code": 2227,
+     "description": "RedStone Price Feed for AVLT_FUNDAMENTAL/USD",
+     "decimals": 8,
+     "latestAnswer": 109449293
+    }
+   },
+   "events_debt_usd": 5340095.674249598
+  },
+  {
+   "id": "0xd7d38220652d19c87099c3b23de9a70a1893620a050c635d1a94bd947c9c59a8",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 9900883.560038,
+   "borrow_now": 8368972.086646,
+   "oracle": {
+    "addr": "0x194fff37872bac3531a41fa5c426090ff84f4f31",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 3460995.7371680145
+  },
+  {
+   "id": "0xd2e8f6fd195556222d7a0314d4fb93fdf84ae920faaebba6dbcf584ac865e1f5",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 444919.513448,
+   "borrow_now": 370899.063696,
+   "oracle": {
+    "addr": "0x559afce660127bfa34f7abc899b4e2163befe3ec",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 2334317.884164065
+  },
+  {
+   "id": "0x0e5172eeb1bbf076fccc101f4a47e6f2db42eb7c39e44bd015c64b5e63e3da3d",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0x81e064d0eb539de7c3170edf38c1a42cbd752a76",
+   "coll_sym": "lstHYPE",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 19243.271090596103,
+   "borrow_now": 13083.141789686657,
+   "oracle": {
+    "addr": "0x88c0acb09175a4a7ea661b0b58f6c8563ac33263",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa569e68b5d110f2a255482c2997dfdbe1b2ab912",
+     "code": 2227,
+     "description": "RedStone Price Feed for lstHYPE_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 105027253
+    }
+   },
+   "events_debt_usd": 2200729.3820544723
+  },
+  {
+   "id": "0x64e7db7f042812d4335947a7cdf6af1093d29478aff5f1ccd93cc67f8aadfddc",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 115916.91539113093,
+   "borrow_now": 82435.51598220416,
+   "oracle": {
+    "addr": "0x3cd172d59a71d0e4ad41c76dab1fa2bf8dee97cb",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xffe5f5e9e18b88fbdd7e28d4a583a111c874fb47",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 102616350
+    }
+   },
+   "events_debt_usd": 1243139.2506888602
+  },
+  {
+   "id": "0x45af9c72aa97978e143a646498c8922058b7c6f18b6f7b05d7316c8cf7ab942f",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 680362.204004,
+   "borrow_now": 559810.61309,
+   "oracle": {
+    "addr": "0x6df6a121e2bf25f0bcbb08117594a0e87bed1c29",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x7d05cd5159f38694a7d4dbf58957146a63c8ad5a",
+     "code": 2227,
+     "description": "RedStone Price Feed for UBTC",
+     "decimals": 8,
+     "latestAnswer": 8231988917028
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    }
+   },
+   "events_debt_usd": 1079371.6195563031
+  },
+  {
+   "id": "0x707dddc200e95dc984feb185abf1321cabec8486dca5a9a96fb5202184106e54",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 1222187.479727,
+   "borrow_now": 1053193.28484,
+   "oracle": {
+    "addr": "0xce5b111739b8b6a10fd7e9dd6a1c7df9b653317f",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x7d05cd5159f38694a7d4dbf58957146a63c8ad5a",
+     "code": 2227,
+     "description": "RedStone Price Feed for UBTC",
+     "decimals": 8,
+     "latestAnswer": 8231988917028
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 1012636.4336653439
+  },
+  {
+   "id": "0x78f6b57d825ef01a5dc496ad1f426a6375c685047d07a30cd07ac5107ffc7976",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 6101963.767468,
+   "borrow_now": 5185391.904875,
+   "oracle": {
+    "addr": "0x5f5272ecaf3c9ef83697c7a0f560a8b8286108c7",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x82721e2c5ef2df1796b09728376361892b155594",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE_FUNDAMENTAL/USD",
+     "decimals": 8,
+     "latestAnswer": 8773409721
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 828217.3384314456
+  },
+  {
+   "id": "0xe7aa046832007a975d4619260d221229e99cc27da2e6ef162881202b4cd2349b",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 9017525.982934,
+   "borrow_now": 7704743.911283,
+   "oracle": {
+    "addr": "0xe876bfabad8d78e5efdb4ab4bed3a40f1aca8469",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xffe5f5e9e18b88fbdd7e28d4a583a111c874fb47",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 102616350
+    },
+    "BASE_FEED_2": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 796817.6074358228
+  },
+  {
+   "id": "0xace279b5c6eff0a1ce7287249369fa6f4d3d32225e1629b04ef308e0eb568fb0",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 4785187.842173,
+   "borrow_now": 4095132.449502,
+   "oracle": {
+    "addr": "0x8f36df5a5a9fc1238d03401b96aa411d6ebca973",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 791361.9327957459
+  },
+  {
+   "id": "0x96c47d3797394dd25e33f814216793a89d2e6edcc54d1dac3ab4c2b2d82a73b9",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 6484408.957486,
+   "borrow_now": 5484520.716624,
+   "oracle": {
+    "addr": "0x3939328b1ca39683ef2c5efbbed14798f58c5283",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    }
+   },
+   "events_debt_usd": 756649.3928220213
+  },
+  {
+   "id": "0x292f0a3ddfb642fbaadf258ebcccf9e4b0048a9dc5af93036288502bde1a71b1",
+   "loan": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "loan_sym": "USDe",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 121773.07241129063,
+   "borrow_now": 112482.83737541595,
+   "oracle": {
+    "addr": "0x754d069baccb22f80ed46e5b4afec08c3b891a69",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xca727511c9d542aab9ef406d24e5bbbe4567c22d",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDe",
+     "decimals": 8,
+     "latestAnswer": 99944954
+    }
+   },
+   "events_debt_usd": 730834.3433239226
+  },
+  {
+   "id": "0xd13b1bad542045a8dc729fa0ffcc4f538b9771592c2666e1f09667dcf85804fc",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 1286565.837966,
+   "borrow_now": 1118890.646719,
+   "oracle": {
+    "addr": "0x194fff37872bac3531a41fa5c426090ff84f4f31",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 669097.3699844014
+  },
+  {
+   "id": "0x96c7abf76aed53d50b2cc84e2ed17846e0d1c4cc28236d95b6eb3b12dcc86909",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 5588.685109,
+   "borrow_now": 5206.779111,
+   "oracle": {
+    "addr": "0x15cc1f31c830475c2ced7903ca474ab416cce7e7",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 599286.1059480514
+  },
+  {
+   "id": "0xd5a9fba2309a0b85972a96f2cc45f9784e786d712944d8fc0b31a6d9cb4f21d3",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 72051.462204,
+   "borrow_now": 60570.40666,
+   "oracle": {
+    "addr": "0xb294a499ae25d3829cffc84a7aa66308695789ed",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 588061.2535720684
+  },
+  {
+   "id": "0x1df0d0ebcdc52069692452cb9a3e5cf6c017b237378141eaf08a05ce17205ed6",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0x311db0fde558689550c68355783c95efdfe25329",
+   "coll_sym": "PT-kHYPE-13NOV2025",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 348.7004108608784,
+   "borrow_now": 272.2138470399118,
+   "oracle": {
+    "addr": "0x225e9e58be07db30c0ed6cf081e0bae413e39d68",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xe2684d91474ec9946c689f5b6c401f3b262a0a42",
+     "code": 951,
+     "description": null,
+     "decimals": 18,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 536192.5896973723
+  },
+  {
+   "id": "0x6eb4ce92dc1d89abd40f9634249ec28e8ab4e3f9bef0ab47ea784773c140d4ef",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 183459.597936,
+   "borrow_now": 153729.353692,
+   "oracle": {
+    "addr": "0xce5b111739b8b6a10fd7e9dd6a1c7df9b653317f",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x7d05cd5159f38694a7d4dbf58957146a63c8ad5a",
+     "code": 2227,
+     "description": "RedStone Price Feed for UBTC",
+     "decimals": 8,
+     "latestAnswer": 8231988917028
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 465743.20156747795
+  },
+  {
+   "id": "0x888679b2af61343a4c7c0da0639fc5ca5fc5727e246371c4425e4d634c09e1f6",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x311db0fde558689550c68355783c95efdfe25329",
+   "coll_sym": "PT-kHYPE-13NOV2025",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 2.08077,
+   "borrow_now": 2.08077,
+   "oracle": {
+    "addr": "0x7111994019abaf6955fbccd0af0340fd27c6b847",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x8f7f4483647647c58939b1563c1fc6287ae36716",
+     "code": 942,
+     "description": "Pendle Hype/KHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 402982.3676601341
+  },
+  {
+   "id": "0xfea758e88403739fee1113b26623f43d3c37b51dc1e1e8231b78b23d1404e439",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xd8fc8f0b03eba61f64d08b0bef69d80916e5dda9",
+   "coll_sym": "beHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 17.912513,
+   "borrow_now": 6.582354,
+   "oracle": {
+    "addr": "0xee75a03d284fad3daa9e1c380a23c95b18cc6fbb",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xbe4d4d2fdde7408bd00b9912705de7bdc3f9bdeb",
+     "code": 2227,
+     "description": "RedStone Price Feed for beHYPE_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 101313205
+    },
+    "BASE_FEED_2": {
+     "addr": "0x687ab202ca714d4bece9dbd438466b4cd8a6a696",
+     "code": 909,
+     "description": "HypeUSD Oracle Aggregator",
+     "decimals": 8,
+     "latestAnswer": null
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 400835.18767476606
+  },
+  {
+   "id": "0xae019cf2bf3d650ab4037986405c80ebb83fec18fb120c71bf8889d327caef0f",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0xd8fc8f0b03eba61f64d08b0bef69d80916e5dda9",
+   "coll_sym": "beHYPE",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 3384.0304808892843,
+   "borrow_now": 2920.89363350497,
+   "oracle": {
+    "addr": "0x49f8c967cd2ee5eac2cb3c2d05f7d753649593fc",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xbe4d4d2fdde7408bd00b9912705de7bdc3f9bdeb",
+     "code": 2227,
+     "description": "RedStone Price Feed for beHYPE_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 101313205
+    }
+   },
+   "events_debt_usd": 379649.3595343991
+  },
+  {
+   "id": "0x87272614b7a2022c31ddd7bba8eb21d5ab40a6bcbea671264d59dc732053721d",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 1062.643193,
+   "borrow_now": 884.243712,
+   "oracle": {
+    "addr": "0xd1c4a594d90b5591abde3eb83ecccc247d34c686",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x7d05cd5159f38694a7d4dbf58957146a63c8ad5a",
+     "code": 2227,
+     "description": "RedStone Price Feed for UBTC",
+     "decimals": 8,
+     "latestAnswer": 8231988917028
+    }
+   },
+   "events_debt_usd": 223283.05788636353
+  },
+  {
+   "id": "0x5fe3ac84f3a2c4e3102c3e6e9accb1ec90c30f6ee87ab1fcafc197b8addeb94c",
+   "loan": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "loan_sym": "USDe",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 262345.0568245274,
+   "borrow_now": 242359.7918746053,
+   "oracle": {
+    "addr": "0x6254e080263ced51a82d6471cd49996765f84bb8",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x7d05cd5159f38694a7d4dbf58957146a63c8ad5a",
+     "code": 2227,
+     "description": "RedStone Price Feed for UBTC",
+     "decimals": 8,
+     "latestAnswer": 8231988917028
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xca727511c9d542aab9ef406d24e5bbbe4567c22d",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDe",
+     "decimals": 8,
+     "latestAnswer": 99944954
+    }
+   },
+   "events_debt_usd": 209807.26992171718
+  },
+  {
+   "id": "0xf9f0473b23ebeb82c83078f0f0f77f27ac534c9fb227cb4366e6057b6163ffbf",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+   "coll_sym": "UETH",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 39146.056083,
+   "borrow_now": 34675.982445,
+   "oracle": {
+    "addr": "0x6bfa2792efa52c2ffe61ed6d5d56ffa35cc4dd67",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+     "code": 2227,
+     "description": "RedStone Price Feed for ETH",
+     "decimals": 8,
+     "latestAnswer": 249749034440
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 172252.96544183863
+  },
+  {
+   "id": "0xe0a1de770a9a72a083087fe1745c998426aaea984ddf155ea3d5fbba5b759713",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0x311db0fde558689550c68355783c95efdfe25329",
+   "coll_sym": "PT-kHYPE-13NOV2025",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 0.001478,
+   "borrow_now": 0.000283,
+   "oracle": {
+    "addr": "0xcd3521ae0eb1bbfdaa970b0ae972ac2414cc37bd",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x8f7f4483647647c58939b1563c1fc6287ae36716",
+     "code": 942,
+     "description": "Pendle Hype/KHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x46e223d4fe80dd89bcbb54d8c9aadb48f0419315",
+     "code": 368,
+     "description": "Fixed USD price",
+     "decimals": 18,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 154587.8764178833
+  },
+  {
+   "id": "0xa405d10deb61400d6caecf06f07f395759ad813b83e33c262c9eb48645526f5d",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xea84ca9849d9e76a78b91f221f84e9ca065fc9f5",
+   "coll_sym": "PT-kHYPE-19MAR2026",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 0.001009,
+   "borrow_now": 0.0,
+   "oracle": {
+    "addr": "0x2cb626632a132d136fa16aed9c2f5113edec36e8",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x03e0f5ac1b66eac4c761e16610aa59c11d2f230c",
+     "code": 972,
+     "description": "Pendle Hype/KHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 122031.82010745692
+  },
+  {
+   "id": "0x1f97b6313f322ddb58a7db22896fcd588dae009c5f67e8441a00613b990950eb",
+   "loan": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "loan_sym": "USDH",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 11.484181,
+   "borrow_now": 11.484181,
+   "oracle": {
+    "addr": "0xcf27638034aa6db43a14ee170e9352310ad2a960",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x7d05cd5159f38694a7d4dbf58957146a63c8ad5a",
+     "code": 2227,
+     "description": "RedStone Price Feed for UBTC",
+     "decimals": 8,
+     "latestAnswer": 8231988917028
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xe18aad6733d1db21e19cb83b697082d3d4ee5170",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDH",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 110192.68154638768
+  },
+  {
+   "id": "0xc0a3063a0a7755b7d58642e9a6d3be1c05bc974665ef7d3b158784348d4e17c5",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 4243.980504,
+   "borrow_now": 4093.980504,
+   "oracle": {
+    "addr": "0xf3c24f8ba4bcf4f909c9093d7449e12fbda8f225",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x82721e2c5ef2df1796b09728376361892b155594",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE_FUNDAMENTAL/USD",
+     "decimals": 8,
+     "latestAnswer": 8773409721
+    }
+   },
+   "events_debt_usd": 108329.17041771463
+  },
+  {
+   "id": "0xa62327642e110efd38ba2d153867a8625c8dc40832e1d211ba4f4151c3de9050",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+   "coll_sym": "UETH",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 7037.111323,
+   "borrow_now": 4622.709847,
+   "oracle": {
+    "addr": "0x06dafb8abe56f9fcebfac3b71cf004312261fd95",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+     "code": 2227,
+     "description": "RedStone Price Feed for ETH",
+     "decimals": 8,
+     "latestAnswer": 249749034440
+    }
+   },
+   "events_debt_usd": 92960.73567946184
+  },
+  {
+   "id": "0x6243736b94609da57ca7cb399df512cfae8a112fa5a325d08fd5f4234f5ccd2c",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0xea84ca9849d9e76a78b91f221f84e9ca065fc9f5",
+   "coll_sym": "PT-kHYPE-19MAR2026",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 1.004e-15,
+   "borrow_now": 0.0,
+   "oracle": {
+    "addr": "0x661183d479a55de9399269e04e3f7d112a0ba6a7",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x03e0f5ac1b66eac4c761e16610aa59c11d2f230c",
+     "code": 972,
+     "description": "Pendle Hype/KHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0x3519b2f175d22a4dfa0595c291fefe0945f0656d",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE/HYPE",
+     "decimals": 8,
+     "latestAnswer": 102545384
+    }
+   },
+   "events_debt_usd": 92526.15691140275
+  },
+  {
+   "id": "0x31aaa663d718e83ea15326ec110c4bcf5e123585d0b6c4d0ad61a50c4aa65b1e",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 1464.591123,
+   "borrow_now": 1464.291252,
+   "oracle": {
+    "addr": "0x3a459d5ec6c576d56d40dd58ae6ba337ed8d6752",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xe6e8badbb469d16e2060e1ebeb60f92b2a1250a9",
+     "code": 3339,
+     "description": "Pyth(redemption rate)-wstHYPE/stHYPE",
+     "decimals": 8,
+     "latestAnswer": 103525423
+    },
+    "BASE_FEED_2": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 91697.72414690342
+  },
+  {
+   "id": "0xcac72237bf1391fd999e993cb8824dc38d4ef941856fc9c2680b96b8961b133b",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 207853.063047,
+   "borrow_now": 187560.294503,
+   "oracle": {
+    "addr": "0xf2cb09edf4d07b2e867919d2cf5cac0486f6eb61",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4cec96a68cb9a979621b104f3c94884be1a66da0",
+     "code": 2227,
+     "description": "RedStone Price Feed for stHYPE",
+     "decimals": 8,
+     "latestAnswer": 8549719113
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    }
+   },
+   "events_debt_usd": 80102.07359279877
+  },
+  {
+   "id": "0xd5c5b5db889eb5d4f4026b9704cddffbc1356732a37c2b543330c10756ae7a18",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x5e105266db42f78fa814322bce7f388b4c2e61eb",
+   "coll_sym": "hbUSDT",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 2635.129659,
+   "borrow_now": 2435.129659,
+   "oracle": {
+    "addr": "0xb08b4ad4db763da8d58339e665001d84a1a2b84e",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x96572d32d699ce463fdf36610273cc76b7d83f9b",
+     "code": 2227,
+     "description": "RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 113227271
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 67358.51918923145
+  },
+  {
+   "id": "0x583e3beb5d64b419c68083555bb7bbcc018ec392289742d5535c3916041c2f5e",
+   "loan": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "loan_sym": "USDH",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 333.971824,
+   "borrow_now": 211.937924,
+   "oracle": {
+    "addr": "0x72f82357dc9916ef419fae30eae44b0899668474",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xe18aad6733d1db21e19cb83b697082d3d4ee5170",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDH",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 61549.43491724553
+  },
+  {
+   "id": "0x85e7ea4f16f2299a2e50a650164c4ca3a01d4892c66950e4c9c7863dc79e9ea4",
+   "loan": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "loan_sym": "USDH",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 5179.304384,
+   "borrow_now": 3411.826973,
+   "oracle": {
+    "addr": "0x72f82357dc9916ef419fae30eae44b0899668474",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xe18aad6733d1db21e19cb83b697082d3d4ee5170",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDH",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 59118.883859511494
+  },
+  {
+   "id": "0x71374f58bd6274845d5f686cee47dbf9f2fd31241f1850580fb3c06b5e905f24",
+   "loan": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "loan_sym": "USDH",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 5170.760099,
+   "borrow_now": 4670.567219,
+   "oracle": {
+    "addr": "0x9da22e09f5e0000f792f06eee6c2166e19548d30",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xe18aad6733d1db21e19cb83b697082d3d4ee5170",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDH",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 41936.30223210523
+  },
+  {
+   "id": "0xb39e45107152f02502c001a46e2d3513f429d2363323cdaffbc55a951a69b998",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 49529.473306,
+   "borrow_now": 41779.595916,
+   "oracle": {
+    "addr": "0x10e8707f41fd04622eb42b6bce857690313f5d78",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x46a08c702cf2bb8830b13c4a20c137f0624cc224",
+     "code": 1120,
+     "description": "wstHype/stHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4cec96a68cb9a979621b104f3c94884be1a66da0",
+     "code": 2227,
+     "description": "RedStone Price Feed for stHYPE",
+     "decimals": 8,
+     "latestAnswer": 8549719113
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 33444.73119852192
+  },
+  {
+   "id": "0xb5b215bd2771f5ed73125bf6a02e7b743fadc423dfbb095ad59df047c50d3e81",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+   "coll_sym": "UETH",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 1212.633428,
+   "borrow_now": 1112.615389,
+   "oracle": {
+    "addr": "0x1184975bb8af7de1f3f9cd2e9f20e2535bfb6656",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+     "code": 2227,
+     "description": "RedStone Price Feed for ETH",
+     "decimals": 8,
+     "latestAnswer": 249749034440
+    }
+   },
+   "events_debt_usd": 31633.13814281616
+  },
+  {
+   "id": "0xb1977ea63bed73a2b1259889cd6c846e1fa869aa3236f86938588b4b3bd68b7d",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0x311db0fde558689550c68355783c95efdfe25329",
+   "coll_sym": "PT-kHYPE-13NOV2025",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 0.049022,
+   "borrow_now": 0.041189,
+   "oracle": {
+    "addr": "0xb6af0a19b3bcaf61b90444f60b0152384049bb82",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x1fe9f2f1e8e10f1f05ac27a24f38a4b7f84c1859",
+     "code": 951,
+     "description": null,
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    }
+   },
+   "events_debt_usd": 31510.804784009077
+  },
+  {
+   "id": "0xfbe436e9aa361487f0c3e4ff94c88aea72887a4482c6b8bcfec60a8584cdb05e",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xfdd22ce6d1f66bc0ec89b20bf16ccb6670f55a5a",
+   "coll_sym": "thBILL",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 19290.584819,
+   "borrow_now": 16061.537909,
+   "oracle": {
+    "addr": "0x9f6d252e484f81fa5d5da1afa6d4f662764eb585",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x3ebfaae0ef43f63dbb176ff11cab16dcd976607b",
+     "code": 2227,
+     "description": "RedStone Price Feed for thBILL_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 103974896
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 28196.12930546731
+  },
+  {
+   "id": "0x2b62c4153d81d5b5a233d1d2b7ef899d3fca4076d458e215ff3a00176b415b0d",
+   "loan": "0x9ab96a4668456896d45c301bc3a15cee76aa7b8d",
+   "loan_sym": "rUSDC",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 2.077219,
+   "borrow_now": 0.568439,
+   "oracle": {
+    "addr": "0x3a459d5ec6c576d56d40dd58ae6ba337ed8d6752",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xe6e8badbb469d16e2060e1ebeb60f92b2a1250a9",
+     "code": 3339,
+     "description": "Pyth(redemption rate)-wstHYPE/stHYPE",
+     "decimals": 8,
+     "latestAnswer": 103525423
+    },
+    "BASE_FEED_2": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 24107.07319545798
+  },
+  {
+   "id": "0xb142d65d7c624def0a9f4b49115b83f400a86bd2904d4f3339ec4441e28483ea",
+   "loan": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "loan_sym": "USDe",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 106.42943796524185,
+   "borrow_now": 63.483887657712444,
+   "oracle": {
+    "addr": "0xd0a9b8d550f205f47a595c847f2801d315f40da9",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xe6e8badbb469d16e2060e1ebeb60f92b2a1250a9",
+     "code": 3339,
+     "description": "Pyth(redemption rate)-wstHYPE/stHYPE",
+     "decimals": 8,
+     "latestAnswer": 103525423
+    },
+    "BASE_FEED_2": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 23872.44269531235
+  },
+  {
+   "id": "0x8eb8cfe3b1ac8f653608ae09fb099263fa2fe25d4a59305c309937292c2aeee9",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x5e105266db42f78fa814322bce7f388b4c2e61eb",
+   "coll_sym": "hbUSDT",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 20030.987334,
+   "borrow_now": 18102.078375,
+   "oracle": {
+    "addr": "0x79ed085f7e43acf66f91e9b9375555d1b0b91a69",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x53156e996157a53f6627b2bf793d31d86a0c80aa",
+     "code": 45,
+     "description": "Ojo Yield Risk Engine RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 22823.10671807087
+  },
+  {
+   "id": "0x920244a8682a53b17fe15597b63abdaa3aecec44e070379c5e43897fb9f42a2b",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0x1359b05241ca5076c9f59605214f4f84114c0de8",
+   "coll_sym": "WHLP",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 187.745614,
+   "borrow_now": 175.688269,
+   "oracle": {
+    "addr": "0x818f3b8be6e985093fbf29a50ca412f5497d1378",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x54e7e29554843dcc3f9fd8558d7243ec03912412",
+     "code": 1858,
+     "description": null,
+     "decimals": 6,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    }
+   },
+   "events_debt_usd": 22437.68233280841
+  },
+  {
+   "id": "0xbb72791441e499bb05931b2629964114cc97f197897128efc276a76a10d73ac6",
+   "loan": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "loan_sym": "USDH",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 63.993623,
+   "borrow_now": 63.602201,
+   "oracle": {
+    "addr": "0x9da22e09f5e0000f792f06eee6c2166e19548d30",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xe18aad6733d1db21e19cb83b697082d3d4ee5170",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDH",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 21054.776704031978
+  },
+  {
+   "id": "0xb5b575e402c7c19def8661069c39464c8bf3297b638e64d841b09a4eb2807de5",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 4742.977095,
+   "borrow_now": 3671.553658,
+   "oracle": {
+    "addr": "0xba7263ed5d7e825b5cd991705f39ecda281b2c58",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 20274.99606417004
+  },
+  {
+   "id": "0xbc15a1782163f4be46c23ac61f5da50fed96ad40293f86a5ce0501ce4a246b32",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 606.7657535257293,
+   "borrow_now": 559.2485363036856,
+   "oracle": {
+    "addr": "0xf92cce636920d3835b135ea1d58bead4e2d62b15",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xe6e8badbb469d16e2060e1ebeb60f92b2a1250a9",
+     "code": 3339,
+     "description": "Pyth(redemption rate)-wstHYPE/stHYPE",
+     "decimals": 8,
+     "latestAnswer": 103525423
+    }
+   },
+   "events_debt_usd": 16461.489169964087
+  },
+  {
+   "id": "0xe0ede98b4425285a9c93d51f8ba27d9a09bc0033874e4a883d3f29d41f9f2e4a",
+   "loan": "0x9ab96a4668456896d45c301bc3a15cee76aa7b8d",
+   "loan_sym": "rUSDC",
+   "coll": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+   "coll_sym": "UETH",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 0.454247,
+   "borrow_now": 0.176295,
+   "oracle": {
+    "addr": "0x06dafb8abe56f9fcebfac3b71cf004312261fd95",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+     "code": 2227,
+     "description": "RedStone Price Feed for ETH",
+     "decimals": 8,
+     "latestAnswer": 249749034440
+    }
+   },
+   "events_debt_usd": 15435.781315405999
+  },
+  {
+   "id": "0xa24d04c3aff60d49b3475f0084334546cbf66182e788b6bf173e6f9990b2c816",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 392.739556,
+   "borrow_now": 16.674756,
+   "oracle": {
+    "addr": "0xf4693c969b2c619a9b468cd1078bc51084ead96e",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x3587a73aa02519335a8a6053a97657bece0bc2cc",
+     "code": 2227,
+     "description": "RedStone Price Feed for BTC",
+     "decimals": 8,
+     "latestAnswer": 8245030082443
+    }
+   },
+   "events_debt_usd": 15302.83004212339
+  },
+  {
+   "id": "0xe9a9bb9ed3cc53f4ee9da4eea0370c2c566873d5de807e16559a99907c9ae227",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 2255.3418740924785,
+   "borrow_now": 1769.5376654576594,
+   "oracle": {
+    "addr": "0xd767818ef397e597810cf2af6b440b1b66f0efd3",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x46a08c702cf2bb8830b13c4a20c137f0624cc224",
+     "code": 1120,
+     "description": "wstHype/stHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0xec34d1cf550dda751ff20cd4ecc7ff9219551b04",
+     "code": 2227,
+     "description": "RedStone Price Feed for stHYPE/HYPE",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 12508.305010885511
+  },
+  {
+   "id": "0x19e47d37453628ebf0fd18766ce6fee1b08ea46752a5da83ca0bfecb270d07e8",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0x96c6cbb6251ee1c257b2162ca0f39aa5fa44b1fb",
+   "coll_sym": "hbHYPE",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 421.4273507107749,
+   "borrow_now": 312.8871343351903,
+   "oracle": {
+    "addr": "0x4001c9187623793c20e59b692c159b72dab48a51",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xdb924a25bff353f98b066f692c38c3cfacb3a601",
+     "code": 2227,
+     "description": "RedStone Price Feed for hbHYPE_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 103221438
+    }
+   },
+   "events_debt_usd": 9505.826096257762
+  },
+  {
+   "id": "0x964e7d1db11bdf32262c71274c297dcdb4710d73acb814f04fdca8b0c7cdf028",
+   "loan": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "loan_sym": "USDe",
+   "coll": "0xbe6727b535545c67d5caa73dea54865b92cf7907",
+   "coll_sym": "UETH",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 2345.11342072267,
+   "borrow_now": 190.5675033445742,
+   "oracle": {
+    "addr": "0xe091929500fb992a81c7e850a6f33b999c1f7205",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4bad96dd1c7d541270a0c92e1d4e5f12eeea7a57",
+     "code": 2227,
+     "description": "RedStone Price Feed for ETH",
+     "decimals": 8,
+     "latestAnswer": 249749034440
+    }
+   },
+   "events_debt_usd": 8482.712464023009
+  },
+  {
+   "id": "0x89fffba6e66db52690eed7aebe95d225388bd5c3c66950f759150e14d550cd86",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0xea84ca9849d9e76a78b91f221f84e9ca065fc9f5",
+   "coll_sym": "PT-kHYPE-19MAR2026",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 0.00132,
+   "borrow_now": 0.0,
+   "oracle": {
+    "addr": "0x99ef2099436e635cb8a6ca1e877f545da68a0468",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x1dd4a1568aa8eb9631e0ddc792a9c13454f41d71",
+     "code": 951,
+     "description": null,
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0xf2448dc04b1d3f1767d6f7c03da8a3933bddd697",
+     "code": 2227,
+     "description": "RedStone Price Feed for kHYPE",
+     "decimals": 8,
+     "latestAnswer": 8767139659
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 7839.779377829982
+  },
+  {
+   "id": "0xa7fe39c692f0192fb2f281a6cc16c8b2e1c8f9b9f2bc418e0c0c1e9374bf4b04",
+   "loan": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "loan_sym": "USDe",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 20034.337120391145,
+   "borrow_now": 8455.144038351023,
+   "oracle": {
+    "addr": "0xb846105d2d0cdbf28c271aa17f6709c4814d2c23",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 7307.823413465105
+  },
+  {
+   "id": "0x2acd218c67daa94dd2f92e81f477ffc9f8507319f0f2d698eae5ed631ae14039",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x5e105266db42f78fa814322bce7f388b4c2e61eb",
+   "coll_sym": "hbUSDT",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 4566.45969,
+   "borrow_now": 2582.426451,
+   "oracle": {
+    "addr": "0x79ed085f7e43acf66f91e9b9375555d1b0b91a69",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x53156e996157a53f6627b2bf793d31d86a0c80aa",
+     "code": 45,
+     "description": "Ojo Yield Risk Engine RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 5118.11289481679
+  },
+  {
+   "id": "0x0ecf5be1fadf4bec3f79ce196f02a327b507b34d230c0f033f4970b1b510119c",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x31a75680de78bb2787ffe9840da569dbdf4504f5",
+   "coll_sym": "PT-hbUSDT-18DEC2025",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 2.011381,
+   "borrow_now": 1.702584,
+   "oracle": {
+    "addr": "0xcb87a2524ced4e4c23ddb1cde5e620530e328f9a",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x706cec110c2a755f05315a3ad6d45ac56e624a45",
+     "code": 8435,
+     "description": "Pendle Chainlink-compatible Oracle",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0x53156e996157a53f6627b2bf793d31d86a0c80aa",
+     "code": 45,
+     "description": "Ojo Yield Risk Engine RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 4238.3953060378035
+  },
+  {
+   "id": "0x86d7bc359391486de8cd1204da45c53d6ada60ab9764450dc691e1775b2e8d69",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x9fd7466f987fd4c45a5bbde22ed8aba5bc8d72d1",
+   "coll_sym": "hwHLP",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 3654.60464,
+   "borrow_now": 1624.964475,
+   "oracle": {
+    "addr": "0x58ff4deec83573510a7b8f26e7318173a473768b",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xc328cdf06cbc77134b84e1f6ed452774947146b6",
+     "code": 2227,
+     "description": "RedStone Price Feed for hwHLP_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 115444700
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 4217.025695720623
+  },
+  {
+   "id": "0x70c171a5123103f82a10b18be5efe49bd6cf21423d6f8320235ef746a24184df",
+   "loan": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+   "loan_sym": "USDC",
+   "coll": "0x5e105266db42f78fa814322bce7f388b4c2e61eb",
+   "coll_sym": "hbUSDT",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 9952.422249,
+   "borrow_now": 6271.444924,
+   "oracle": {
+    "addr": "0x9233fc6b9a032a27409bfb8636cec1bdc8b80f1f",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x96572d32d699ce463fdf36610273cc76b7d83f9b",
+     "code": 2227,
+     "description": "RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 113227271
+    }
+   },
+   "events_debt_usd": 4065.50880049575
+  },
+  {
+   "id": "0xf25db2433ae650155eae04ebd8b3795d19bfcb318d22926a8a5e746e8028e0a8",
+   "loan": "0x5555555555555555555555555555555555555555",
+   "loan_sym": "WHYPE",
+   "coll": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
+   "coll_sym": "kHYPE",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 0.023854233014747213,
+   "borrow_now": 0.02285594619006848,
+   "oracle": {
+    "addr": "0x2688a115460afb16fa170efe4f7401a3738df4bb",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xdc55d8d3276ce1224122196b3d75e7074b6e32d6",
+     "code": 4453,
+     "description": "A port of a chainlink aggregator powered by pyth network feeds",
+     "decimals": 8,
+     "latestAnswer": 102616398,
+     "pyth": "0xe9d69cdd6fe41e7b621b4a688c5d1a68cb5c8adc"
+    }
+   },
+   "events_debt_usd": 4054.776616621991
+  },
+  {
+   "id": "0xa6ddbd0ec5f7919c6776e97cb3bb475388dda3ef88f4bf0b0d9c94687016c222",
+   "loan": "0x111111a1a0667d36bd57c0a9f569b98057111111",
+   "loan_sym": "USDH",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 32.752792,
+   "borrow_now": 0.098952,
+   "oracle": {
+    "addr": "0x420cd4a55356092127195a2130e8e48ef6cc2d35",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x4cec96a68cb9a979621b104f3c94884be1a66da0",
+     "code": 2227,
+     "description": "RedStone Price Feed for stHYPE",
+     "decimals": 8,
+     "latestAnswer": 8549719113
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0xe18aad6733d1db21e19cb83b697082d3d4ee5170",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDH",
+     "decimals": 8,
+     "latestAnswer": 100000000
+    }
+   },
+   "events_debt_usd": 3388.7383672154333
+  },
+  {
+   "id": "0x1f79fe1822f6bfe7a70f8e7e5e768efd0c3f10db52af97c2f14e4b71e3130e70",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0x94e8396e0869c9f2200760af0621afd240e1cf38",
+   "coll_sym": "wstHYPE",
+   "lltv": 0.625,
+   "lif": 1.1267605633802817,
+   "supply_now": 5296.435821,
+   "borrow_now": 4946.272859,
+   "oracle": {
+    "addr": "0xe9addf07ba68be9dafcabe32c4410cc59a53e80d",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x46a08c702cf2bb8830b13c4a20c137f0624cc224",
+     "code": 1120,
+     "description": "wstHype/stHype exchange rate",
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4cec96a68cb9a979621b104f3c94884be1a66da0",
+     "code": 2227,
+     "description": "RedStone Price Feed for stHYPE",
+     "decimals": 8,
+     "latestAnswer": 8549719113
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x46e223d4fe80dd89bcbb54d8c9aadb48f0419315",
+     "code": 368,
+     "description": "Fixed USD price",
+     "decimals": 18,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 3077.1842640965433
+  },
+  {
+   "id": "0x1da89208e6cb5173e97a83461853b8400de4f7c37542cf010a10579a5f7ca451",
+   "loan": "0x0ad339d66bf4aed5ce31c64bc37b3244b6394a77",
+   "loan_sym": "USR",
+   "coll": "0x5e105266db42f78fa814322bce7f388b4c2e61eb",
+   "coll_sym": "hbUSDT",
+   "lltv": 0.915,
+   "lif": 1.0261672652642382,
+   "supply_now": 67785.98107223614,
+   "borrow_now": 67785.98107223614,
+   "oracle": {
+    "addr": "0xfab8b6e727e256e691396330c8bb594865a1705a",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x96572d32d699ce463fdf36610273cc76b7d83f9b",
+     "code": 2227,
+     "description": "RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 113227271
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x29d2fec890b037b2d34f061f9a50f76f85ddbcae",
+     "code": 2227,
+     "description": "RedStone Price Feed for USR",
+     "decimals": 8,
+     "latestAnswer": null
+    }
+   },
+   "events_debt_usd": 2926.2939078137
+  },
+  {
+   "id": "0xe500760b79e397869927a5275d64987325faae43326daf6be5a560184e30a521",
+   "loan": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
+   "loan_sym": "USDHL",
+   "coll": "0x9fd7466f987fd4c45a5bbde22ed8aba5bc8d72d1",
+   "coll_sym": "hwHLP",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 3574.454031,
+   "borrow_now": 3096.053338,
+   "oracle": {
+    "addr": "0x0e902d5690a55740f748352a3798af98d223dc3d",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xc328cdf06cbc77134b84e1f6ed452774947146b6",
+     "code": 2227,
+     "description": "RedStone Price Feed for hwHLP_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 115444700
+    },
+    "BASE_FEED_2": {
+     "addr": "0x4c89968338b75551243c99b452c84a01888282fd",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDC",
+     "decimals": 8,
+     "latestAnswer": 99984448
+    }
+   },
+   "events_debt_usd": 2621.581071808003
+  },
+  {
+   "id": "0x5ef35fe4418a6bcfcc70fe32efce30074f22e9a782f81d432c1e537ddbda11e2",
+   "loan": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "loan_sym": "USDe",
+   "coll": "0x9fdbda0a5e284c32744d2f17ee5c74b284993463",
+   "coll_sym": "UBTC",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 16397.141647348653,
+   "borrow_now": 11452.303800010397,
+   "oracle": {
+    "addr": "0xf38d4a7e167f4e56703235e1ecab185d0fbdc967",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0x3587a73aa02519335a8a6053a97657bece0bc2cc",
+     "code": 2227,
+     "description": "RedStone Price Feed for BTC",
+     "decimals": 8,
+     "latestAnswer": 8245030082443
+    }
+   },
+   "events_debt_usd": 2114.058768575467
+  },
+  {
+   "id": "0xfdece686f16877984325c7a1c192e0f18862bae3829d000a1a62b5bc2b31d4ef",
+   "loan": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
+   "loan_sym": "USD\u20ae0",
+   "coll": "0x31a75680de78bb2787ffe9840da569dbdf4504f5",
+   "coll_sym": "PT-hbUSDT-18DEC2025",
+   "lltv": 0.86,
+   "lif": 1.0438413361169103,
+   "supply_now": 24.219214,
+   "borrow_now": 24.219214,
+   "oracle": {
+    "addr": "0xdf4b4d52c3a2def28683866a634eaece1a3cae32",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xc53aa4b5ac3a3101b20d8fc537b6f1c38ab14f70",
+     "code": 951,
+     "description": null,
+     "decimals": 18,
+     "latestAnswer": null
+    },
+    "BASE_FEED_2": {
+     "addr": "0x96572d32d699ce463fdf36610273cc76b7d83f9b",
+     "code": 2227,
+     "description": "RedStone Price Feed for hbUSDT_FUNDAMENTAL",
+     "decimals": 8,
+     "latestAnswer": 113227271
+    },
+    "QUOTE_FEED_1": {
+     "addr": "0x5e21f6530f656a38cae4f55500944753f662d184",
+     "code": 2227,
+     "description": "RedStone Price Feed for USDT",
+     "decimals": 8,
+     "latestAnswer": 99920000
+    }
+   },
+   "events_debt_usd": 1961.0208051199843
+  },
+  {
+   "id": "0x216bd19960f140177a4a3fb9cf258edcbadb1f5d54740fc944503bff4a00e65e",
+   "loan": "0x9ab96a4668456896d45c301bc3a15cee76aa7b8d",
+   "loan_sym": "rUSDC",
+   "coll": "0x5555555555555555555555555555555555555555",
+   "coll_sym": "WHYPE",
+   "lltv": 0.77,
+   "lif": 1.0741138560687433,
+   "supply_now": 0.413826,
+   "borrow_now": 0.094332,
+   "oracle": {
+    "addr": "0xba7263ed5d7e825b5cd991705f39ecda281b2c58",
+    "code": 2557,
+    "BASE_FEED_1": {
+     "addr": "0xa8a94da411425634e3ed6c331a32ab4fd774aa43",
+     "code": 2227,
+     "description": "RedStone Price Feed for HYPE",
+     "decimals": 8,
+     "latestAnswer": 8550033833
+    }
+   },
+   "events_debt_usd": 1103.6787014810998
+  }
+ ],
+ "atlas": {
+  "addr": "0xd72d821da82964c0546a5501347a3959808e072f",
+  "code": 24564,
+  "weekly": [
+   {
+    "block": 15997500,
+    "ts": 1759988056,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 16602442,
+    "ts": 1760583233,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 17207384,
+    "ts": 1761178329,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 17812326,
+    "ts": 1761773431,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 18417268,
+    "ts": 1762368532,
+    "logs": 2,
+    "topics": {
+     "0x94e79da3": 1,
+     "0x1c8af922": 1
+    }
+   },
+   {
+    "block": 19022210,
+    "ts": 1762963632,
+    "logs": 2,
+    "topics": {
+     "0x94e79da3": 1,
+     "0x1c8af922": 1
+    }
+   },
+   {
+    "block": 19627152,
+    "ts": 1763558742,
+    "logs": 6,
+    "topics": {
+     "0x94e79da3": 3,
+     "0x1c8af922": 3
+    }
+   },
+   {
+    "block": 20232094,
+    "ts": 1764153856,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 20837036,
+    "ts": 1764748962,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 21441978,
+    "ts": 1765344069,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 22046920,
+    "ts": 1765939094,
+    "logs": 2,
+    "topics": {
+     "0x94e79da3": 1,
+     "0x1c8af922": 1
+    }
+   },
+   {
+    "block": 22651862,
+    "ts": 1766534205,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 23256804,
+    "ts": 1767129231,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 23861746,
+    "ts": 1767724336,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 24466688,
+    "ts": 1768319361,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 25071630,
+    "ts": 1768914469,
+    "logs": 34,
+    "topics": {
+     "0x94e79da3": 17,
+     "0x1c8af922": 17
+    }
+   },
+   {
+    "block": 25676572,
+    "ts": 1769509583,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 26281514,
+    "ts": 1770104697,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 26886456,
+    "ts": 1770699816,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 27491398,
+    "ts": 1771294924,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 28096340,
+    "ts": 1771890033,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 28701282,
+    "ts": 1772485141,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 29306224,
+    "ts": 1773080170,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 29911166,
+    "ts": 1773675283,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 30516108,
+    "ts": 1774270398,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 31121050,
+    "ts": 1774865423,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 31725992,
+    "ts": 1775460531,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 32330934,
+    "ts": 1776055556,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 32935876,
+    "ts": 1776650746,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 33540818,
+    "ts": 1777245853,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 34145760,
+    "ts": 1777840958,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 34750702,
+    "ts": 1778436064,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 35355644,
+    "ts": 1779031089,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 35960586,
+    "ts": 1779626205,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 36565528,
+    "ts": 1780221317,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 37170470,
+    "ts": 1780816429,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 37775412,
+    "ts": 1781411538,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 38380354,
+    "ts": 1782006655,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 38985296,
+    "ts": 1782601766,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 39590238,
+    "ts": 1783196880,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 40195180,
+    "ts": 1783791990,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 40800122,
+    "ts": 1784387103,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 41405064,
+    "ts": 1784982200,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 42010006,
+    "ts": 1785577295,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 42614948,
+    "ts": 1786172320,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 43219890,
+    "ts": 1786767409,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 43824832,
+    "ts": 1787362495,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 44429774,
+    "ts": 1787957585,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 45034716,
+    "ts": 1788552674,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 45639658,
+    "ts": 1789147761,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 46244600,
+    "ts": 1789742858,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 46849542,
+    "ts": 1790337960,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 47454484,
+    "ts": 1790933064,
+    "logs": 0,
+    "topics": {}
+   },
+   {
+    "block": 48049456,
+    "ts": 1791518365,
+    "logs": 0,
+    "topics": {}
+   }
+  ]
+ }
+}

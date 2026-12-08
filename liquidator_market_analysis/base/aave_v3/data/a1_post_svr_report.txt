@@ -1,0 +1,90 @@
+первый Atlas-разлок в ликвидации Aave: 2026-03-29
+
+== до SVR: 154 сут; премия atlas $218,359, open $1,319,317 (open 85.8%) → open $256,718/мес
+   atlas tx 285, с разлоком 0; tx с бидом 0: премия $0, бид $0 = 0.0%; tx без бида: 285, премия $218,359
+
+== после SVR: 210 сут; премия atlas $267,113, open $32,709 (open 10.9%) → open $4,664/мес
+   atlas tx 540, с разлоком 536; tx с бидом 536: премия $259,000, бид $234,117 = 90.4%; tx без бида: 4, премия $8,112
+   open по контексту: {'other': (115, 18403), '<$1': (4103, 71), 'after_atlas': (48, 2704), 'after_unlock': (4, 79), 'unlock_prev_block': (154, 11451)}
+   open по месяцам: {'2026-03': 174, '2026-04': 1018, '2026-05': 2079, '2026-06': 17684, '2026-07': 18, '2026-08': 11657, '2026-09': 51, '2026-10': 29}
+   open-события ≥ $50:
+    2026-03-30 WETH/USDC  премия $     167 ctx other             0xa000016d to 0xa000016d prio 42.296 gwei газ $49.75 tx 0xd53efe9160c3
+    2026-04-23 WETH/USDC  премия $      54 ctx other             0x6997042c to 0xa238dd80 prio 0.000 gwei газ $0.00 tx 0x0d92fa1065c6
+    2026-04-27 cbBTC/USDC  премия $     859 ctx other             0xf0000223 to 0xf0000223 prio 179.301 gwei газ $286.58 tx 0xa1dd9abf7b25
+    2026-05-08 cbBTC/USDC  премия $   1,294 ctx other             0xf00003bf to 0xf00003bf prio 231.172 gwei газ $414.33 tx 0x90527398d35e
+    2026-05-22 cbBTC/USDC  премия $     702 ctx other             0x3c0acc87 to 0x3c0acc87 prio 56.390 gwei газ $92.56 tx 0xef64ab723d16
+    2026-06-04 cbBTC/USDC  премия $      91 ctx unlock_prev_block 0x3c0acc87 to 0x3c0acc87 prio 9.835 gwei газ $11.62 tx 0x2eca6889cd2d
+    2026-06-04 cbBTC/USDC  премия $   1,174 ctx other             0xd251c132 to 0xd251c132 prio 1.548 gwei газ $3.39 tx 0xcbbb10805ca5
+    2026-06-04 WETH/USDC  премия $     397 ctx other             0x3c0acc87 to 0x3c0acc87 prio 27.527 gwei газ $51.27 tx 0x95c87a1500b8
+    2026-06-04 WETH/USDC  премия $     200 ctx other             0x3c0acc87 to 0x3c0acc87 prio 19.317 gwei газ $29.24 tx 0xc8d3c279a56a
+    2026-06-04 WETH/USDC  премия $     134 ctx other             0x3c0acc87 to 0x3c0acc87 prio 13.048 gwei газ $17.55 tx 0xb4b5d7cca666
+    2026-06-04 WETH/USDC  премия $      61 ctx other             0x3c0acc87 to 0x3c0acc87 prio 7.202 gwei газ $7.98 tx 0x39d2d65bfbc9
+    2026-06-04 weETH/USDC  премия $     577 ctx other             0xa00003b2 to 0xa00003b2 prio 122.390 gwei газ $180.21 tx 0x502924fe4b97
+    2026-06-04 WETH/WETH  премия $      63 ctx other             0xa00003b2 to 0xa00003b2 prio 27.842 gwei газ $20.08 tx 0x973a4786d086
+    2026-06-04 WETH/USDC  премия $      77 ctx other             0xa00003b2 to 0xa00003b2 prio 22.098 gwei газ $25.70 tx 0x13802594127b
+    2026-06-04 WETH/USDC  премия $      60 ctx other             0xa00003b2 to 0xa00003b2 prio 15.666 gwei газ $19.24 tx 0x7ad2d36ceaa7
+    2026-06-04 cbBTC/USDC  премия $      56 ctx unlock_prev_block 0x8407699e to 0x8407699e prio 0.501 gwei газ $2.74 tx 0x2389a1f79f3d
+    2026-06-04 WETH/USDC  премия $      73 ctx after_unlock      0x8407699e to 0x8407699e prio 0.717 gwei газ $3.62 tx 0xad93298da195
+    2026-06-05 WETH/GHO   премия $      70 ctx after_atlas       0x97859e3f to 0x97859e3f prio 2.000 gwei газ $2.43 tx 0x6fd50207ec26
+    2026-06-05 WETH/USDC  премия $      51 ctx after_atlas       0x3c0acc87 to 0x3c0acc87 prio 6.056 gwei газ $6.19 tx 0xe6a27faee5ea
+    2026-06-05 WETH/USDC  премия $      67 ctx unlock_prev_block 0xa00003b2 to 0xa00003b2 prio 15.408 gwei газ $19.24 tx 0x8dad0f3d057f
+    2026-06-05 cbBTC/USDC  премия $     401 ctx other             0xd4c1d6e5 to 0xd4c1d6e5 prio 52.109 gwei газ $57.68 tx 0xe8b01dc72cd4
+    2026-06-05 WETH/USDC  премия $   6,131 ctx unlock_prev_block 0x3c0acc87 to 0x3c0acc87 prio 833.005 gwei газ $761.60 tx 0xde745250cec9
+    2026-06-05 cbBTC/USDC  премия $     908 ctx unlock_prev_block 0xd4c1d6e5 to 0xd4c1d6e5 prio 111.054 gwei газ $154.08 tx 0x33cc1c2bdb87
+    2026-06-05 WETH/USDC  премия $     410 ctx unlock_prev_block 0xd4c1d6e5 to 0xd4c1d6e5 prio 95.526 gwei газ $78.02 tx 0x9a5a54531ea7
+    2026-06-05 WETH/USDC  премия $     104 ctx unlock_prev_block 0x3c0acc87 to 0x3c0acc87 prio 14.266 gwei газ $12.72 tx 0xe0a3d050b23d
+    2026-06-05 WETH/USDC  премия $      65 ctx unlock_prev_block 0xa00003b2 to 0xa00003b2 prio 19.095 gwei газ $15.72 tx 0x691ee5158bcc
+    2026-06-05 cbBTC/USDC  премия $      61 ctx unlock_prev_block 0xaddd8ece to 0xaddd8ece prio 0.356 gwei газ $0.73 tx 0xd8c4d4274785
+    2026-06-05 cbETH/USDC  премия $      89 ctx unlock_prev_block 0xaddd8ece to 0xaddd8ece prio 1.354 gwei газ $2.61 tx 0x0b5be4da71cf
+    2026-06-05 WETH/USDC  премия $      63 ctx unlock_prev_block 0x01087f35 to 0x9718a068 prio 0.853 gwei газ $1.92 tx 0xea38a42792d3
+    2026-06-05 WETH/USDC  премия $      63 ctx unlock_prev_block 0xa00003b2 to 0xa00003b2 prio 21.444 gwei газ $18.92 tx 0x7b1feede58e1
+    2026-06-05 WETH/cbBTC премия $      67 ctx unlock_prev_block 0xa00003b2 to 0xa00003b2 prio 19.078 gwei газ $22.36 tx 0x6606135541f8
+    2026-06-05 WETH/USDC  премия $      69 ctx unlock_prev_block 0xaddd8ece to 0xaddd8ece prio 1.354 gwei газ $2.11 tx 0x7c936c6d52d6
+    2026-06-05 WETH/USDC  премия $      62 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.454 gwei газ $1.36 tx 0x3689644e8008
+    2026-06-05 cbBTC/USDC  премия $     133 ctx other             0xd251c132 to 0xd251c132 prio 0.447 gwei газ $1.95 tx 0x82cf47f42ac7
+    2026-06-05 WETH/USDC  премия $      70 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.869 gwei газ $0.95 tx 0x0a96eb91562f
+    2026-06-05 cbETH/USDC  премия $      94 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.826 gwei газ $1.22 tx 0x7ef491cdc43c
+    2026-06-05 WETH/USDC  премия $      53 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.637 gwei газ $0.67 tx 0xd4db0ef1d16c
+    2026-06-05 WETH/USDC  премия $      62 ctx unlock_prev_block 0x01087f35 to 0x9718a068 prio 0.508 gwei газ $1.29 tx 0x7bb1148749f3
+    2026-06-05 cbBTC/USDC  премия $      84 ctx unlock_prev_block 0xaddd8ece to 0xaddd8ece prio 1.518 gwei газ $2.14 tx 0x1aebc092da76
+    2026-06-05 WETH/USDC  премия $      67 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.348 gwei газ $0.93 tx 0x9c58cdd88111
+    2026-06-05 WETH/USDC  премия $      52 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.258 gwei газ $0.75 tx 0x3d29f14c4b5d
+    2026-06-05 WETH/USDC  премия $      63 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.258 gwei газ $0.75 tx 0x434f3f5e0b36
+    2026-06-05 WETH/USDC  премия $      61 ctx after_atlas       0x6fc18d2d to 0x5c2651fb prio 0.360 gwei газ $0.71 tx 0x11932b63ee14
+    2026-06-05 WETH/EURC  премия $      99 ctx unlock_prev_block 0x6fc18d2d to 0x5c2651fb prio 0.360 gwei газ $0.83 tx 0x6352d19bd90d
+    2026-06-05 WETH/USDC  премия $      62 ctx after_atlas       0x5f713ca2 to 0x5f713ca2 prio 0.000 gwei газ $0.04 tx 0x1bdadebfd362
+    2026-06-05 wrsETH/USDC  премия $     103 ctx after_atlas       0xd4c1d6e5 to 0xd4c1d6e5 prio 10.889 gwei газ $12.54 tx 0xb0e7d881a787
+    2026-06-05 cbBTC/USDC  премия $     878 ctx other             0xd251c132 to 0xd251c132 prio 2.278 gwei газ $2.97 tx 0x8ab708478185
+    2026-06-05 WETH/EURC  премия $      70 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.459 gwei газ $0.78 tx 0xfd654a8cf23f
+    2026-06-05 WETH/USDC  премия $     121 ctx after_atlas       0x408b158b to 0x408b158b prio 0.225 gwei газ $0.29 tx 0xc73d0057b9de
+    2026-06-05 WETH/USDC  премия $      80 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.061 gwei газ $0.20 tx 0x04053a8b9319
+    2026-06-05 WETH/USDC  премия $      69 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.061 gwei газ $0.18 tx 0xb2c6a63d8e0c
+    2026-06-05 WETH/USDC  премия $      86 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 1.076 gwei газ $1.18 tx 0xb4483aa3dad2
+    2026-06-05 WETH/USDC  премия $      72 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.852 gwei газ $0.91 tx 0xa033a317412f
+    2026-06-05 WETH/USDC  премия $      68 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.774 gwei газ $0.86 tx 0xabac4f50da76
+    2026-06-05 WETH/USDC  премия $      61 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.726 gwei газ $0.79 tx 0x315efc86fe5a
+    2026-06-05 cbBTC/USDC  премия $      64 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.433 gwei газ $0.80 tx 0x8a050e12b531
+    2026-06-05 WETH/USDC  премия $      61 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.704 gwei газ $0.79 tx 0xd5f542a6c308
+    2026-06-05 cbBTC/USDC  премия $      87 ctx after_atlas       0x6fc18d2d to 0x5c2651fb prio 0.169 gwei газ $0.58 tx 0x0183bc5cdf94
+    2026-06-05 WETH/USDC  премия $      87 ctx unlock_prev_block 0xf00003bf to 0xf00003bf prio 6.011 gwei газ $6.86 tx 0x65f57d234653
+    2026-06-05 WETH/USDC  премия $      55 ctx unlock_prev_block 0xd251c132 to 0xd251c132 prio 0.485 gwei газ $0.65 tx 0xcf4ba6a36322
+    2026-06-06 WETH/cbBTC премия $      51 ctx after_atlas       0x6fc18d2d to 0x5c2651fb prio 0.055 gwei газ $0.11 tx 0x745dda7a3e54
+    2026-06-06 WETH/USDC  премия $      58 ctx unlock_prev_block 0x8407699e to 0x8407699e prio 0.046 gwei газ $0.06 tx 0x807f123cc513
+    2026-06-06 cbETH/USDC  премия $      69 ctx unlock_prev_block 0x408b158b to 0x408b158b prio 0.553 gwei газ $0.58 tx 0x1c85699c16af
+    2026-06-06 wstETH/USDC  премия $     227 ctx other             0xd4c1d6e5 to 0xd4c1d6e5 prio 37.585 gwei газ $45.54 tx 0x0230118d590b
+    2026-06-13 USDC/USDC  премия $      78 ctx other             0x155fd483 to 0x155fd483 prio 2.000 gwei газ $3.29 tx 0x9b4e1aad8c5f
+    2026-06-25 WETH/USDC  премия $      71 ctx after_atlas       0xd4c1d6e5 to 0xd4c1d6e5 prio 15.399 gwei газ $12.61 tx 0x63b88ff0641e
+    2026-06-25 WETH/USDC  премия $      90 ctx unlock_prev_block 0x88888888 to 0x88888888 prio 0.776 gwei газ $3.17 tx 0x7d94c05ecef7
+    2026-08-19 USDC/cbBTC премия $   7,760 ctx other             0x7372825f to 0x08ec3997 prio 0.032 gwei газ $0.08 tx 0x1fa3bed5894e
+    2026-08-19 USDC/WETH  премия $     173 ctx other             0x7372825f to 0xf88f3cb4 prio 0.033 gwei газ $0.07 tx 0x96b5a52caffe
+    2026-08-19 USDC/WETH  премия $     264 ctx other             0x7372825f to 0xc80a68bf prio 0.033 gwei газ $0.06 tx 0xaaad071a7dab
+    2026-08-19 USDC/WETH  премия $     718 ctx other             0x7372825f to 0x626d8730 prio 0.033 gwei газ $0.08 tx 0xb88a68cb727d
+    2026-08-19 cbBTC/WETH  премия $     479 ctx other             0x7372825f to 0x59335c29 prio 0.033 gwei газ $0.09 tx 0x849fdc3bc309
+    2026-08-19 USDC/WETH  премия $      58 ctx other             0x7372825f to 0x8eafddd7 prio 0.033 gwei газ $0.09 tx 0x722e4a1f9dc2
+    2026-08-19 cbBTC/WETH  премия $     770 ctx after_atlas       0x7372825f to 0x7372825f prio 0.034 gwei газ $0.08 tx 0xc48fd94bc2a3
+    2026-08-19 WETH/WETH  премия $     394 ctx other             0xd4c1d6e5 to 0xd4c1d6e5 prio 64.672 gwei газ $66.62 tx 0xee1286144721
+    2026-08-19 USDC/WETH  премия $     398 ctx after_atlas       0x7372825f to 0x7372825f prio 0.018 gwei газ $0.09 tx 0x921a1a710d18
+    2026-08-19 USDC/WETH  премия $     315 ctx after_atlas       0x7372825f to 0x7372825f prio 0.018 gwei газ $0.09 tx 0x1dd37556ccfb
+    2026-08-19 USDC/WETH  премия $     124 ctx after_atlas       0x7372825f to 0x7372825f prio 0.018 gwei газ $0.09 tx 0xcd472cd13da6
+    2026-08-19 USDC/WETH  премия $      50 ctx unlock_prev_block 0x192e547d to 0x192e547d prio 0.180 gwei газ $0.31 tx 0x2dc15b9a669f
+   atlas без бида после SVR: {('0x24889147', '0x24889147', '0x095ea7b3'): 8112, ('0xd12810b1', '0xec5acd2d', '0x76633df9'): 0, ('0xd12810b1', '0xa0f98913', '0x'): 0, ('0xd12810b1', '0xbaa6bb67', '0x'): 0}

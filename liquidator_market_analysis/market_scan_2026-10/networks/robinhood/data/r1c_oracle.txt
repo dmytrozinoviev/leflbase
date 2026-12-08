@@ -1,0 +1,101 @@
+{
+ "oracle": {
+  "pair": "0x59f95461e68e0c77605299791e1449f175165b54",
+  "pairOracle": "0x929631b33f4070d6f54477fba3fd27566567daca",
+  "netIsToken0": false,
+  "sNet": "0xb773ec2c326b7f98a5a83fc098825492f020a4c7",
+  "treasury": "0x04822ea321a0dee6f40656172f29312104855d66",
+  "price": 891200573727209383158000000
+ },
+ "wsNET": {
+  "sNet": "0xb773ec2c326b7f98a5a83fc098825492f020a4c7",
+  "sNetIndex": 1047330470297517258048520746218986513763890406599,
+  "wsToSNet_1": 4356824210
+ },
+ "pair": {
+  "addr": "0x59f95461e68e0c77605299791e1449f175165b54",
+  "code": 11293,
+  "token0": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+  "token1": "0xca9c78dd337a67f6e0077f65f5e9218719d30edf",
+  "getReserves": [
+   194159789636,
+   857369431227,
+   1791651412
+  ],
+  "slot0": null,
+  "fee": null,
+  "liquidity": null,
+  "factory": "0x8bceaa40b9acdfaedf85adf4ff01f5ad6517937f",
+  "stable": null,
+  "token0_meta": {
+   "addr": "0x5fc5360d0400a0fd4f2af552add042d716f1d168",
+   "code": 170,
+   "impl": "0x68184c449e1a8f34fa18d289737129fd27b66f8f",
+   "name": "Global Dollar",
+   "symbol": "USDG",
+   "decimals": 6,
+   "totalSupply": 701030244881218,
+   "owner": "0xcfa0388f5ddf905fdc08c45c716c15dc10a14c6f"
+  },
+  "token1_meta": {
+   "addr": "0xca9c78dd337a67f6e0077f65f5e9218719d30edf",
+   "code": 6432,
+   "impl": null,
+   "name": "NetNet",
+   "symbol": "NET",
+   "decimals": 9,
+   "totalSupply": 146923753146068,
+   "owner": null
+  }
+ },
+ "pairOracle": {
+  "addr": "0x929631b33f4070d6f54477fba3fd27566567daca",
+  "size": 2506,
+  "selectors": {
+   "c2c4c5c1": [
+    "checkpoint()"
+   ],
+   "cb2701d9": [
+    "twapMaxWindow()"
+   ],
+   "bb996e95": [
+    "twapMinWindow()"
+   ],
+   "a0fbddaf": [
+    "priceScale()"
+   ],
+   "a8aa1b31": [
+    "pair()"
+   ],
+   "1667bcec": [
+    "lastCheckpointAt()"
+   ],
+   "252c09d7": [
+    "observations(uint256)"
+   ],
+   "4d709adf": [
+    "pairContract()"
+   ],
+   "0f0964aa": [
+    "netIsToken0()"
+   ],
+   "10aa790e": [
+    "twapNetUsdg()"
+   ]
+  },
+  "pair": "0x59f95461e68e0c77605299791e1449f175165b54"
+ },
+ "sNet": {
+  "addr": "0xb773ec2c326b7f98a5a83fc098825492f020a4c7",
+  "code": 2736,
+  "impl": null,
+  "name": "Staked NET",
+  "symbol": "sNET",
+  "decimals": 9,
+  "totalSupply": 21784121054473957699,
+  "owner": null,
+  "index": 4356824210,
+  "circulatingSupply": 135864569606264,
+  "staking": "0xb078cc304a0b264c5f3680dc0488954accd02e87"
+ }
+}

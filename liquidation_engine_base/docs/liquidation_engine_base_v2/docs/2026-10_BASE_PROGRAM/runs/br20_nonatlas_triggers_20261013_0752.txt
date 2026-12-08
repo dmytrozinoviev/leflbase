@@ -1,0 +1,56 @@
+BR20-1 — не-Atlas ADDRESSABLE за 30 дн: 997 ликвидаций, $137,101 (оценка движка)
+
+1. По триггеру:
+   atlas_unlock     n= 716  $   64,915  дни [('2026-10-08', 531), ('2026-09-15', 125), ('2026-09-16', 46), ('2026-10-07', 10)]
+   transmit         n= 193  $   24,336  дни [('2026-10-08', 186), ('2026-10-13', 5), ('2026-09-15', 2)]
+   svr_cutoff       n=  86  $   47,849  дни [('2026-09-15', 83), ('2026-10-07', 2), ('2026-10-10', 1)]
+   no_price_change  n=   2  $        1  дни [('2026-09-25', 1), ('2026-10-06', 1)]
+
+2. Отставание победителя от триггера во флешблоках (точно по записи или по медианному профилю 29624 блоков):
+   atlas_unlock:
+      0 — тот же флешблок (только предсказание)            n= 401  $   50,915  (точно: 0)
+      1 флешблок (~0.2–0.4 с: заранее подписанный выстрел) n= 134  $   10,012  (точно: 4)
+      2–7 флешблоков (0.4–1.5 с)                           n= 110  $    3,532  (точно: 0)
+      ≥ 8 флешблоков (> 1.5 с: достаёт и нынешний путь)    n=  71  $      457  (точно: 0)
+   transmit:
+      0 — тот же флешблок (только предсказание)            n=  71  $   15,059  (точно: 5)
+      1 флешблок (~0.2–0.4 с: заранее подписанный выстрел) n= 113  $    9,200  (точно: 0)
+      2–7 флешблоков (0.4–1.5 с)                           n=   9  $       77  (точно: 0)
+   svr_cutoff:
+      0 — тот же флешблок (только предсказание)            n=  17  $   33,589  (точно: 0)
+      1 флешблок (~0.2–0.4 с: заранее подписанный выстрел) n=  55  $   14,221  (точно: 0)
+      2–7 флешблоков (0.4–1.5 с)                           n=   7  $       22  (точно: 0)
+      ≥ 8 флешблоков (> 1.5 с: достаёт и нынешний путь)    n=   7  $       17  (точно: 0)
+
+3. Ранг tx победителя в событии (1 = первая не-Atlas tx после триггера):
+   atlas_unlock: 1: n=121 $15,521, 2: n=55 $3,150, 3: n=52 $2,815, ≥4: n=488 $43,429
+   transmit: 1: n=29 $19,605, 2: n=35 $3,256, 3: n=25 $494, ≥4: n=104 $980
+   svr_cutoff: 1: n=12 $20,385, 2: n=8 $5,738, 3: n=10 $6,138, ≥4: n=56 $15,588
+
+4. Точные флешблоки (запись 12–13.10): 9 строк
+   2026-10-13 00:51 cbXRP/USDC atlas_unlock fb 1→2 349 мс, gap 3 tx, $3 by 0xb0E7caFa
+   2026-10-13 00:51 cbXRP/USDC atlas_unlock fb 1→2 349 мс, gap 3 tx, $7 by 0xb0E7caFa
+   2026-10-13 00:51 cbXRP/USDC atlas_unlock fb 1→2 349 мс, gap 3 tx, $10 by 0xb0E7caFa
+   2026-10-13 00:51 cbXRP/USDC atlas_unlock fb 1→2 349 мс, gap 3 tx, $10 by 0xb0E7caFa
+   2026-10-13 00:53 cbETH/USDC transmit fb 9→9 0 мс, gap 2 tx, $1 by 0x2b68CA50
+   2026-10-13 00:53 cbETH/USDC transmit fb 9→9 0 мс, gap 2 tx, $42 by 0x2b68CA50
+   2026-10-13 00:53 cbETH/USDC transmit fb 9→9 0 мс, gap 2 tx, $3 by 0x2b68CA50
+   2026-10-13 00:53 cbETH/USDC transmit fb 9→9 0 мс, gap 2 tx, $21 by 0x2b68CA50
+   2026-10-13 00:53 cbETH/USDC transmit fb 9→9 0 мс, gap 2 tx, $1 by 0x2b68CA50
+
+5. Крупнейшие (по премии):
+   2026-10-08 15:37 cbETH/USDC $  11,155 transmit        gap 99 tx Δfb 0 rank 1 by 0xA00003B2
+   2026-09-15 18:43 cbXRP/USDC $  10,093 svr_cutoff      gap 1 tx Δfb 0 rank 1 by 0xceE74050
+   2026-10-08 16:57 cbETH/USDC $   4,901 transmit        gap 35 tx Δfb 1 rank 1 by 0x759915f8
+   2026-09-15 18:43 cbXRP/USDC $   4,889 svr_cutoff      gap 3 tx Δfb 0 rank 2 by 0xceE74050
+   2026-09-15 18:43 cbXRP/USDC $   4,812 svr_cutoff      gap 5 tx Δfb 0 rank 3 by 0xceE74050
+   2026-09-15 18:49 cbXRP/USDC $   4,245 svr_cutoff      gap 1 tx Δfb 0 rank 1 by 0x759915f8
+   2026-09-15 18:43 cbXRP/USDC $   3,686 svr_cutoff      gap 314 tx Δfb 1 rank 11 by 0xceE74050
+   2026-10-08 15:14 cbXRP/USDC $   3,419 atlas_unlock    gap 1 tx Δfb 0 rank 1 by 0x97c4e986
+   2026-09-15 20:22 cbXRP/USDC $   3,401 atlas_unlock    gap 255 tx Δfb 1 rank 25 by 0xceE74050
+   2026-09-15 14:48 cbDOGE/USDC $   2,446 svr_cutoff      gap 1 tx Δfb 0 rank 1 by 0x759915f8
+   2026-10-08 15:37 cbXRP/USDC $   2,343 atlas_unlock    gap 1 tx Δfb 0 rank 10 by 0xb4458D59
+   2026-10-08 15:37 cbXRP/USDC $   2,264 atlas_unlock    gap 1 tx Δfb 0 rank 10 by 0xb4458D59
+   2026-09-15 20:20 cbXRP/USDC $   2,160 svr_cutoff      gap 30 tx Δfb 1 rank 6 by 0xc4bfb65f
+   2026-10-08 15:37 cbXRP/USDC $   2,062 atlas_unlock    gap 10 tx Δfb 0 rank 11 by 0xb4458D59
+   2026-10-08 15:24 cbXRP/USDC $   1,827 atlas_unlock    gap 37 tx Δfb 0 rank 1 by 0xb4458D59

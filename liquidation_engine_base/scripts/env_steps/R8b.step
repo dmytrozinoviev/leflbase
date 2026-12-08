@@ -1,0 +1,14 @@
+# R8b (BR0 §6.3a, BR9c §5.9c): модель свопа v5 по тикам решает (shadow → on) + колпак сдвига 8% и окно тиков 12%.
+# Вход: тень R8a 06.10–07.10 — 1342 окна, ticks_fresh 78/78, fail 0, tick_short 0, живые планы до 24/окно.
+# Реплей br9e 30 сут: ProfitTooLow 16 → 0, $50.2k → $52.4k. Приёмка R9 — по `[V5_TICK] mode=on tick_short=0`.
+SET MORPHO_V5_TICK_MODEL=on
+ENV MORPHO_V5_MAX_POOL_MOVE=0.08
+ENV MORPHO_V5_TICK_WINDOW=0.12
+MUST \[V5_POOLS\] worker started.*tick_model=on
+FAIL 'verify_err': [1-9]
+ACCEPT \[V5_TICK\] mode=on
+SHOW \[V5_TICK\] mode=
+SHOW \[V5_POOLS\] .*last_err
+SHOW \[MORPHO_ANCHOR\]
+SHOW \[SVR_SHOT\] round .*anchor_alt
+ACCEPT_MIN 65

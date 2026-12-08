@@ -1,0 +1,25 @@
+FastUpdater/Submission = {'0x2ca6571daa15ce734bbd0bf27d5c9d16787fc33f', '0xdbf71d7840934eb82fa10173103d4e9fd4054dd1'} submitAndPass 0x833bf6c0
+FLR ≈ $0.0073 (медиана по событиям WFLR)
+
+всего 99 событий $11,760
+  Δ0 бэкран fast update в блоке     30 соб $   5,156 43.8% | комиссия победителей $0 (0.0% премии) | 0x74eef783 47%, 0x17b56818 35%, 0xbfea9a3f 15%
+  Δ0 верх блока (время/проценты)     6 соб $   4,121 35.0% | комиссия победителей $343 (8.3% премии) | 0x17b56818 100%, 0x152cf7c3 0%, 0xc9b51667 0%
+  Δ1 следующий блок                 62 соб $   2,479 21.1% | комиссия победителей $314 (12.7% премии) | 0xde333301 29%, 0xd0d06067 24%, 0x6c4c5910 19%
+  Δ≥2                                1 соб $       4  0.0% | комиссия победителей $1 (24.8% премии) | 0xd18a6943 100%
+
+крупные с классом:
+  $ 2,407 FXRP/USD₮0 Δ0 бэкран fast update в блоке    0x74eef783 idx 6 tip 950 gwei fee $0.0
+  $ 1,782 stXRP/FXRP Δ0 верх блока (время/проценты)   0x17b56818 idx 2 tip 8,250,000 gwei fee $67.1
+  $ 1,312 FXRP/USD₮0 Δ0 бэкран fast update в блоке    0x17b56818 idx 8 tip 5 gwei fee $0.0
+  $ 1,057 stXRP/FXRP Δ0 верх блока (время/проценты)   0x17b56818 idx 0 tip 8,250,000 gwei fee $66.7
+  $   635 stXRP/FXRP Δ0 верх блока (время/проценты)   0x17b56818 idx 0 tip 8,250,000 gwei fee $66.7
+  $   629 stXRP/FXRP Δ0 верх блока (время/проценты)   0x17b56818 idx 0 tip 16,500,000 gwei fee $142.3
+  $   482 FXRP/USD₮0 Δ0 бэкран fast update в блоке    0xbfea9a3f idx 7 tip 1,061 gwei fee $0.0
+  $   400 stXRP/USD₮0 Δ1 следующий блок                0xde333301 idx 1 tip 1,388,613 gwei fee $51.7
+  $   355 FXRP/USD₮0 Δ1 следующий блок                0xd0d06067 idx 0 tip 397,530 gwei fee $13.7
+  $   317 FXRP/USD₮0 Δ1 следующий блок                0xde333301 idx 0 tip 1,356,324 gwei fee $33.1
+  $   264 stXRP/USD₮0 Δ1 следующий блок                0x6c4c5910 idx 0 tip 200,000 gwei fee $1.4
+  $   235 stXRP/USD₮0 Δ1 следующий блок                0xd0d06067 idx 0 tip 2,257,592 gwei fee $84.4
+  $   194 stXRP/USD₮0 Δ0 бэкран fast update в блоке    0xbfea9a3f idx 11 tip 1,000 gwei fee $0.0
+  $   159 stXRP/FXRP Δ1 следующий блок                0xd0d060a0 idx 0 tip 469,104 gwei fee $21.6
+  $   136 PT-stXRP(FXRP)-2026/11/26/FXRP Δ1 следующий блок                0x9fb5f716 idx 0 tip 39,014 gwei fee $1.1

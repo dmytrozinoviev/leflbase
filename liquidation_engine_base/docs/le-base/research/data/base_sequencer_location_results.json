@@ -1,0 +1,153 @@
+{
+  "bootnodes": [
+    {
+      "ip": "3.231.138.188",
+      "tcp": 9222,
+      "udp": 9222,
+      "opstack_raw_len": 3
+    },
+    {
+      "ip": "184.72.129.189",
+      "tcp": 9222,
+      "udp": 9222,
+      "opstack_raw_len": 3
+    },
+    {
+      "ip": "3.220.145.177",
+      "tcp": 9222,
+      "udp": 9222,
+      "opstack_raw_len": 3
+    },
+    {
+      "ip": "3.231.11.52",
+      "tcp": 9222,
+      "udp": 9222,
+      "opstack_raw_len": 3
+    },
+    {
+      "ip": "54.198.153.150",
+      "tcp": 9222,
+      "udp": 9222,
+      "opstack_raw_len": 3
+    }
+  ],
+  "bootnode_whois": {
+    "3.231.138.188": {
+      "cidr": "3.128.0.0/9",
+      "netname": "AT-88-Z",
+      "orgname": "Amazon Technologies Inc.",
+      "country": "US",
+      "rdns": "ec2-3-231-138-188.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    },
+    "184.72.129.189": {
+      "cidr": "184.72.0.0/15",
+      "netname": "AMAZON-EC2-7",
+      "orgname": "Amazon.com, Inc.",
+      "country": "US",
+      "rdns": "ec2-184-72-129-189.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    },
+    "3.220.145.177": {
+      "cidr": "3.128.0.0/9",
+      "netname": "AT-88-Z",
+      "orgname": "Amazon Technologies Inc.",
+      "country": "US",
+      "rdns": "ec2-3-220-145-177.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    },
+    "3.231.11.52": {
+      "cidr": "3.128.0.0/9",
+      "netname": "AT-88-Z",
+      "orgname": "Amazon Technologies Inc.",
+      "country": "US",
+      "rdns": "ec2-3-231-11-52.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    },
+    "54.198.153.150": {
+      "cidr": "54.160.0.0/11, 54.208.0.0/13, 54.144.0.0/12, 54.216.0.0/14, 54.220.0.0/15, 54.192.0.0/12",
+      "netname": "AMAZON",
+      "orgname": "Amazon Technologies Inc.",
+      "country": "US",
+      "rdns": "ec2-54-198-153-150.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    }
+  },
+  "bloxroute_flashblocks_ips": [
+    "52.206.190.69",
+    "3.229.165.76"
+  ],
+  "bloxroute_whois": {
+    "52.206.190.69": {
+      "cidr": "52.223.128.0/18, 52.222.0.0/16, 52.192.0.0/12, 52.208.0.0/13, 52.220.0.0/15, 52.223.0.0/17, 52.216.0.0/14",
+      "netname": "AT-88-Z",
+      "orgname": "Amazon Technologies Inc.",
+      "country": "US",
+      "rdns": "ec2-52-206-190-69.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    },
+    "3.229.165.76": {
+      "cidr": "3.128.0.0/9",
+      "netname": "AT-88-Z",
+      "orgname": "Amazon Technologies Inc.",
+      "country": "US",
+      "rdns": "ec2-3-229-165-76.compute-1.amazonaws.com.",
+      "aws_region_guess": "us-east-1 (legacy compute-1 rDNS suffix)"
+    }
+  },
+  "bootnode_tcp_latency_ms": {
+    "3.231.138.188": [
+      9.769678115844727,
+      10.033845901489258,
+      9.763717651367188,
+      9.912252426147461,
+      9.745597839355469
+    ],
+    "184.72.129.189": [
+      9.82046127319336,
+      9.088516235351562,
+      9.210586547851562,
+      9.20867919921875,
+      11.143684387207031
+    ],
+    "3.220.145.177": [
+      9.995460510253906,
+      9.6588134765625,
+      9.784460067749023,
+      9.986162185668945,
+      9.800910949707031
+    ],
+    "3.231.11.52": [
+      9.256362915039062,
+      9.367227554321289,
+      9.23299789428711,
+      9.395837783813477,
+      9.219884872436523
+    ],
+    "54.198.153.150": [
+      9.386777877807617,
+      9.226799011230469,
+      9.203433990478516,
+      9.239912033081055,
+      9.232521057128906
+    ]
+  },
+  "sendrawtx_probe": {
+    "https://mainnet.base.org": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "rlp: value size exceeds available input length"
+      },
+      "id": 1
+    },
+    "https://mainnet-sequencer.base.org": {
+      "jsonrpc": "2.0",
+      "error": {
+        "code": -32602,
+        "message": "rlp: value size exceeds available input length"
+      },
+      "id": 1
+    }
+  }
+}

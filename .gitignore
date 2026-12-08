@@ -1,0 +1,36 @@
+# Секреты (приватные ключи, токены TG, ключи RPC) — никогда не коммитить
+.env
+.env.*
+*.pem
+*_accessKeys.csv
+*.bak
+*.bak.*
+server_archive_*/
+
+# Окружения и сборка
+**/venv/
+**/node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# БД, логи, дампы
+*.db
+*.db-shm
+*.db-wal
+*.log
+*.dump
+backups/
+*.db.gz
+
+# IDE / macOS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Локальные настройки Claude Code
+.claude/settings.local.json
+
+# Выборка проб с Hetzner (логи могут содержать URL с ключами RPC)
+hetzner_archive_*/

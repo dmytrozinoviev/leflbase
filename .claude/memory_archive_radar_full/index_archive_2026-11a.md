@@ -1,0 +1,34 @@
+---
+name: index-archive-2026-11a
+description: Архив строк индекса MEMORY.md за 28.10–04.11 (перенесены 09.11 при уплотнении)
+metadata:
+  type: reference
+---
+
+- 🟢 [Пролив 04.11 03:00: ПЕРВЫЕ взятия Morpho (+$4.4: путь 4 — 8 поз., V6 — 7); не-Atlas $45k = cbBTC по cutoff без разлока Atlas; BFX LIVE 06:38 (c45d4783), V6X summary ×3 LIVE 06:48 (9262df97). ✅ путь 1 без разлока → N\* сделан заранее: DN 04.11 19:56 (7d86ed00, `SVR_NO_UNLOCK_NSTAR=1`, включается только после подтверждения Denim) — 05.11 проверить строки `[SVR_SHOT] nstar no_unlock`](project_le_base_proliv_2026-11-04.md)
+- [🛠 MR+LF LIVE 02.11 18:36 (1a9e2527) + LANE 18:51 (50cc5b23) + MT+MV 19:41 (08de1f0c, путь 4/V6 по metacall без гонки): хвосты разлока на младшие nonce по calldata metacall (81/81, FP 2); oracle_feeds без замка; V6 стоящие выкл.; полоса — одно соединение секвенсера (FIFO nonce); приёмка — `meta_reorder` на разлоке с целями](project_mr_meta_reorder_2026-11-02.md) — 03.11 07:18 PL+LR+PF c8fd7fe9: V6 не стреляет по целям Atlas при разлоке опросом; ищем, кто кладёт nonce в free (`[OP_POOL] release`)
+- [🛠 VS LIVE 02.11 09:04: V6 по всему раунду + [V6] place (приёмка after_meta); оценка ≈$12.3k верх при ≈$43 — не подтверждено; полоса V6 0.0064 (перевод с #1)](project_v6_standing_estimate_2026-11-02.md)
+- [⚡ Скорость SP1 30.10: k→k+2 при любой задержке; SPD LIVE 20:30; ✅ 31.10 тень: на разлоке движок не позже (n=6) → FP шаг 2 не делаем; SPD batch=/V6 plan ждут первого раунда с целями](project_speed_sp1_2026-10-30.md)
+- [🛠 V6 пачка 0x27c5fA31 задеплоена 30.10 (ff09d97f): отбор на цепи + maxPrice для «стоящих»; форк 50/50 хвоста $63; движок LIVE 20:10 (792c85fd, полоса #4, $1/сут)](project_v6_batch_contract_2026-10-30.md)
+- [🎯 Хвост после Atlas (Morpho Base): 0x4da50 — пачка с фильтром на цепи в кадре metacall, ≈$1.1k/сут брутто; 0x20f6 пыль](project_morpho_base_leftover_competitors_2026-10-30.md)
+- [🔴 30.10 18:53 cbBTC: 12 «ревертов» = no-op по целям Atlas; хвост $64; SIB2+CSK e464480f](project_le_base_atlas_leftovers_2026-10-30.md)
+- [🔴 Фантомные «Наш раунд» tBTC 30.10 = устаревший якорь cbBTC; SIB 68426ac0](project_le_base_sib_phantom_our_round_2026-10-30.md)
+- [🔴 Moonwell пролив 30.10: чужие ≈$815 (VIRTUAL $745 — ставка); CR повтор при кэше USDC + NR пулы WELL/wrsETH LIVE 08:51 64c56bfe](project_mw_cr_nr_2026-10-30.md)
+- [🔴 Пролив 30.10 ночь: не-Atlas $44.3k, мы $1.5; пути выкл. UNLOCK_OFF, CB protocol_burst на пике, хвост 0x659b $7k по tip 0.1](project_le_base_night_proliv_2026-10-30.md) — ✅ P4/CBN/P2/CQ LIVE 30.10 06:30; критерий провала: 2 пролива без взятия > $20 → решать про le-base (до 05.11)
+- [🔴 Пролив 29.10 ночь: Atlas ≈99% денег; не-Atlas $4.4 — бэкранер в флешблоке разлока](project_le_base_night_proliv_2026-10-29.md)
+- [🔴 le-base 29.10: tip гонки под 100% баланса → insufficient funds; ✅ BL 3dc131e8 — резерв 95% + потолок проигрыша 10%](project_le_base_race_tip_full_balance_2026-10-29.md)
+- [🔴 Аудит GIL le-base 28.10: HY/HY2/FT/SEQ-MW/HL/HY-BG/ST LIVE (p50 172→142, handled p90 133→29)](project_le_base_hy_transmit_gil_2026-10-28.md)
+- [✅ С7 разобран 05.11: «стоящие» V6 под Denim ❌ ($539/4.3 сут, стоящих ≈$6); не-Atlas $107k = аукцион tip за cbBTC без разлока, лидер ≈16% приза (до 1.6 ETH); PCT LIVE 05.11 06:47 (d020c514): tip пути 1 = 20% везде, без фикс. потолка — упирается в баланс полос](project_c7_standing_probe_2026-11-04.md)
+- [🟡 R2 «окна» 28.10 (W1 Denim: С3–С6a, E1–E3 Sepolia, сдвиги −0.30/−0.30/−0.28, DS 3 полосы — всё в тени на le-base; W2–W8 — см. архив индекса)](project_r2_windows_2026-10-28.md)
+- [Путь 1 v5 в N* НЕ на validity tx (05.11): полосы общие, разлок перекладывает nonce, таймер и так в N*; N*/хвост — пачка V6 (VT6); пересмотр по nstar_miss/landed_late + отдельная полоса](project_path1_v5_nstar_not_vt.md)
+- [🔴 UniV3/Slipstream TWAP: ≤1 наблюдение на секунду block.timestamp → на Base Denim буфер ≤×2 короче (не ×10); Aerodrome dyn fee при OLD → надбавка 0](reference_univ3_oracle_one_obs_per_second.md)
+- [🔴 Base Sepolia (Denim) провайдеры: publicnode первым (−25 мс до timestampMs в US-East, Hetzner +31), drpc logs −97%, tenderly на блок позади; порядок по tip, бэкраны в блоке цели](reference_base_sepolia_providers_denim.md)
+- 🔴 [СЕССИЯ 07.11 — итог и что продолжить: SWG/SWS/LSN/VTP/VTS2/HVR LIVE; 16:36 рынок тихий (1 разлок без целей); MVT-разбор закрыт (ценовых ликвидаций 0); ждём разлок с целями](project_session_2026-11-07_next.md)
+- [Решение 06.11: пачечный контракт Moonwell НЕ делаем — цепочка 6 tx берёт 100% денег за 119 сут (MW-BQ)](project_mw_no_batch_contract.md)
+- 🔴 [Moonwell LIVE 06.11 19:34–19:38: FP быстрый прокси, MVT цепочка validity tx на KEY_2 (0.025 с V6), MKS/MRP/CUT30; приёмка `[MVT] landed`](project_mw_review_mvt_2026-11-06.md)
+- 🔴 [VT6 фильтр остатков: ≥$100 вне Atlas — 1 раунд из 19, по 70–85 gwei, баланс 0.10 не держит → < $100 не поднимать; Atlas = топ-N (N 4–35), лимит целей важнее порога: 16→24 даёт +$1,028 и снимает чувствительность к $ (сутки 05–06.11)](project_vt6_filter_limits_2026-11-06.md)
+- 🔴 [VTA 06.11 05:46 + VTA2 06:37 (01ac3631): Atlas берёт верх раунда (граница $0.8…$93) → VT6 пачка/tip по целям < $100 (35%/лимит, ≤16); V6 0.0277, VT2 выкл., KEY_3 — вторая полоса из профита; 2300 в N+2 = опоздали с постановкой на 25 мс (разлок через 2–2.9 с после transmit, мы ставим за 0.5–2.9 с) — ✅ VTE b180dbff LIVE 06:56; 🔴 VTG e0b82527 15:19 — tip от ожидаемого газа (×0.5 лимита), цепочка по убыванию tip, слабая полоса skip](project_vta_atlas_leftovers_2026-11-06.md)
+- 🔴 [Первая ночь validity tx 05.11: VT6 6/6 за metacall, но tip 1 gwei последний (конкуренты 3–20); фиксы LIVE 00:49 + LB5 (пул=KEY_1) + пуши LTG 01:05 + ставка от приза и автоперевод профита на полосы (PSW 01:15; PSW2 07:20 `f5dc6b29` — сразу после взятия из движка, cron */15 подстраховка)](project_vt_first_night_2026-11-05.md)
+- [🔴 RPCB 02.11 08:02 (5ec02e3d): ключи RPC выжигались за ~48 ч (≈17 выз/с) → [RPC_BUDGET] счётчик + суточный потолок, WS Chainstack выкл; дальше снять частые опросы с ключей до 05.11; 10:05 потолок cs#2 уронил Moonwell → RBC ebe061d2 LIVE 11:03; OLC 82d59925 11:18 — Chainstack вне оракула, flashblocks оставлен (фора poll-first)](project_rpc_budget_2026_11_02.md)
+- [🔴 После Denim реакция = N+2 (окно секвенсера, не код); платные RPC не спасут; свой узел Base — только по данным mainnet после 06.11 (кто-то садится в N+1?)](project_base_own_node_n_plus_1.md)
+- [🔴🔴 Base Denim mainnet 05.11 18:00 UTC — ✅ ПЕРЕШЛИ (блок 53556127, сам); MW+PRECONF 19:00 b78a7ff1: логи с mainnet-preconf, V6 ждёт хвост tx Atlas; реакция N+2 подтверждена; le-base ГОТОВ в тени 01.11 (Morpho+Moonwell через denim_feed, DS 3 полосы, сдвиги −0.30/−0.30/−0.28, переход автомат по цепи); 05.11 после 18:00 — чек-лист s04c §6 п.8–12; **DN 04.11 19:56 (7d86ed00)**: путь 1 хвост гонкой ≤15 gwei, без разлока → N\*, 3 WS-полосы, ETA governance](project_base_denim_2026-11-05.md)

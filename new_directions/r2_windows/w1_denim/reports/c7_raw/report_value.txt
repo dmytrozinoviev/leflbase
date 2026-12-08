@@ -1,0 +1,51 @@
+С7б $-оценка ликвидаций Morpho (цены DefiLlama на 2026-11-05 05:11 UTC, окно 102.7 ч; строки = уникальные tx, liq = число ликвидаций; приз = seized·Pc − repaid·Pl; без цены: ['PT-USR-25SEP2025', 'stUSD'])
+
+класс                                    tx  liq    repaid $    приз $ приз $/сут  крупнейшие пары
+Atlas (metacall)                         33  177   1,763,384   201,306     47,022  cbBTC/USDC $178,504, SOL/USDC $12,732, cbZEC/USDC $6,076
+transmit: +3+ бл.                        67  150   1,021,535   107,461     25,101  cbBTC/USDC $107,514, weETH/WETH $5, cbXRP/USDC $2
+unlock: тот же блок, ТОТ ЖЕ флешблок     14   48       5,692       539        126  cbBTC/USDC $556, JitoSOL/USDC $6, SOL/USDC $1
+unlock: +3+ бл.                           5    5         742        92         21  SPCXc/USDC $84, mBASIS/USDC $7, cbXRP/USDC $2
+unlock: тот же блок, k+2+                13   30         734        79         18  cbBTC/USDC $79
+без события ≤30 бл.                      34   35       1,337        70         16  mBASIS/USDC $52, WETH/USDC $13, VVV/WETH $5
+unlock: тот же блок, k+1                  9   17         167        28          6  JitoSOL/USDC $21, cbBTC/USDC $7
+transmit: +1 бл.                          2    2         118         5          1  mBASIS/USDC $5, PT-USR-25SEP2025/USDC $0
+unlock: +1 бл.                            3    3          45         5          1  cbBTC/USDC $5
+unlock: +2 бл.                            1    1           1         0          0  cbBTC/USDC $0
+
+не-Atlas по отправителю (приз $, класс, tip ниже события):
+  0x3c466815 to=0xecd48b7d tx=  3 liq=  5 приз=$  60,659 tip<соб 0/3 nonce=3 | [('transmit: +3+ бл.', 3)]
+  0xa182387e to=0x69db5c15 tx=  2 liq=  7 приз=$   9,552 tip<соб 0/2 nonce=4 | [('transmit: +3+ бл.', 2)]
+  0xe98829ca to=0x759915f8 tx=  1 liq=  1 приз=$   7,206 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0x0e87512f to=0xecd48b7d tx=  1 liq=  1 приз=$   6,991 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0xdf122c48 to=0x759915f8 tx=  1 liq=  1 приз=$   5,553 tip<соб 0/1 nonce=2 | [('transmit: +3+ бл.', 1)]
+  0x78c57d30 to=0x7372825f tx=  1 liq=  1 приз=$   3,743 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0x7a9b1c5b to=0x7372825f tx=  1 liq=  1 приз=$   3,302 tip<соб 0/1 nonce=2 | [('transmit: +3+ бл.', 1)]
+  0xf940a891 to=0x759915f8 tx=  1 liq=  1 приз=$   2,196 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0x37ea0bd4 to=0x759915f8 tx=  1 liq=  1 приз=$   2,142 tip<соб 0/1 nonce=3 | [('transmit: +3+ бл.', 1)]
+  0x9f1cbf1f to=0x7372825f tx=  1 liq=  1 приз=$   2,017 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0xd9d8179e to=0x0f7fa49f tx=  1 liq= 53 приз=$     878 tip<соб 0/1 nonce=5 | [('transmit: +3+ бл.', 1)]
+  0x1a9cf971 to=0x7372825f tx=  1 liq=  1 приз=$     644 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0x07f36bef to=0x759915f8 tx=  1 liq=  1 приз=$     405 tip<соб 0/1 nonce=3 | [('transmit: +3+ бл.', 1)]
+  0xb9cf9e6a to=0xdd121759 tx=  2 liq=  2 приз=$     318 tip<соб 0/2 nonce=2 | [('transmit: +3+ бл.', 2)]
+  0xdc9d8ceb to=0xd92619db tx=  1 liq=  8 приз=$     255 tip<соб 0/1 nonce=1 | [('unlock: тот же блок, ТОТ ЖЕ флешблок', 1)]
+  0x232831c0 to=0xf9fe51d4 tx=  1 liq=  1 приз=$     234 tip<соб 0/1 nonce=1 | [('transmit: +3+ бл.', 1)]
+  0x7dd6a057 to=0xb0e7cafa tx=  1 liq=  2 приз=$     227 tip<соб 0/1 nonce=3 | [('transmit: +3+ бл.', 1)]
+  0x1ca1484a to=0x740045d8 tx=  1 liq=  1 приз=$     188 tip<соб 0/1 nonce=3 | [('transmit: +3+ бл.', 1)]
+  0xeb17df14 to=0x740045d8 tx=  1 liq=  1 приз=$     182 tip<соб 0/1 nonce=3 | [('transmit: +3+ бл.', 1)]
+  0x30ab523e to=0x759915f8 tx=  1 liq=  1 приз=$     165 tip<соб 0/1 nonce=3 | [('transmit: +3+ бл.', 1)]
+
+тот же флешблок разлока — построчно (tip vs tip metacall, idx vs idx metacall):
+  53486015 fb1 idx 88→126 tip 1.4 vs 0.1219 0xdc9d8ceb→0xd92619db liq=8 $255 cbBTC/USDC
+  53486015 fb1 idx 88→117 tip 2.41 vs 0.1219 0x3291ef0b→0xd92619db liq=3 $146 cbBTC/USDC
+  53486015 fb1 idx 88→127 tip 1.386 vs 0.1219 0x70a3d343→0xd92619db liq=7 $82 cbBTC/USDC
+  53485997 fb1 idx 11→34 tip 1.5 vs 0.1139 0x4d53eb26→0x4da50cda liq=11 $56 cbBTC/USDC
+  53486015 fb1 idx 88→124 tip 1.778 vs 0.1219 0x1124e3a4→0xa4e50e8c liq=1 $11 cbBTC/USDC
+  53485963 fb7 idx 458→511 tip 0.001 vs 0.1115 0xe740450a→0xa8458a69 liq=3 $3 JitoSOL/USDC
+  53426141 fb4 idx 113→162 tip 0.001 vs 0.06853 0xe740450a→0xa8458a69 liq=4 $3 JitoSOL/USDC
+  53486016 fb2 idx 287→378 tip 0.08863 vs 0.1139 0x337fcf24→0xdd121759 liq=1 $2 cbBTC/USDC
+  53485997 fb1 idx 11→40 tip 0.1139 vs 0.1139 0x37d0c9dd→0xe94d7caf liq=3 $2 cbBTC/USDC
+  53486016 fb2 idx 287→335 tip 0.1115 vs 0.1139 0xedbd00e5→0xabcdc1df liq=1 $1 cbBTC/USDC
+  53486016 fb2 idx 287→336 tip 0.1109 vs 0.1139 0x3f41272b→0xabcdc1df liq=1 $1 cbBTC/USDC
+  53486016 fb2 idx 287→381 tip 0.08059 vs 0.1139 0xedbd00e5→0xabcdc1df liq=1 $1 cbBTC/USDC
+  53486016 fb4 idx 509→547 tip 0.05318 vs 0.06 0xdb55504a→0xe94d7caf liq=3 $1 SOL/USDC
+  53485963 fb7 idx 458→495 tip 0.005393 vs 0.1115 0x3675abef→0x8407699e liq=1 $-24 USDC/LCAP

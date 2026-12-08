@@ -1,0 +1,87 @@
+diff --git a/liquidation_engine_base/tests/test_ly_loop_yield_2026_10_29.py b/liquidation_engine_base/tests/test_ly_loop_yield_2026_10_29.py
+index e4d6d20a..a0ae9b9d 100644
+--- a/liquidation_engine_base/tests/test_ly_loop_yield_2026_10_29.py
++++ b/liquidation_engine_base/tests/test_ly_loop_yield_2026_10_29.py
+@@ -36,3 +36,34 @@ def test_yield_lets_send_run_between_candidates():
+ def test_without_yield_send_waits_whole_window():
+     seen = _order(False)
+     assert seen.index("send") > seen.index("c5")
++
++
++# ── LY2 (30.10): тот же отбор на preconf-пути (sniper_oracle) — 00:23:30 loop стоял 1.78 с ─────
++
++def _preconf_select_thread(flag: bool) -> bool:
++    import threading
++    from types import SimpleNamespace
++    from workers import sniper_oracle as so
++    where: list = []
++
++    def fake_cands(asset, price):
++        where.append(threading.current_thread() is threading.main_thread())
++        return []
++
++    async def main():
++        await so._morpho_preconf_fire(["cbBTC"], 0.0, None, "0x0",
++                                      SimpleNamespace(max_tx_per_tick=1, min_profit=0, drift_max=0))
++
++    with patch.object(sl, "_LOOP_YIELD", flag), \
++            patch.object(sl, "_morpho_candidates_for_asset", fake_cands), \
++            patch("cache.price_cache.get_oracle_pending_price", lambda a: 1.0):
++        asyncio.run(main())
++    return where[0]
++
++
++def test_preconf_selection_runs_off_loop():
++    assert _preconf_select_thread(True) is False
++
++
++def test_preconf_selection_on_loop_without_flag():
++    assert _preconf_select_thread(False) is True
+diff --git a/liquidation_engine_base/workers/sniper_loop.py b/liquidation_engine_base/workers/sniper_loop.py
+index 4ce166e0..27fa86e8 100644
+--- a/liquidation_engine_base/workers/sniper_loop.py
++++ b/liquidation_engine_base/workers/sniper_loop.py
+@@ -919,7 +919,8 @@ async def _scan_loop(account, contract_addr: str) -> None:
+                     # не поднималась вовсе — её дотягивал WARM-воркер через _notify_update
+                     # по бакету коллатераля, то есть уже после запечатанного блока.
+                     await _hot_prep.yield_if_hot()   # HY: отбор синхронный — не в окне подписи
+-                    _mcands = _morpho_candidates_for_asset(asset, price)
++                    _mcands = (await asyncio.to_thread(_morpho_candidates_for_asset, asset, price)
++                               if _LOOP_YIELD else _morpho_candidates_for_asset(asset, price))   # LY2
+                     _n_loan = _morpho_loan_leg_count(asset, _mcands)
+                     if _n_loan:
+                         print(f"[SNIPER] morpho {asset} candidates={len(_mcands)} "
+diff --git a/liquidation_engine_base/workers/sniper_oracle.py b/liquidation_engine_base/workers/sniper_oracle.py
+index a56c4f1b..03e94319 100644
+--- a/liquidation_engine_base/workers/sniper_oracle.py
++++ b/liquidation_engine_base/workers/sniper_oracle.py
+@@ -900,7 +900,7 @@ async def _morpho_preconf_fire(assets, t_wake: float, account, contract_addr: st
+     from cache.price_cache import get_oracle_pending_price as _pending_p
+     from core.adapters import registry as _adapters_m
+     from workers.sniper_loop import (
+-        _morpho_candidates_for_asset, _morpho_loan_leg_count, _morpho_batch_lanes,
++        _morpho_candidates_for_asset, _morpho_loan_leg_count, _morpho_batch_lanes, _LOOP_YIELD,
+     )
+ 
+     _max_tx = aggr.max_tx_per_tick or MAX_TX_PER_TICK
+@@ -916,7 +916,10 @@ async def _morpho_preconf_fire(assets, t_wake: float, account, contract_addr: st
+         # больше не повод пропустить актив: на рынке cbBTC/WETH тик по WETH поднимает
+         # позицию именно долговой ногой, а `_mwl.get_positions("WETH")` про неё не знает.
+         # Ровно здесь и терялась preconf-фора ~2с на тех рынках.
+-        cands = _morpho_candidates_for_asset(asset, price)
++        # LY2 (30.10): отбор — в потоке, как LY в sniper_loop. 00:23:30 loop стоял 1.78 с (cpu 1.70 с) ровно здесь:
++        # _morpho_loan_leg_candidates → compute_live_hf_morpho по всей книге долговой ноги.
++        cands = (await asyncio.to_thread(_morpho_candidates_for_asset, asset, price)
++                 if _LOOP_YIELD else _morpho_candidates_for_asset(asset, price))
+         if not cands:
+             continue
+         print(f"[SNIPER_FAST] phase1_armed morpho {asset} candidates={len(cands)} "
+@@ -927,6 +930,8 @@ async def _morpho_preconf_fire(assets, t_wake: float, account, contract_addr: st
+             if fired >= _max_tx:
+                 break
+             await _hot_prep.yield_if_hot()       # HY (28.10): подпись по transmit — loop отпускает GIL
++            if _LOOP_YIELD:
++                await asyncio.sleep(0)           # LY2: гейты пачки синхронны до первого await
+             batch = cands[off:off + _MORPHO_FAST_PARALLEL]
+             lanes = _morpho_batch_lanes(batch, fired)       # B6
+             coros = [

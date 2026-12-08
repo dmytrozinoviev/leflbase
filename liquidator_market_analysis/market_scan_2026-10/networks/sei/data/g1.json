@@ -1,0 +1,342 @@
+{
+ "generated": "2026-10-11 17:51:42 UTC",
+ "chain": 1329,
+ "head": 237026013,
+ "aave": [
+  {
+   "pool": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+   "provider": "0x5c57266688a4ad1d3ab61209ebcb967b84227642",
+   "market_id": "Sei Yei Market",
+   "oracle": "0xa1ce28cebab91d8df346d19970e4ee69a6989734",
+   "reserves": [
+    {
+     "asset": "0x3894085ef7ff0f0aedf52e2a2704928d1ec074f1",
+     "sym": "USDC.n",
+     "ltv": 0,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x9657cfbcff1636131de4927bda6fe563ce3d61b6",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99990279,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xb75d0b03c06a926e488e2659df1a861f860bd3d1",
+     "sym": "USDT",
+     "ltv": 0,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xf56e2a3e177256eef2d713115f79ef23f513f855",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99907350,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+     "sym": "WSEI",
+     "ltv": 5000,
+     "lt": 6000,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x241b320946caa015324c9b614d077b4619a4d3d3",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 7084716,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x160345fc359604fc6e70e3c5facbde5f7a9342d8",
+     "sym": "WETH",
+     "ltv": 6500,
+     "lt": 8000,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xc0c85b1117b103d4be97ec5dafe24ef0430e26f5",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 254455538461,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x5cf6826140c1c56ff49c808a1a75407cd1df9423",
+     "sym": "iSEI",
+     "ltv": 0,
+     "lt": 6000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xf708db0c6352d012aa093d71d407cec1250a4cb3",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 7653105,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x80eede496655fb9047dd39d9f418d5483ed600df",
+     "sym": "frxUSD",
+     "ltv": 7000,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xaf53096c0cf0d2132cd35c02c572cfc958420557",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99215985,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x5bff88ca1442c2496f7e475e9e7786383bc070c0",
+     "sym": "sfrxUSD",
+     "ltv": 7000,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x306b10fb33665d27e8183e363bb615988f6cdcb3",
+      "code": 4368,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 115167901,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x43edd7f3831b08fe70b7555ddd373c8bf65a9050",
+     "sym": "frxETH",
+     "ltv": 6500,
+     "lt": 8000,
+     "bonus": 10850,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x7b3a098f7bcc052b91abd794a13ec2d8b4921fb0",
+      "code": 4368,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 254455538461,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x3ec3849c33291a9ef4c5db86de593eb4a37fde45",
+     "sym": "sfrxETH",
+     "ltv": 5000,
+     "lt": 6000,
+     "bonus": 10850,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x36f472dc45503f1d2487cf18e52a6d03f36dcfa4",
+      "code": 4368,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 298087675704,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x37a4dd9ced2b19cfe8fac251cd727b5787e45269",
+     "sym": "fastUSD",
+     "ltv": 0,
+     "lt": 6500,
+     "bonus": 10850,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x824f04f2cd6d57071bf33a86bbfc5b266fd44b72",
+      "code": 2679,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 1,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x0555e30da8f98308edb960aa94c0db47230d2b9c",
+     "sym": "WBTC",
+     "ltv": 7000,
+     "lt": 8000,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x25c85f34f0f44e9f0ef8f4e86bb22a423ffcb6dc",
+      "code": 4368,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 8394129690387,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xdf77686d99667ae56bc18f539b777dbc2bbe3e9f",
+     "sym": "sfastUSD",
+     "ltv": 0,
+     "lt": 6500,
+     "bonus": 10850,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x824f04f2cd6d57071bf33a86bbfc5b266fd44b72",
+      "code": 2679,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 1,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x541fd749419ca806a8bc7da8ac23d346f2df8b77",
+     "sym": "SolvBTC",
+     "ltv": 5000,
+     "lt": 6500,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x49973fa847fd57d879f48e4b8fd5f968dafd5774",
+      "code": 2227,
+      "description": "Redstone Price Feed",
+      "tv": null,
+      "latestAnswer": 8394920074566,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xbe574b6219c6d985d08712e90c21a88fd55f1ae8",
+     "sym": "wstETH",
+     "ltv": 0,
+     "lt": 6000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xe21ebba5cbc0261fcfe7b062361984809c97f39d",
+      "code": 4032,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 317125793745,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x9151434b16b9763660705744891fa906f660ecc5",
+     "sym": "USD\u20ae0",
+     "ltv": 7000,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xf56e2a3e177256eef2d713115f79ef23f513f855",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99907350,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "sym": "USDC",
+     "ltv": 7000,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x9657cfbcff1636131de4927bda6fe563ce3d61b6",
+      "code": 4335,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 99990279,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x81d3a238b02827f62b9f390f947d36d4a5bf89d2",
+     "sym": "CLO",
+     "ltv": 0,
+     "lt": 8500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xe738397386e2bfea3618bde3462b2f206f5b5dfe",
+      "code": 7898,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 6218700,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xcc0966d8418d412c599a6421b760a847eb169a8c",
+     "sym": "xSolvBTC",
+     "ltv": 5000,
+     "lt": 6500,
+     "bonus": 10850,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x49973fa847fd57d879f48e4b8fd5f968dafd5774",
+      "code": 2227,
+      "description": "Redstone Price Feed",
+      "tv": null,
+      "latestAnswer": 8394920074566,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x54cd901491aef397084453f4372b93c33260e2a6",
+     "sym": "USDY",
+     "ltv": 0,
+     "lt": 8000,
+     "bonus": 10650,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xd03fee5e2240c9446832c9219cafc44c6887e243",
+      "code": 3213,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 113988918,
+      "decimals": 8
+     }
+    }
+   ],
+   "events": 25
+  }
+ ],
+ "morpho": [],
+ "euler": [],
+ "comet": []
+}

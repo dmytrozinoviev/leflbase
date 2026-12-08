@@ -1,0 +1,133 @@
+G1 перепись Monad (143), 2026-10-11 08:28:05 UTC, head 112,420,861
+
+Aave-пул 0x80f00661b13cc5f6ccd3885be7b4c9c67545d585 id='Neverland Markets' событий 554 оракул 0x94bba11004b9877d13bb5e1ae29319b6f7bdedd4 резервов 14; источники живых залогов: {'chainlink': 9, '?': 4}
+   USDC           LT  90.0% бонус  5.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WMON           LT  75.0% бонус 15.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDT0          LT  90.0% бонус  5.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WBTC           LT  75.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WETH           LT  75.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   sMON           LT  60.0% бонус 15.00%           ? «SMON / MON Exchange Rate * MON / USD»
+   shMON          LT  70.0% бонус 15.00%           ? «shMON / MON Exchange Rate * MON / USD»
+   AUSD           LT  90.0% бонус  5.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   gMON           LT  60.0% бонус 15.00%           ? «GMON / MON Exchange Rate * MON / USD»
+   earnAUSD       LT  90.0% бонус  5.00%           ? «EarnAUSD / AUSD Exchange Rate * AUSD / USD»
+   loAZND         LT   0.0% бонус  0.01% заморожен ? «loAZND / USD»
+   cbBTC          LT  75.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   XAUt0          LT  55.0% бонус 20.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   hMON           LT  70.0% бонус 15.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+
+Aave-пул 0x4ba3856a4d851d39c27e2e866dab7a95ef6e0113 id='K613 Aave v3 Monad' событий 2 оракул 0x0dffb00a751a74ac8cf8b022bf86b1ecd9d7ae6f резервов 11; источники живых залогов: {'chainlink': 7, '?': 3}
+   USDC           LT  80.0% бонус  5.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   AUSD           LT  80.0% бонус  5.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   USDT0          LT  80.0% бонус  5.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   wsrUSD         LT  80.0% бонус  5.00% заморожен ? «WSRUSD / USD»
+   WETH           LT  79.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   wstETH         LT  78.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WBTC           LT  74.0% бонус 10.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WMON           LT  68.0% бонус 15.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   shMON          LT  60.0% бонус 15.00%           ? «shMON / USD»
+   sMON           LT  60.0% бонус 15.00%           ? «sMON / USD»
+   gMON           LT  60.0% бонус 15.00%           ? «gMON / USD»
+
+Aave-пул 0x69a5f9ad4f96ebf0a0c792dd42a01cc5c0102fef id='Aave V3 Monad' событий 1 оракул 0x0c02b2c2038066c10eab8fe1d5cdb73d5a78a1bf резервов 14; источники живых залогов: {'SVR': 4, '?': 1}
+   USDT0          LT  78.0% бонус  7.50%           SVR «USDT0 / USD» DualAggregator 1.0.0
+   USDC           LT  78.0% бонус  7.50%           SVR «USDC / USD» DualAggregator 1.0.0
+   USDe           LT   0.0% бонус  0.00%           SVR «USDT0 / USD» DualAggregator 1.0.0
+   mUSD           LT   0.0% бонус  0.00%           ? «Fixed mUSD/USD»
+   AUSD           LT   0.0% бонус  0.00%           SVR «AUSD / USD» DualAggregator 1.0.0
+   WETH           LT  84.0% бонус  5.50%           SVR «ETH / USD» DualAggregator 1.0.0
+   cbBTC          LT  78.0% бонус  7.00%           SVR «CBBTC / USD» DualAggregator 1.0.0
+   wstETH         LT   0.0% бонус  0.00%           SVR+chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   weETH          LT   0.0% бонус  0.00%           SVR+chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   syrupUSDC      LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   sUSDe          LT   0.0% бонус  0.00%           chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   GHO            LT  78.0% бонус  7.50%           ? «ONE USD»
+   PT-AUSD-8OCT20 LT   0.0% бонус  0.00%           ? «AUSD / USD»
+   PT-AUSD-17DEC2 LT   0.0% бонус  0.00%           ? «AUSD / USD»
+
+Morpho 0xd5d960e8c380b724a48ac59e2dff1b2cb4a1eaee: рынков с долгом событий ≥ $1,000: 10
+   syzUSD/USDC LLTV 0.915 LIF 1.026 долг сейчас 363,160 событий $311,593; оракул redstone «RedStone Price Feed for syzUSD_FUNDAMENTAL/USD»
+   WBTC/AUSD LLTV 0.860 LIF 1.044 долг сейчас 98,221 событий $174,303; оракул ? «»
+   wstETH/AUSD LLTV 0.860 LIF 1.044 долг сейчас 13,811 событий $104,486; оракул ? «»
+   WETH/AUSD LLTV 0.860 LIF 1.044 долг сейчас 14,327 событий $88,142; оракул ? «»
+   YZM/USDC LLTV 0.915 LIF 1.026 долг сейчас 7 событий $72,027; оракул ? «»
+   WMON/USDC LLTV 0.770 LIF 1.074 долг сейчас 48,633 событий $59,309; оракул chainlink «» AccessControlledOCR2Aggregator 1.0.0; chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WETH/USDC LLTV 0.860 LIF 1.044 долг сейчас 5,923 событий $26,266; оракул chainlink «» AccessControlledOCR2Aggregator 1.0.0; chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   XAUt0/USDC LLTV 0.770 LIF 1.074 долг сейчас 79,372 событий $15,136; оракул chainlink «» AccessControlledOCR2Aggregator 1.0.0; chainlink «» AccessControlledOCR2Aggregator 1.0.0
+   WMON/AUSD LLTV 0.770 LIF 1.074 долг сейчас 5,755 событий $13,585; оракул ? «»
+   XAUt0/AUSD LLTV 0.770 LIF 1.074 долг сейчас 5,336 событий $1,349; оракул chainlink «» AccessControlledOCR2Aggregator 1.0.0
+Euler 0xf2acb868 «EVK Vault eUSDC-6» USDC оракул 0x6215a898ecf5bc6956a3f82f652ca4dbfa666a67
+Euler 0x3fe40329 «EVK Vault eAUSD-7» AUSD оракул 0xdbc37eef3e792d5da6d54ffaac281a9831f8d16c
+Euler 0x6e06ce28 «EVK Vault eAUSD-6» AUSD оракул 0x52e1242bbcec566f4ce80aaa3f0b3990ac6de112
+Euler 0x5792753b «EVK Vault eUSDC-7» USDC оракул 0x1f317be4dfb89df5d15688b66fe7a25fe51f9154
+Euler 0x870e172c «EVK Vault eAUSD-4» AUSD оракул 0x54b3b4c041097050d664a24b3402a44f373d8da1
+Euler 0x7b4bcaea «EVK Vault eWMON-6» WMON оракул 0x1f317be4dfb89df5d15688b66fe7a25fe51f9154
+Euler 0xd5ff5152 «EVK Vault eAUSD-5» AUSD оракул 0x2bbdbf260b87258694f4d8f77e1a42246febffd8
+Euler 0x048e7f78 «EVK Vault eAUSD-9» AUSD оракул 0x7c220f2b8313f5758859dd489bf8ddc79474baed
+Euler 0x1e4d67c6 «EVK Vault eUSDC-5» USDC оракул 0xf86405bb6c328b52859612d055a3ff3bc10935d7
+Euler 0x0709be7b «EVK Vault eAUSD-8» AUSD оракул 0x7131943620f906f2ab76a23662b0e0edeab82d3c
+Euler 0x36d0f0a4 «EVK Vault eUSDC-8» USDC оракул 0x3b5431d6d740318fa9e466ddfc4f986cb524e0a6
+Euler 0x9ea1b948 «EVK Vault eWMON-7» WMON оракул 0xdbc37eef3e792d5da6d54ffaac281a9831f8d16c
+Euler 0x9109529c «EVK Vault eWMON-8» WMON оракул 0x3b5431d6d740318fa9e466ddfc4f986cb524e0a6
+Euler 0x8c75a717 «EVK Vault eWETH-2» WETH оракул 0x54b3b4c041097050d664a24b3402a44f373d8da1
+Euler 0x502e4a0b «EVK Vault eWETH-3» WETH оракул 0xf86405bb6c328b52859612d055a3ff3bc10935d7
+Euler 0x94a169ad «EVK Vault eWMON-3» WMON оракул 0x2bbdbf260b87258694f4d8f77e1a42246febffd8
+Euler 0x289f8017 «EVK Vault eUSDC-10» USDC оракул 0x789d362db593b89eb8ace76854b55a61c2214a79
+Euler 0xf62c7cd4 «EVK Vault eUSDC-9» USDC оракул 0x39fc51c476313961c53ad22dc19767154fc7f38b
+Euler 0x438cedce «EVK Vault eAUSD-11» AUSD оракул 0x77c3b512d1d9e1f22eecde73f645da14f49cec73
+Euler 0x28bd4f19 «EVK Vault eWMON-5» WMON оракул 0x52e1242bbcec566f4ce80aaa3f0b3990ac6de112
+Euler 0xbc5fd2ca «EVK Vault eLBTC-3» LBTC оракул 0x39fc51c476313961c53ad22dc19767154fc7f38b
+Euler 0x240fcaff «EVK Vault eAUSD-3» AUSD оракул 0x4ed48e53f4d2b6a056ffd74e0af083ec113b789f
+Euler 0xf19e8ddc «EVK Vault eUSDC-4» USDC оракул 0xfc120483a12372676fcb8b5930ccf45572bdc9c4
+Euler 0x091298d9 «EVK Vault eXAUt0-4» XAUt0 оракул 0x789d362db593b89eb8ace76854b55a61c2214a79
+Euler 0x75b6c392 «EVK Vault eWMON-12» WMON оракул 0x77c3b512d1d9e1f22eecde73f645da14f49cec73
+Euler 0x56e07c30 «EVK Vault eWMON-13» WMON оракул 0xafd5620705ecb5759426c65000606e75f7e4b822
+
+Curvance реестр 0x1310f352: менеджеров 28
+  менеджер 0x830d40cd токенов 2, с долгом: AUSD 9,851; centralRegistry=0x1310f352
+  менеджер 0x7c822b09 токенов 2, с долгом: AUSD 199; centralRegistry=0x1310f352
+  менеджер 0x83840d83 токенов 2, с долгом: WETH 5; centralRegistry=0x1310f352
+  менеджер 0xe1c24b2e токенов 2, с долгом: WMON 5,253,729; centralRegistry=0x1310f352
+  менеджер 0x5ea0a1cf токенов 2, с долгом: WMON 149,429; centralRegistry=0x1310f352
+  менеджер 0xe5970cdb токенов 2, с долгом: WMON 2,048,908; centralRegistry=0x1310f352
+  менеджер 0xbbe7a3c4 токенов 2, с долгом: AUSD 83; centralRegistry=0x1310f352
+  менеджер 0xd6365555 токенов 2, с долгом: AUSD 967,241; centralRegistry=0x1310f352
+  менеджер 0x05e70717 токенов 2, с долгом: WMON 2,285,657, AUSD 37,213; centralRegistry=0x1310f352
+  менеджер 0xa6a2a92f токенов 2, с долгом: WMON 6,422,373, USDC 210,346; centralRegistry=0x1310f352
+  менеджер 0x01c4a0d3 токенов 2, с долгом: WBTC 0, USDC 11; centralRegistry=0x1310f352
+  менеджер 0xb3e9e013 токенов 2, с долгом: WETH 0, USDC 140; centralRegistry=0x1310f352
+  менеджер 0xb00aff53 токенов 2, с долгом: WMON 497,305; centralRegistry=0x1310f352
+  менеджер 0x90fc1a4a токенов 2, с долгом: AUSD 361,248; centralRegistry=0x1310f352
+  менеджер 0x627a1585 токенов 2, с долгом: AUSD 17,832,138; centralRegistry=0x1310f352
+  менеджер 0x4409e216 токенов 2, с долгом: AUSD 163,919; centralRegistry=0x1310f352
+  менеджер 0x2db9ab1b токенов 2, с долгом: AUSD 291,500; centralRegistry=0x1310f352
+  менеджер 0xbc4cd7bb токенов 2, с долгом: eBTC 6, WBTC 32; centralRegistry=0x1310f352
+  менеджер 0x38104e87 токенов 2, с долгом: USDC 3,533,347; centralRegistry=0x1310f352
+  менеджер 0x4b0a39ec токенов 2, с долгом: AUSD 14,143,310; centralRegistry=0x1310f352
+  менеджер 0xddd5681f токенов 2, с долгом: ; centralRegistry=0x1310f352
+  менеджер 0x120e3ef1 токенов 2, с долгом: AUSD 19,509; centralRegistry=0x1310f352
+  менеджер 0xfade6b86 токенов 2, с долгом: AUSD 10,036; centralRegistry=0x1310f352
+  менеджер 0x8af3e980 токенов 2, с долгом: USDC 281; centralRegistry=0x1310f352
+  менеджер 0x00308c90 токенов 2, с долгом: USDC 6,297,496; centralRegistry=0x1310f352
+  менеджер 0x27a4fc8a токенов 2, с долгом: USDC 27,900,547; centralRegistry=0x1310f352
+  менеджер 0x0247eabb токенов 2, с долгом: AUSD 3,603,518; centralRegistry=0x1310f352
+  менеджер 0x3b085337 токенов 2, с долгом: ; centralRegistry=0x1310f352
+  события за 7 сут (topic0 → имя → число):
+    0xddf252ad Transfer(address,address,uint256)                                      12973
+    0x4e32a70f DebtAccrued(uint256,uint256)                                           8397
+    0x6ca03c3e None                                                                   4244
+    0xfbde797d Withdraw(address,address,address,uint256,uint256)                      2024
+    0xdcbc1c05 Deposit(address,address,uint256,uint256)                               1984
+    0x26d61a36 None                                                                   708
+    0x21afd5f3 None                                                                   174
+    0xbec1750e Borrow(uint256,uint256,address)                                        162
+    0x5cbb9193 PositionUpdated(address,address,bool)                                  54
+    0x8c5be1e5 Approval(address,address,uint256)                                      39
+    0xfeeb3502 DelegateApproval(address,address,uint256,bool)                         11
+    0x359e41b7 TokenActionPaused(address,string,bool)                                 10
+    0x6ee556db Liquidated(uint256,address,address)                                    4
+    0x6ceb115a None                                                                   4
+    0x27a0956e None                                                                   4
+    0x01766485 TokenListed(address)                                                   4
+    0x7118653a None                                                                   4
+    0x95f28d5f PositionManagerUpdated(address,bool)                                   1

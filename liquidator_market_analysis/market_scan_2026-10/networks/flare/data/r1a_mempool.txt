@@ -1,0 +1,10 @@
+R1a мемпул Flare, 60 мин: блоков 3316, tx 18925; ошибки {'wss://flare.drpc.org': 1, 'heads': 1, 'block': 1}
+сообщений newPendingTransactions по узлам: flare-api.flare.network/ext/ 105 (2/мин), flare.public-rpc.com 289 (5/мин), flare.drpc.org 49 (1/мин)
+
+класс                 tx    видели заранее   опережение заголовка, мс p10 / p50 / p90
+  submitAndPass          5066    0.0%         - / - / -
+  Submission(прочее)    11964    0.0%         - / - / -
+  ликвидатор                3    0.0%         - / - / -
+  прочие                 1892   18.1%         1044 / 1579 / 2286
+submitAndPass — какой узел видел: 
+блоков с submitAndPass 2781: хотя бы одну видели заранее — 0.0%, все — 0.0%

@@ -1,0 +1,690 @@
+Фаза 1 — ликвидации по сетям за 365 сут (сгенерировано 2026-10-12 05:04 UTC)
+Премия валовая (залог·P − долг·P, DefiLlama/час). open = нет Atlas/SVR-разлока и апдейта оракула в той же tx.
+Комиссия/чаевые — у победителей событий ≥ $1; доля = медиана (чаевые / премия).
+Чистка: залог/долг вне [0.85, 1.35] → долг × медианный бонус рынка (крах 10.10.2025 по часовой цене, Silo same-asset); «сырая» — до чистки, «попр.» — доля премии рынка из поправленных событий.
+
+По сетям:
+  Ethereum         событий  21672  сырая $    65,215,619  валовая $192,411,007,252,273  open $58,495,408  atlas $        0  oracle_in_tx $      969  окно   365 сут  дропов 0 (0 бл)
+  Optimism         событий   8296  сырая $       594,409  валовая $   594,408  open $   542,644  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Gnosis           событий   3142  сырая $       157,707  валовая $   122,835  open $    66,705  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Conflux eSpace   событий     80  сырая $           375  валовая $       375  open $       363  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Unichain         событий    447  сырая $        44,538  валовая $    44,538  open $    44,128  atlas $      393  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Sei              событий     32  сырая $         1,174  валовая $     1,174  open $     1,172  atlas $        0  oracle_in_tx $        0  окно    33 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  Polygon          событий  25271  сырая $     3,848,102  валовая $ 1,341,617  open $ 1,304,726  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Flare            событий   5102  сырая $       829,217  валовая $   582,549  open $   304,505  atlas $        0  oracle_in_tx $        0  окно   361 сут  дропов 0 (0 бл)
+  Monad            событий    995  сырая $        91,985  валовая $    91,985  open $    91,924  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Sonic            событий  26777  сырая $195,211,696,672,239  валовая $ 1,678,165  open $ 1,421,632  atlas $        0  oracle_in_tx $   46,215  окно   365 сут  дропов 0 (0 бл)
+  Pharos           событий      1  сырая $             0  валовая $         0  open $         0  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  X Layer          событий     83  сырая $         3,173  валовая $     3,173  open $     3,164  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 2048 (3,200,000 бл)  ⚠ без истории логов
+  Fraxtal          событий    183  сырая $         2,265  валовая $     2,265  open $     1,328  atlas $        0  oracle_in_tx $      933  окно   365 сут  дропов 0 (0 бл)
+  Morph            событий     55  сырая $             1  валовая $         1  open $         0  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Rootstock        событий    285  сырая $         4,686  валовая $     4,675  open $     4,673  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 85 (66,407 бл)
+  zkSync Era       событий   5499  сырая $        56,462  валовая $    48,753  open $    48,284  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  PulseChain       событий    862  сырая $    14,100,854  валовая $ 1,191,605  open $   949,488  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Citrea           событий     39  сырая $             3  валовая $         3  open $         0  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)
+  Celo             событий    115  сырая $        22,720  валовая $    22,720  open $    22,710  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Avalanche        событий  21195  сырая $     7,912,839  валовая $ 3,584,606  open $ 3,582,774  atlas $        0  oracle_in_tx $      879  окно   365 сут  дропов 0 (0 бл)
+  MegaETH          событий     23  сырая $           375  валовая $       375  open $       372  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  Robinhood Chain  событий    496  сырая $       247,626  валовая $   186,246  open $   186,230  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  World Chain      событий 124001  сырая $       699,721  валовая $   460,224  open $    89,604  atlas $        0  oracle_in_tx $   86,847  окно   365 сут  дропов 0 (0 бл)
+  XDC              событий    990  сырая $        12,112  валовая $     5,706  open $     4,682  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Mantle           событий   6080  сырая $       111,100  валовая $    85,531  open $    38,605  atlas $        0  oracle_in_tx $    7,418  окно   365 сут  дропов 0 (0 бл)
+  Arc              событий      2  сырая $             1  валовая $         1  open $         0  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  BNB Chain        событий  32198  сырая $11,111,771,842  валовая $ 7,703,382  open $ 6,486,692  atlas $  902,290  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Ink              событий   2149  сырая $     1,218,699  валовая $ 1,218,699  open $   793,984  atlas $       77  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Linea            событий   6355  сырая $       497,253  валовая $   489,625  open $   440,236  atlas $        0  oracle_in_tx $   24,322  окно   365 сут  дропов 0 (0 бл)
+  Katana           событий    492  сырая $       486,542  валовая $   486,527  open $   486,495  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Berachain        событий    939  сырая $       877,921  валовая $   201,958  open $   110,382  atlas $        0  oracle_in_tx $      552  окно   365 сут  дропов 0 (0 бл)
+  Blast            событий   1090  сырая $         7,552  валовая $     5,198  open $     5,041  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Base             событий  54980  сырая $    75,186,158  валовая $39,595,104  open $27,929,118  atlas $  828,425  oracle_in_tx $   22,922  окно   365 сут  дропов 0 (0 бл)
+  Plasma           событий    994  сырая $     4,446,580  валовая $   842,274  open $   842,162  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Stable           событий      0  сырая $             0  валовая $         0  open $         0  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  HyperEVM         событий  13175  сырая $     6,076,311  валовая $ 4,489,260  open $ 3,154,454  atlas $  615,903  oracle_in_tx $  170,231  окно   365 сут  дропов 0 (0 бл)
+
+Рынки (сеть × протокол × пул) с открытой премией ≥ $300, по убыванию:
+  сеть             протокол     пул/хранилище  открыто,$  /мес,$  валовая,$  atlas%  ор.в tx%  побед  лидер  мес≥$100  топ3дн  комиссия$  чаевые/премия  попр.%  пары
+  Ethereum         aave          69350b4fa4e2 42,054,787 3,502,645 42,054,934      0        0    319     7%       11     53%    12.104          0.0%      0  WETH/USDC x1617, WETH/USDT x1417, WBTC/USDT x719
+  Base             morpho        f62c37eeffcb 22,342,252 1,860,834 30,610,334      2        0   4090     1%       13     35%     0.998          0.3%      0  cbBTC/USDC x13657, WETH/USDC x4131, cbXRP/USDC x2776
+  Ethereum         morpho        f62c37eeffcb  4,655,100 387,712 192,410,953,409,486      0        0    157    30%       10     35%     1.106          0.0%    100  REKT/USDS x630, WBTC/USDC x104, WBTC/USDT x89
+  Ethereum         comet         47f25384cdc3  3,757,147 312,924  3,757,166      0        0     83    12%        7     76%     5.704          1.0%      0  WETH/USDC x156, deUSD/USDC x129, WBTC/USDC x108
+  Avalanche        aave          252b5b4814ad  2,764,709 230,266  2,764,832      0        0    203    26%       13     61%     0.668          1.0%     15  WAVAX/USDC x1599, WAVAX/USDt x757, WAVAX/DAI.e x444
+  BNB Chain        compound_v2   2a4185bc0255  2,735,055 227,796  3,494,917     22        0    378    10%       11     46%     0.127          0.6%      2  XVS/USDT x1285, BTCB/USDT x769, ETH/USDT x451
+  Ethereum         fluid         a490e3dd6cb3  2,160,127 179,912  2,160,135      0        0     58    20%        4     96%     4.538          0.0%      0  ETH/USDC x384
+  Base             aave          01593f98d1c5  1,934,944 161,157  3,295,384      8        0   1170     7%        9     60%     1.595          0.4%      0  WETH/USDC x5052, WETH/USDbC x1354, cbBTC/USDC x1239
+  Ethereum         compound_v2   c55a4e07dcc9  1,888,889 157,321  1,888,946      0        0     23    94%        3     97%     1.251          0.0%      0  ETH/USDT x328, WBTC/USDT x99, DAI/USDT x76
+  HyperEVM         morpho        90f6280c57cd  1,755,271 146,192  2,825,346     18        0    118    14%       13     55%     5.896          0.7%     21  AVLT/USD₮0 x665, kHYPE/USDC x329, WHYPE/USD₮0 x312
+  Base             compound_v2   bc9f7d176c22  1,456,938 121,345  2,082,298      0        0    565     9%       12     67%     1.351          1.2%     20  WETH/USDC x2466, AERO/USDC x1363, cbBTC/USDC x685
+  HyperEVM         aave          b5e4879a1a8b  1,314,210 109,457  1,409,085      7        0     64    32%       12     67%     1.919          2.8%     36  WHYPE/USD₮0 x648, kHYPE/USD₮0 x263, UETH/WHYPE x263
+  BNB Chain        compound_v2   5ff11409df5c  1,179,914  98,272  1,224,116      0        0     92     7%        4    100%     0.859          0.4%     71  THE/Cake x2966, USDT/Cake x27, USDC/Cake x13
+  Polygon          aave          252b5b4814ad  1,084,642  90,337  1,085,434      0        0   2079     3%       13     40%     0.063          0.3%      0  WBTC/EURS x3732, WBTC/USDC x1021, WBTC/USDT0 x897
+  Ethereum         comet         f3d0d5ab0840  1,010,592  84,170  1,010,596      0        0     45    21%        4     73%     6.962         28.9%      0  deUSD/USDT x75, WBTC/USDT x47, WETH/USDT x44
+  Sonic            aave          a64042e5eaa3    991,776  82,603  1,111,541      0        0   1522     7%        9     79%     0.013          0.0%     30  wS/USDC x3241, stS/USDC x445, WETH/USDC x230
+  PulseChain       aave          69350b4fa4e2    923,544  76,920  1,157,959      0        0      7    53%        5     92%     0.006          0.0%     57  USDC/LINK x78, cbETH/USDC x47, cbETH/USDT x31
+  Base             comet         7e1ab4d4786a    881,376  73,408  1,078,832      0        0      1   100%        1    100%     0.001             —    100  mETH/mUSD x27
+  BNB Chain        morpho        a2a1318e5d8c    827,823  68,947    828,836      0        0     10   100%       13     87%     0.041          0.3%      0  USDX/USD1 x146, ASTER/USDT x73, BTCB/USD1 x67
+  Ink              aave          e4eb6c47feba    792,969  66,045  1,217,478      0        0     41    16%        8     95%     0.316          0.9%      0  WETH/USD₮0 x823, kBTC/USD₮0 x425, kBTC/USDC x266
+  BNB Chain        aave          509979a7e0cb    755,790  62,948    755,893      0        0    370    12%       13     49%     0.047          0.1%      0  BTCB/USDT x350, USDT/USDC x293, WBNB/USDT x214
+  Ethereum         fluid         32e3e00b00eb    510,575  42,525    510,579      0        0     40    31%        6     72%     9.765         11.0%      0  ETH/USDT x378
+  Katana           morpho        1d0753268abc    486,495  40,519    486,527      0        0     42    57%        6     87%     0.007          0.0%      0  vbWBTC/vbUSDC x159, vbETH/vbUSDC x84, vbETH/vbUSDT x32
+  Plasma           aave          b25700095e12    428,236  35,667    428,239      0        0     48    79%        6     98%     0.000          0.0%      0  WETH/USDT0 x103, WETH/USDe x41, weETH/USDT0 x26
+  Base             comet         25969c15eb2f    387,097  32,240    735,640      1        0     62    27%        6     85%     1.629          1.1%      0  WETH/USDC x344, cbBTC/USDC x125, wstETH/USDC x32
+  Ethereum         fluid         d8c3d1234c40    381,931  31,810    381,934      0        0     34    49%        5     77%     3.475          0.0%      0  WBTC/USDT x149
+  Optimism         aave          252b5b4814ad    378,218  31,501    423,101      0        0    432    24%       11     72%     0.012          0.0%      0  WETH/USDC x1111, OP/rETH x561, WETH/DAI x401
+  Base             compound_v2   6292f509d457    364,172  30,331    439,132      0        0     72    41%       10     96%     0.084          1.1%      3  cbETH/WETH x364, USDC/WETH x302, WETH/WETH x260
+  Linea            aave          34874574a8ac    351,806  29,301    374,841      0        0    132    20%        8     81%     1.070          1.0%      0  WETH/USDC x436, WETH/USDT x222, WBTC/USDC x23
+  Ethereum         compound_v2   ac917d5e7563    337,736  28,129    337,808      0        0     42    43%        6     82%     5.427          0.0%      0  ETH/USDC x218, BAT/USDC x145, WBTC/USDC x46
+  Ethereum         aave          3adab66be987    330,984  27,567    331,059      0        0     62    14%        7     50%     9.004         57.9%      0  WETH/DAI x196, WETH/USDS x101, WETH/USDC x97
+  Ethereum         aave          0717730b58b1    308,299  25,677    308,300      0        0     34    37%        6     88%     1.333          0.0%      0  wstETH/USDC x29, WETH/USDC x28, wstETH/WETH x28
+  Plasma           fluid         375e2c8744dd    273,135  22,749    273,150      0        0      9    84%        5     99%     0.000          0.0%     98  ETH/USDe x253
+  Avalanche        compound_v2   9acd817d56ef    270,645  22,541    270,690      0        0     47    76%        7     88%     0.453          4.1%      0  sAVAX/USDt x434, BTC.b/USDt x68, QI/USDt x53
+  Avalanche        compound_v2   b4a27056ae9c    244,810  20,390    244,869      0        0     63    28%        6     55%     0.453          4.1%      0  sAVAX/USDC x790, WETH.e/USDC x78, USDC/USDC x72
+  Sonic            silo_v2       6929cfd512f9    244,741  20,384    286,630      0        0    168     9%        9     76%     0.010          0.0%      1  wS/USDC x5526, USDC/wS x118
+  BNB Chain        compound_v2   fffb9ee7847b    240,058  19,994    295,746      7        0     55    10%        5    100%     1.295          0.4%     11  THE/BTCB x573, BTCB/BTCB x44, USDT/BTCB x23
+  Ethereum         compound_v2   7bab948e3643    213,105  17,749    213,178      0        0     22    48%        5     90%     3.068         34.9%      0  ETH/DAI x164, BAT/DAI x32, UNI/DAI x30
+  BNB Chain        compound_v2   554e2e2867c8    211,918  17,650    504,292     21        0    245     7%       10     48%     0.135          0.9%     37  THE/USDC x991, BTCB/USDC x370, ETH/USDC x233
+  Ethereum         aave          c94a69ddc7a9    191,278  15,931    191,981      0        0     66    32%       10     80%     4.019         39.3%      0  stETH/USDC x2437, WETH/USDC x272, WETH/USDT x112
+  Robinhood Chain  morpho        aea02e651010    186,157 186,157    186,171      0        0    165    13%        2     40%     0.115          0.0%     21  wsNET/USDG x354, CASHCAT/USDG x16, PONS/USDG x15
+  Avalanche        euler_v2      0e0d1bab3e9e    172,250  14,346    172,365      0        0      5    98%        2    100%     2.812          0.2%      0  WAVAX/USDt x20, sAVAX/USDt x6, deUSD/USDt x4
+  Base             fluid         37b0b4d9b469    170,247  14,179    264,953      0        0    112    25%        7     65%     0.611          0.3%      0  cbBTC/USDC x745
+  Ethereum         fluid         d02a3ee4f03e    146,489  12,201    146,492      0        0     35    23%        5     71%     2.831          0.0%      0  WBTC/USDC x149
+  BNB Chain        compound_v2   b79663d816e9    144,081  12,000    192,815      0        0     45    11%        3    100%     0.867          0.6%     25  THE/WBNB x870, USDT/WBNB x7, WBNB/WBNB x6
+  Flare            compound_v2   1b920724fd09    124,914  10,524    214,265      0        0     19    18%       10     45%     0.008          0.0%      0  FXRP/USD₮0 x347, USD₮0/USD₮0 x14
+  Ethereum         fluid         5faf552d0fa4    123,500  10,286    123,501      0        0     23    74%        1    100%     4.618          0.0%      0  weETH/USDC x86
+  BNB Chain        compound_v2   3d474933739f    121,454  10,116    121,460      0        0    221    38%        5     98%     0.117          1.3%     93  USDC/THE x688, USDT/THE x145, WBNB/THE x108
+  Optimism         comet         1a11d58c5bcb    120,679  10,051    120,770      0        0     27    65%        3     96%     0.192          6.4%      0  WETH/USDC x170, OP/USDC x86, WBTC/USDC x58
+  Berachain        dolomite      a8ae60c2b97d    107,722   8,972    174,305      0        0      3    81%        6     79%     0.036          0.2%     81  WBERA/BUSD x282, iBERA/USDC.e x122, sUSDe/USDe x58
+  BNB Chain        euler_v2      aa7c807ff148    107,169   8,926    107,170      0        0     32    35%        5     87%     0.610          0.2%      0  ASTER/USDT x114
+  Ethereum         fluid         32b4bfc93274     98,851   8,233     98,854      0        0     18    38%        2     72%     2.281          0.0%      0  cbBTC/USDT x68
+  Base             fluid         b2eb69f0811c     98,452   8,200    137,081      0        0     85    14%        6     81%     0.330          0.3%      0  ETH/USDC x714
+  Flare            compound_v2   300a7e77b779     95,294   8,028    188,185      0        0     23    17%       11     29%     0.037          0.0%      0  sFLR/USD₮0 x426, USD₮0/USD₮0 x13, USDC.e/USD₮0 x3
+  Base             compound_v2   fa1305a501a2     90,102   7,504    122,232      0        0    101    16%        6     80%     0.954          0.7%     12  WETH/EURC x182, AERO/EURC x114, cbBTC/EURC x79
+  World Chain      morpho        ae24978af432     89,604   7,463    460,224      0       19     58    38%        7     70%     0.030          0.0%      3  WLD/USDC x116916, WETH/USDC x2272, WBTC/USDC x2046
+  Ethereum         comet         5ad0f9897b56     86,042   7,166     86,043      0        0      6    70%        1    100%    10.403          0.0%      0  WETH/USDS x9, cbBTC/USDS x3, sdeUSD/USDS x2
+  Plasma           fluid         b2eb69f0811c     78,501   6,538     78,515      0        0      2   100%        2    100%     0.000          0.0%      0  WETH/USDT0 x98
+  HyperEVM         aave          e461f918a14b     78,166   6,510    247,863      0       68     45    38%        7     94%     0.864          2.8%      0  WHYPE/USDXL x784, UETH/USDe x499, WHYPE/USD₮0 x340
+  Sonic            silo_v2       a6c5852a0ffc     69,387   5,779    106,932      0       26     51    17%        5     98%     0.015          0.0%     30  Anon/USDC x8785
+  Polygon          comet         89a6c9409a07     65,011   5,415     65,020      0        0     39    22%        5     93%     3.749          4.2%      0  WBTC/USDT0 x99, WETH/USDT0 x56, WPOL/USDT0 x36
+  Polygon          aave          f32ee9a30fcf     55,948   4,660     56,892      0        0    707     8%       13     47%     0.062          1.1%      0  USDC/USDC x1343, WPOL/USDC x1132, WETH/USDC x947
+  Sonic            silo_v2       2712d03898a0     53,625   4,466     70,710      0        0      6    51%        2    100%     0.007          0.0%      0  smsUSD/USDC x83
+  Gnosis           aave          749556e326d8     46,723   3,891     86,077      0        0     21    61%        8     68%     0.987          5.5%      7  wstETH/EURe x47, WETH/EURe x43, wstETH/GNO x37
+  Polygon          comet         58f541246445     46,233   3,851     46,237      0        0     38    19%        4     93%     0.120          0.1%      0  WBTC/USDC x48, WETH/USDC x25, WPOL/USDC x12
+  zkSync Era       aave          b021a98ac43c     45,020   3,750     45,023      0        0     12    36%        6     92%     0.091          0.0%      4  ZK/USDC x75, WETH/USDC x29, WETH/ZK x15
+  Monad            aave          c9c67545d585     39,344   3,277     39,386      0        0     37    17%       12     25%     0.043          0.0%      0  WMON/USDC x145, USDC/WMON x95, AUSD/WMON x47
+  Monad            morpho        1b2cb4a1eaee     37,787   3,147     37,797      0        0     17    26%        9     60%     0.131          0.0%      0  WETH/AUSD x113, WMON/USDC x36, wstETH/AUSD x33
+  Base             euler_v2      5c5039c87117     35,337   2,943     35,608      0        0      4   100%        1    100%     0.042          0.8%      0  USDC/EURC x222, WETH/EURC x10, sUSDS/EURC x5
+  Ethereum         dolomite      a8ae60c2b97d     34,987   2,914     34,989      0        0      9    43%        9     71%    11.682          3.0%      0  WLFI/USD1 x19, WETH/USD1 x9, WLFI/USDC x7
+  Ethereum         fluid         c077f12a125e     34,577   2,880     34,580      0        0     22    43%        3     79%     2.526          0.0%      0  cbBTC/USDC x75
+  Plasma           fluid         b205c35e028d     31,312   2,608     31,355      0        0      8    94%        1    100%     0.000          0.0%     97  ETH/USDT0 x183
+  Mantle           aave          a45378fb7cf3     30,762   2,562     54,326      0        2     27    21%       10     36%     0.724         20.7%     11  USDe/USDe x608, WMNT/WMNT x599, mETH/mETH x471
+  Base             aave          3d5000922e03     30,436   2,535     40,586      0        0     23    33%        6     89%     0.041          0.0%      2  WETH/USDC x65, USDC/USR x64, cbBTC/USDC x25
+  Ethereum         fluid         b94e2213c674     30,387   2,531     30,388      0        0     25    49%        2     79%     4.695          0.0%      0  weETH/USDtb x108
+  Linea            aave          a1f9fcadd928     29,463   2,454     29,598      0        0      2   100%        1    100%     0.053          0.2%      0  REX33/asUSD x76, LINEA/was-USDC x12, LINEA/asUSD x12
+  Flare            compound_v2   5f16164c29b8     28,511   2,402     57,231      0        0     23    28%       11     56%     0.015          0.0%      0  sFLR/USDC.e x632, USDC.e/USDC.e x17, USD₮0/USDC.e x5
+  Flare            morpho        559d9797e8b0     28,213   2,377     77,433      0        0     19    28%        9     53%     0.289          2.8%      0  FXRP/USD₮0 x160, USD₮0/FXRP x93, WFLR/USD₮0 x65
+  Polygon          compound_v2   9536d7a14fc7     28,111   2,341     31,012      0        0      1   100%        1    100%     0.046          0.0%      9  ETH/ETH x2, WETH/ETH x1
+  Unichain         morpho        8ae7e04a140a     27,313   2,275     27,709      1        0     17    41%        5     72%     1.867          1.5%      0  WETH/USDC x24, WBTC/USD₮0 x9, WBTC/USDC x9
+  Plasma           euler_v2      ef29e2a369cd     27,163   2,262     27,164      0        0      1   100%        1    100%     0.000             —      0  wstUSR/USDT0 x10, USR/USDT0 x2
+  Avalanche        aave          c9bb0f1a5a2c     27,147   2,261     27,449      0        0     52    18%       13     30%     0.090          2.5%      2  WAVAX/USDC.e x632, WAVAX/USDT.e x599, WAVAX/DAI.e x329
+  Base             compound_v2   f44d35ad5976     27,069   2,254    167,644      0        0     32    33%        6     80%     0.648          0.9%     90  MAMO/cbBTC x489, USDC/cbBTC x74, cbBTC/cbBTC x68
+  BNB Chain        compound_v2   6c5d09fa245e     25,703   2,141     26,995      5        0     10    96%        3     99%     0.104          0.2%      0  USDT/U x7, wBETH/U x5, BTCB/U x3
+  Avalanche        euler_v2      37ebe8b6e2ea     25,503   2,124     25,674      0        1      7    53%        1    100%    17.714          0.3%      0  sAVAX/WAVAX x35, stAVAX/WAVAX x2
+  BNB Chain        aave          e623ca963c8c     24,255   2,020     24,538      0        0    154     7%       12     34%     0.037          0.4%      0  WBNB/USDT x417, WBNB/WBNB x396, WBNB/USDC x367
+  Optimism         compound_v2   834c29155525     23,286   1,939     25,521      0        0     25    41%        6     69%     0.007         10.0%      0  OP/USDC x158, VELO/USDC x80, WETH/USDC x39
+  Ethereum         compound_v2   31d9eb7b925d     21,452   1,787     21,455      0        0     18    51%        1    100%     1.754          0.0%      0  ETH/USDP x551, USDC/USDP x4, WBTC/USDP x2
+  Celo             aave          d5757d9f3402     21,133   1,760     21,133      0        0     10    67%        4     97%     1.017          2.7%      0  WETH/USD₮ x40, CELO/USD₮ x6, USD₮/WETH x3
+  Ethereum         fluid         69b3b28fdcc3     19,562   1,629     19,563      0        0     29    30%        2     73%     5.757          0.0%      0  wstETH/USDC x102
+  PulseChain       aave          ea342ee9a3a3     18,616   1,551     18,633      0        0     35    60%        9     59%     0.338          0.5%      0  WPLS/DAI x59, PXDC/DAI x43, PXDC/WETH x37
+  BNB Chain        compound_v2   1c1d1780fbf1     18,229   1,518     21,504     15        0    111     9%        7     63%     0.115          1.8%      0  BTCB/DAI x161, ETH/DAI x110, XVS/DAI x65
+  Base             fluid         f443cbf20991     18,014   1,500     27,030      0        0    101    38%        6     44%     0.307          1.2%      0  wstETH/USDC x677
+  Linea            aave          37bdf1c6b269     17,075   1,422     18,070      0        0     56    21%        8     49%     0.531          6.5%      0  WETH/USDC x417, WETH/USDT x190, ezETH/USDC x169
+  Avalanche        compound_v2   ac7d200c1e4e     16,726   1,393     16,780      0        0     31    17%        6     80%     0.046          0.7%     64  COQ/USDC x487, QI/USDC x223, JOE/USDC x74
+  Flare            compound_v2   6185c0249cb3     16,153   1,361     20,726      0        0     11    96%        4     56%     0.006          0.0%      0  FXRP/FXRP x51, USD₮0/FXRP x16
+  Avalanche        compound_v2   4b9f3c8ca65c     16,148   1,345     16,186      0        0     38    27%        6     83%     0.179          1.3%      2  QI/USDT.e x247, WETH.e/USDT.e x80, LINK.e/USDT.e x73
+  Gnosis           aave          6b8f476bfdb3     16,065   1,338     29,511      0        0     54    63%        7     62%     0.003          0.0%      0  RTW-USD-01/USDC x1369, RTW-USD-01/WXDAI x136, USDC/USDC x107
+  BNB Chain        aave          0cb3af8f91f5     15,968   1,330     15,979      0        0     13    86%        4     91%     0.690          2.9%      0  USDC/USDC x56, WBNB/USDC x10, WBNB/WBNB x9
+  Polygon          morpho        b7fc27a25f67     15,838   1,319     15,850      0        0     76    18%       10     51%     0.041          0.1%      0  WBTC/USDC x29, WPOL/USDC x25, WETH/USDC x25
+  BNB Chain        compound_v2   92bf621dc6ab     15,714   1,309     16,108      2        0     31    20%        5     57%     0.178          0.2%      0  ETH/lisUSD x13, BTCB/lisUSD x6, asBNB/lisUSD x6
+  Unichain         comet         ae8f035f2921     15,320   1,276     15,326      0        0      9    33%        4     98%     2.918          5.4%      0  WETH/USDC x72, UNI/USDC x5
+  Ethereum         euler_v2      5a2f7d786c01     15,304   1,275     15,304      0        0      3    95%        2     99%     2.945          0.0%      0  WBTC/USDtb x2, weETH/USDtb x2, wstETH/USDtb x1
+  Linea            compound_v2   458d37fee6f3     14,354   1,196     14,450      0        0     21    99%        1     99%     0.122          8.0%      0  USDC/WETH x214, WETH/WETH x84, wrsETH/WETH x59
+  BNB Chain        euler_v2      22d020de2e19     14,330   1,194     14,331      0        0      6    96%        1    100%     0.037             —      0  USDX/USDT x62, sUSDX/USDT x6
+  Base             fluid         6496aa501078     12,331   1,027     14,494      0        0     65    60%        5     74%     0.763          1.5%      0  weETH/USDC x348
+  Ethereum         compound_v2   20a2f67dad86     11,015     917     11,025      0        0      5    99%        1    100%     1.742         36.1%      0  ETH/TUSD x26, USDC/TUSD x8, WBTC/TUSD x7
+  Sonic            silo_v2       bf35894126f4     10,864     905     13,081      0        0     82    18%        1    100%     0.015          0.1%     65  wS/scUSD x752
+  Base             fluid         3ac84acf3f97     10,478     873     14,548      0        0     65    23%        4     57%     0.695          0.8%      0  cbBTC/EURC x299
+  Ethereum         euler_v2      fde5307d48a9     10,393     866     10,397      0        0      6    37%        2     73%     3.195          0.0%      0  WETH/USDC x12, wstETH/USDC x6, LBTC/USDC x2
+  Base             compound_v2   bdf89e369ba6     10,227     852    389,351      0        0     42    58%        8     70%     0.175          6.1%     87  USDC/AERO x153, WETH/AERO x91, cbBTC/AERO x58
+  Linea            comet         94a9d7dbc991      9,492     791      9,622      0        0      9    34%        3     98%     1.678          3.3%      0  WETH/USDC x13, WBTC/USDC x12, wstETH/USDC x5
+  Sonic            silo_v2       f57d885aec8a      9,243     770      9,424      0        0     75    42%        1     99%     0.015          0.0%     28  wS/WETH x218, WETH/wS x25
+  Linea            compound_v2   59988ce1b30d      9,209     767      9,523      0        1     47    16%        5     52%     0.267          5.4%      0  WETH/USDC x262, wrsETH/USDC x93, USDC/USDC x59
+  Ethereum         fluid         e06ee95cc946      9,191     765      9,194      0        0     15    58%        2     97%     5.591          0.0%      0  wstETH/USDT x41
+  Sonic            silo_v2       b8ce726d2a09      8,412     701      9,717      0        0     36    74%        3     91%     0.010          0.1%      5  wS/USDC x1321
+  Ethereum         compound_v2   31b49edec43d      7,644     637      7,644      0        0      3    70%        2     97%    18.345          0.0%      0  SDT/FEI x4
+  Base             euler_v2      7b5758df7cf2      7,489     624      7,489      0        0      2   100%        1    100%     0.011          0.0%      0  PT-yoUSD-26MAR2026/yoUSD x2
+  Mantle           comet         a694c1d7786e      6,983     582     25,919      0       24      4    69%        1    100%     0.156          0.1%      0  WETH/USDe x25, mETH/USDe x8, FBTC/USDe x4
+  Avalanche        euler_v2      8f61e34cb77f      6,442     537      6,989      0        8      2    97%        2    100%    69.273          1.3%     92  WAVAX/BTC.b x3, stAVAX/BTC.b x1, savUSD/BTC.b x1
+  Optimism         morpho        7aae8864af92      6,134     511     10,309      0        0      9    58%        3    100%     6.506          4.2%      0  wstETH/USDC x8, WBTC/USDC x8, WETH/USDC x6
+  Base             compound_v2   0792ca66da32      6,011     501     10,537      0        0     19    26%        3     85%     0.059          8.8%     38  EURC/MAMO x76, USDC/MAMO x74, VVV/MAMO x17
+  Flare            compound_v2   1cd7e4463ab7      5,679     478     13,710      0        0     11    62%        4     62%     0.008          0.1%     52  JOULE/USDC.e x2583, ETH/USDC.e x68, USDC.e/USDC.e x2
+  BNB Chain        compound_v2   f5a8084975de      5,556     463      5,666      0        0     42    31%        4     45%     0.044          6.4%     40  ETH/USDT x432, BTCB/USDT x70, USDT/USDT x58
+  Sonic            euler_v2      f52e5c4f4d73      5,432     452      7,039      0        0      3    58%        1    100%     0.089             —      1  PT-stS-18DEC2025/wS x7, stS/wS x6
+  BNB Chain        compound_v2   5fac740ba0ba      5,389     449      6,191     13        0     36    29%        5     65%     0.128          0.7%      0  BTCB/FDUSD x35, DOT/FDUSD x24, XRP/FDUSD x16
+  Ethereum         euler_v2      697179597d40      5,041     420      5,041      0        0      7    45%        1    100%     0.210          0.0%      0  ynRWAx/USDC x14
+  Avalanche        compound_v2   f9b6b47ad414      5,005     417      5,005      0        0     14    37%        5     73%     5.211         11.3%      0  sAVAX/AUSD x31, AUSD/AUSD x10, BTC.b/AUSD x1
+  Ethereum         compound_v2   6405d360f522      4,926     410      4,926      0        0      1   100%        1    100%     2.235          0.0%      0  XCN/XCN x30
+  Sonic            silo_v2       e202f0fa617c      4,800     400      4,886      0        0      2    97%        2    100%     0.011          0.0%      0  PT-smsUSD-30OCT2025/USDC x16
+  Base             compound_v2   64afa5f71ed1      4,772     397      7,443      0        0     25    82%        3     95%     0.087          1.2%      0  EURC/WELL x61, WELL/WELL x21, AERO/WELL x19
+  XDC              aave          042f3393449f      4,682     390      5,706      0        0     12    43%        5     45%     0.000          0.0%     27  FXD/WXDC x677, USDC/FXD x26, FXD/USDC x23
+  BNB Chain        compound_v2   b4686a3592c8      4,675     389      4,869      4        0     40    25%        1     99%     0.220          3.5%      0  ETH/ETH x53, LINK/ETH x31, USDT/ETH x22
+  Rootstock        aave          79230ddf72e9      4,673     389      4,675      0        0      4    95%        2    100%     3.385             —      0  WRBTC/USD₮0 x3, USD₮0/USDC.e x1, WRBTC/WRBTC x1
+  Optimism         comet         0d617962b214      4,645     387      4,665      0        0     16    19%        2     99%     4.099         13.1%      0  wstETH/USDT x47, WETH/USDT x28, WBTC/USDT x17
+  BNB Chain        compound_v2   1cba5f00a9c8      4,573     381      4,583      0        0     14    66%        3     80%     0.132          5.9%     41  BNBx/USDT x26, BTCB/USDT x18, USDT/USDT x7
+  Avalanche        compound_v2   6cf01832ff5d      4,558     380      4,577      0        0     30    24%        6     61%     0.210          1.1%      4  sAVAX/DAI.e x96, QI/DAI.e x62, WETH.e/DAI.e x45
+  Monad            euler_v2      03cbf726fc46      4,509     376      4,509      0        0      1   100%        1    100%     0.009          0.0%      0  wstETH/WETH x1, AUSD/WETH x1
+  Base             euler_v2      d096f880ee16      4,461     372      6,585      0        0     11    61%        5     78%     0.364          0.8%      1  WETH/USDC x63, USDS/USDC x39, EURC/USDC x13
+  Monad            euler_v2      832003b22c2c      4,233     353      4,233      0        0      1   100%        1    100%     0.009          0.0%      0  wstETH/WETH x1, USDC/WETH x1
+  Avalanche        compound_v2   0123601e4448      4,204     350      4,272      0        0     27    46%        4     90%     0.364          0.6%     20  WAVAX/USDT.e x249, MIM/USDT.e x11, xJOE/USDT.e x11
+  Sonic            euler_v2      19ae0dcd13bc      4,026     335      4,034      0        0     10    25%        3     84%     0.005          0.0%     44  wS/USDC x26, scUSD/USDC x13, stS/USDC x5
+  Gnosis           aave          f915860607e0      3,914     326      7,222      0        0      8    45%        2     95%     1.159         20.4%      0  WXDAI/wstETH x262, WXDAI/WXDAI x63, WXDAI/WETH x61
+  Ethereum         fluid         ea41c369d1c7      3,852     321      3,852      0        0     20    26%        2     80%     3.291          0.0%      0  wstETH/GHO x56
+  Avalanche        euler_v2      194f1c1362ab      3,799     316      3,799      0        0      4    98%        2     99%     1.837          1.3%      1  BTC.b/AUSD x6, sAVAX/AUSD x4, USDC/AUSD x1
+  Base             comet         60b96fbece89      3,699     308      9,477      0        0     18    32%        3     91%     0.060          0.1%      0  cbBTC/AERO x18, wstETH/AERO x17, WETH/AERO x17
+  Base             compound_v2   82f79cfffc64      3,630     302      7,561      0        0     11    38%        2     97%     0.219          2.9%     47  WETH/VIRTUAL x34, USDC/VIRTUAL x14, cbBTC/VIRTUAL x11
+  Avalanche        compound_v2   ed7d9688bc7f      3,551     296      3,581      0        0     32    38%        5     66%     0.320          2.3%      0  QI/USDC.e x213, sAVAX/USDC.e x56, LINK.e/USDC.e x42
+  Flare            compound_v2   df732642dbd0      3,500     295      7,506      0        0      2    96%        2     58%     0.032             —      0  flrETH/WETH x93, sFLR/WETH x62, WETH/WETH x1
+  Ethereum         fluid         db5c19fafa6e      3,413     284      3,413      0        0     17    25%        2     76%     1.607          0.0%      0  ETH/USDtb x54
+  PulseChain       aave          4ca21f3bffcb      3,411     284      3,411      0        0      3   100%        1    100%     0.002             —    100  WBTC/WETH x7, WBTC/USDC x2, DAI/WETH x2
+  Blast            compound_v2   1531b187eb5a      3,269     272      3,320      0        0      3   100%        1    100%     0.000          0.0%      1  DETH/DETH x135, ETH/DETH x13, fwWETH/DETH x1
+  Ethereum         compound_v2   6f627dc6b393      3,233     269      3,233      0        0      3    70%        1    100%     0.813          0.5%      0  DAI/WETH x3, USDC/WETH x1
+  Base             compound_v2   3d977e07e86d      3,228     269      3,262      0        0      9    80%        3     96%     0.672          1.1%      0  cbXRP/cbXRP x10, rETH/cbXRP x4, EURC/cbXRP x4
+  Linea            aave          f555a258beb4      3,183     265      3,317      0        0      1   100%        1     97%     0.053          0.4%      1  LINEA/asUSD x79, LINEA/was-USDC x8, LINEA/mUSD x5
+  Plasma           euler_v2      e56fc33f9267      3,171     264      3,171      0        0      2    90%        1     99%     0.000          0.0%      3  WXPL/USDT0 x14
+  Avalanche        compound_v2   311a6c67c734      3,116     260      3,126      0        0     16    27%        4     84%     0.118          1.0%     70  COQ/AUSD x149, QI/AUSD x21, USDC/AUSD x11
+  BNB Chain        compound_v2   a63266683612      3,061     255      3,088      1        0     12    31%        1     98%     0.156          0.6%      0  USDC/UNI x10, ADA/UNI x4, BTCB/UNI x3
+  Base             compound_v2   0cf9f200d4d0      3,042     253      9,219      0        0      5    98%        1    100%     0.963          5.5%      0  WETH/USDbC x18, USDC/USDbC x10, USDbC/USDbC x4
+  HyperEVM         aave          e9a4baa42e34      3,020     252      3,020      0        0      6    42%        2    100%     1.024          2.6%      0  USDC/WHYPE x20, WHYPE/USDC x2
+  Linea            compound_v2   e52616300e89      2,991     249      3,143      0        3     32    15%        6     40%     0.410          6.1%      0  weETH/USDT x66, WETH/USDT x63, USDC/USDT x36
+  Avalanche        compound_v2   9effd2328db2      2,904     242      2,912      0        0     22    19%        4     78%     0.418          0.7%     14  WAVAX/USDC x81, JOE/USDC x5, BTC.b/USDC x3
+  zkSync Era       aave          1c7d83e3b8f8      2,871     239      3,306      0        0     15    23%        8     38%     0.103          0.3%      0  WETH/WETH x1864, USDC.e/USDC.e x886, WETH/USDC.e x502
+  BNB Chain        compound_v2   7816688084c3      2,822     235      2,875      1        0     23    43%        4     61%     0.096          3.0%      0  BETH/TUSD x52, ADA/TUSD x7, Cake/TUSD x6
+  Ethereum         euler_v2      5862f9162162      2,598     216      2,600      0        0      3    82%        1    100%     1.573          0.0%      0  WETH/USDT x6, RLUSD/USDT x2, weETH/USDT x1
+  Ethereum         euler_v2      357978c42bce      2,594     216      3,413      0       24      5    97%        1    100%     0.084          0.0%      0  PT-tUSDe-25SEP2025/USDC x13, PT-USDe-25SEP2025/USDC x6, USDC/USDC x5
+  Base             fluid         32e3e00b00eb      2,419     201      4,770      0        0     12    75%        1     99%     0.541          1.3%      0  wstETH/EURC x86
+  Sonic            silo_v2       26fe3defd7bb      2,399     200      2,607      0        0     55    11%        2     98%     0.018          0.1%     65  stS/USDC x94, USDC/stS x4
+  HyperEVM         euler_v2      851a49257704      2,318     193      2,319      0        0      6    59%        3     99%     0.442          1.8%      0  USD₮0/WHYPE x7, UBTC/WHYPE x4, USDC/WHYPE x2
+  Ethereum         silo_v2       63c80c8b900e      2,290     191      2,290      0        0      2    73%        2    100%     2.145          0.2%      0  PT-iUSD-19FEB2026/USDC x2
+  Sonic            euler_v2      db4e5657cb6c      2,238     186      2,348      0        0      7    46%        2     99%     0.010          0.0%      2  USDC/scUSD x27, stS/scUSD x2, wS/scUSD x1
+  BNB Chain        compound_v2   cda2a790ff3a      2,205     184      2,211      0        0      7    94%        1     96%     0.027          6.0%      0  ETH/ETH x35, BUSD/ETH x10, BTCB/ETH x3
+  Monad            euler_v2      5992033e351a      2,200     183      2,202      0        0      1   100%        1     80%     0.011             —      0  shMON/AUSD x13, WMON/AUSD x8
+  Optimism         compound_v2   0ed69af01847      2,175     181      2,175      0        0      7    53%        5     84%     5.823         12.0%      0  VELO/OP x2, WETH/OP x2, USDC/OP x2
+  Base             fluid         a490e3dd6cb3      2,172     181      3,011      0        0     30    53%        3     81%     1.392          0.6%      0  weETH/EURC x253
+  Ethereum         fluid         8c4f852776d4      2,121     177      2,123      0        0     13    46%        2     98%     7.092         20.9%      0  ETH/WBTC x32
+  Avalanche        compound_v2   c67bd3129821      2,100     175      2,104      0        0     11    96%        1     98%     0.622          9.2%      0  USDC/BTC.b x330, sAVAX/BTC.b x22, USDt/BTC.b x22
+  BNB Chain        compound_v2   a8dc43b67340      2,093     174      2,421     14        0     18    26%        4     62%     0.144          1.2%      3  BTCB/USD1 x12, XRP/USD1 x7, ETH/USD1 x4
+  Ethereum         euler_v2      f55376996a64      2,067     172      2,069      0        0     31    30%        1     98%     0.185          1.7%      0  wSTRCx/AUSD x260
+  Sonic            aave          8bdda2d460cc      2,036     170      2,335      0       11     11    50%        2     89%     0.046          0.1%     35  stS/dUSD x20, stS/dS x17, WETH/dUSD x17
+  X Layer          aave          f979af84f116      1,960     163      1,969      0        0     11    73%        2     99%     0.032          0.7%      0  xETH/USD₮0 x25, USD₮0/xETH x11, xSOL/USD₮0 x8
+  PulseChain       aave          1cb130309889      1,907     159      1,908      0        0      4    91%        1    100%     1.456          0.0%      0  WPLS/DAI x4, DAI/PLSX x2, HEX/USDC x1
+  BNB Chain        compound_v2   8f28f50b51ee      1,864     155      1,864      0        0      5    47%        4     90%     1.076             —      0  USDT/USDC x3, ETH/USDC x3, XRP/USDC x2
+  Avalanche        compound_v2   3691f9f637ac      1,856     155      1,916      0        0     23    42%        3     63%     0.196          2.9%      1  WAVAX/USDC.e x193, MIM/USDC.e x16, USDC.e/USDC.e x14
+  Base             fluid         8621dc2a128b      1,849     154      2,960      0        0     40    62%        3     55%     0.140          2.9%      0  ETH/GHO x265
+  Avalanche        euler_v2      4a325a4f9199      1,834     153      1,835      0        0      6    71%        2    100%     0.038          0.5%      0  USDt/WAVAX x15
+  Base             fluid         0fa9c8644278      1,813     151      2,508      0        0     31    38%        2     82%     1.112          0.6%      0  wstETH/GHO x149
+  Base             comet         75e0e70970bf      1,748     146      1,819      0        0      3    99%        1    100%     7.036         34.0%      0  USDC/WETH x16, wstETH/WETH x5, cbETH/WETH x5
+  Base             compound_v2   dd991a633b8e      1,725     144      1,727      0        0      8    48%        1     91%     0.018          0.0%      0  USDbC/WETH x19, WETH/WETH x3, cbETH/WETH x2
+  Sonic            compound_v2   4a2774d2b445      1,692     141      2,144      0        6     81    17%        2     96%     0.017          0.4%     61  ETH/USDC x457, scUSD/USDC x96, stS/USDC x71
+  Flare            compound_v2   5efc9ac45656      1,676     141      2,541      0        0     12    44%        4     60%     0.006          0.0%      0  sFLR/sFLR x59, USDT/sFLR x49, USD₮0/sFLR x8
+  Berachain        morpho        5f8dfd0517d0      1,664     139     25,313      0        0      3    98%        1     99%     0.000          0.0%     93  WBERA/BUSD x45, wgBERA/BUSD x10, iBERA/BUSD x9
+  Polygon          fluid         b2eb69f0811c      1,647     137      1,749      0        0     16    32%        3     69%     0.113          2.1%      0  WETH/USDC x454
+  Sonic            silo_v2       545c9d48cef3      1,585     132      2,409      0       25     30    41%        1     95%     0.006          0.0%    100  x33/USDC x668
+  Celo             aave          149a5be6f670      1,577     131      1,586      0        0      7    44%        4     88%     0.018          0.1%      0  CELO/USDm x33, USDm/EURm x7, USDm/CELO x6
+  Base             compound_v2   400de7462417      1,532     128      2,663      0        0     17    40%        3     65%     0.306          5.3%      3  WETH/DAI x78, USDC/DAI x23, AERO/DAI x21
+  Blast            aave          9c7c54bea7a8      1,523     127      1,551      0        0     11    31%        2     70%     0.763          6.8%      0  WETH/USDB x256, WETH/WETH x135, USDB/USDB x20
+  Polygon          fluid         01338ba18c4e      1,482     123      1,535      0        0     21    26%        4     76%     0.159          0.3%      0  WBTC/USDT0 x269
+  Sonic            aave          2fe8b97a1665      1,453     121      1,685      0        2     37    32%        4     74%     0.029          0.2%     44  wS/USDC x71, USDC/USDC x29, wS/scUSD x26
+  Optimism         aave          b4a2fec00186      1,439     120      1,469      0        0      6    54%        2     79%     0.004          1.2%      0  OP/USDC x23, OP/USDT x8, WETH/USDT x7
+  Ethereum         fluid         f13babbd1917      1,379     115      1,380      0        0      6    49%        1    100%     0.194          0.0%      0  PAXG/USDC x15
+  Ethereum         fluid         6b187d4fe68f      1,372     114      1,372      0        0     10    64%        1     89%     1.779          0.0%      0  WBTC/GHO x43
+  Avalanche        compound_v2   2da5493e99d2      1,335     111      1,342      0        0     23    36%        2     87%     0.329          4.6%     62  WAVAX/USDt x45, BTC.b/USDt x5, JOE/USDt x5
+  Monad            euler_v2      8e0f05ac8949      1,335     111      1,335      0        0      2   100%        2    100%     0.022          3.2%      0  wstETH/USDC x3, WETH/USDC x1
+  Fraxtal          aave          6812d3c9bce2      1,314     109      2,249      0       41      8    47%        5     67%     0.002          0.0%      0  sfrxUSD/dUSD x22, sfrxETH/dUSD x21, sUSDe/dUSD x17
+  Polygon          fluid         08f3bdfed3ae      1,295     108      1,303      0        0      6    51%        2    100%     0.145          0.6%      0  wstETH/USDT0 x167
+  PulseChain       compound_v2   7bab948e3643      1,285     107      2,316      0        0      1   100%        1    100%     1.900             —    100  WBTC/DAI x2, LINK/DAI x1
+  Base             aave          d8fe56d0c671      1,230     102      1,630      0        0     23    18%        2     71%     0.369          7.0%      4  WETH/USDC x41, WETH/WETH x19, USDC/USDC x17
+  Sonic            silo_v2       1ac058107b14      1,205     100      2,330      0        0     42    18%        5     49%     0.004          0.0%      0  wS/stS x107, stS/wS x36
+  X Layer          aave          5ed5930c6580      1,203     100      1,203      0        0      1   100%        1    100%     0.001             —      0  WOKB/WOKB x4, WBTC/WOKB x3, WBTC/USDC x2
+  Sonic            compound_v2   e6b1f53bec45      1,194      99      2,872      0       25     56    14%        5     70%     0.017          0.3%     21  ETH/scUSD x298, USDC/scUSD x111, scUSD/scUSD x77
+  Base             comet         7213a9ff58bf      1,176      98      1,202      0        0      7    96%        1     99%     0.231          0.8%      0  WETH/USDbC x123, cbETH/USDbC x5
+  Sei              aave          dec2944fb638      1,167   1,088      1,168      0        0      4    84%        1     99%     0.008          0.0%      0  WSEI/WETH x3, USD₮0/WETH x3, USDC/WSEI x3
+  BNB Chain        compound_v2   f5b5dc3bee6e      1,159      97      1,495     22        0     16    51%        2     93%     0.080          0.6%      0  DOT/TUSD x18, ETH/TUSD x17, BTCB/TUSD x8
+  BNB Chain        aave          3173ffb616f7      1,147      95      1,147      0        0      1   100%        1    100%     0.040             —    100  WBNB/WBNB x20, ETH/ETH x10, WBNB/ETH x7
+  Base             fluid         01338ba18c4e      1,128      94      1,531      0        0     27    15%        2     78%     0.786          0.5%      0  ETH/EURC x160
+  BNB Chain        compound_v2   0895157a1b22      1,118      93      1,161      0        0     37    47%        6     56%     0.043          8.3%     31  BTCB/DAI x97, ETH/DAI x66, BUSD/DAI x28
+  Base             fluid         ced061018a82      1,096      91      1,671      0        0     24    47%        3     80%     1.323          2.0%      0  cbETH/USDC x202
+  Optimism         comet         2010b521b6fd      1,096      91      1,096      0        0      1   100%        1    100%    48.513          4.4%      0  USDC/WETH x6, USDT/WETH x2, WBTC/WETH x1
+  Polygon          fluid         b9afbaaed84a      1,083      90      1,083      0        0      6    38%        2     84%     0.628          1.5%      0  WETH/AUSD x43
+  BNB Chain        euler_v2      55ae205ed272      1,073      89      1,076      0        0     23    29%        1    100%     1.221         12.8%      0  sUSDX/USD1 x28, USDX/USD1 x1, YUSD/USD1 x1
+  HyperEVM         euler_v2      884323f8dd0f      1,045      87      1,045      0        0      2   100%        1    100%     2.174          0.0%      0  UBTC/USDC x1, WHYPE/USDC x1
+  Sonic            silo_v2       f9230573bdab        978      81      1,008      0        0      8    76%        2     82%     0.006          0.0%      0  PT-aSonUSDC-14AUG2025/scUSD x79
+  Avalanche        silo_v2       e2fdf05846e8        965      80        966      0        0      1   100%        1    100%     0.004          0.0%      0  yUSD/USDC x9
+  BNB Chain        aave          c39ca6bca6d4        962      80        973      0        0     11    59%        4     82%     0.128          4.9%      0  xSolvBTC/SolvBTC x24, xSolvBTC/BTCB x18, SolvBTC/SolvBTC x6
+  Ink              morpho        d1b02758fb9f        960      80      1,159      0        0      1   100%        2    100%     0.000          0.0%      0  wSTRC/USDC x7
+  Sonic            euler_v2      fd71400349d9        920      77     12,180      0       84      7    33%        2    100%     0.013             —    100  x33/USDC x16, scUSD/USDC x3, WETH/USDC x1
+  Optimism         aave          b4bd9bb95dfe        889      74        965      0        0      9    77%        2     89%     0.005          6.3%      0  USDC/DAI x187, USDC/USDC x86, OP/USDC x85
+  Polygon          fluid         adc80c4f4d91        873      73        896      0        0     11    36%        3     48%     0.206          3.8%      0  wstETH/USDC x293
+  BNB Chain        compound_v2   eb972ae1e607        844      70        844      0        0      5    51%        2     58%     0.017          0.0%      0  / x7, USDT/ x4, SolvBTC/ x2
+  Ethereum         compound_v2   606eedb2a37c        832      69        832      0        0      1   100%        1    100%     0.084          0.0%      0  DAI/USDC x1
+  Unichain         euler_v2      f4b95aa682ba        828      69        835      0        0      3    59%        3     91%     0.077          0.6%      0  WETH/USDC x31, USD₮0/USDC x14, weETH/USDC x5
+  Linea            compound_v2   7390de29362a        800      67        899      0        5      7    61%        1    100%     0.200          5.3%      6  wrsETH/wrsETH x136, weETH/wrsETH x12, WETH/wrsETH x7
+  BNB Chain        compound_v2   61400008fa0f        790      66        791      0        0     11    50%        1     83%     0.060          4.2%      0  /USDT x8, ETH/USDT x3, LTC/USDT x2
+  Ethereum         fluid         a819aca6d5f1        770      64        770      0        0     14    52%        1     81%     3.036          0.0%      0  weETH/USDT x52
+  Berachain        euler_v2      cdcd8054c444        746      62      1,138      0        0      2    93%        1    100%     0.000          0.0%      5  USDC.e/USDC.e x8, NECT/USDC.e x4, WBERA/USDC.e x3
+  Ethereum         euler_v2      aa058aaa1130        741      62        741      0        0      1   100%        1    100%     0.242          0.0%      0  wstETH/USDC x1
+  Avalanche        compound_v2   b081c76a75ea        717      60        731      0        0     10    57%        2     90%     0.005          0.0%      0  WAVAX/MIM x99, xJOE/MIM x60, MIM/MIM x41
+  Optimism         compound_v2   22a31fead6b2        691      58        702      0        0      4    95%        1     98%     0.007         13.0%      0  OP/DAI x19, USDC/DAI x8, VELO/DAI x7
+  Monad            euler_v2      bcc1aef1008a        677      56        679      0        0      3    55%        2     89%     0.012          0.2%      0  WMON/USDC x20, shMON/USDC x10
+  Mantle           aave          0993013dbdaa        657      55        873      0        0      2    67%        1    100%     0.270             —      0  cmETH/WETH x6
+  Optimism         compound_v2   7a0dc22003fc        648      54        654      0        0      6    77%        1     90%     0.014         17.9%      0  USDC/VELO x27, VELO/VELO x7, DAI/VELO x7
+  BNB Chain        compound_v2   441ea9eb0277        644      54        644      0        0      6    48%        2     91%     0.057             —      0  BTCB/USDT x4, ETH/USDT x3
+  Ethereum         aave          8ceb9a67faa6        636      53        636      0        0      1   100%        1    100%    13.259          2.0%      0  USDC/USDC x1, TSLAx/USDC x1
+  Base             compound_v2   c87b9fc5d2ee        616      51      1,012     35        0     14    51%        2     75%     0.169          1.0%     31  WETH/LBTC x29, VIRTUAL/LBTC x19, AERO/LBTC x10
+  BNB Chain        fluid         f443cbf20991        588      49        589      0        0      3    67%        1    100%     0.023          0.0%      0  ETH/USDT x18
+  Ethereum         euler_v2      0edf0734c5a8        587      49        590      0        0      3    87%        1    100%     0.271          0.0%      0  PT-tUSDe-25SEP2025/USDT x2, PT-USDe-25SEP2025/USDT x2, PT-tUSDe-18DEC2025/USDT x1
+  Ethereum         aave          91f9b087c668        562      47        573      0        0      6    62%        2     82%     0.695          2.1%      0  CRV/crvUSD x7, USDT/USDT x5, WETH/CRV x5
+  Polygon          fluid         1675d4c643b3        561      47        647      0        0      9    41%        2     66%     0.095          1.6%      0  WBTC/USDC x319
+  BNB Chain        compound_v2   843e691680d7        557      46        561      0        0      9    21%        3     54%     0.208          2.5%      0  USDC/USDe x6, XRP/USDe x4, ADA/USDe x3
+  PulseChain       compound_v2   c55a4e07dcc9        549      46        549      0        0      1   100%        1    100%     0.213          0.0%    100  LINK/USDT x1
+  Base             compound_v2   43c714904f3e        546      45     36,794      0        0     11    59%        2     82%     0.028          0.2%     95  cbBTC/MORPHO x21, WETH/MORPHO x21, USDC/MORPHO x10
+  Monad            euler_v2      63103f4fa42b        537      45        537      0        0      1   100%        1    100%     0.019             —      0  AUSD/WMON x2
+  Polygon          aave          52606a2fa76f        537      45        596      0        0      9    56%        2     70%     0.029          0.1%      0  USDC/USDC x80, USDC/WETH x47, USDC/USDT0 x17
+  Optimism         compound_v2   05fec538bf84        534      44        582      0        0      8    72%        1     87%     0.014          5.1%      0  OP/USDT x52, WETH/USDT x9, VELO/USDT x8
+  Optimism         compound_v2   458b63f499a5        529      44        561      0        0      4    92%        1     97%     0.003          0.0%      0  ETH/ETH x39
+  Base             compound_v2   7c97b86b95bc        528      44      1,340      0        0      3    46%        2     83%     0.011          0.0%      0  / x14, EURC/ x2
+  BNB Chain        compound_v2   353171289b7c        523      44        537      0        0     12    85%        1     87%     0.061          5.4%     80  ETH/BUSD x57, USDC/BUSD x13, BUSD/BUSD x10
+  Ethereum         compound_v2   f85bccded550        511      43        516      0        0      4    91%        1     99%     2.237         21.8%      0  ETH/UNI x13, USDC/UNI x5, UNI/UNI x5
+  Ethereum         fluid         8621dc2a128b        505      42        506      0        0      7    48%        1     99%     0.886          0.0%      0  wstETH/WBTC x13
+  Ethereum         fluid         fa456b983669        491      41        491      0        0     13    37%        1     88%     1.402          0.0%      0  ETH/GHO x30
+  Flare            compound_v2   b3d16f2b93bb        487      41        774      0        0     10    30%        2     42%     0.010          0.0%      0  sFLR/USDT x60, USDC.e/USDT x13, USD₮0/USDT x2
+  Sonic            silo_v2       2391e3601f1b        487      41        487      0        0      6    25%        3     71%     0.003          0.0%      0  WBTC/USDC x6, USDC/WBTC x5
+  Base             compound_v2   ae2a8f09a5e5        480      40        523      0        0      8    45%        1     88%     0.046          4.4%      0  WETH/cbETH x74, AERO/cbETH x16, cbETH/cbETH x11
+  Polygon          compound_v2   ff8f1496d95b        472      39        474      0        0      4    51%        1    100%     0.195          0.0%      0  /DAI x11, USDT0/DAI x5, WBTC/DAI x4
+  Base             compound_v2   3ce89425a357        461      38        754      0        0     19    28%        2     82%     0.088          0.0%     28  WETH/USDS x63, AERO/USDS x26, cbETH/USDS x13
+  Avalanche        silo_v2       7e7a04c47314        460      38        460      0        0      3    90%        1    100%     0.183          0.2%      0  sAVAX/WAVAX x2, WAVAX/sAVAX x1
+  Avalanche        compound_v2   f8198e21b4cb        453      38        454      0        0      8    91%        1     95%     0.016          0.2%      0  sAVAX/sAVAX x21, USDC/sAVAX x15, WETH.e/sAVAX x11
+  BNB Chain        compound_v2   f1fe84ed8d71        436      36        440      0        0     10    47%        1    100%     0.238         16.3%      0  USDT/DOGE x9, MATIC/DOGE x5, BTCB/DOGE x4
+  Avalanche        compound_v2   1a00579a7909        436      36        444      0        0     12    55%        1     86%     0.311          0.5%      0  QI/WETH.e x93, sAVAX/WETH.e x80, USDt/WETH.e x16
+  BNB Chain        compound_v2   84519acb8050        425      35        426      0        0      7    55%        2     93%     0.127          5.4%     79  BTCB/BTCB x9, XRP/BTCB x3
+  Sonic            compound_v2   47218808800d        421      35        488      0        2     41     8%        1    100%     0.019          0.2%     91  ETH/WETH x99, USDC/WETH x22, WETH/WETH x18
+  Unichain         euler_v2      c0ea0d0e1ffc        419      35        419      0        0      2    61%        2    100%     1.044          1.3%      0  UNI/WETH x2, USDC/WETH x2, ezETH/WETH x1
+  Base             compound_v2   d5ae3b446ea6        415      35        416      0        0      1   100%        1    100%     0.004          0.0%      0  cbETH/suUSD x3
+  Base             compound_v2   6045b7d45f44        410      34        424      0        0      5    64%        2    100%     0.103          0.0%      0  WETH/rETH x51, cbBTC/rETH x17, rETH/rETH x4
+  Linea            euler_v2      a487d0496e6f        396      33     23,359      0       98      2    93%        1    100%     0.092          0.2%      0  WETH/USDC x24, REX33/USDC x6, mUSD/USDC x2
+  Ethereum         euler_v2      7f2cf67873de        383      32        384      0        0      1   100%        1    100%     1.053          0.1%      0  sUSDe/USDC x2
+  BNB Chain        fluid         32e3e00b00eb        378      32        379      0        0      3    61%        1    100%     0.361             —      0  ETH/USDT x18
+  Optimism         compound_v2   13c24ad5554b        366      30        368      0        0      3    70%        1     93%     0.006          0.0%      0  USDC/USDT x9, WBTC/USDT x5, OP/USDT x4
+  Ethereum         aave          6156eb0ccb1a        360      30        362      0        0      5    34%        1     75%     0.425          0.0%      0  HEX/USDC x8, WETH/USDT x5, HEX/USDT x2
+  zkSync Era       compound_v2   c878c86f5579        359      30        359      0        0      1   100%        1    100%     0.154          0.0%      0  ETH/ETH x1
+  Optimism         compound_v2   3746c4c3cfb3        348      29        354      0        0      4    64%        1     89%     0.810          6.5%      0  USDC/weETH x16, wrsETH/weETH x5, VELO/weETH x2
+  BNB Chain        compound_v2   46095d85f6fd        346      29        353      0        0     17    29%        1     52%     0.046          0.8%      0  ETH/USDT x17, USDT/USDT x14, Cake/USDT x11
+  Base             compound_v2   ff362514304b        339      28      8,463      0        0     14    25%        1     73%     0.292          4.1%     95  cbETH/wstETH x41, WETH/wstETH x26, MAMO/wstETH x15
+  BNB Chain        compound_v2   fa54428ce069        334      28        351      0        0     16    35%        1     65%     0.180          7.7%      0  ETH/BTCB x54, USDC/BTCB x24, BUSD/BTCB x8
+  Optimism         compound_v2   6d46041a2cc2        333      28        409      0        0      6    26%        0     70%     0.013          0.0%      0  LINK/USDC x4, OP/USDC x3, /USDC x3
+  Sonic            silo_v2       14ddaf6079ab        332      28        332      0        0      1   100%        1    100%     0.002          0.0%      0  wanS/wS x3
+  BNB Chain        compound_v2   ae00e0bba7f9        325      27        335      0        0     11    85%        1     95%     0.042             —      0  USDT/USDO x43, BUSD/USDO x25, WBNB/USDO x4
+  Polygon          fluid         8c4f852776d4        322      27        323      0        0      3    66%        1    100%     0.430          0.8%      0  WBTC/AUSD x8
+  BNB Chain        compound_v2   ddce01f5f727        321      27        337      0        0     12    45%        1     60%     0.047          6.6%     41  ETH/USDC x54, USDC/USDC x13, BTCB/USDC x10
+  Linea            euler_v2      e2d32435647d        312      26        776      0       56      1   100%        1    100%     0.083          0.1%      0  REX33/mUSD x10, WETH/mUSD x10
+  BNB Chain        compound_v2   5513c884c795        311      26        311      0        0      5    42%        1    100%     0.080          0.4%      0  SXP/USDC x18
+  Optimism         compound_v2   e7919b8f8b33        308      26        369      0        0      6    40%        1     89%     0.007          0.4%      0  USD₮0/USD₮0 x18, weETH/USD₮0 x14, OP/USD₮0 x9
+
+
+=== По протоколу (п. 1.3): премия = долг · ставка из контракта; K2 по полной комиссии победителя (п. 1.4) ===
+llama% — доля открытой премии без ставки протокола (fluid/silo/dolomite, нет ставки) — там чистка DefiLlama.
+комиссия/премия: Σ по открытым событиям ≥ $1 и медиана в корзинах приза <$100 | $100–1k | $1k–10k | ≥$10k.
+
+По сетям (по протоколу): open, Σкомиссия/Σпремия
+  Ethereum         open $  41,607,769  комиссия/премия Σ  10.5%
+  Optimism         open $     376,743  комиссия/премия Σ  11.8%
+  Gnosis           open $      50,589  комиссия/премия Σ   4.7%
+  Conflux eSpace   open $         363  комиссия/премия Σ   0.0%
+  Unichain         open $      30,558  комиссия/премия Σ   9.2%
+  Sei              open $         677  комиссия/премия Σ   0.0%
+  Polygon          open $   1,146,785  комиссия/премия Σ   2.0%
+  Flare            open $     200,704  комиссия/премия Σ   0.3%
+  Monad            open $      94,601  комиссия/премия Σ   0.4%
+  Sonic            open $     986,405  комиссия/премия Σ   0.0%
+  Pharos           open $           0  комиссия/премия Σ   0.0%
+  X Layer          open $       2,361  комиссия/премия Σ   0.0%
+  Fraxtal          open $       1,005  комиссия/премия Σ   0.1%
+  Morph            open $           0  комиссия/премия Σ   0.0%
+  Rootstock        open $       4,767  комиссия/премия Σ   0.3%
+  zkSync Era       open $      19,010  комиссия/премия Σ   0.2%
+  PulseChain       open $   1,186,897  комиссия/премия Σ   0.0%
+  Citrea           open $           0  комиссия/премия Σ   0.0%
+  Celo             open $      16,446  комиссия/премия Σ   1.5%
+  Avalanche        open $   2,881,479  комиссия/премия Σ   5.1%
+  MegaETH          open $         313  комиссия/премия Σ   0.3%
+  Robinhood Chain  open $      86,264  комиссия/премия Σ   0.1%
+  World Chain      open $      67,445  комиссия/премия Σ   0.5%
+  XDC              open $       5,165  комиссия/премия Σ   0.0%
+  Mantle           open $      31,190  комиссия/премия Σ   6.3%
+  Arc              open $           0  комиссия/премия Σ   0.0%
+  BNB Chain        open $   5,763,854  комиссия/премия Σ   0.2%
+  Ink              open $     540,834  комиссия/премия Σ   1.7%
+  Linea            open $     252,357  комиссия/премия Σ   2.4%
+  Katana           open $     256,328  комиссия/премия Σ   0.9%
+  Berachain        open $     110,187  комиссия/премия Σ   0.0%
+  Blast            open $       2,601  комиссия/премия Σ  13.0%
+  Base             open $  20,372,301  комиссия/премия Σ   2.4%
+  Plasma           open $     565,679  комиссия/премия Σ   0.1%
+  Stable           open $           0  комиссия/премия Σ   0.0%
+  HyperEVM         open $   2,164,125  комиссия/премия Σ  11.3%
+
+Рынки по протоколу (open ≥ $300):
+  сеть             протокол     пул/хранилище  открыто,$   /мес,$  /мес 90д  llama%  мес≥$100  топ3дн  ком/прем Σ   <$100   $100–1k  $1k–10k   ≥$10k
+  Ethereum         aave          69350b4fa4e2 28,926,261 2,409,201   111,541      0        11     51%      12.5%   49.8%    6.1%    0.4%    0.0%
+  Base             morpho        f62c37eeffcb 15,528,279 1,293,314    89,723      0        13     34%       1.4%    8.1%    0.5%    0.1%    0.0%
+  Ethereum         morpho        f62c37eeffcb  3,382,294  281,703       945      0        11     31%       8.0%    7.8%    0.4%    0.1%    0.0%
+  BNB Chain        compound_v2   2a4185bc0255  2,735,055  227,796    86,097    100        11     46%       0.1%    0.6%    0.1%    0.0%    0.0%
+  Ethereum         comet         47f25384cdc3  2,489,128  207,314     2,456      0         7     75%       9.2%   81.8%    1.8%    0.2%    0.0%
+  Ethereum         fluid         a490e3dd6cb3  2,160,127  179,912         0    100         4     96%       0.1%   13.1%    1.7%    0.1%    0.0%
+  Base             comet         7e1ab4d4786a  2,049,712  170,716   683,237      0         1    100%       0.0%        —    0.0%*        —    0.0%
+  Avalanche        aave          252b5b4814ad  1,852,559  154,295     5,670      0        13     58%       6.3%    3.3%    0.6%    0.8%    0.2%
+  HyperEVM         morpho        90f6280c57cd  1,273,383  106,057    13,623      0        13     48%      12.0%   14.8%   35.8%   14.0%   11.6%
+  Base             aave          01593f98d1c5  1,257,604  104,743     3,491      0         9     55%       5.5%    9.3%    0.6%    0.1%    0.0%
+  Ethereum         compound_v2   c55a4e07dcc9  1,202,851  100,183         0      0         3     97%       0.3%   13.3%    0.4%    0.0%    0.0%
+  BNB Chain        compound_v2   5ff11409df5c  1,179,914   98,272        25    100         4    100%       0.2%    0.2%    0.2%    0.1%        —
+  PulseChain       aave          69350b4fa4e2  1,143,136   95,209   261,638      0         6     89%       0.0%    0.1%    0.0%    0.0%    0.0%
+  Polygon          aave          252b5b4814ad    974,725   81,183     6,484      0        13     39%       0.3%    0.4%    0.0%    0.0%        —
+  HyperEVM         aave          b5e4879a1a8b    859,277   71,567    14,307      0        12     63%      10.3%   20.1%   19.0%    5.0%    0.2%
+  Ethereum         comet         f3d0d5ab0840    761,209   63,399         0      0         4     77%       7.3%   83.9%   11.0%    0.1%    0.0%
+  Base             compound_v2   bc9f7d176c22    695,073   57,891     1,476      0        12     62%      20.9%   12.7%    5.2%    1.4%    0.0%
+  BNB Chain        aave          509979a7e0cb    582,001   48,473     4,392      0        13     46%       0.2%    0.4%    0.0%    0.0%    0.0%
+  Sonic            aave          a64042e5eaa3    557,493   46,432       108      0         8     74%       0.0%    0.1%    0.0%    0.0%    0.0%*
+  Ink              aave          e4eb6c47feba    540,312   45,001         7      0         8     95%       1.7%    1.1%    1.5%    0.0%    1.5%
+  Ethereum         fluid         32e3e00b00eb    510,575   42,525     1,381    100         6     72%       5.2%   43.6%   12.4%    0.4%    0.1%
+  Avalanche        compound_v2   b4a27056ae9c    434,465   36,186     9,734      0         9     55%       2.9%    4.8%    0.5%    1.2%    0.1%
+  Ethereum         fluid         d8c3d1234c40    381,931   31,810         0    100         5     77%       0.3%   27.4%    1.1%    0.1%    0.0%
+  Ethereum         aave          0717730b58b1    371,202   30,917         0      0         5     94%       0.2%    5.5%    0.8%    0.0%    0.0%
+  BNB Chain        morpho        a2a1318e5d8c    294,662   24,542     2,695      0        13     67%       0.0%    0.6%    0.0%    0.0%        —
+  Plasma           fluid         375e2c8744dd    273,135   22,749         0    100         5     99%       0.0%    0.0%    0.0%    0.0%    0.0%
+  Optimism         aave          252b5b4814ad    260,151   21,667       169      0        11     69%      14.8%    0.9%    0.0%    0.0%    3.3%*
+  Katana           morpho        1d0753268abc    256,328   21,349         4      0         6     84%       0.9%    0.2%    0.0%    0.1%    0.1%*
+  Sonic            silo_v2       6929cfd512f9    244,741   20,384         6    100         9     76%       0.0%    0.2%    0.0%    0.0%    0.0%*
+  Ethereum         aave          3adab66be987    243,456   20,277     8,087      0         7     48%      42.7%  192.9%    1.9%    0.4%    0.0%
+  Ethereum         compound_v2   ac917d5e7563    243,032   20,242       323      0         6     81%       4.5%   25.6%    4.9%    0.3%    0.0%*
+  BNB Chain        compound_v2   fffb9ee7847b    240,058   19,994        94    100         5    100%       0.2%    0.4%    0.3%    0.1%        —
+  Avalanche        compound_v2   9acd817d56ef    229,455   19,111    13,067      0        11     52%       2.7%    5.9%    0.4%    0.0%    0.1%*
+  BNB Chain        compound_v2   554e2e2867c8    211,918   17,650       318    100        10     48%       0.3%    1.5%    0.1%    0.0%    0.0%*
+  Base             compound_v2   6292f509d457    190,485   15,865     1,338      0         8     96%       3.0%    2.7%    5.8%    0.4%*    2.9%
+  Linea            aave          34874574a8ac    189,188   15,757        92      0         8     76%       2.0%    4.0%    0.6%    0.2%    0.0%*
+  Avalanche        euler_v2      0e0d1bab3e9e    172,250   14,346         4    100         2    100%       0.6%   36.7%  103.9%*    0.7%*    0.0%*
+  Base             fluid         37b0b4d9b469    170,247   14,179         0    100         7     65%       0.8%    3.9%    0.3%    0.2%    0.0%*
+  Base             comet         25969c15eb2f    164,550   13,705         0      0         5     80%      13.0%   17.4%    1.7%    0.9%    0.2%*
+  Plasma           aave          b25700095e12    152,916   12,736        13      0         6     97%       0.3%    0.0%    0.4%    0.0%*    0.0%*
+  Ethereum         fluid         d02a3ee4f03e    146,489   12,201         0    100         5     71%       0.7%   17.6%    0.7%    0.3%    0.1%*
+  Ethereum         compound_v2   7bab948e3643    145,045   12,080        23      0         4     91%       0.8%   98.5%    1.2%    0.1%*    0.0%*
+  Ethereum         aave          c94a69ddc7a9    145,014   12,078     4,205      0        10     77%      26.8%   99.0%    0.6%    0.1%    0.0%*
+  BNB Chain        compound_v2   b79663d816e9    144,081   12,000         0    100         3    100%       0.4%    0.1%    0.4%    0.3%        —
+  Ethereum         fluid         5faf552d0fa4    123,500   10,286         0    100         1    100%       0.6%   36.6%        —    0.4%    0.2%
+  BNB Chain        compound_v2   3d474933739f    121,454   10,116         0    100         5     98%       0.9%    0.6%    0.7%    0.3%    0.0%*
+  Berachain        dolomite      a8ae60c2b97d    107,722    8,972        47    100         6     79%       0.0%    0.3%    0.0%    0.0%    0.0%*
+  Ethereum         fluid         32b4bfc93274     98,851    8,233         0    100         2     72%       0.4%   55.3%    0.0%*    0.1%        —
+  Base             fluid         b2eb69f0811c     98,452    8,200        22    100         6     81%       0.6%    2.2%    0.5%    0.0%        —
+  BNB Chain        euler_v2      aa7c807ff148     96,493    8,037         0      0         5     86%       0.2%    1.3%    0.1%    0.0%        —
+  Optimism         comet         1a11d58c5bcb     92,601    7,713         0      0         3     97%       2.1%    1.1%   13.9%    0.3%    0.0%*
+  Robinhood Chain  morpho        aea02e651010     86,181   86,181    28,727      0         3     41%       0.1%    1.1%    0.0%    0.0%        —
+  Plasma           fluid         b2eb69f0811c     78,501    6,538         0    100         2    100%       0.0%    0.0%        —        —    0.0%*
+  Sonic            silo_v2       a6c5852a0ffc     69,387    5,779        22    100         5     98%       0.1%    0.2%    0.0%    0.0%*        —
+  Flare            compound_v2   1b920724fd09     68,060    5,734     7,608      0        10     43%       0.0%    0.1%    0.0%    0.0%        —
+  World Chain      morpho        ae24978af432     67,445    5,617        41      0         6     78%       0.5%    0.2%    0.1%    0.1%        —
+  Avalanche        compound_v2   c67bd3129821     65,391    5,446         3      0         3    100%       0.2%    2.5%   13.2%*        —    0.0%*
+  Flare            compound_v2   300a7e77b779     63,579    5,357     2,335      0        11     29%       0.0%    0.1%    0.0%    0.0%        —
+  Sonic            silo_v2       2712d03898a0     53,625    4,466         0    100         2    100%       0.0%    0.0%    0.0%    0.0%    0.0%*
+  Polygon          comet         89a6c9409a07     46,413    3,866         0      0         5     93%      39.1%    1.8%    6.7%    0.0%        —
+  Polygon          aave          f32ee9a30fcf     45,300    3,773     1,386      0        13     45%       1.8%    1.9%    0.0%    0.0%        —
+  Base             compound_v2   fa1305a501a2     44,069    3,670        14      0         6     76%      26.6%    7.4%    4.3%    4.9%        —
+  Base             euler_v2      5c5039c87117     35,337    2,943         0      0         1    100%       0.1%    1.6%        —        —    0.1%*
+  Ethereum         comet         5ad0f9897b56     35,192    2,931         0      0         1    100%       0.2%   71.1%*    4.6%*        —    0.1%*
+  Ethereum         dolomite      a8ae60c2b97d     34,987    2,914     1,618    100         9     71%       2.1%   22.2%    4.9%    0.4%    0.0%*
+  Ethereum         fluid         c077f12a125e     34,577    2,880         0    100         3     79%       1.7%   16.0%    1.9%    0.1%        —
+  Monad            aave          c9c67545d585     32,568    2,713     4,184      0        12     21%       0.6%    0.7%    0.0%    0.2%        —
+  Plasma           fluid         b205c35e028d     31,312    2,608         0    100         1    100%       0.0%    0.0%    0.0%    0.0%*    0.0%*
+  Ethereum         fluid         b94e2213c674     30,387    2,531         0    100         2     79%       3.2%   10.9%    1.8%    0.6%        —
+  Polygon          comet         58f541246445     29,419    2,450         0      0         4     90%       1.9%    0.8%    0.0%    0.0%        —
+  Polygon          compound_v2   9536d7a14fc7     28,111    2,341         0    100         1    100%       0.0%        —        —        —    0.0%*
+  Flare            morpho        559d9797e8b0     27,690    2,333     3,923      0         9     56%       2.2%    1.7%    0.5%    0.2%        —
+  Plasma           euler_v2      ef29e2a369cd     27,163    2,262         0    100         1    100%       0.0%    0.0%*    0.0%*    0.0%*    0.0%*
+  Mantle           aave          a45378fb7cf3     26,708    2,224     4,058      0        10     33%       7.4%   23.5%    0.3%    0.0%*        —
+  Gnosis           aave          749556e326d8     26,230    2,185       722      0         8     63%       6.7%    2.8%    6.0%    4.4%        —
+  Monad            morpho        1b2cb4a1eaee     25,797    2,149       816      0         8     66%       0.6%    1.0%    0.2%    0.0%        —
+  BNB Chain        compound_v2   6c5d09fa245e     25,703    2,141         0    100         3     99%       0.0%    1.0%    0.0%*        —    0.0%*
+  Avalanche        euler_v2      37ebe8b6e2ea     25,490    2,123         0      0         1    100%       2.3%    0.6%   13.6%*    1.2%        —
+  HyperEVM         aave          e461f918a14b     24,990    2,081       133      0         7     83%      18.7%   18.9%   25.8%   17.6%*        —
+  Flare            compound_v2   5f16164c29b8     23,757    2,002       224      0        11     49%       0.0%    0.2%    0.0%    0.0%        —
+  PulseChain       aave          ea342ee9a3a3     23,295    1,940     3,789      0         8     48%       4.9%    0.6%    1.2%*        —        —
+  Linea            aave          a1f9fcadd928     23,171    1,930         0      0         1    100%       0.0%    0.6%    0.0%    0.0%        —
+  Avalanche        aave          c9bb0f1a5a2c     23,056    1,920       801      0        13     27%       5.9%    2.7%    0.3%    0.2%*        —
+  Unichain         morpho        8ae7e04a140a     21,755    1,812         3      0         5     76%       8.4%    0.4%    4.5%    6.4%*   11.1%*
+  Monad            euler_v2      bcc1aef1008a     21,638    1,802       121      0         4     93%       0.0%    0.2%    0.0%    0.0%*        —
+  Avalanche        compound_v2   1a00579a7909     20,071    1,672         5      0         3     98%       5.5%    3.1%    0.0%*        —    5.5%*
+  Ethereum         fluid         69b3b28fdcc3     19,562    1,629         0    100         2     73%       4.9%   13.5%    2.3%        —        —
+  Ethereum         compound_v2   31d9eb7b925d     19,455    1,620         0      0         1    100%       5.8%    6.9%    0.8%        —        —
+  BNB Chain        aave          e623ca963c8c     18,886    1,573       501      0        12     35%       0.8%    1.0%    0.0%    0.0%*        —
+  BNB Chain        compound_v2   1c1d1780fbf1     18,229    1,518        73    100         7     63%       0.6%    1.8%    0.1%    0.4%*        —
+  Base             fluid         f443cbf20991     18,014    1,500         0    100         6     44%       2.7%    3.5%    0.3%    0.4%*        —
+  Base             aave          3d5000922e03     17,850    1,487        49      0         6     75%       4.7%    0.6%    3.5%    0.7%        —
+  Base             compound_v2   f44d35ad5976     16,917    1,409     2,073      0         6     79%      11.4%    3.7%    7.9%    0.9%*        —
+  Gnosis           aave          6b8f476bfdb3     16,700    1,391     4,519      0         7     63%       0.1%    0.0%    0.0%        —        —
+  zkSync Era       aave          b021a98ac43c     16,291    1,357        45      0         6     82%       0.1%    0.9%    0.0%    0.0%*        —
+  BNB Chain        compound_v2   92bf621dc6ab     15,714    1,309         0    100         5     57%       0.6%    0.2%    0.1%    0.0%*        —
+  BNB Chain        aave          0cb3af8f91f5     15,651    1,304         0      0         4     93%       0.2%    2.2%    1.1%        —    0.0%*
+  Celo             aave          d5757d9f3402     15,561    1,296         0      0         4     96%       1.4%    2.2%    0.5%        —        —
+  Ethereum         euler_v2      5a2f7d786c01     15,304    1,275         0      0         2     99%       0.1%    7.5%*    2.9%*    0.1%*    0.1%*
+  Polygon          morpho        b7fc27a25f67     14,347    1,195       154      0         9     55%       1.1%    0.6%    0.0%    0.0%        —
+  BNB Chain        euler_v2      22d020de2e19     14,322    1,193         0      0         1    100%       0.0%    2.1%    0.0%*        —    0.0%*
+  Linea            aave          37bdf1c6b269     13,003    1,083         5      0         9     38%       9.3%    6.9%    0.8%   46.1%*        —
+  Base             fluid         6496aa501078     12,331    1,027         0    100         5     74%       3.3%    7.1%    0.7%    0.3%*        —
+  Optimism         compound_v2   834c29155525     11,428      952         4      0         6     67%      20.1%    0.3%   15.1%   31.5%*        —
+  Sonic            silo_v2       bf35894126f4     10,864      905         0    100         1    100%       0.1%    0.2%    0.0%    0.0%*        —
+  Avalanche        compound_v2   4b9f3c8ca65c     10,513      876        11      0         6     74%       3.3%    3.0%    0.3%    1.1%*        —
+  Base             fluid         3ac84acf3f97     10,478      873         0    100         4     57%       3.6%    5.1%    0.5%    0.4%*        —
+  Ethereum         euler_v2      fde5307d48a9     10,393      866         0      0         2     73%       1.2%   33.0%*    7.5%*    0.2%*        —
+  Flare            compound_v2   6185c0249cb3     10,375      874     3,311      0         4     56%       0.0%    0.0%    0.0%    0.0%*        —
+  PulseChain       aave          4bd6cc4f69f7      9,775      814         0      0         1    100%       0.0%        —        —        —        —
+  Ethereum         compound_v2   20a2f67dad86      9,414      784         0      0         1    100%       0.8%   26.7%    0.4%    0.1%*        —
+  Sonic            silo_v2       f57d885aec8a      9,243      770         0    100         1     99%       0.0%    0.1%    0.0%    0.0%*        —
+  Ethereum         fluid         e06ee95cc946      9,191      765         0    100         2     97%       4.4%   62.5%    1.9%    0.7%*        —
+  Avalanche        compound_v2   ac7d200c1e4e      9,179      764         0      0         6     80%      12.6%    1.5%    9.1%    3.4%*        —
+  Linea            compound_v2   458d37fee6f3      8,664      722         3      0         1     99%       3.9%    7.2%        —    3.9%*        —
+  Sonic            silo_v2       b8ce726d2a09      8,412      701         0    100         3     91%       0.1%    0.3%    0.0%    0.0%*        —
+  Base             compound_v2   895173ef9885      8,408      700         0      0         1    100%       0.0%    0.1%*    0.0%        —        —
+  Base             euler_v2      7b5758df7cf2      7,487      624         0      0         1    100%       0.0%    0.0%*        —    0.0%*        —
+  Linea            comet         94a9d7dbc991      7,367      614         0      0         3     98%       1.6%    3.1%    2.3%    0.0%*        —
+  Unichain         comet         ae8f035f2921      7,309      609         0      0         3     97%      13.1%    4.9%   17.8%*   11.5%*        —
+  Gnosis           aave          f915860607e0      6,839      570     1,948      0         3     98%       8.6%    4.2%    4.3%    3.8%*        —
+  PulseChain       aave          4ca21f3bffcb      6,539      545         0      0         1    100%       0.0%        —        —        —        —
+  Base             compound_v2   bdf89e369ba6      6,509      542     1,556      0         6     73%      13.2%    2.9%   37.8%    1.8%*        —
+  Avalanche        euler_v2      8f61e34cb77f      6,442      537         0    100         2    100%       2.2%        —   76.9%*    0.0%*        —
+  BNB Chain        compound_v2   5fac740ba0ba      5,389      449         0    100         5     65%       0.5%    1.6%    0.1%    0.0%*        —
+  BNB Chain        compound_v2   f5a8084975de      5,240      436       582      0         4     45%       1.9%    2.0%    1.0%    0.0%*        —
+  XDC              aave          042f3393449f      5,155      429         9      0         7     27%       0.0%    0.0%    0.0%        —        —
+  Ethereum         compound_v2   81d24e6b6cc9      5,044      420         0      0         3     90%       4.2%   21.2%    5.6%*    1.6%*        —
+  Sonic            silo_v2       e202f0fa617c      4,800      400         0    100         2    100%       0.0%    0.0%    0.0%*    0.0%*        —
+  Rootstock        aave          79230ddf72e9      4,767      397        84      0         2    100%       0.3%   82.8%*    0.4%*    0.1%*        —
+  BNB Chain        compound_v2   b4686a3592c8      4,675      389         3    100         1     99%       1.1%    3.2%    0.1%    1.2%*        —
+  Sonic            euler_v2      f52e5c4f4d73      4,584      382         0      0         1    100%       0.1%    0.8%        —    0.0%*        —
+  BNB Chain        compound_v2   1cba5f00a9c8      4,573      381         0    100         3     80%       0.3%    2.0%    0.3%    0.0%*        —
+  Monad            euler_v2      03cbf726fc46      4,509      376         0      0         1    100%       0.0%        —        —    0.0%*        —
+  Base             euler_v2      d096f880ee16      4,461      372         0      0         5     78%       2.2%    3.3%    1.6%    1.6%*        —
+  Monad            euler_v2      832003b22c2c      4,233      353         0      0         1    100%       0.0%        —        —    0.0%*        —
+  Avalanche        compound_v2   0123601e4448      4,204      350         0    100         4     90%      27.8%    7.7%   15.6%    5.9%*        —
+  Linea            compound_v2   59988ce1b30d      4,009      334         3      0         4     43%       3.0%    8.0%    1.3%        —        —
+  Sonic            euler_v2      19ae0dcd13bc      3,945      329         0      0         3     84%       0.1%    0.1%    0.0%        —        —
+  Ethereum         fluid         ea41c369d1c7      3,852      321         0    100         2     80%      11.5%   22.8%    1.3%        —        —
+  Avalanche        compound_v2   f9b6b47ad414      3,794      316         0      0         5     73%      12.4%    5.7%   10.7%        —        —
+  Avalanche        euler_v2      194f1c1362ab      3,790      316         0      0         2     99%      14.1%    7.1%    1.4%*    2.1%*        —
+  Avalanche        compound_v2   ed7d9688bc7f      3,742      312         1      0         6     51%       4.9%    5.5%    0.7%        —        —
+  Mantle           comet         a694c1d7786e      3,636      303         0      0         1    100%       0.0%    3.2%*    0.0%*    0.0%*        —
+  Avalanche        compound_v2   6cf01832ff5d      3,596      300         3      0         5     55%       5.9%    4.0%    0.0%        —        —
+  Ethereum         euler_v2      697179597d40      3,553      296         0      0         1    100%       0.1%    0.4%    0.1%        —        —
+  Ethereum         fluid         db5c19fafa6e      3,413      284         0    100         2     76%       8.9%    9.1%    2.9%        —        —
+  Optimism         morpho        7aae8864af92      3,361      280         0      0         2    100%       6.7%    0.2%   20.6%*    0.7%*        —
+  Ethereum         compound_v2   31b49edec43d      3,330      277         0      0         2     97%       3.0%   72.9%*    0.1%*    1.6%*        —
+  Base             compound_v2   64afa5f71ed1      3,280      273         1      0         3     96%      44.8%    2.5%   37.5%*   47.6%*        —
+  Base             compound_v2   0792ca66da32      3,246      270       500      0         3     85%      45.2%    1.0%   43.5%        —        —
+  Flare            compound_v2   1cd7e4463ab7      3,177      268         7      0         4     61%       0.1%    0.1%    0.1%        —        —
+  Ethereum         compound_v2   6f627dc6b393      3,102      258         0      0         1    100%       0.2%   35.5%*        —    0.2%*        —
+  BNB Chain        compound_v2   a63266683612      3,061      255        15    100         1     98%       0.6%    3.8%    0.4%        —        —
+  Ethereum         compound_v2   6405d360f522      3,038      253         0      0         1    100%       2.2%        —    2.2%        —        —
+  Optimism         comet         0d617962b214      3,032      253         0      0         2     99%      20.0%   13.4%   13.5%        —        —
+  Avalanche        compound_v2   9effd2328db2      2,904      242         0    100         4     78%      32.6%    5.4%    3.0%        —        —
+  Linea            aave          f555a258beb4      2,884      240         0      0         1     98%       0.1%    0.6%    0.0%        —        —
+  BNB Chain        compound_v2   7816688084c3      2,822      235       698    100         4     61%       1.5%    3.3%    2.2%        —        —
+  HyperEVM         aave          e9a4baa42e34      2,811      234         0      0         2    100%       1.0%    3.3%    0.6%        —        —
+  Flare            compound_v2   df732642dbd0      2,647      223       503      0         2     53%       0.0%    1.2%    0.0%    0.0%*        —
+  Base             comet         60b96fbece89      2,627      219         5      0         3     89%       1.7%    1.7%    0.0%        —        —
+  Ethereum         euler_v2      5862f9162162      2,598      216         0      0         1    100%       2.8%   18.3%    7.4%*    1.4%*        —
+  Ethereum         euler_v2      357978c42bce      2,594      216         0      0         1    100%       0.2%    3.8%    0.0%*        —        —
+  Base             euler_v2      381a85a4b410      2,572      214         0      0         1    100%       0.0%    0.1%*    0.0%*    0.0%*        —
+  Ethereum         euler_v2      f55376996a64      2,491      207         0      0         1     96%       4.0%    3.8%        —        —        —
+  Base             fluid         32e3e00b00eb      2,419      201         0    100         1     99%       3.0%   14.4%    6.4%*    1.3%*        —
+  Sonic            silo_v2       26fe3defd7bb      2,399      200         0    100         2     98%       0.1%    0.1%    0.1%        —        —
+  HyperEVM         euler_v2      851a49257704      2,318      193         2      0         3     99%       9.3%   10.9%    0.6%*    0.0%*        —
+  zkSync Era       aave          1c7d83e3b8f8      2,301      192        15      0         6     38%       1.4%    3.9%    0.1%*        —        —
+  Ethereum         silo_v2       63c80c8b900e      2,290      191       203    100         2    100%       0.2%        —    0.5%*    0.1%*        —
+  Sonic            euler_v2      db4e5657cb6c      2,238      186         0      0         2     99%       0.0%    0.1%    0.0%*        —        —
+  Monad            euler_v2      5992033e351a      2,231      186         0      0         1     80%       0.0%    0.1%    0.0%        —        —
+  Base             fluid         a490e3dd6cb3      2,172      181         0    100         3     81%       7.0%   28.9%    0.4%*    0.0%*        —
+  Base             compound_v2   3d977e07e86d      2,123      177        89      0         2     97%      48.3%    2.0%    1.6%*   57.3%*        —
+  Ethereum         fluid         8c4f852776d4      2,121      177         0    100         2     98%      37.5%   47.9%   20.6%        —        —
+  BNB Chain        compound_v2   a8dc43b67340      2,093      174         0    100         4     62%       0.6%    0.8%    0.4%        —        —
+  Plasma           euler_v2      e56fc33f9267      2,007      167         0      0         1     99%       0.0%    0.0%    0.0%*    0.0%*        —
+  Sonic            aave          89d2af70514e      1,894      158        25      0         1     78%       0.0%    0.0%        —        —        —
+  Ethereum         euler_v2      c6826316c751      1,881      157       300      0         2     98%       0.1%    1.6%*    0.0%*        —        —
+  BNB Chain        euler_v2      e05912e8730a      1,872      156         0      0         1    100%       0.0%    1.2%*        —    0.0%*        —
+  BNB Chain        compound_v2   8f28f50b51ee      1,864      155       291    100         4     90%       0.7%    2.6%*    0.6%*        —        —
+  Avalanche        compound_v2   3691f9f637ac      1,856      155         0    100         3     63%       4.8%    5.0%    1.5%*        —        —
+  Base             fluid         8621dc2a128b      1,849      154         0    100         3     55%       2.5%    1.6%    0.0%*        —        —
+  Avalanche        euler_v2      4a325a4f9199      1,834      153       434      0         2    100%       0.6%    1.3%    0.5%*    0.0%*        —
+  Sonic            euler_v2      99a3d87534c7      1,831      153        86      0         3     68%       0.1%    0.0%    0.0%        —        —
+  Base             fluid         0fa9c8644278      1,813      151         0    100         2     82%       6.2%    6.5%    2.6%*        —        —
+  Base             compound_v2   82f79cfffc64      1,792      149        16      0         2     97%       3.7%   10.5%    0.0%*        —        —
+  Avalanche        compound_v2   311a6c67c734      1,672      139         0      0         3     84%      11.8%    2.2%    9.6%        —        —
+  PulseChain       aave          1cb130309889      1,655      138         0      0         1    100%       2.8%    2.1%*    2.8%*        —        —
+  Polygon          fluid         b2eb69f0811c      1,647      137         0    100         3     69%       4.4%    3.8%        —        —        —
+  BNB Chain        compound_v2   cda2a790ff3a      1,626      135         0      0         1     95%       0.2%    0.7%        —    0.0%*        —
+  Sonic            silo_v2       545c9d48cef3      1,585      132         0    100         1     95%       0.2%    0.1%    0.0%*        —        —
+  Base             compound_v2   0cf9f200d4d0      1,569      131         0      0         1    100%       2.4%    5.8%*        —    1.5%*        —
+  Polygon          fluid         01338ba18c4e      1,482      123         0    100         4     76%       1.4%    1.7%    0.2%*        —        —
+  Linea            compound_v2   e52616300e89      1,478      123         1      0         5     40%       6.2%    7.7%    2.0%*        —        —
+  Ethereum         fluid         f13babbd1917      1,379      115         0    100         1    100%       0.3%    1.3%    0.1%*        —        —
+  Ethereum         fluid         6b187d4fe68f      1,372      114         0    100         1     89%      12.7%   23.2%    0.3%*        —        —
+  Blast            compound_v2   1531b187eb5a      1,347      112         0      0         1    100%       0.0%    0.0%        —        —        —
+  Avalanche        compound_v2   2da5493e99d2      1,335      111         0    100         2     87%      67.6%    5.9%   63.1%*        —        —
+  Monad            euler_v2      8e0f05ac8949      1,335      111         0      0         2    100%       0.0%    3.4%*    0.0%*    0.0%*        —
+  Polygon          fluid         08f3bdfed3ae      1,295      108         0    100         2    100%       3.4%    1.2%    5.4%*        —        —
+  Optimism         compound_v2   0ed69af01847      1,295      108        37      0         3     84%      16.8%    7.9%   19.3%*        —        —
+  X Layer          aave          5ed5930c6580      1,262      105         0      0         1    100%       0.0%    0.0%    0.0%*        —        —
+  Berachain        morpho        5f8dfd0517d0      1,228      102         0      0         1     99%       0.0%    0.0%*        —    0.0%*        —
+  Sonic            silo_v2       1ac058107b14      1,205      100         9    100         5     49%       0.1%    0.1%    0.1%*        —        —
+  BNB Chain        compound_v2   f5b5dc3bee6e      1,159       97        13    100         2     93%       0.1%    1.5%    0.0%*        —        —
+  Sonic            aave          8bdda2d460cc      1,156       96         0      0         2     86%       0.1%    0.3%    0.0%*        —        —
+  BNB Chain        aave          3173ffb616f7      1,147       95         0    100         1    100%       0.1%    1.2%    0.0%*        —        —
+  Sonic            aave          2fe8b97a1665      1,142       95       195      0         4     67%       0.2%    0.2%    0.1%*        —        —
+  Base             fluid         01338ba18c4e      1,128       94         0    100         2     78%       6.1%    4.2%    0.2%*        —        —
+  X Layer          aave          f979af84f116      1,099       91       222      0         2     98%       0.1%    1.1%    0.0%*        —        —
+  Base             fluid         ced061018a82      1,096       91         0    100         3     80%      14.0%   19.6%    8.5%*        —        —
+  Blast            aave          9c7c54bea7a8      1,090       91         0      0         2     70%      30.1%   13.6%   22.2%*        —        —
+  Polygon          fluid         b9afbaaed84a      1,083       90         0    100         2     84%       3.5%    2.5%    0.5%*        —        —
+  Ethereum         comet         ff5ea4e7bfa2      1,078       90         0      0         1    100%       6.5%    2.6%        —        —        —
+  HyperEVM         euler_v2      884323f8dd0f      1,045       87         0      0         1    100%       0.4%   21.7%*        —    0.4%*        —
+  Optimism         aave          b4a2fec00186      1,037       86         1      0         2     81%       4.1%    0.1%    0.4%*        —        —
+  BNB Chain        aave          c39ca6bca6d4      1,017       85        90      0         4     81%       0.7%    1.9%    0.6%*        —        —
+  Base             compound_v2   dd991a633b8e      1,008       84         0      0         1     91%       0.1%    0.2%    0.0%*        —        —
+  Flare            compound_v2   5efc9ac45656      1,008       85        66      0         3     56%       0.0%    0.1%    0.0%*        —        —
+  Fraxtal          aave          6812d3c9bce2        980       82       104      2         3     63%       0.1%    0.0%    0.0%*        —        —
+  Sonic            silo_v2       f9230573bdab        978       81         0    100         2     82%       0.0%    0.1%    0.0%*        —        —
+  Avalanche        silo_v2       e2fdf05846e8        965       80         0    100         1    100%       0.0%    0.0%*    0.0%*        —        —
+  BNB Chain        euler_v2      55ae205ed272        957       80         0      0         1    100%       2.6%   12.9%    1.0%        —        —
+  Base             compound_v2   400de7462417        946       79         1      0         3     65%      31.8%    6.9%   55.2%*        —        —
+  Sonic            euler_v2      fd71400349d9        920       77         0      0         2    100%       0.0%    0.1%*    0.0%        —        —
+  PulseChain       compound_v2   7bab948e3643        914       76         0      0         1    100%     129.1%  129.1%*        —        —        —
+  Ethereum         euler_v2      59676d5c0489        907       76        24      0         1     98%       0.2%    2.3%    0.1%*        —        —
+  Base             comet         7213a9ff58bf        896       75         0      0         1     99%       1.1%   10.6%    0.1%*        —        —
+  Ethereum         euler_v2      968822c9cf51        895       75         0      0         1     91%       0.8%    1.2%    0.3%        —        —
+  Ethereum         aave          91f9b087c668        886       74         1      0         3     79%       2.4%   32.0%    0.1%*        —        —
+  Celo             aave          149a5be6f670        876       73         0      0         2     85%       4.4%    0.4%    4.5%*        —        —
+  BNB Chain        compound_v2   0895157a1b22        874       73        66      0         3     65%       2.1%    1.9%    0.8%*        —        —
+  Polygon          fluid         adc80c4f4d91        873       73         0    100         3     48%       9.4%    6.6%        —        —        —
+  Ethereum         compound_v2   606eedb2a37c        872       73         0      0         1    100%       0.0%        —    0.0%*        —        —
+  BNB Chain        compound_v2   eb972ae1e607        844       70       280    100         2     58%       0.0%    0.0%    0.0%*        —        —
+  Unichain         euler_v2      f4b95aa682ba        828       69         0      0         3     91%       0.2%    0.5%    0.1%*        —        —
+  Ethereum         aave          ebf7ee97f987        825       69         0      0         1     83%       3.2%    5.4%    0.7%*        —        —
+  Ethereum         euler_v2      9ba458dc650d        823       69         0      0         1    100%       0.1%        —    0.2%*        —        —
+  Gnosis           aave          2383a280cb2a        811       68         0      0         1     98%       0.0%    0.0%        —        —        —
+  BNB Chain        compound_v2   61400008fa0f        790       66         0    100         1     83%       0.5%    1.0%    0.0%*        —        —
+  Ethereum         compound_v2   d80c63f20d19        781       65         8      0         3     44%      11.5%   20.3%    0.8%*        —        —
+  Ethereum         fluid         a819aca6d5f1        770       64         0    100         1     81%      47.3%   28.5%        —        —        —
+  Berachain        euler_v2      cdcd8054c444        746       62         0      0         1    100%       0.0%    0.0%*    0.0%*        —        —
+  Ethereum         euler_v2      aa058aaa1130        741       62         0      0         1    100%       0.0%        —    0.0%*        —        —
+  Avalanche        compound_v2   b081c76a75ea        717       60         0    100         2     90%       1.7%    0.1%    0.0%*        —        —
+  PulseChain       compound_v2   c55a4e07dcc9        689       57         0      0         1    100%       0.1%        —    0.1%*        —        —
+  Sei              aave          dec2944fb638        674      628       225      0         1     98%       0.0%    0.1%    0.0%*        —        —
+  Monad            euler_v2      af00fc3167cf        657       55         0      0         1     95%       0.0%    0.0%*    0.0%*        —        —
+  Mantle           aave          0993013dbdaa        656       55         0      0         1    100%       0.1%        —    0.1%*        —        —
+  BNB Chain        compound_v2   441ea9eb0277        644       54         0    100         2     91%       0.4%    1.4%    0.0%*        —        —
+  Ethereum         aave          8ceb9a67faa6        636       53         0      0         1    100%       2.1%        —    2.1%*        —        —
+  Base             aave          d8fe56d0c671        624       52        15      0         1     51%      30.3%    7.4%        —        —        —
+  Avalanche        compound_v2   1f1208699b41        616       51        23      0         1     83%       9.5%    4.4%   11.1%*        —        —
+  BNB Chain        fluid         f443cbf20991        588       49       196    100         1    100%       0.1%    0.0%*    0.0%*        —        —
+  Ethereum         euler_v2      0edf0734c5a8        587       49         0      0         1    100%       0.1%    5.3%*    0.1%*        —        —
+  Polygon          fluid         1675d4c643b3        561       47         0    100         2     66%       5.5%    3.7%        —        —        —
+  BNB Chain        compound_v2   843e691680d7        557       46         0    100         3     54%       0.7%    1.0%    0.4%*        —        —
+  PulseChain       compound_v2   ac917d5e7563        549       46         0      0         1    100%       0.0%        —    0.0%*        —        —
+  Monad            euler_v2      63103f4fa42b        537       45         0      0         1    100%       0.0%        —    0.0%*        —        —
+  Sonic            compound_v2   4a2774d2b445        535       45         0      0         1     96%       0.5%    0.7%    0.0%*        —        —
+  Optimism         compound_v2   458b63f499a5        528       44         0      0         1     98%       0.5%    0.1%    0.0%*        —        —
+  Base             compound_v2   7c97b86b95bc        528       44       176    100         2     83%       0.1%    0.1%    0.0%*        —        —
+  Linea            euler_v2      e2d32435647d        526       44         0      0         1    100%       0.0%    0.2%*    0.0%*        —        —
+  Ethereum         fluid         8621dc2a128b        505       42         0    100         1     99%      25.1%   32.2%   18.0%*        —        —
+  Linea            compound_v2   7390de29362a        494       41         2      0         1    100%      49.0%    6.4%   77.0%*        —        —
+  Ethereum         fluid         fa456b983669        491       41         0    100         1     88%      22.6%   22.1%   25.7%*        —        —
+  Sonic            silo_v2       2391e3601f1b        487       41         0    100         3     71%       0.0%    0.0%*    0.0%*        —        —
+  Ink              morpho        d1b02758fb9f        479       40        60      0         2     90%       0.0%    0.0%    0.0%*        —        —
+  Polygon          compound_v2   ff8f1496d95b        472       39         0    100         1    100%       0.3%    0.3%*    0.4%*        —        —
+  Optimism         aave          b4bd9bb95dfe        462       39         0      0         2     85%      39.0%    0.3%   61.0%*        —        —
+  Optimism         compound_v2   22a31fead6b2        461       38       149      0         1     98%       4.0%    0.2%    3.8%*        —        —
+  Avalanche        silo_v2       7e7a04c47314        460       38         9    100         1    100%       0.3%    0.5%*    0.2%*        —        —
+  Optimism         comet         2010b521b6fd        453       38       151      0         1    100%      10.7%        —   10.7%*        —        —
+  Ethereum         compound_v2   f85bccded550        442       37         6      0         1     99%      20.0%  121.2%*   24.9%*        —        —
+  Linea            aave          33dd7aa5222d        441       37         0      0         2     76%       3.3%    5.0%    0.0%*        —        —
+  BNB Chain        compound_v2   353171289b7c        440       37         1      0         1     87%       2.1%    5.8%    1.7%*        —        —
+  BNB Chain        compound_v2   f1fe84ed8d71        436       36         0    100         1    100%       2.9%    2.2%    2.5%*        —        —
+  Sonic            euler_v2      400c97e597b8        432       36         0      0         2     97%       0.0%    0.1%    0.0%*        —        —
+  BNB Chain        compound_v2   84519acb8050        425       35         7    100         2     93%       0.7%    2.3%    0.5%*        —        —
+  Unichain         euler_v2      c0ea0d0e1ffc        419       35         0      0         2    100%       0.5%        —    0.6%*        —        —
+  Ethereum         euler_v2      c8cd1d0ec636        415       35         0      0         1    100%       0.1%        —    0.1%*        —        —
+  Base             compound_v2   d5ae3b446ea6        415       35         0    100         1    100%       0.0%        —    0.0%*        —        —
+  Base             compound_v2   c87b9fc5d2ee        398       33         4      0         1     76%      14.9%   11.1%   17.9%*        —        —
+  Linea            euler_v2      a487d0496e6f        396       33         0      0         1    100%       0.2%    1.3%*    0.0%*        —        —
+  Ethereum         aave          6156eb0ccb1a        385       32        17      0         1     69%       9.9%    4.8%    1.5%*        —        —
+  Ethereum         euler_v2      7f2cf67873de        383       32         0      0         1    100%       0.3%        —    0.3%*        —        —
+  BNB Chain        fluid         32e3e00b00eb        378       32       126    100         1    100%       0.2%    0.5%*    0.0%*        —        —
+  BNB Chain        compound_v2   ae00e0bba7f9        371       31        12      0         1     84%       1.8%    2.7%    0.0%*        —        —
+  Sonic            compound_v2   e6b1f53bec45        365       30         0      0         1     68%       0.6%    0.5%        —        —        —
+  Optimism         compound_v2   7a0dc22003fc        362       30         1      0         1     90%      29.8%    1.5%   34.1%*        —        —
+  zkSync Era       compound_v2   c878c86f5579        359       30         0    100         1    100%       0.0%        —    0.0%*        —        —
+  Flare            compound_v2   b3d16f2b93bb        358       30        12      0         0     48%       0.1%    0.1%        —        —        —
+  Base             comet         75e0e70970bf        346       29         0      0         1    100%       6.9%  245.4%*    4.3%*        —        —
+  BNB Chain        compound_v2   46095d85f6fd        346       29         1    100         1     52%       1.1%    1.3%        —        —        —
+  Base             compound_v2   43c714904f3e        339       28         0      0         1     83%      54.9%    1.5%   65.8%*        —        —
+  Optimism         compound_v2   6d46041a2cc2        333       28         8    100         0     70%      14.4%    0.0%        —        —        —
+  Sonic            silo_v2       14ddaf6079ab        332       28       111    100         1    100%       0.0%        —    0.0%*        —        —
+  Optimism         compound_v2   05fec538bf84        328       27         1      0         1     89%      29.9%    1.4%   38.9%*        —        —
+  Polygon          fluid         8c4f852776d4        322       27         0    100         1    100%       0.8%    1.4%    0.2%*        —        —
+  Avalanche        compound_v2   f8198e21b4cb        322       27         8      0         1     93%       0.4%    0.4%    0.2%*        —        —
+  Base             compound_v2   ae2a8f09a5e5        312       26        14      0         1     88%       7.3%    1.2%   14.1%*        —        —
+  BNB Chain        compound_v2   d7f7a0bbeb88        310       26         0      0         1    100%       0.9%    0.5%        —        —        —
+  Optimism         compound_v2   13c24ad5554b        300       25         0      0         1     93%       0.1%    0.1%    0.0%*        —        —
+  * — меньше 5 событий в корзине

@@ -1,0 +1,480 @@
+{
+ "generated": "2026-11-08 16:37:36 UTC",
+ "tokens": [
+  {
+   "token": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+   "sym": "WAVAX",
+   "price": 8.220102754267185,
+   "quotes": {
+    "1000": {
+     "out_usd": 997.815889,
+     "cost": 0.002184111000000044
+    },
+    "10000": {
+     "out_usd": 9973.226925,
+     "cost": 0.002677307499999948
+    },
+    "100000": {
+     "out_usd": 99667.2731,
+     "cost": 0.0033272689999999105
+    },
+    "500000": {
+     "out_usd": 497766.246538,
+     "cost": 0.004467506923999998
+    },
+    "1000000": {
+     "out_usd": 989677.79321,
+     "cost": 0.010322206789999955
+    },
+    "3000000": {
+     "out_usd": 2563159.969288,
+     "cost": 0.1456133435706667
+    }
+   },
+   "seized": {
+    "n": 195,
+    "p50": 3.264443485337594,
+    "p90": 20902.67047161551,
+    "max": 305477.8587226544
+   }
+  },
+  {
+   "token": "0x152b9d0fdc40c096757f570a51e494bd4b943e50",
+   "sym": "BTC.b",
+   "price": 75944.86488916243,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 16,
+    "p50": 244.126625660638,
+    "p90": 12531.840232573675,
+    "max": 78147.78263799293
+   }
+  },
+  {
+   "token": "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7",
+   "sym": "USDt",
+   "price": 0.9986752475000001,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 2,
+    "p50": 36457.59645244755,
+    "p90": 36457.59645244755,
+    "max": 36457.59645244755
+   }
+  },
+  {
+   "token": "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664",
+   "sym": "USDC.e",
+   "price": 0.9994389777176341,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "out_usd": 9979.947779,
+     "cost": 0.0020052220999999815
+    },
+    "100000": {
+     "out_usd": 93502.537959,
+     "cost": 0.06497462041000002
+    },
+    "500000": {
+     "out_usd": 298718.513649,
+     "cost": 0.40256297270200003
+    },
+    "1000000": {
+     "out_usd": 412636.564116,
+     "cost": 0.587363435884
+    },
+    "3000000": {
+     "out_usd": 527468.487483,
+     "cost": 0.824177170839
+    }
+   },
+   "seized": {
+    "n": 25,
+    "p50": 128.6542001252354,
+    "p90": 8034.6501139860875,
+    "max": 15453.877013467873
+   }
+  },
+  {
+   "token": "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+   "sym": "WETH.e",
+   "price": 2236.9601633945686,
+   "quotes": {
+    "1000": {
+     "out_usd": 998.635522,
+     "cost": 0.0013644779999999468
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 13,
+    "p50": 1099.4322854396971,
+    "p90": 7423.4983275828945,
+    "max": 10819.044014686679
+   }
+  },
+  {
+   "token": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+   "sym": "USDC",
+   "price": 0.9998084837999999,
+   "quotes": {},
+   "seized": {
+    "n": 17,
+    "p50": 207.18591195166198,
+    "p90": 3940.416677791263,
+    "max": 9722.08356322462
+   }
+  },
+  {
+   "token": "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be",
+   "sym": "sAVAX",
+   "price": 10.600108853328962,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 21,
+    "p50": 105.79484436179385,
+    "p90": 2390.978420524902,
+    "max": 4479.104469506834
+   }
+  },
+  {
+   "token": "0xd586e7f844cea2f87f50152665bcbc2c279d8d70",
+   "sym": "DAI.e",
+   "price": 1.0001070400039551,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "out_usd": 94841.143117,
+     "cost": 0.05158856882999996
+    },
+    "500000": {
+     "out_usd": 114308.242782,
+     "cost": 0.771383514436
+    },
+    "1000000": {
+     "out_usd": 107239.534145,
+     "cost": 0.892760465855
+    },
+    "3000000": {
+     "out_usd": 112576.938849,
+     "cost": 0.962474353717
+    }
+   },
+   "seized": {
+    "n": 11,
+    "p50": 378.697904274874,
+    "p90": 1831.648906121728,
+    "max": 4757.1504540245805
+   }
+  },
+  {
+   "token": "0x50b7545627a5162f82a992c33b87adc75187b218",
+   "sym": "WBTC.e",
+   "price": 75921.56388536056,
+   "quotes": {
+    "1000": {
+     "out_usd": 999.007577,
+     "cost": 0.00099242300000002
+    },
+    "10000": {
+     "out_usd": 9988.802388,
+     "cost": 0.0011197612000000134
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 4,
+    "p50": 319.2051487808867,
+    "p90": 1534.7205543995267,
+    "max": 1534.7205543995267
+   }
+  },
+  {
+   "token": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
+   "sym": "USDe",
+   "price": 0.9988198005,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 1,
+    "p50": 827.7389752240873,
+    "p90": 827.7389752240873,
+    "max": 827.7389752240873
+   }
+  },
+  {
+   "token": "0xc7198437980c041c805a1edcba50c1ce5db95118",
+   "sym": "USDT.e",
+   "price": 0.9989511125981124,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "out_usd": 233577.187841,
+     "cost": 0.532845624318
+    },
+    "1000000": {
+     "out_usd": 212522.548844,
+     "cost": 0.787477451156
+    },
+    "3000000": {
+     "out_usd": 290291.752786,
+     "cost": 0.9032360824046667
+    }
+   },
+   "seized": {
+    "n": 3,
+    "p50": 171.9057841042795,
+    "p90": 360.237539437707,
+    "max": 360.237539437707
+   }
+  },
+  {
+   "token": "0x00000000efe302beaa2b3e6e1b18d08d69a9012a",
+   "sym": "AUSD",
+   "price": 0.9988493819874373,
+   "quotes": {
+    "1000": {
+     "out_usd": 1001.029449,
+     "cost": -0.0010294490000000156
+    },
+    "10000": {
+     "out_usd": 10009.614491,
+     "cost": -0.0009614491000000669
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 0,
+    "p50": null,
+    "p90": null,
+    "max": null
+   }
+  },
+  {
+   "token": "0xc891eb4cbdeff6e073e859e987815ed1505c2acd",
+   "sym": "EURC",
+   "price": 1.1139596525000002,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 0,
+    "p50": null,
+    "p90": null,
+    "max": null
+   }
+  },
+  {
+   "token": "0x211cc4dd073734da055fbf44a2b4667d5e5fe5d2",
+   "sym": "sUSDe",
+   "price": 1.2559299904276664,
+   "quotes": {
+    "1000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "10000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "100000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "500000": {
+     "out_usd": 164.990743,
+     "cost": 0.999670018514
+    },
+    "1000000": {
+     "out_usd": 165.066273,
+     "cost": 0.999834933727
+    },
+    "3000000": {
+     "out_usd": 165.117094,
+     "cost": 0.9999449609686667
+    }
+   },
+   "seized": {
+    "n": 0,
+    "p50": null,
+    "p90": null,
+    "max": null
+   }
+  },
+  {
+   "token": "0x5947bb275c521040051d82396192181b413227a3",
+   "sym": "LINK.e",
+   "price": 10.697253704999998,
+   "quotes": {
+    "1000": {
+     "out_usd": 988.098366,
+     "cost": 0.011901633999999994
+    },
+    "10000": {
+     "out_usd": 9534.740504,
+     "cost": 0.046525949600000005
+    },
+    "100000": {
+     "out_usd": 67603.255706,
+     "cost": 0.32396744294
+    },
+    "500000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "1000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    },
+    "3000000": {
+     "error": "HTTP Error 429: Too Many Requests"
+    }
+   },
+   "seized": {
+    "n": 0,
+    "p50": null,
+    "p90": null,
+    "max": null
+   }
+  }
+ ]
+}

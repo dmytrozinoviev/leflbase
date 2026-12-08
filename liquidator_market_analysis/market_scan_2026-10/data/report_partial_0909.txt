@@ -1,0 +1,93 @@
+Фаза 1 — ликвидации по сетям за 365 сут (сгенерировано 2026-10-09 05:30 UTC)
+Премия валовая (залог·P − долг·P, DefiLlama/час). open = нет Atlas/SVR-разлока и апдейта оракула в той же tx.
+Комиссия/чаевые — у победителей событий ≥ $1; доля = медиана (чаевые / премия).
+
+По сетям:
+  Gnosis           событий   3142  валовая $   157,707  open $    73,077  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Flare            событий   5102  валовая $   829,217  open $   374,039  atlas $        0  oracle_in_tx $        0  окно   361 сут  дропов 0 (0 бл)
+  Sonic            событий  26777  валовая $195,211,696,672,239  open $195,211,695,694,307  atlas $        0  oracle_in_tx $  448,292  окно   365 сут  дропов 0 (0 бл)
+  Pharos           событий      1  валовая $         0  open $         0  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+  X Layer          событий     83  валовая $     3,173  open $     3,164  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 2048 (3,200,000 бл)  ⚠ без истории логов
+  Morph            событий     55  валовая $         1  open $         0  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  World Chain      событий 124001  валовая $   699,721  open $   207,405  atlas $        0  oracle_in_tx $   86,852  окно   365 сут  дропов 0 (0 бл)
+  Mantle           событий   6080  валовая $   111,100  open $    51,112  atlas $        0  oracle_in_tx $    7,578  окно   365 сут  дропов 0 (0 бл)
+  Ink              событий   2149  валовая $ 1,218,699  open $   793,984  atlas $       77  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Linea            событий   6355  валовая $   497,253  open $   447,587  atlas $        0  oracle_in_tx $   24,598  окно   365 сут  дропов 0 (0 бл)
+  Katana           событий    492  валовая $   486,542  open $   486,509  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Berachain        событий    939  валовая $   877,921  open $   457,868  atlas $        0  oracle_in_tx $      552  окно   365 сут  дропов 0 (0 бл)
+  Blast            событий   1090  валовая $     7,552  open $     7,442  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Plasma           событий    994  валовая $ 4,446,580  open $ 4,446,468  atlas $        0  oracle_in_tx $        0  окно   365 сут  дропов 0 (0 бл)
+  Stable           событий      0  валовая $         0  open $         0  atlas $        0  oracle_in_tx $        0  окно     0 сут  дропов 0 (0 бл)  ⚠ без истории логов
+
+Рынки (сеть × протокол × пул) с открытой премией ≥ $300, по убыванию:
+  сеть             протокол     пул/хранилище  открыто,$  /мес,$  валовая,$  atlas%  ор.в tx%  побед  лидер  мес≥$100  топ3дн  комиссия$  чаевые/премия  пары
+  Sonic            silo_v2       6929cfd512f9 195,211,692,484,899 16,258,726,233,374 195,211,692,537,151      0        0    168    99%        9    100%     0.010          0.0%  wS/USDC x5451, USDC/wS x113
+  Plasma           fluid         375e2c8744dd  3,382,518 281,722  3,382,533      0        0      9    89%        5    100%     0.000          0.0%  ETH/USDe x253
+  Sonic            aave          a64042e5eaa3  2,650,737 220,774  3,026,025      0        0   1522     6%        9     92%     0.013          0.0%  wS/USDC x3241, stS/USDC x445, WETH/USDC x230
+  Ink              aave          e4eb6c47feba    792,969  66,045  1,217,478      0        0     41    16%        8     95%     0.316          0.9%  WETH/USD₮0 x823, kBTC/USD₮0 x425, kBTC/USDC x266
+  Plasma           fluid         b205c35e028d    525,810  43,793    525,853      0        0      8    98%        1    100%     0.000          0.0%  ETH/USDT0 x183
+  Katana           morpho        1d0753268abc    486,509  40,520    486,542      0        0     42    57%        6     87%     0.007          0.0%  vbWBTC/vbUSDC x159, vbETH/vbUSDC x83, vbETH/vbUSDT x32
+  Berachain        dolomite      a8ae60c2b97d    453,206  37,746    871,741      0        0      3    63%        7     94%     0.036          0.2%  WBERA/BUSD x282, iBERA/USDC.e x122, sUSDe/USDe x58
+  Plasma           aave          b25700095e12    428,236  35,667    428,239      0        0     48    79%        6     98%     0.000          0.0%  WETH/USDT0 x103, WETH/USDe x41, weETH/USDT0 x26
+  Linea            aave          34874574a8ac    351,806  29,301    374,841      0        0    132    20%        8     81%     1.070          1.0%  WETH/USDC x436, WETH/USDT x222, WBTC/USDC x23
+  World Chain      morpho        ae24978af432    207,405  17,274    699,721      0       12     58    33%        7     87%     0.030          0.0%  WLD/USDC x116675, WETH/USDC x2271, WBTC/USDC x1883
+  Flare            compound_v2   1b920724fd09    124,914  10,524    214,265      0        0     19    18%       10     45%     0.008          0.0%  FXRP/USD₮0 x347, USD₮0/USD₮0 x14
+  Sonic            silo_v2       a6c5852a0ffc     99,560   8,292    179,442      0       32     51    15%        5     99%     0.015          0.0%  Anon/USDC x8785
+  Flare            compound_v2   300a7e77b779     95,294   8,028    188,185      0        0     23    17%       11     29%     0.037          0.0%  sFLR/USD₮0 x426, USD₮0/USD₮0 x13, USDC.e/USD₮0 x3
+  Sonic            silo_v2       bf35894126f4     86,766   7,227    110,706      0        0     82    27%        1    100%     0.015          0.1%  wS/scUSD x743
+  Plasma           fluid         b2eb69f0811c     78,501   6,538     78,515      0        0      2   100%        2    100%     0.000          0.0%  WETH/USDT0 x98
+  Flare            compound_v2   1cd7e4463ab7     75,214   6,337    257,188      0        0     11    69%        6     83%     0.008          0.2%  JOULE/USDC.e x2583, ETH/USDC.e x68, USDC.e/USDC.e x2
+  Sonic            silo_v2       f57d885aec8a     62,546   5,209     66,207      0        0     75    22%        1    100%     0.015          0.0%  wS/WETH x218, WETH/wS x25
+  Sonic            euler_v2      19ae0dcd13bc     53,666   4,470     53,674      0        0     10    52%        3     99%     0.005          0.0%  wS/USDC x26, scUSD/USDC x13, stS/USDC x5
+  Sonic            silo_v2       2712d03898a0     53,625   4,466     70,710      0        0      6    51%        2    100%     0.007          0.0%  smsUSD/USDC x83
+  Gnosis           aave          749556e326d8     52,843   4,401    120,166      0        0     21    54%        8     63%     0.987          5.5%  wstETH/EURe x47, WETH/EURe x43, wstETH/GNO x37
+  Sonic            silo_v2       545c9d48cef3     50,301   4,189     67,762      0       19     30    43%        5     97%     0.006          0.0%  x33/USDC x668
+  Mantle           aave          a45378fb7cf3     43,269   3,604     79,895      0        2     27    31%       10     54%     0.724         20.5%  USDe/USDe x608, WMNT/WMNT x599, mETH/mETH x471
+  Linea            aave          a1f9fcadd928     35,950   2,994     36,085      0        0      2   100%        1    100%     0.053          0.1%  REX33/asUSD x76, LINEA/was-USDC x12, LINEA/asUSD x12
+  Flare            compound_v2   5f16164c29b8     28,511   2,402     57,231      0        0     23    28%       11     56%     0.015          0.0%  sFLR/USDC.e x632, USDC.e/USDC.e x17, USD₮0/USDC.e x5
+  Flare            morpho        559d9797e8b0     28,213   2,377     77,433      0        0     19    28%        9     53%     0.289          2.8%  FXRP/USD₮0 x160, USD₮0/FXRP x93, WFLR/USD₮0 x65
+  Plasma           euler_v2      ef29e2a369cd     27,163   2,262     27,164      0        0      1   100%        1    100%     0.000             —  wstUSR/USDT0 x10, USR/USDT0 x2
+  Sonic            euler_v2      fd71400349d9     25,540   2,127    329,605      0       87      7    41%        2    100%     0.013             —  x33/USDC x16, scUSD/USDC x3, WETH/USDC x1
+  Sonic            silo_v2       26fe3defd7bb     22,869   1,905     23,049      0        0     55    16%        2    100%     0.018          0.0%  stS/USDC x87, USDC/stS x4
+  Sonic            compound_v2   4a2774d2b445     22,608   1,883     27,642      0        3     81    33%        2    100%     0.017          0.2%  ETH/USDC x457, scUSD/USDC x96, stS/USDC x71
+  Sonic            silo_v2       b8ce726d2a09     18,686   1,556     20,127      0        0     36    83%        3     96%     0.010          0.1%  wS/USDC x1320
+  Linea            aave          37bdf1c6b269     17,075   1,422     18,070      0        0     56    21%        8     49%     0.531          6.5%  WETH/USDC x417, WETH/USDT x190, ezETH/USDC x169
+  Flare            compound_v2   6185c0249cb3     16,153   1,361     20,726      0        0     11    96%        4     56%     0.006          0.0%  FXRP/FXRP x51, USD₮0/FXRP x16
+  Gnosis           aave          6b8f476bfdb3     16,065   1,338     29,511      0        0     54    63%        7     62%     0.003          0.0%  RTW-USD-01/USDC x1369, RTW-USD-01/WXDAI x136, USDC/USDC x107
+  Sonic            aave          2fe8b97a1665     14,356   1,196     17,823      0        0     37    79%        4     97%     0.029          0.2%  wS/USDC x71, USDC/USDC x29, wS/scUSD x26
+  Linea            compound_v2   458d37fee6f3     14,354   1,196     14,450      0        0     21    99%        1     99%     0.122          8.0%  USDC/WETH x164, WETH/WETH x84, wrsETH/WETH x59
+  Sonic            euler_v2      f52e5c4f4d73     12,217   1,018     13,824      0        0      3    57%        1    100%     0.089             —  PT-stS-18DEC2025/wS x7, stS/wS x6
+  Linea            comet         94a9d7dbc991      9,492     791      9,622      0        0      9    34%        3     98%     1.678          3.3%  WETH/USDC x13, WBTC/USDC x12, wstETH/USDC x5
+  Linea            compound_v2   59988ce1b30d      9,209     767      9,523      0        1     47    16%        5     52%     0.267          5.4%  WETH/USDC x262, wrsETH/USDC x93, USDC/USDC x59
+  Sonic            euler_v2      400c97e597b8      7,794     649     91,073      0       91      8    42%        1    100%     0.013          0.0%  x33/scUSD x13, PT-aSonUSDC-14AUG2025/scUSD x3, yUSD/scUSD x2
+  Mantle           comet         a694c1d7786e      6,983     582     25,919      0       24      4    69%        1    100%     0.156          0.1%  WETH/USDe x25, mETH/USDe x8, FBTC/USDe x4
+  Sonic            compound_v2   47218808800d      5,547     462      6,213      0        2     41     8%        1    100%     0.019          0.0%  ETH/WETH x99, USDC/WETH x22, WETH/WETH x18
+  Sonic            silo_v2       e202f0fa617c      4,800     400      4,886      0        0      2    97%        2    100%     0.011          0.0%  PT-smsUSD-30OCT2025/USDC x16
+  Sonic            aave          8bdda2d460cc      4,788     399      7,576      0       31     11    78%        2     95%     0.046          0.0%  stS/dUSD x20, stS/dS x17, WETH/dUSD x17
+  Sonic            compound_v2   e6b1f53bec45      4,641     387      8,405      0       33     56    54%        5     92%     0.017          0.3%  ETH/scUSD x298, USDC/scUSD x111, scUSD/scUSD x77
+  Gnosis           aave          f915860607e0      3,914     326      7,222      0        0      8    45%        2     95%     1.159         20.4%  WXDAI/wstETH x262, WXDAI/WXDAI x63, WXDAI/WETH x61
+  Linea            aave          f555a258beb4      3,821     318      3,955      0        0      1   100%        1     96%     0.053          0.4%  LINEA/asUSD x79, LINEA/was-USDC x8, LINEA/mUSD x5
+  Plasma           euler_v2      e56fc33f9267      3,592     299      3,593      0        0      2    79%        1     99%     0.000          0.0%  WXPL/USDT0 x14
+  Flare            compound_v2   df732642dbd0      3,500     295      7,506      0        0      2    96%        2     58%     0.032             —  flrETH/WETH x93, sFLR/WETH x62, WETH/WETH x1
+  Blast            compound_v2   1531b187eb5a      3,269     272      3,273      0        0      3   100%        1    100%     0.000          0.0%  DETH/DETH x135, ETH/DETH x13, weETH/DETH x1
+  Linea            compound_v2   e52616300e89      2,991     249      3,143      0        3     32    15%        6     40%     0.410          6.1%  weETH/USDT x66, WETH/USDT x63, USDC/USDT x36
+  Sonic            euler_v2      db4e5657cb6c      2,706     225      2,816      0        0      7    38%        2     99%     0.010          0.0%  USDC/scUSD x27, stS/scUSD x2, wS/scUSD x1
+  Blast            aave          2c49ee19eaa8      2,487     207      2,500      0        0      2    96%        1    100%     0.000          0.0%  USDB/USDB x62, WETH/WETH x50, WETH/USDB x40
+  Berachain        euler_v2      cdcd8054c444      2,464     205      2,856      0        0      2    72%        2    100%     0.000          0.0%  USDC.e/USDC.e x8, NECT/USDC.e x4, WBERA/USDC.e x3
+  X Layer          aave          f979af84f116      1,960     163      1,969      0        0     11    73%        2     99%     0.032          0.7%  xETH/USD₮0 x25, USD₮0/xETH x11, xSOL/USD₮0 x8
+  Flare            compound_v2   5efc9ac45656      1,676     141      2,541      0        0     12    44%        4     60%     0.006          0.0%  sFLR/sFLR x58, USD₮0/sFLR x8, USDC.e/sFLR x7
+  Berachain        morpho        5f8dfd0517d0      1,666     139      1,854      0        0      3    98%        1     99%     0.000          0.0%  WBERA/BUSD x45, WETH/BUSD x7, wgBERA/BUSD x7
+  Blast            aave          9c7c54bea7a8      1,529     127      1,558      0        0     11    31%        2     70%     0.763          6.8%  WETH/USDB x256, WETH/WETH x135, USDB/USDB x20
+  Sonic            silo_v2       1ac058107b14      1,205     100      2,330      0        0     42    18%        5     49%     0.004          0.0%  wS/stS x107, stS/wS x36
+  X Layer          aave          5ed5930c6580      1,203     100      1,203      0        0      1   100%        1    100%     0.001             —  WOKB/WOKB x4, WBTC/WOKB x3, WBTC/USDC x2
+  Linea            compound_v2   7390de29362a      1,025      85      1,400      0       23      7    48%        1    100%     0.200          5.3%  wrsETH/wrsETH x136, weETH/wrsETH x12, WETH/wrsETH x7
+  Sonic            silo_v2       f9230573bdab        978      81      1,008      0        0      8    76%        2     82%     0.006          0.0%  PT-aSonUSDC-14AUG2025/scUSD x78
+  Ink              morpho        d1b02758fb9f        960      80      1,159      0        0      1   100%        2    100%     0.000          0.0%  wSTRC/USDC x7
+  Mantle           aave          0993013dbdaa        657      55        873      0        0      2    67%        1    100%     0.270             —  cmETH/WETH x6
+  Sonic            silo_v2       16a332fcfd23        555      46        555      0        0      2    90%        1    100%     0.008          0.0%  wS/USDC x2
+  Flare            compound_v2   b3d16f2b93bb        487      41        774      0        0     10    30%        2     42%     0.010          0.0%  sFLR/USDT x60, USDC.e/USDT x13, USD₮0/USDT x2
+  Sonic            silo_v2       2391e3601f1b        487      41        487      0        0      6    25%        3     71%     0.003          0.0%  WBTC/USDC x6, USDC/WBTC x5
+  Linea            euler_v2      a487d0496e6f        396      33     23,359      0       98      2    93%        1    100%     0.092          0.2%  WETH/USDC x24, REX33/USDC x6, mUSD/USDC x2
+  Sonic            silo_v2       14ddaf6079ab        332      28        332      0        0      1   100%        1    100%     0.002          0.0%  wanS/wS x3
+  Berachain        euler_v2      638aaa08e719        313      26        346      0        0      1   100%        1    100%     0.000             —  WBERA/NECT x4, NECT/NECT x4, BUSD/NECT x2
+  Linea            euler_v2      e2d32435647d        312      26        776      0       56      1   100%        1    100%     0.083          0.1%  REX33/mUSD x10, WETH/mUSD x10

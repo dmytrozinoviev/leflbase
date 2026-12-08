@@ -1,0 +1,1140 @@
+{
+ "generated": "2026-10-11 07:28:28 UTC",
+ "chain": 100,
+ "head": 48697903,
+ "aave": [
+  {
+   "pool": "0xfb9b496519fca8473fba1af0850b6b8f476bfdb3",
+   "provider": "0xdaa06cf7adceb69fcfde68d896818b9938984a70",
+   "market_id": "RMM V3",
+   "oracle": "0xb4ae809ad7ceb7e5b579dedd0de7c213ad5ab516",
+   "reserves": [
+    {
+     "asset": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+     "sym": "WXDAI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x678df3415fc31947da4324ec63212874be5a82f8",
+      "code": 9571,
+      "description": "DAI / USD",
+      "tv": null,
+      "latestAnswer": 99955576,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xe034125d3c8cccaff97f498f166ff98cd839ee4c",
+       "code": 22337,
+       "description": "DAI / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 99955576,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "sym": "USDC",
+     "ltv": 8000,
+     "lt": 8500,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x26c31ac71010af62e6b486d1132e266d6298857d",
+      "code": 9571,
+      "description": "USDC / USD",
+      "tv": null,
+      "latestAnswer": 99985737,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xd24b7ab13ae7cd8871806f0a1b1ae66c0a225ac2",
+       "code": 22337,
+       "description": "USDC / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 99985737,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0xd3dff217818b4f33eb38a243158fbed2bbb029d3",
+     "sym": "RTW-USD-01",
+     "ltv": 6000,
+     "lt": 7000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xfb66b60a0635291e6e413aa8736bf71a0ee9f95a",
+      "code": 872,
+      "description": "RTW-USD-01 / USD",
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x3390742ac0dce14ea6fcbd5ae02e2303c5d62ad9",
+     "sym": "REUSD",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x7b44103f9333d701042f4dc8ef6f7609e6996616",
+      "code": 872,
+      "description": "USD / USD",
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    }
+   ],
+   "events": 1820
+  },
+  {
+   "pool": "0x2dae5307c5e3fd1cf5a72cb6f698f915860607e0",
+   "provider": "0xa98dacb3fc964a6a0d2ce3b77294241585eaba6d",
+   "market_id": "Spark Protocol - Gnosis Chain - Primary",
+   "oracle": "0x8105f69d9c41644c6a0803fda7d03aa70996cfd9",
+   "reserves": [
+    {
+     "asset": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+     "sym": "WXDAI",
+     "ltv": 0,
+     "lt": 1,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6fc2871b6d9a94866b7260896257fd5b50c09900",
+      "code": 224,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+     "sym": "WETH",
+     "ltv": 0,
+     "lt": 1,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xa767f745331d267c7751297d982b050c93985627",
+      "code": 9571,
+      "description": "ETH / USD",
+      "tv": null,
+      "latestAnswer": 250176470117,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x89baf01d6e78b1f76922096f711430db2defbba2",
+       "code": 22337,
+       "description": "ETH / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 250176470117,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+     "sym": "wstETH",
+     "ltv": 0,
+     "lt": 1,
+     "bonus": 10800,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xae27e63307963850c4d30bfba78fc1116d7b48c3",
+      "code": 1589,
+      "description": "wstETH/ETH/USD",
+      "tv": null,
+      "latestAnswer": 311723302880,
+      "decimals": 8,
+      "ASSET_TO_PEG": {
+       "addr": "0x0064ac007ff665cf8d0d3af5e0ad1c26a3f853ea",
+       "code": 9571,
+       "description": "wstETH-ETH Exchange Rate",
+       "tv": null,
+       "latestAnswer": 1246013674805236042,
+       "decimals": 18,
+       "aggregator": {
+        "addr": "0x3aeb3548ab12117ec16c69da02240128a76da4d7",
+        "code": 22337,
+        "description": "wstETH-ETH Exchange Rate",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 1246013674805236042,
+        "decimals": 18
+       }
+      },
+      "PEG_TO_BASE": {
+       "addr": "0xa767f745331d267c7751297d982b050c93985627",
+       "code": 9571,
+       "description": "ETH / USD",
+       "tv": null,
+       "latestAnswer": 250176470117,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0x89baf01d6e78b1f76922096f711430db2defbba2",
+        "code": 22337,
+        "description": "ETH / USD",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 250176470117,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+     "sym": "GNO",
+     "ltv": 0,
+     "lt": 1,
+     "bonus": 11200,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x22441d81416430a54336ab28765abd31a792ad37",
+      "code": 9571,
+      "description": "GNO / USD",
+      "tv": null,
+      "latestAnswer": 11479246267,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xe2cd6230a5168932a7908a97e0a84a5e76ac6854",
+       "code": 22337,
+       "description": "GNO / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 11479246267,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+     "sym": "sDAI",
+     "ltv": 0,
+     "lt": 1,
+     "bonus": 10600,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x1d0f881ce1a646e2f27dec3c57fa056cb838bcc2",
+      "code": 1568,
+      "description": "sDAI/DAI/USD",
+      "tv": null,
+      "latestAnswer": 126060358,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "sym": "USDC",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6fc2871b6d9a94866b7260896257fd5b50c09900",
+      "code": 224,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0x4ecaba5870353805a9f068101a40e0f32ed605c6",
+     "sym": "USDT",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6fc2871b6d9a94866b7260896257fd5b50c09900",
+      "code": 224,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    },
+    {
+     "asset": "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+     "sym": "EURe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xab70bcb260073d036d1660201e9d5405f5829b7a",
+      "code": 9571,
+      "description": "EUR / USD",
+      "tv": null,
+      "latestAnswer": 112015000,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x0593d34ecb0b490551b8104f93735084b3e1fa49",
+       "code": 22337,
+       "description": "EUR / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 112015000,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+     "sym": "USDC.e",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x6fc2871b6d9a94866b7260896257fd5b50c09900",
+      "code": 224,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    }
+   ],
+   "events": 509
+  },
+  {
+   "pool": "0x5b8d36de471880ee21936f328aab2383a280cb2a",
+   "provider": null,
+   "reserves": [
+    {
+     "asset": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+     "sym": "WXDAI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "sym": "USDC",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 10500,
+     "active": false,
+     "frozen": false
+    },
+    {
+     "asset": "0x4ecaba5870353805a9f068101a40e0f32ed605c6",
+     "sym": "USDT",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": false,
+     "frozen": false
+    },
+    {
+     "asset": "0x8e5bbbb09ed1ebde8674cda39a0c169401db4252",
+     "sym": "WBTC",
+     "ltv": 6500,
+     "lt": 7500,
+     "bonus": 11000,
+     "active": false,
+     "frozen": false
+    },
+    {
+     "asset": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+     "sym": "WETH",
+     "ltv": 6500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": false,
+     "frozen": false
+    },
+    {
+     "asset": "0x8c1c77c549a3f233fa8f8dea133ff5415d9bae11",
+     "sym": "REALTOKEN-S-1521-1523-S.DRAKE-AVE-CHICAGO-IL",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x529ff4d9b07acd6366d0c3eb077ebaa2b06e71c4",
+     "sym": "REALTOKEN-S-20160-CONANT-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x052ad78e3aa0b0f2d3912fd3b50a9a289cf2f7aa",
+     "sym": "REALTOKEN-S-13245-MONICA-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x2fb7eeeece8498af2bf5b00ea29ca03005c35956",
+     "sym": "REALTOKEN-S-1389-BIRD-AVE-BIRMINGHAM-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xcfe61eff2cde5c5885ba3a649ab092f56bd2830f",
+     "sym": "REALTOKEN-S-3747-SCOVEL-PL-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x07da3cdae2396aa826387a48deba5868d7deb7bc",
+     "sym": "REALTOKEN-S-10411-10421-CADIEUX-RD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x5d9eb5fc910176b08efa5f8d13812b85fdf3394b",
+     "sym": "REALTOKEN-S-13835-LA-SALLE-BLVD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x994c698175e5dbe405a46df94fbd54999a3676c2",
+     "sym": "REALTOKEN-S-2703-2705-W-GRAND-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x65d81bf81a65b177012b323f14970071c5099226",
+     "sym": "REALTOKEN-S-9415-9417-RAVENSWOOD-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xc8ed28ce508811216030b96e2dc70883abad5408",
+     "sym": "REALTOKEN-S-7519-7521-WYKES-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x5d0436f003aef56990194f79a242bc185843aea5",
+     "sym": "REALTOKEN-S-19750-MARX-ST-HIGHLAND-PARK-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xac0d5dbfed881b3ffaebc7152bc2bc23464fe0cc",
+     "sym": "REALTOKEN-S-19751-MARX-ST-HIGHLAND-PARK-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x06d0e5aee443093ac5635b709c8a01342e59df19",
+     "sym": "REALTOKEN-S-10617-HATHAWAY-AVE-CLEVELAND-OH",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xda47bd33e8f5d17bb81b8752784bfb46c1c44b2a",
+     "sym": "REALTOKEN-S-15350-GREYDALE-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xb5dd2b6e0a0422e069e1d2cc3ed16533488a05e3",
+     "sym": "REALTOKEN-S-12866-LAUDER-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x92d31e19f88597f368825ba16410f263a844527a",
+     "sym": "REALTOKEN-S-8181-BLISS-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x24293ab20159cfc0f3d7c8727cd827fba63d4f64",
+     "sym": "REALTOKEN-S-19333-MOENART-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x5e2a09064b2dca8c44aad8a5b69a69bb1854fe72",
+     "sym": "REALTOKEN-S-11201-COLLEGE-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xa9f30c907321718e655b74463ca665b690b78894",
+     "sym": "REALTOKEN-S-15860-HARTWELL-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xb8403b7730368942a5bfe5aac04a31b44015b1cc",
+     "sym": "REALTOKEN-S-11078-WAYBURN-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x43fed9f9bf7deedcb314b432a8e38219dd62ce9e",
+     "sym": "REALTOKEN-S-14825-WILFRIED-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xff1b4d71ae12538d86777a954b136cf723fccefd",
+     "sym": "REALTOKEN-S-14882-TROESTER-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x31aa5fa895fd186fde12347a6fcaf540875b6434",
+     "sym": "REALTOKEN-S-17809-CHAREST-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x63a1849b47ef5913ccc5adb0e2708b11a4ba6972",
+     "sym": "REALTOKEN-S-14918-JOY-RD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x960e61f5c4107d71bd8936b010416738c250f91c",
+     "sym": "REALTOKEN-S-16851-16881-GREENFIELD-RD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xa5fd99f142ebf4343974137a3200e5197bf0c81b",
+     "sym": "REALTOKEN-S-1907-OTTAWA-DR-TOLEDO-OH",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xd88e8873e90f734c9d3e3519e9e87345478c1df2",
+     "sym": "REALTOKEN-S-1610-E-STATE-FAIR-AVE-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xe919df5f4eff1e6e6c6fe7c82471a5e6ce3437f1",
+     "sym": "REALTOKEN-S-1630-E-STATE-FAIR-AVE-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xb2960e73b260812e4326723c7136e7b1988a036a",
+     "sym": "REALTOKEN-S-8060-DREAMSICLE-DR-KISSIMMEE-FL",
+     "ltv": 5000,
+     "lt": 7000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xe447e8ec034c9100c1ff9bc401b5cd2fe15c9dcc",
+     "sym": "REALTOKEN-S-8065-LOST-SHAKER-LN-KISSIMMEE-FL",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x3839ab8550a64940964e0ecb02ed301005a96ffc",
+     "sym": "REALTOKEN-S-18980-FENTON-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xf7412e264fa85ae5e79ac3a4b64ce4669e32b98f",
+     "sym": "REALTOKEN-S-19000-FENTON-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xafa816f7fff6f252e5cdbd40b80d9ef77b7e289b",
+     "sym": "REALTOKEN-S-19041-LENORE-AVE-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x08ad1f3a48be1d23c723a6cc8486b247f5de935a",
+     "sym": "REALTOKEN-S-13116-KILBOURNE-AVE-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x1fdb4015fd5e031c5641752c1e03b973ad5ea168",
+     "sym": "REALTOKEN-S-17500-EVERGREEN-RD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x9d918ee39a356be8ef99734599c7e70160db4db6",
+     "sym": "REALTOKEN-S-12405-SANTA-ROSA-DR-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xa8ab830bfd0d91bc017cdec98a2a198b9938ea8d",
+     "sym": "REALTOKEN-S-12747-12749-NASHVILLE-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xf793d1ba72e2914525205ca592dec2142e700cb4",
+     "sym": "REALTOKEN-S-10040-CADIEUX-RD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x7909090541d646a262a3062639298772a2c79daa",
+     "sym": "REALTOKEN-S-3510-EWALD-CIR-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xdaf6b273691372e4eb2fe353624f8f4f768c2099",
+     "sym": "REALTOKEN-S-618-E-79TH-ST-CHICAGO-IL",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x27c30545dc2ba4b3bfdcb9f807a0214f4b06f034",
+     "sym": "REALTOKEN-S-8003-S-INGLESIDE-AVE-CHICAGO-IL",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x7085c30b97f1af202f8dfec174f1e07d8f8f887d",
+     "sym": "REALTOKEN-S-13430-TACOMA-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x4c0c0fe9ca9ad4bc748eb8f596ddcfd8707a5cd4",
+     "sym": "REALTOKEN-S-13445-TACOMA-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xe1c4610477da28f6852ced5666aa6f3ccbd73b02",
+     "sym": "REALTOKEN-S-13628-TACOMA-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x43ab521302ff36039be6b425ddaea5ec30a0f8b5",
+     "sym": "REALTOKEN-S-5760-LAKEPOINTE-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x87b2fb660f790b936e42093036e0b519f0b50b24",
+     "sym": "REALTOKEN-S-3588-OAKMAN-BLVD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xbabc257b4958556bda696e7705cf535f400d8b09",
+     "sym": "REALTOKEN-S-10717-10719-BRYANT-AVE-CLEVELAND-OH",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x12413a603d16893d8f406925289f206b3b974cf0",
+     "sym": "REALTOKEN-S-3280-W-BOSTON-BLVD-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xb7c1c306bff953df8997cc8d91949b7aff36772b",
+     "sym": "REALTOKEN-S-1-HOLDINGS-HOLCOMB-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x6f0e040d9f02830c6eea5b287ad74369a9e5f1e1",
+     "sym": "REALTOKEN-S-1-HOLDINGS-ROHNS-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x016e0081fcaad345691027908d5044534bca1946",
+     "sym": "REALTOKEN-S-1-HOLDINGS-BELVIDERE-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0x92ea0f03b611e7e6d056371a3c6b2bb188199c47",
+     "sym": "REALTOKEN-S-15930-MONICA-ST-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    },
+    {
+     "asset": "0xcb2928d422cc2f349bfb67ee74113a3101a58cb4",
+     "sym": "REALTOKEN-S-2518-GLENDALE-AVE-DETROIT-MI",
+     "ltv": 7500,
+     "lt": 8000,
+     "bonus": 11000,
+     "active": true,
+     "frozen": true
+    }
+   ],
+   "events": 452
+  },
+  {
+   "pool": "0xb50201558b00496a145fe76f7424749556e326d8",
+   "provider": "0x36616cf17557639614c1cddb356b1b83fc0b2132",
+   "market_id": "Aave V3 Gnosis Market",
+   "oracle": "0xeb0a051be10228213baeb449db63719d6742f7c4",
+   "reserves": [
+    {
+     "asset": "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1",
+     "sym": "WETH",
+     "ltv": 0,
+     "lt": 8300,
+     "bonus": 10600,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0xa767f745331d267c7751297d982b050c93985627",
+      "code": 9571,
+      "description": "ETH / USD",
+      "tv": null,
+      "latestAnswer": 250176470117,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x89baf01d6e78b1f76922096f711430db2defbba2",
+       "code": 22337,
+       "description": "ETH / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 250176470117,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0x6c76971f98945ae98dd7d4dfca8711ebea946ea6",
+     "sym": "wstETH",
+     "ltv": 0,
+     "lt": 7900,
+     "bonus": 10600,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x8ee42ba520ca106294163fb8b1ffe9c6fba35507",
+      "code": 3337,
+      "description": "Capped wstETH / stETH(ETH) / USD",
+      "tv": null,
+      "latestAnswer": 311723302880,
+      "decimals": 8,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0xa767f745331d267c7751297d982b050c93985627",
+       "code": 9571,
+       "description": "ETH / USD",
+       "tv": null,
+       "latestAnswer": 250176470117,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0x89baf01d6e78b1f76922096f711430db2defbba2",
+        "code": 22337,
+        "description": "ETH / USD",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 250176470117,
+        "decimals": 8
+       }
+      },
+      "RATIO_PROVIDER": {
+       "addr": "0x0064ac007ff665cf8d0d3af5e0ad1c26a3f853ea",
+       "code": 9571,
+       "description": "wstETH-ETH Exchange Rate",
+       "tv": null,
+       "latestAnswer": 1246013674805236042,
+       "decimals": 18,
+       "aggregator": {
+        "addr": "0x3aeb3548ab12117ec16c69da02240128a76da4d7",
+        "code": 22337,
+        "description": "wstETH-ETH Exchange Rate",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 1246013674805236042,
+        "decimals": 18
+       }
+      }
+     }
+    },
+    {
+     "asset": "0x9c58bacc331c9aa871afd802db6379a98e80cedb",
+     "sym": "GNO",
+     "ltv": 4800,
+     "lt": 5300,
+     "bonus": 11000,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x22441d81416430a54336ab28765abd31a792ad37",
+      "code": 9571,
+      "description": "GNO / USD",
+      "tv": null,
+      "latestAnswer": 11479246267,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0xe2cd6230a5168932a7908a97e0a84a5e76ac6854",
+       "code": 22337,
+       "description": "GNO / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 11479246267,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "sym": "USDC",
+     "ltv": 0,
+     "lt": 7800,
+     "bonus": 10500,
+     "active": true,
+     "frozen": true,
+     "source": {
+      "addr": "0x1450c4be9dd66889cddab77e5947b6166acbfae2",
+      "code": 1700,
+      "description": "Capped USDC/USD",
+      "tv": null,
+      "latestAnswer": 99985737,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x26c31ac71010af62e6b486d1132e266d6298857d",
+       "code": 9571,
+       "description": "USDC / USD",
+       "tv": null,
+       "latestAnswer": 99985737,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0xd24b7ab13ae7cd8871806f0a1b1ae66c0a225ac2",
+        "code": 22337,
+        "description": "USDC / USD",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 99985737,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+     "sym": "WXDAI",
+     "ltv": 6300,
+     "lt": 7700,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x7443afe82986d7475cea0c5b04c6f1581fdace87",
+      "code": 1700,
+      "description": "Capped wXDAI/USD",
+      "tv": null,
+      "latestAnswer": 99955576,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x678df3415fc31947da4324ec63212874be5a82f8",
+       "code": 9571,
+       "description": "DAI / USD",
+       "tv": null,
+       "latestAnswer": 99955576,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0xe034125d3c8cccaff97f498f166ff98cd839ee4c",
+        "code": 22337,
+        "description": "DAI / USD",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 99955576,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+     "sym": "EURe",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0xab70bcb260073d036d1660201e9d5405f5829b7a",
+      "code": 9571,
+      "description": "EUR / USD",
+      "tv": null,
+      "latestAnswer": 112015000,
+      "decimals": 8,
+      "aggregator": {
+       "addr": "0x0593d34ecb0b490551b8104f93735084b3e1fa49",
+       "code": 22337,
+       "description": "EUR / USD",
+       "tv": "AccessControlledOCR2Aggregator 1.0.0",
+       "latestAnswer": 112015000,
+       "decimals": 8
+      }
+     }
+    },
+    {
+     "asset": "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+     "sym": "sDAI",
+     "ltv": 0,
+     "lt": 7800,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x620424f393dd413c2f8dc2980905c4daa3619e61",
+      "code": 3333,
+      "description": "Capped sDAI / DAI / USD",
+      "tv": null,
+      "latestAnswer": 126060369,
+      "decimals": 8,
+      "BASE_TO_USD_AGGREGATOR": {
+       "addr": "0x678df3415fc31947da4324ec63212874be5a82f8",
+       "code": 9571,
+       "description": "DAI / USD",
+       "tv": null,
+       "latestAnswer": 99955576,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0xe034125d3c8cccaff97f498f166ff98cd839ee4c",
+        "code": 22337,
+        "description": "DAI / USD",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 99955576,
+        "decimals": 8
+       }
+      },
+      "RATIO_PROVIDER": {
+       "addr": "0xaf204776c7245bf4147c2612bf6e5972ee483701",
+       "code": 8552,
+       "description": null,
+       "tv": null,
+       "latestAnswer": null,
+       "decimals": 18
+      }
+     }
+    },
+    {
+     "asset": "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+     "sym": "USDC.e",
+     "ltv": 7500,
+     "lt": 7800,
+     "bonus": 10500,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x1450c4be9dd66889cddab77e5947b6166acbfae2",
+      "code": 1700,
+      "description": "Capped USDC/USD",
+      "tv": null,
+      "latestAnswer": 99985737,
+      "decimals": 8,
+      "ASSET_TO_USD_AGGREGATOR": {
+       "addr": "0x26c31ac71010af62e6b486d1132e266d6298857d",
+       "code": 9571,
+       "description": "USDC / USD",
+       "tv": null,
+       "latestAnswer": 99985737,
+       "decimals": 8,
+       "aggregator": {
+        "addr": "0xd24b7ab13ae7cd8871806f0a1b1ae66c0a225ac2",
+        "code": 22337,
+        "description": "USDC / USD",
+        "tv": "AccessControlledOCR2Aggregator 1.0.0",
+        "latestAnswer": 99985737,
+        "decimals": 8
+       }
+      }
+     }
+    },
+    {
+     "asset": "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+     "sym": "GHO",
+     "ltv": 0,
+     "lt": 0,
+     "bonus": 0,
+     "active": true,
+     "frozen": false,
+     "source": {
+      "addr": "0x360d8aa8f6b09b7bc57af34db2eb84dd87bf4d12",
+      "code": 168,
+      "description": null,
+      "tv": null,
+      "latestAnswer": 100000000,
+      "decimals": 8
+     }
+    }
+   ],
+   "events": 311
+  }
+ ],
+ "morpho": [],
+ "euler": [],
+ "comet": []
+}
