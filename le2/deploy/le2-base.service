@@ -1,0 +1,22 @@
+# le2 — ликвидационный движок Base. Ставит deploy/deploy.sh --go --install.
+# .env юнит НЕ подключает (EnvironmentFile не срезает хвостовые комментарии) — main.py читает /opt/le2/.env сам.
+# needrestart / unattended-upgrades не должны рестартовать сервис (урок 27): на сервере — в blacklist.
+[Unit]
+Description=le2 liquidation engine — Base
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/le2
+ExecStart=/opt/le2/.venv/bin/python -u main.py --network base
+Restart=always
+RestartSec=10
+StartLimitIntervalSec=0
+Nice=-5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=le2-base
+
+[Install]
+WantedBy=multi-user.target

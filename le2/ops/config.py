@@ -1,0 +1,221 @@
+"""Конфиг le2: networks/<сеть>/network.toml (данные сети) + .env (секреты и режим) → объект Config.
+
+Правила (README le2): не больше 100 параметров (тест считает `param_count`); у флага — дата удаления, просроченный
+флаг не даёт стартовать; рынки, фиды и пулы — данными в toml, а не параметрами.
+.env разбираем сами одним парсером (урок 26: systemd EnvironmentFile не срезает хвостовой `# комментарий`).
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import tomllib
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+ROOT = Path(__file__).resolve().parent.parent
+MODES = ("live", "shadow")          # shadow — всё, кроме отправки tx
+MAX_PARAMS = 100
+
+
+class _M(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Chain(_M):
+    id: int
+    name: str
+    block_ms: int = 200
+    denim_block: int
+    denim_ms: int
+    multicall3: str
+    gas_oracle: str
+
+
+class Rpc(_M):
+    read: list[str]
+    logs: list[str]
+    ws_heads: list[str]
+    ws_logs: list[str] = []
+    sequencer: str
+    vt_fallback: list[str] = []
+    timeout_s: float = 3.0
+    rate_cooldown_s: float = 30.0
+    logs_limits: dict[str, tuple[int, int]] = {}
+    logs_reconcile_blocks: int = 5
+    max_head_jump: int = 300
+
+    @field_validator("read", "logs", "ws_heads")
+    @classmethod
+    def _nonempty(cls, v: list[str]) -> list[str]:
+        if not v:
+            raise ValueError("пустой список узлов")
+        return v
+
+    @model_validator(mode="after")
+    def _no_banned(self) -> "Rpc":
+        for u in [*self.read, *self.logs, *self.ws_heads, *self.ws_logs, *self.vt_fallback, self.sequencer]:
+            if any(b in u for b in ("ankr.com", "alchemy.com")):
+                raise ValueError(f"узел {u.split('//')[-1][:40]}: Ankr и Alchemy запрещены (правило владельца)")
+        return self
+
+
+class Vt(_M):
+    window_blocks: int = 65
+    basefee_mult: float = 4.0
+    replace_bump: float = 1.2
+    hedge_ms: float = 300
+    send_timeout_s: float = 3.0
+    reserve_pct: float = 5.0
+    nonce_poll_blocks: int = 10
+
+    @field_validator("window_blocks")
+    @classmethod
+    def _window(cls, v: int) -> int:
+        if not 1 <= v <= 75:
+            raise ValueError("окно validity tx на mainnet ≤ 75 блоков (15 с)")
+        return v
+
+
+class Fleet(_M):
+    wallets: dict[str, str] = {}      # имя → роль
+
+
+class Probe(_M):
+    enabled: bool = False
+    interval_s: float = 3600
+    tip_gwei: float = 2.0
+    max_tip_gwei: float = 20.0
+    lead_blocks: int = 5
+
+
+class Ops(_M):
+    watchdog_stall_s: float = 30.0
+    heartbeat_s: float = 3600.0
+    tg_heartbeat_h: float = 24.0
+
+
+class Flag(_M):
+    on: bool
+    remove_by: dt.date
+    why: str = ""
+
+
+class Config(_M):
+    chain: Chain
+    rpc: Rpc
+    vt: Vt = Vt()
+    fleet: Fleet = Fleet()
+    probe: Probe = Probe()
+    ops: Ops = Ops()
+    flags: dict[str, Flag] = {}
+    # из .env
+    mode: str = "shadow"
+    keys: dict[str, str] = Field(default_factory=dict, repr=False)      # имя кошелька → приватный ключ
+    rpc_keyed: list[str] = Field(default_factory=list, repr=False)      # ключевые узлы: хвост холодных, голова горячих
+    tg_token: str = Field(default="", repr=False)
+    tg_chat: str = ""
+    server: str = ""
+    root: Path = ROOT
+
+    @model_validator(mode="after")
+    def _check(self) -> "Config":
+        if self.mode not in MODES:
+            raise ValueError(f"MODE={self.mode!r}, допустимо {MODES}")
+        today = dt.datetime.now(dt.UTC).date()
+        late = [f"{k} (до {f.remove_by})" for k, f in self.flags.items() if f.remove_by < today]
+        if late:
+            raise ValueError(f"просроченные флаги: {', '.join(late)} — удалить из кода и toml")
+        return self
+
+    def flag(self, name: str) -> bool:
+        f = self.flags.get(name)
+        return bool(f and f.on)
+
+    @property
+    def tag(self) -> str:
+        return f"le2-{self.chain.name}"
+
+    @property
+    def data_dir(self) -> Path:
+        return self.root / "data"
+
+    @property
+    def read_urls(self) -> list[str]:
+        """Холодное чтение: бесключевые первыми, ключевые — запасом (правило 02.11)."""
+        return [*self.rpc.read, *self.rpc_keyed]
+
+    @property
+    def hot_urls(self) -> list[str]:
+        """Горячее чтение (решение перед отправкой, квитанция): ключевые первыми."""
+        return [*self.rpc_keyed, *self.rpc.read]
+
+
+def param_count(cfg: Config) -> int:
+    """Число настраиваемых параметров: скаляры разделов + записи словарей лимитов. Списки узлов, кошельки и флаги —
+    данные, не параметры (флаги считаются отдельно правилом даты удаления)."""
+    n = 0
+    for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops):
+        for name, v in sec:
+            if isinstance(v, (int, float, bool)) or (isinstance(v, str) and name not in ("name", "sequencer")):
+                n += 1
+            elif isinstance(v, dict):
+                n += len(v)
+    return n + len(cfg.flags)
+
+
+def parse_env(text: str) -> dict[str, str]:
+    """KEY=value построчно. Кавычки снимаются (внутри них `#` — часть значения), хвост ` # …` срезается."""
+    out: dict[str, str] = {}
+    for raw in text.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("export "):
+            line = line[7:].lstrip()
+        key, sep, val = line.partition("=")
+        if not sep:
+            continue
+        key, val = key.strip(), val.strip()
+        if val[:1] in ("'", '"'):
+            q = val[0]
+            end = val.find(q, 1)
+            val = val[1:end] if end > 0 else val[1:]
+        else:
+            for i, ch in enumerate(val):
+                if ch == "#" and (i == 0 or val[i - 1] in " \t"):
+                    val = val[:i].rstrip()
+                    break
+        out[key] = val
+    return out
+
+
+def load_env(path: Path | None) -> dict[str, str]:
+    """Файл .env, поверх — окружение процесса с префиксом LE2_ (удобно в тестах и для отката)."""
+    env: dict[str, str] = {}
+    if path is not None and path.exists():
+        env.update(parse_env(path.read_text()))
+    env.update({k: v for k, v in os.environ.items() if k.startswith("LE2_")})
+    return env
+
+
+def load(network: str = "base", env_path: Path | str | None = None, root: Path = ROOT) -> Config:
+    with open(root / "networks" / network / "network.toml", "rb") as f:
+        t = tomllib.load(f)
+    if t.get("chain", {}).get("name") != network:
+        raise ValueError(f"network.toml: chain.name ≠ {network!r}")
+    env = load_env(Path(env_path) if env_path is not None else root / ".env")
+    keys = {k.removeprefix("LE2_KEY_").lower(): v for k, v in env.items() if k.startswith("LE2_KEY_") and v}
+    unknown = sorted(set(keys) - set(t.get("fleet", {}).get("wallets", {})))
+    if unknown:
+        raise ValueError(f".env: ключи без кошелька в [fleet.wallets]: {unknown}")
+    return Config(
+        **t,
+        mode=env.get("LE2_MODE", "shadow").strip().lower(),
+        keys=keys,
+        rpc_keyed=[u.strip() for u in env.get("LE2_RPC_KEYED", "").split(",") if u.strip()],
+        tg_token=env.get("LE2_TG_TOKEN", ""),
+        tg_chat=env.get("LE2_TG_CHAT", ""),
+        server=env.get("LE2_SERVER", ""),
+        root=root,
+    )

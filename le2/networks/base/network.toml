@@ -1,0 +1,66 @@
+# le2 — сеть Base (chain 8453). Данные сети: адреса, узлы, окна. Секреты (ключи EOA, TG, ключевые RPC) — только .env.
+# Каждое число здесь — параметр конфига (≤100 всего, тест tests/unit/test_config.py). Рынки, фиды, пулы — фаза 2.
+
+[chain]
+id = 8453
+name = "base"
+block_ms = 200                     # Denim (05.11.2026 18:00 UTC): блок 200 мс, block.timestamp в секундах
+# Якорь времени по записи 05.11 (VIRGINIA): первый блок Denim 53556127, «18:00:00». На старте и по каждому заголовку
+# якорь уточняется с цепи (chain/base_time.py); здесь — только запасной до первого заголовка.
+denim_block = 53556127
+denim_ms = 1793901600000
+multicall3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+gas_oracle = "0x420000000000000000000000000000000000000F"   # GasPriceOracle (L1 fee)
+
+[rpc]
+# Правило владельца (02.11): горячее — ключи законны; холодное — бесключевые первыми, ключевые (из .env) — хвостом.
+# Ankr и платный Alchemy — нигде. Мёртвые на 11.2026: Lava, 1rpc, Nodereal, BlockPI, Thirdweb, Dwellir, Tatum, GetBlock.
+read = ["https://base-rpc.publicnode.com", "https://base.gateway.tenderly.co", "https://base.drpc.org",
+        "https://base-mainnet.public.blastapi.io", "https://mainnet.base.org"]
+# getLogs: preconf не отдаёт (-32011); blastapi — ≤10 блоков; publicnode — ≤10 адресов (лимиты ниже).
+logs = ["https://base.gateway.tenderly.co", "https://base-rpc.publicnode.com", "https://base.drpc.org"]
+# Головы: publicnode — первый в 99% (VIRGINIA 05.11); второй источник — для дедупа и на случай обрыва.
+ws_heads = ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]
+# Логи по подписке: mainnet-preconf 24/24 первым (05.11), publicnode терял ≈87% событий — не ставим.
+ws_logs = ["wss://mainnet-preconf.base.org", "wss://base.gateway.tenderly.co"]
+sequencer = "https://mainnet-sequencer.base.org"
+# Узлы, которые передают base_sendRawTransactionValidity секвенсеру дословно (проба с прода 10.11, VSF).
+vt_fallback = ["https://mainnet-preconf.base.org", "https://mainnet.base.org", "https://base-rpc.publicnode.com"]
+timeout_s = 3.0
+rate_cooldown_s = 30.0
+logs_reconcile_blocks = 5          # дочитка логов HTTP раз в N блоков (≈1 запрос/с): полнота поверх WS
+max_head_jump = 300                # скачок головы > N блоков (60 с) — не верим без сверки eth_blockNumber
+
+[rpc.logs_limits]                  # потолки узлов для eth_getLogs: хост → [блоков, адресов]; нет хоста — без потолка
+"base-mainnet.public.blastapi.io" = [10, 1000]
+"base-rpc.publicnode.com" = [5000, 10]
+"base.gateway.tenderly.co" = [1000, 1000]
+
+[vt]
+window_blocks = 65                 # срок условной tx (секвенсер mainnet: ≤15 с = 75 блоков; запас 10)
+basefee_mult = 4.0                 # maxFee = base × k + tip: tx стоит до 15 с, в пролив base растёт
+replace_bump = 1.2                 # замена тем же nonce: tip и maxFee ×1.2, иначе underpriced
+hedge_ms = 300                     # секвенсер молчит дольше — та же tx в vt_fallback параллельно
+send_timeout_s = 3.0
+reserve_pct = 5.0                  # резерв баланса EOA вне ставки (урок 14: insufficient funds без L1 fee)
+nonce_poll_blocks = 10             # проверка «легла ли» стоящей tx раз в N блоков (≈2 с); на ub+1 — всегда
+
+[fleet]
+# Кошельки: имя → роль. Ключ — в .env как LE2_KEY_<ИМЯ>. Одна цель — одна tx — один EOA (урок 9).
+# Пусто до решения о раздаче капитала (D1); фаза 1 — проба на одном EOA.
+wallets = {}
+
+[probe]
+enabled = false                    # автозамер порога validity-пула: ≈$0.06 за посадку (21000 газа), включает владелец
+interval_s = 3600
+tip_gwei = 2.0                     # стартовая ставка (02.12: порог ≈1.6–1.8 gwei, плавает)
+max_tip_gwei = 20.0
+lead_blocks = 5                    # проба становится допустимой через N блоков после постановки
+
+[ops]
+watchdog_stall_s = 30.0            # цикл событий молчит дольше — exit(3), systemd перезапустит
+heartbeat_s = 3600.0
+tg_heartbeat_h = 24.0
+
+# Флаги: имя = { on = bool, remove_by = "ГГГГ-ММ-ДД", why = "…" }. Просроченный флаг — конфиг не грузится.
+[flags]
