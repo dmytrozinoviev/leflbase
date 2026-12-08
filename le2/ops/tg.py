@@ -40,8 +40,8 @@ class TG:
         except asyncio.QueueFull:
             self.dropped += 1
 
-    async def send_now(self, text: str) -> bool:
-        return self.configured and await self._post(self.prefix + text)
+    async def send_now(self, text: str, chat: str | None = None) -> bool:
+        return self.configured and await self._post(self.prefix + text, chat)
 
     def _s(self) -> aiohttp.ClientSession:
         if self._session is None or self._session.closed:
@@ -49,14 +49,14 @@ class TG:
                                                   timeout=aiohttp.ClientTimeout(sock_connect=3, total=10))
         return self._session
 
-    async def _post(self, text: str) -> bool:
+    async def _post(self, text: str, chat: str | None = None) -> bool:
         if len(text) > MAX_LEN:
             text = text[:MAX_LEN - 20] + "\n…(обрезано)"
         last = ""
         for attempt in range(3):
             try:
                 async with self._s().post(f"{API}/bot{self.token}/sendMessage",
-                                          json={"chat_id": self.chat, "text": text,
+                                          json={"chat_id": chat or self.chat, "text": text,
                                                 "disable_web_page_preview": True}) as r:
                     if r.status == 200:
                         self.sent += 1

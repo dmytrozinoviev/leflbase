@@ -2,6 +2,8 @@
 
 Фаза 1: ядро без стратегий — поток голов и логов, время блока, газ, флот EOA, исполнитель стоящих validity tx,
 проба порога пула (выкл по умолчанию), журнал, TG, пауза, сторож, heartbeat.
+Фаза 2: данные — фиды и агрегаторы, книги Morpho и Moonwell, состояние пулов DEX, аудитор раундов (SQLite),
+снимок книг для тёплого старта, TG-команды. Стратегий нет: движок только смотрит.
 
     python main.py                 движок (режим из .env LE2_MODE: shadow | live)
     python main.py --smoke         проверка окружения и сети за ≈10 с, затем выход (деплой гоняет её на сервере)
@@ -15,19 +17,29 @@ import asyncio
 import sys
 import time
 
+from audit import store as audit_store
+from audit.round_auditor import RoundAuditor
 from chain import rpc
 from chain.base_time import BaseClock
 from chain.feed import Feed, Head, parse_head
 from chain.gas import Gas
+from chain.multicall import MulticallError
 from chain.signer import require_coincurve
+from dex.pools import Pools
 from exec.validity import ValiditySender
 from exec.vpool_probe import VpoolProbe
 from exec.vt_lane import VtLane
 from exec.wallet_fleet import WalletFleet
 from ops import config as cfgmod
+from ops import snapshot
 from ops.control import Control, Watchdog
 from ops.journal import Journal
 from ops.tg import TG, tr_time
+from ops.tg_bot import Bot
+from oracle.aggregators import Feeds
+from protocols.moonwell.book import MoonwellBook
+from protocols.morpho import census
+from protocols.morpho.book import MorphoBook
 
 # События журнала, которые уходят в TG — с тем, что делать (правило владельца: пуш без действия не нужен).
 ALERTS = {
@@ -37,6 +49,12 @@ ALERTS = {
     "clock_alarm": "ритм блоков Base не 200 мс: хардфорк? сверить base_time с цепью до любых выстрелов",
     "vt_tick_error": "исключение в исполнителе: смотреть журнал, стоящие tx истекут сами",
     "task_died": "задача движка упала, процесс выходит: systemd перезапустит; смотреть journalctl",
+    "audit_missed": "на цепи ликвидирован заёмщик, которого не было в книге: смотреть /book (посев, дочитка, drift)",
+    "book_stale": "книги не обновляются: смотреть heartbeat rpc (холодный пул) и book_error в журнале",
+    "book_gap": "снимок книг старше предела дочитки: на сервере `python -m tools.seed_books`, затем рестарт",
+    "feed_layout_bad": "раскладка слотов агрегатора не совпала с цепью: условные tx по этому фиду ставить нельзя",
+    "feed_gap": "дыра в логах: новые заёмщики за это время могли не попасть в книгу — ждать сверку census (сутки) или "
+                "`python -m tools.seed_books` и рестарт",
 }
 ALERT_EVERY_S = 300.0                   # одна и та же тревога — не чаще раза в 5 мин
 
@@ -70,6 +88,23 @@ class Engine:
                                 lead_blocks=c.probe.lead_blocks, interval_s=c.probe.interval_s, journal=self.j)
         self.watchdog = Watchdog(c.ops.watchdog_stall_s, on_fire=lambda why: self.j("watchdog", why=why))
         self.t_start = time.time()
+        # ── фаза 2: данные ──
+        mc = c.chain.multicall3
+        self.feeds = Feeds(self.read, mc)
+        self.morpho = MorphoBook(self.read, mc, c.morpho.address)
+        self.moonwell = MoonwellBook(self.read, mc, c.moonwell.comptroller, c.moonwell.oracle, c.moonwell.min_debt_usd)
+        self.pools = Pools.from_file(self.read, mc, c.root / "networks" / c.chain.name / "pools.json",
+                                     window_ticks=c.dex.window_ticks)
+        self.store = audit_store.Store(c.data_dir / "audit.sqlite")
+        self.auditor = RoundAuditor(read=self.read, store=self.store, feeds=self.feeds, morpho=self.morpho,
+                                    moonwell=self.moonwell, clock=self.clock, atlas=c.audit.atlas,
+                                    window_blocks=c.audit.window_blocks, journal=self.j)
+        self.feed.on_log(self._on_log)
+        self.snap_path = c.data_dir / "book.json.gz"
+        self.book_ok_at = 0.0                           # когда книги последний раз обновились целиком
+        self.book_errors = 0
+        self.bot = Bot(self.tg, self.commands(), set(c.tg_users) or ({int(c.tg_chat)} if c.tg_chat.lstrip("-").isdigit()
+                                                                     else set()), log=self.j)
 
     def j(self, kind: str, **fields) -> dict:
         """Запись в журнал; тревожные события — ещё и в TG (не чаще ALERT_EVERY_S на вид)."""
@@ -84,6 +119,161 @@ class Engine:
     def _on_head(self, h: Head) -> None:
         self.gas.on_head(h.base_fee)
         self.lane.on_head(h.n)
+        self.auditor.on_head(h.n, h.base_fee)
+
+    def _on_log(self, lg: dict) -> None:
+        """Один лог — один потребитель по адресу. Аудитор снимает состояние цели ДО того, как книга применит лог."""
+        a = lg.get("address", "").lower()
+        if a in self.feeds.by_agg:
+            r = self.feeds.on_log(lg)
+            if r is not None:
+                self.auditor.on_round(r)
+        elif a == self.morpho.morpho:
+            pre = self.auditor.morpho_pre(lg)
+            ev = self.morpho.apply_log(lg)
+            if ev and ev["ev"] == "Liquidate":
+                self.auditor.on_liq("morpho", ev, pre)
+        else:
+            ev = self.moonwell.apply_log(lg)
+            if ev and ev["ev"] == "LiquidateBorrow":
+                self.auditor.on_liq("moonwell", ev, self.auditor.moonwell_pre(ev["borrower"]))
+
+    # ── книги (фаза 2) ─────────────────────────────────────────────────────────────────────────────
+    async def _markets_and_feeds(self, block: int) -> None:
+        """Новые рынки → их фиды → агрегаторы → адреса подписки на логи."""
+        n = await self.morpho.load_markets(block) + await self.moonwell.load_markets(block)
+        new = self.feeds.want(self.morpho.feed_proxies() | self.moonwell.feed_proxies())
+        if n or new or not self.feeds.by_proxy:
+            await self.feeds.resolve(block)
+            bad = [f.desc or f.proxy[:10] for f in self.feeds.by_proxy.values() if f.layout_ok is False]
+            if bad:
+                self.j("feed_layout_bad", feeds=bad)
+        self.feed.set_addresses([self.morpho.morpho, *self.moonwell.log_addresses(), *self.feeds.aggregators()])
+
+    async def books_start(self, light: bool = False) -> dict:
+        """Тёплый старт: снимок → рынки и фиды → состояние; холодный — посев (Moonwell из файла, Morpho из индексатора).
+        light (--smoke) — без посева из сети и без дочитки."""
+        r = await self.read.block_number()
+        if not r.ok:
+            raise SystemExit(f"голова не прочитана: {r.error[:160]}")
+        block = r.value - 2                             # на блок-другой позади: бесключевые узлы отстают
+        snap = snapshot.load(self.snap_path)
+        src, snap_block = "снимок", 0
+        if snap:
+            self.morpho.load(snap.get("morpho", {}))
+            self.moonwell.load(snap.get("moonwell", {}))
+            snap_block = int(snap.get("block", 0))
+        else:
+            src = "посев"
+            seed = snapshot.load(self.cfg.root / "networks" / self.cfg.chain.name / "moonwell_seed.json.gz")
+            self.moonwell.load(seed or {})
+            if not light:
+                try:
+                    self.morpho.add(await census.fetch(self.cfg.chain.id))
+                except Exception as e:                  # noqa: BLE001 — индексатор недоверенный: книгу наполнят события
+                    self.j("census_error", err=f"{type(e).__name__}: {e}"[:200])
+        await self._markets_and_feeds(block)
+        await asyncio.gather(self.morpho.tick(block), self.moonwell.tick(block))
+        self.auditor.reprice()
+        self.book_ok_at = time.time()
+        gap = block - snap_block if snap_block else 0
+        self.feed.start_from(block)                     # события после block дочитает поток (и те, что до старта WS)
+        if snap_block and not light:
+            if gap > self.cfg.books.backfill_max_blocks:
+                self.j("book_gap", snap_block=snap_block, head=block, blocks=gap)
+            else:
+                done = await self.feed.backfill(snap_block + 1, block)
+                self.j("backfill", frm=snap_block + 1, upto=block, done=done)
+                if done != block:                       # кусок не прочитан: поток продолжит с него и покажет дыру
+                    self.feed.start_from(done if done is not None else snap_block)
+        return {"src": src, "block": block, "gap_blocks": gap, "morpho": self.morpho.summary(),
+                "moonwell": self.moonwell.summary(), "feeds": self.feeds.summary()}
+
+    async def books_loop(self) -> None:
+        b = self.cfg.books
+        t_tick = t_snap = t_feeds = t_census = time.time()
+        t_dex = t_stale = 0.0
+        while True:
+            await asyncio.sleep(b.refresh_s)
+            if self.feed.head is None:
+                continue
+            block, now = self.feed.head.n - 2, time.time()
+            try:
+                if self.morpho.new_markets or now - t_feeds >= b.feeds_resolve_s:
+                    if now - t_feeds >= b.feeds_resolve_s:
+                        t_feeds = now
+                        self.morpho.retry_bad()
+                        await self.moonwell.load_markets(block)
+                        await self.feeds.resolve(block)
+                    await self._markets_and_feeds(block)
+                tick = now - t_tick >= b.tick_s
+                keys = self.morpho.verify_batch(b.verify_per_tick if tick else 0)[:b.refresh_max]
+                accs = self.moonwell.verify_batch(b.verify_per_tick // 10 if tick else 0)[:b.refresh_max // 10]
+                await asyncio.gather(self.morpho.refresh(keys, block), self.moonwell.refresh(accs, block))
+                if tick:
+                    t_tick = now
+                    await asyncio.gather(self.morpho.tick(block), self.moonwell.tick(block))
+                    self.auditor.reprice()
+                    self.book_ok_at = time.time()
+                if now - t_dex >= self.cfg.dex.refresh_s:
+                    t_dex = now
+                    await self.pools.load_static(block)   # повтор для пулов, не прочитанных раньше
+                    await self.pools.refresh(block)
+                    await self.pools.refresh_ticks(block)
+                if now - t_snap >= b.snapshot_s:
+                    t_snap = now                        # блок снимка — до которого логи дочитаны полностью
+                    snap_block = min(self.morpho.block, self.moonwell.block, self.feed.cursor or block)
+                    await asyncio.to_thread(snapshot.save, self.snap_path, {
+                        "block": snap_block, "morpho": self.morpho.dump(), "moonwell": self.moonwell.dump()})
+                if now - t_census >= b.census_h * 3600:
+                    t_census = now
+                    try:
+                        self.j("census", added=self.morpho.add(await census.fetch(self.cfg.chain.id)))
+                    except Exception as e:              # noqa: BLE001 — индексатор недоверенный
+                        self.j("census_error", err=f"{type(e).__name__}: {e}"[:200])
+            except (MulticallError, rpc.RpcError) as e:    # сбой узлов — не вердикт: повтор следующим проходом
+                self.book_errors += 1
+                self.j("book_error", err=str(e)[:200])
+            if time.time() - self.book_ok_at > b.stale_alarm_s and time.time() - t_stale > 60:
+                t_stale = time.time()
+                self.j("book_stale", age_s=round(time.time() - self.book_ok_at), errors=self.book_errors)
+
+    # ── TG-команды ─────────────────────────────────────────────────────────────────────────────────
+    def commands(self) -> dict:
+        """{команда: (описание, функция(args) → текст, опасная)} — порядок = меню TG."""
+        day = lambda: (self.feed.head.n if self.feed.head else 0) - self.clock.blocks(86400)   # noqa: E731
+
+        def status(_a: str) -> str:
+            h, ln = self.feed.head, self.lane.summary()
+            return (f"⚙️ {self.cfg.tag} [{self.cfg.mode}]{'  ⏸ ' + p if (p := self.control.paused()) else ''}\n"
+                    f"аптайм {(time.time() - self.t_start) / 3600:.1f} ч, голова {h.n if h else '—'}\n"
+                    f"кошельков {len(self.fleet)}, стоят {ln['standing']}, легло {ln['landed']}\n"
+                    f"Morpho: рынков {len(self.morpho.markets)}, позиций {len(self.morpho.pos)}, блок {self.morpho.block}\n"
+                    f"Moonwell: рынков {len(self.moonwell.markets)}, заёмщиков {len(self.moonwell.accounts)}\n"
+                    f"аудит: {self.auditor.summary()}\nошибок книг {self.book_errors} — /book, раунды — /rounds")
+
+        def pause(a: str) -> str:
+            mins = float(a) if a.replace(".", "", 1).isdigit() else 60.0
+            self.control.pause(mins, "пауза из TG")
+            self.j("pause", minutes=mins)
+            return f"⏸ пауза {mins:g} мин: новых постановок нет, стоящие tx истекут сами за ≤15 с. Снять — /resume"
+
+        def resume(_a: str) -> str:
+            self.control.resume()
+            self.j("resume")
+            return "▶️ пауза снята" + (f" (но лежит {p})" if (p := self.control.paused()) else "")
+
+        def book(_a: str) -> str:
+            return (f"📒 Morpho {self.morpho.summary()}\nMoonwell {self.moonwell.summary()}\n"
+                    f"фиды {self.feeds.summary()}\nпулы {self.pools.stats}")
+
+        async def rounds(_a: str) -> str:
+            cov = await audit_store.coverage(self.store, day())
+            return f"🧾 покрытие за сутки: {cov or 'ликвидаций нет'}\n" + await audit_store.report(self.store, day())
+
+        return {"status": ("состояние движка", status, False), "pause": ("пауза [минут, по умолчанию 60]", pause, False),
+                "resume": ("снять паузу", resume, False), "book": ("книги, фиды, пулы", book, False),
+                "rounds": ("аудит раундов за сутки", rounds, False)}
 
     # ── старт ──────────────────────────────────────────────────────────────────────────────────────
     async def preflight(self) -> dict:
@@ -116,7 +306,9 @@ class Engine:
                          self.feed.stats.items()}, lane=self.lane.summary(), vt_send=self.sender.stats,
                          fleet=self.fleet.summary(), lag_ms_max=self.watchdog.take_lag(),
                          rpc={"|".join(k): v for k, v in rpc.counts(reset=True).items()},
-                         probe_threshold=self.probe.threshold_wei, paused=self.control.paused())
+                         probe_threshold=self.probe.threshold_wei, paused=self.control.paused(),
+                         morpho=self.morpho.summary(), moonwell=self.moonwell.summary(), feeds=self.feeds.summary(),
+                         pools=self.pools.stats, audit=self.auditor.summary(), book_errors=self.book_errors)
             if time.time() - last_tg >= self.cfg.ops.tg_heartbeat_h * 3600:
                 last_tg = time.time()
                 self.tg.send(f"💓 {tr_time()} голова {rec['head']}, стоят {rec['lane']['standing']}, "
@@ -140,9 +332,11 @@ class Engine:
         self.j("start", **pre)
         self.watchdog.start_thread()
         loop = asyncio.get_running_loop()
-        tasks = [*self.feed.tasks(), loop.create_task(self.watchdog.pulse(), name="pulse"),
-                 loop.create_task(self.heartbeat_loop(), name="heartbeat"),
-                 loop.create_task(self.refresh_loop(), name="refresh"), loop.create_task(self.tg.run(), name="tg")]
+        pulse = loop.create_task(self.watchdog.pulse(), name="pulse")     # сторож жив и во время посева книг
+        self.j("books", **await self.books_start())
+        tasks = [*self.feed.tasks(), pulse, loop.create_task(self.heartbeat_loop(), name="heartbeat"),
+                 loop.create_task(self.refresh_loop(), name="refresh"), loop.create_task(self.tg.run(), name="tg"),
+                 loop.create_task(self.books_loop(), name="books"), loop.create_task(self.bot.run(), name="tg_bot")]
         if self.cfg.probe.enabled:
             tasks.append(loop.create_task(self.probe.run(), name="vpool_probe"))
         self.tg.send(f"🟢 старт {tr_time()} режим {self.cfg.mode}, голова {pre['head']}, кошельков {len(self.fleet)}")
@@ -155,6 +349,7 @@ class Engine:
 
     async def smoke(self) -> dict:
         pre = await self.preflight()
+        pre["books"] = await self.books_start(light=True)
         tasks = self.feed.tasks()
         try:
             h = await self.feed.wait_head(10)
@@ -168,7 +363,7 @@ class Engine:
 
     async def close(self) -> None:
         await asyncio.gather(self.read.close(), self.hot.close(), self.logs.close(), self.sender.close(),
-                             self.tg.close(), return_exceptions=True)
+                             self.tg.close(), self.store.close(), return_exceptions=True)
         self.journal.close()
 
 

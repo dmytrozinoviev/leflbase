@@ -4,7 +4,8 @@
 
 ## Статус
 
-🔄 **Фаза 1 — ядро без стратегий (08.12): код и 45 тестов готовы, приёмка на mainnet ждёт сервера.**
+🔄 **Фазы 1 и 2 готовы в коде (08.12): ядро без стратегий + данные (фиды, книги Morpho и Moonwell, пулы DEX, аудитор
+раундов). 96 тестов без сети, 4.9k строк, 45 параметров. Приёмка обеих фаз на mainnet ждёт сервера.**
 Фаза 0 закрыта: капитал ≈$4000 (≈2.75 ETH), отдельный сервер AWS, старт S1 + S2, журнал + снимок, Python 3.12 asyncio
 (`docs/2026-12-08_PHASE0_DECISIONS.md`). Статусы фаз — `docs/2026-12-08_NEXT_STEPS.md`.
 
@@ -15,11 +16,18 @@
 | `main.py` | движок: один процесс, один цикл asyncio; `--smoke` — проверка окружения и сети за ≈10 с |
 | `chain/` | `rpc` (пул OK/NEG/FAIL, карантин лимитов, счётчик «узел × пул × метод»), `feed` (головы и логи), `base_time`, `gas` (base fee, L1 fee, потолок tip), `signer` (coincurve), `codec`, `multicall` |
 | `exec/` | `validity` (предикаты, отправка в секвенсер с хеджем), `nonce` (счётчик цепи на блоке ub), `wallet_fleet` (одна цель — один EOA), `vt_lane` (единственный исполнитель стоящих tx), `vpool_probe` |
+| `ops/` (фаза 2) | `snapshot` (снимок книг `data/book.json.gz`, атомарно), `tg_bot` (команды `/status /pause /resume /book /rounds`; доступ — `LE2_TG_USERS`) |
 | `ops/` | `config` (pydantic + toml, ≤100 параметров, флаги с датой удаления), `journal` (JSONL по суткам), `tg` (IPv4), `control` (пауза `data/STOP`, сторож exit 3) |
 | `networks/base/network.toml` | данные сети: узлы, окна, кошельки (секреты — только `.env`, образец `.env.example`) |
+| `oracle/aggregators.py` | прокси → агрегатор, тип (OCR2 / Dual), слоты раунда и разлока Atlas, предикаты для validity tx, разбор `AnswerUpdated` / разлока / `transmit`, подмена фида для `eth_call`, сверка раскладки слотов с цепью на старте |
+| `protocols/morpho/` | `math` (целочисленная копия Morpho Blue), `book` (все рынки контракта: дельты событий + сверка с цепью по кругу, цели раунда без RPC, confirm под подменой фида одним `eth_call`), `encode` (calldata Lite, слот позиции, страж), `census` (посев из индексатора Morpho) |
+| `protocols/moonwell/` | `math` (копия Comptroller), `book` (рынки, фиды через обёртки OEV, двухфазное чтение позиций, цели раунда, страж). Calldata — в фазе 4 вместе с контрактом |
+| `dex/` | `pools` (состояние и окно тиков CL-пулов; список — `networks/base/pools.json`, 128 пулов), `router` (своп по тикам, налив кусками, общая ёмкость на раунд, бронь под продажу Atlas) |
+| `audit/` | `round_auditor` (раунд → цели по модели → ликвидация на цепи: кто, idx, tip, газ, премия, выход по переводам, была ли цель в книге), `store` (SQLite `data/audit.sqlite`, пишет отдельный поток; покрытие и отчёт) |
 | `tools/vt_probe.py` | приёмка фазы 1: полный цикл validity tx на mainnet (сухо по умолчанию) |
+| `tools/seed_books.py` | посев книг перед первым стартом и после простоя дольше ≈28 ч (сухо по умолчанию, только чтение) |
 | `deploy/` | `deploy.sh` (сухой по умолчанию, без `--delete`), юнит `le2-base.service` |
-| `oracle/ protocols/ dex/ strategies/ audit/ contracts/` | пусто до фаз 2–4 |
+| `strategies/ contracts/` | пусто до фаз 3–4 |
 | `tests/` | `golden/` — векторы из v1 и цепи; `unit/` — исполнитель, поток, конфиг, отправка (без сети) |
 
 Запуск локально: `.venv/bin/python -m pytest` (сеть не трогают). Сетевые прогоны — только на сервере.

@@ -95,6 +95,39 @@ class Ops(_M):
     tg_heartbeat_h: float = 24.0
 
 
+class Morpho(_M):
+    address: str
+
+
+class Moonwell(_M):
+    comptroller: str
+    oracle: str
+    min_debt_usd: float = 10.0
+
+
+class Books(_M):
+    tick_s: float = 30.0
+    refresh_s: float = 3.0
+    refresh_max: int = 3000
+    verify_per_tick: int = 1500
+    snapshot_s: float = 300.0
+    feeds_resolve_s: float = 3600.0
+    backfill_max_blocks: int = 500_000
+    stale_alarm_s: float = 180.0
+    census_h: float = 24.0
+
+
+class Dex(_M):
+    mids: list[str] = []
+    refresh_s: float = 60.0
+    window_ticks: int = 4000
+
+
+class Audit(_M):
+    atlas: str
+    window_blocks: int = 300
+
+
 class Flag(_M):
     on: bool
     remove_by: dt.date
@@ -108,6 +141,11 @@ class Config(_M):
     fleet: Fleet = Fleet()
     probe: Probe = Probe()
     ops: Ops = Ops()
+    morpho: Morpho
+    moonwell: Moonwell
+    books: Books = Books()
+    dex: Dex = Dex()
+    audit: Audit
     flags: dict[str, Flag] = {}
     # из .env
     mode: str = "shadow"
@@ -115,6 +153,7 @@ class Config(_M):
     rpc_keyed: list[str] = Field(default_factory=list, repr=False)      # ключевые узлы: хвост холодных, голова горячих
     tg_token: str = Field(default="", repr=False)
     tg_chat: str = ""
+    tg_users: list[int] = []                                            # кому доступны TG-команды (пусто — чату владельца)
     server: str = ""
     root: Path = ROOT
 
@@ -155,7 +194,7 @@ def param_count(cfg: Config) -> int:
     """Число настраиваемых параметров: скаляры разделов + записи словарей лимитов. Списки узлов, кошельки и флаги —
     данные, не параметры (флаги считаются отдельно правилом даты удаления)."""
     n = 0
-    for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops):
+    for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops, cfg.morpho, cfg.moonwell, cfg.books, cfg.dex, cfg.audit):
         for name, v in sec:
             if isinstance(v, (int, float, bool)) or (isinstance(v, str) and name not in ("name", "sequencer")):
                 n += 1
@@ -216,6 +255,7 @@ def load(network: str = "base", env_path: Path | str | None = None, root: Path =
         rpc_keyed=[u.strip() for u in env.get("LE2_RPC_KEYED", "").split(",") if u.strip()],
         tg_token=env.get("LE2_TG_TOKEN", ""),
         tg_chat=env.get("LE2_TG_CHAT", ""),
+        tg_users=[int(x) for x in env.get("LE2_TG_USERS", "").replace(" ", "").split(",") if x.lstrip("-").isdigit()],
         server=env.get("LE2_SERVER", ""),
         root=root,
     )

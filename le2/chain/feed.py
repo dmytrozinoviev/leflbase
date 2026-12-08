@@ -75,7 +75,7 @@ class Feed:
         self._cursor: int | None = None           # последний блок, дочитанный HTTP полностью
         self._reconciling = False                 # одна дочитка за раз (курсор общий)
         self.stats = {"heads": 0, "dup": 0, "gap": 0, "bad_chain": 0, "bad_jump": 0, "clock_alarm": 0,
-                      "logs_ws": 0, "logs_http": 0, "http_short": 0, "reconcile_fail": 0, "removed": 0,
+                      "logs_ws": 0, "logs_http": 0, "http_short": 0, "reconcile_fail": 0, "removed": 0, "gap_skipped": 0,
                       "first": {}}
 
     # ── подписка ───────────────────────────────────────────────────────────────────────────────────
@@ -84,6 +84,15 @@ class Feed:
 
     def on_log(self, cb: Callable[[dict], None]) -> None:
         self._log_cbs.append(cb)
+
+    @property
+    def cursor(self) -> int | None:
+        """Последний блок, логи которого дочитаны по HTTP полностью."""
+        return self._cursor
+
+    def start_from(self, block: int) -> None:
+        """Дочитка продолжит с block + 1 (после посева или снимка книг: события до block уже учтены)."""
+        self._cursor = block
 
     def set_addresses(self, addrs: list[str]) -> None:
         new = sorted({a.lower() for a in addrs})
@@ -212,7 +221,10 @@ class Feed:
         frm = upto if self._cursor is None else self._cursor + 1
         if frm > upto or not self.addresses:
             return
-        frm = max(frm, upto - 10 * self.max_blocks)          # далеко отстали — не пытаемся дочитать всё разом
+        if frm < upto - 10 * self.max_blocks:                 # далеко отстали — всё разом не дочитать: дыра видна
+            self.stats["gap_skipped"] += upto - 10 * self.max_blocks - frm
+            self._log("feed_gap", frm=frm, upto=upto, skipped=upto - 10 * self.max_blocks - frm)
+            frm = upto - 10 * self.max_blocks
         addrs = list(self.addresses)
         parts = [(a0, min(a0 + self.max_blocks - 1, upto), addrs[i:i + self.max_addrs])
                  for a0 in range(frm, upto + 1, self.max_blocks) for i in range(0, len(addrs), self.max_addrs)]
@@ -233,6 +245,31 @@ class Feed:
         self._cursor = upto
         for k in [k for k, b in self._seen.items() if b < upto - 1000]:
             del self._seen[k]
+
+    async def backfill(self, frm: int, upto: int, addresses: list[str] | None = None, topics: list | None = None,
+                       parallel: int = 4) -> int | None:
+        """Дочитка истории [frm, upto] кусками под лимиты узлов — тёплый старт от блока снимка. Логи идут тем же
+        путём, что живые (дедуп, обратные вызовы). Возвращает последний полностью дочитанный блок; None — первый же
+        кусок не прочитан. Любой сбой куска останавливает дочитку: дыру в истории не перешагиваем."""
+        addrs = sorted({a.lower() for a in addresses}) if addresses else list(self.addresses)
+        if not addrs or frm > upto:
+            return upto
+        flt = {"topics": topics} if topics else {}
+        ranges = [(a0, min(a0 + self.max_blocks - 1, upto)) for a0 in range(frm, upto + 1, self.max_blocks)]
+        done: int | None = None
+        for i in range(0, len(ranges), parallel):
+            part = [(a, b, addrs[k:k + self.max_addrs]) for a, b in ranges[i:i + parallel]
+                    for k in range(0, len(addrs), self.max_addrs)]
+            res = await asyncio.gather(*(self.logs.call("eth_getLogs", [{"fromBlock": hex(a), "toBlock": hex(b),
+                                                                          "address": ad, **flt}]) for a, b, ad in part))
+            if not all(r.ok and isinstance(r.value, list) for r in res):
+                self.stats["reconcile_fail"] += 1
+                return done
+            for lg in sorted((lg for r in res for lg in r.value),
+                             key=lambda x: (int(x["blockNumber"], 16), int(x["logIndex"], 16))):
+                self._accept_log(lg, "http")
+            done = ranges[min(i + parallel, len(ranges)) - 1][1]
+        return done
 
     # ── запуск ─────────────────────────────────────────────────────────────────────────────────────
     async def wait_head(self, timeout: float = 10.0) -> Head:
