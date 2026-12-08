@@ -68,4 +68,6 @@ Moonwell — только MVT (KEY_2); солвер Atlas выключен 20.11
 - `venv/` скопирован из Radar: скрипты в `venv/bin` ссылаются на старый путь (`Radar/liquidation_engine_base/venv`),
   для работы в новом месте — пересоздать по `requirements.lock.txt` (Python 3.11 локально, 3.12 на сервере).
 - Git: история кода движка до 08.12 — в репозитории `Radar` (ветка `master`, GitHub `dmytrozinoviev/lefl`, каталог
-  `liquidation_engine_base/`). Здесь репозиторий новый; куда пушить и какие ветки вести — спросить владельца.
+  `liquidation_engine_base/`). Здесь репозиторий свой (с 08.12.2026):
+  GitHub `dmytrozinoviev/leflbase`, ветка `main`, remote `origin` по SSH. Перед коммитом новых документов и проб —
+  проверять на URL RPC с ключами и токен TG; файлы с ними в git не кладём (лежат неотслеживаемыми).
