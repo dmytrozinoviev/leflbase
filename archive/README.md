@@ -12,7 +12,7 @@
 | что | было | что это |
 |---|---|---|
 | `liquidation_engine_base/` | корень | **le-base v1** — код, контракты, тесты, скрипты, `docs/` (разборы проливов). ⛔ выкл с 29.11. Внутри неотслеживаемые 🔴 секреты: `.env`, `le-base-key.pem`, `server_archive_le-base-44_2026-11-30/` (полный архив прода) |
-| `liquidation_engine_core/` | корень | малое ядро **lec** (Gnosis Aave V3). 🟢 **LIVE на Hetzner `pylnist` (`/opt/lec`)** — перенос касается только локальной копии; это скелет для le2 |
+| `liquidation_engine_core/` | корень | малое ядро **lec** (Gnosis Aave V3). 🟢 **LIVE на Hetzner `pylnist` (`/opt/lec`)**; здесь — снимок на 11.12 и скелет для le2. Рабочая копия с 11.12 — проект `/Users/tehnoezh/Documents/LECGNOSIS`, здесь не править |
 | `liquidator_market_analysis/` | корень | исследования рынка ликвидаций (Base, 24 сети, вне Atlas) |
 | `new_directions/` | корень | переход на Denim (`r2_windows/w1_denim/`), Robinhood/Morpho (`w2_growth/`), `mw_batch_q/` |
 | `scripts/` | корень | `mw_gov_lane.sh` — governance-полоса Moonwell на проде v1 |

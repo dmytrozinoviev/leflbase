@@ -35,7 +35,7 @@ S1+S2, журнал+снимок, Python 3.12 asyncio — `le2/docs/2026-12-08_P
 | `le2/` | **новый движок v2**: `docs/` — итог ревью, план `NEXT_STEPS`, `review_v1/` (деньги, пути, исполнение, архитектура, уроки) |
 | `archive/` | всё прошлое (уборка 08.12), карта — `archive/README.md` |
 | `archive/liquidation_engine_base/` | le-base v1: `main.py`, `config.py`, `core/`, `workers/`, `services/`, `cache/`, `db/`, `tg/`, `tests/`, `scripts/`, `contracts/` (Morpho V5/V6/V7/Lite, Moonwell V1–V6/Lite, AtlasSolver V1–V3), `docs/` (пайплайн, газ и гонки, RPC, `fixes/` — разборы проливов), 🔴 `server_archive_le-base-44_2026-11-30/` |
-| `archive/liquidation_engine_core/` | малое ядро **lec** (Gnosis Aave V3, бэкран transmit) — 🟢 LIVE на Hetzner `pylnist` (`/opt/lec`); скелет для le2 |
+| `archive/liquidation_engine_core/` | малое ядро **lec** (Gnosis Aave V3) — снимок на 11.12, скелет для le2. 🟢 LIVE на Hetzner `pylnist` (`/opt/lec`); **рабочая копия с 11.12 — отдельный проект `/Users/tehnoezh/Documents/LECGNOSIS`**, здесь не править |
 | `archive/liquidator_market_analysis/` | исследования рынка ликвидаций (Base, 24 сети, вне Atlas) |
 | `archive/new_directions/` | переход на Denim (`r2_windows/w1_denim/reports/`), Robinhood (`w2_growth/`), `mw_batch_q/` |
 | `archive/hetzner_archive_2026-11-30_le_base/` | прогоны проб le-base с Hetzner (не в git) |
@@ -50,6 +50,11 @@ S1+S2, журнал+снимок, Python 3.12 asyncio — `le2/docs/2026-12-08_P
 
 ## Правила
 
+- **Ревью после правок** (агент `reviewer`, `.claude/agents/reviewer.md`) — только когда есть что ловить: правка кода
+  le2 или v1, конфига (`network.toml`, `pools.json`, флаги `.env`), контрактов, скриптов выкладки, всего, что шлёт tx
+  или трогает деньги. Запускать до доклада «готово», коммита и выкладки; передать задачу и объём. Найденное — исправить
+  или прямо назвать владельцу. **Не нужен** для документов, памяти, формулировок, переносов файлов без смены кода.
+  Если владелец сам просит ревью — запускать всегда.
 - Язык общения — русский; время в отчётах владельцу — как в исходных документах (UTC, в TG — Турция UTC+3).
 - **Секреты:** `.env*`, `*.pem`, `server_archive_*/`, `hetzner_archive_*/` содержат приватные ключи KEY_*, токен TG,
   ключи RPC — не коммитить, не отправлять наружу. Локальный `archive/liquidation_engine_base/.env` — старый (27.09);
