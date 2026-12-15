@@ -7,8 +7,10 @@ cd "$(dirname "$0")/../.."
 UP=${UP:-https://base-rpc.publicnode.com}
 PORT=${PORT:-8547}
 export PATH="$HOME/.foundry/bin:$PATH"
+# урок 30.09 (feedback_anvil_fork_fills_disk): без потолка anvil пишет снимок каждого блока в ~/.foundry/anvil/tmp
+df -h "$HOME" | tail -1; du -sh "$HOME/.foundry/anvil/tmp" 2>/dev/null
 anvil --fork-url "$UP" --fork-block-number 55672831 --port "$PORT" --gas-limit 1000000000 \
-      --compute-units-per-second 50 --retries 10 --timeout 60000 --silent > research/fork_2459/anvil.log 2>&1 &
+      --compute-units-per-second 50 --max-persisted-states 5 --retries 10 --timeout 60000 --silent > research/fork_2459/anvil.log 2>&1 &
 APID=$!
 trap 'kill $APID 2>/dev/null' EXIT
 for _ in $(seq 1 60); do

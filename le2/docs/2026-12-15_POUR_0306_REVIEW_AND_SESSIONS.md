@@ -429,6 +429,7 @@ R0 выполнен (≥ 10 gwei — 11/11), поэтому запрет п.1 в
   оборванной строки; сбор перезапущен с контрольной точки (1000 квитанций). Тесты: 121 Python, 16 Foundry.
 
 **16.12 после пуша итога тени:** закрыть сессию 1 → итоги чтения сессии 2 с `pylnist` → форк Lite V3 → 3а п.1–2 по цифрам тени.
+(15.12 вечер: стенды форков подготовлены на `pylnist` — порядок запуска в «Сессия 15.12 вечер».)
 
 #### ⏳ Ждём две пробы (рабочая сессия 15.12 закрыта в 12:59 UTC)
 
@@ -445,8 +446,8 @@ R0 выполнен (≥ 10 gwei — 11/11), поэтому запрет п.1 в
 2. Данные `pylnist` → разбор сессии 2 (`analyze_s2.py`): transmit → разлок, `consume` окончательно, √P/L пулов в
    b0..b0+3, пулы против `pools.json`, остаток маржи, cutoff; сверка полноты `eth_getLogs` (отложено ревью) →
    `docs/…_POUR_CHECKS.md`.
-3. Форк Lite V3 на блоках пролива — на `pylnist` после сбора (не на `le2-base`): газ ≤ 300k на ногу, `withdrawETH`
-   на owner.
+3. Форки на `pylnist` после сбора (не на `le2-base`; Foundry и копия le2 там с 15.12 вечера): Lite V3 на блоках
+   пролива (газ ≤ 300k на ногу, `withdrawETH` на owner), форк 2459 для ворот, слоты L — порядок в «Сессия 15.12 вечер».
 4. По цифрам: 3а п.1–2 (разрезка `main.py`, живые пулы) и 3б.
 
 **Можно делать без проб:** ✅ 15.12 вечер сделано в коде — ворота, классы, ставка (см. «Сессия 15.12 вечер» ниже);
@@ -499,13 +500,25 @@ R0 выполнен (≥ 10 gwei — 11/11), поэтому запрет п.1 в
   кроме: класса по неразлоченному transmit (разобран: правило недостижимо), разлоков в памяти и продажи metacall
   (записаны выше). Итог: **136 тестов Python, 17 Foundry**; ядро 5.2k строк.
 
-**Запуск на `pylnist` после сбора (≈15:30–16:00 UTC), ничего на цепь:**
-1. Поставить Foundry в `~/.foundry` (сейчас нет) и venv для копии le2 (`aiohttp`, `eth_abi`, `eth_utils`, `pydantic`;
-   в общем venv нет `aiohttp`); копия кода — без `.env` и `data/`.
-2. `fork_vectors.py data/ data/vectors.json` → `FOUNDRY_PROFILE=fork … forge test --match-path test/MorphoLiteV3.fork.t.sol --isolate -vv`.
-3. `research/fork_2459/run.sh` (anvil `--compute-units-per-second 50`, `nice`).
-4. `tools.pool_slots` — слоты L по площадкам.
-Итоги — в этот документ и TG.
+**Стенды на `pylnist` — подготовлено 15.12 ≈13:45 UTC (владелец: «ставь Foundry, запускай после сбора»), ⬜ запуск — в
+следующей сессии, после окончания сбора. На цепь ничего; на `le2-base` — ничего (тень).**
+- ✅ Foundry 1.10.1 в `~/.foundry` (ubuntu; 318 МБ; системные пакеты и lec не тронуты; диск — 13 ГБ свободно).
+  Раньше Foundry стоял только на старых серверах v3/le-base (удалены) — на `pylnist` и `le2-base` его не было.
+- ✅ Копия le2 — `~/research/le2_fork/` (rsync без `.venv`, `data/`, `.env*`, `docs/`; сухой прогон прочитан), venv на
+  Python 3.14 (`aiohttp`, `eth-abi`, `eth-utils`, `pydantic`, `pytest`). `coincurve` не собирается под 3.14 (`cffi`) —
+  форкам не нужен (подпись делает anvil). Проверено: конфиг грузится, 20 тестов ворот/ставки/аудитора, `forge build`,
+  17 тестов Foundry.
+- `run.sh` форка 2459: урок 30.09 (`feedback_anvil_fork_fills_disk`) — `--max-persisted-states 5`, `df`/`du` перед стартом.
+
+**Порядок запуска (следующая сессия, когда `fetch_s2` закончит — итог в TG исследовательского бота), всё из
+`~/research/le2_fork`, по одному, под `nice`, бесключевые малыми дозами:**
+1. `cp ~/research/le2_s2/data/{inputs.json,receipts.jsonl} research/pour_0306_s2/data/` →
+   `.venv/bin/python research/pour_0306_s2/fork_vectors.py research/pour_0306_s2/data research/pour_0306_s2/data/vectors.json 12`.
+2. `cd contracts && FOUNDRY_PROFILE=fork FORK_URL=https://base-rpc.publicnode.com FORK_VECTORS=../research/pour_0306_s2/data/vectors.json ~/.foundry/bin/forge test --match-path test/MorphoLiteV3.fork.t.sol --isolate -vv`
+   → газ на ногу (≤ 300k), кусок `maxSeized/2`, `withdrawETH` на owner (EIP-7702).
+3. `nohup nice -n 15 research/fork_2459/run.sh > research/fork_2459/run.log 2>&1 &` → «истинно и минус» против v1 0/24.
+4. `.venv/bin/python -m tools.pool_slots` → слоты L Pancake/SlipStream (до них `l_min_frac` > 0 не включать).
+Итоги — в этот документ (сессии 3б и 4) и TG.
 
 ### Сессия 1. Сервер, приёмка фаз 1–2, проба удержания
 - **1.0 Машина** (решение владельца 15.12 «разворачиваем»; варианты и цена — §9.1). Lightsail `c_large_1_0`,
