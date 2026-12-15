@@ -22,9 +22,9 @@ from pathlib import Path
 from eth_abi import decode as abi_decode, encode as abi_encode
 from eth_utils import keccak
 
-import functools
 
 import dex.pools
+import oracle.aggregators
 import protocols.morpho.book
 from chain import multicall
 from chain.rpc import Node, Pool
@@ -118,11 +118,27 @@ class Fork:
         raise RuntimeError(f"нет квитанции {h}")
 
 
+SLOW_BATCH, SLOW_TIMEOUT = 30, 900.0
+
+
+async def _slow_aggregate(pool, mc: str, calls: list, block: int, batch: int = 150, timeout: float = 15.0,
+                          state: dict | None = None) -> list:
+    """Пачки по SLOW_BATCH строго по одной (ядро шлёт их разом — на anvil они стоят в одной очереди к архиву и
+    все упираются в таймаут, реплей 15.12: `aggregate3 30 … TimeoutError`); долгие чтения — в лог."""
+    t0, out = time.monotonic(), []
+    for i in range(0, len(calls), SLOW_BATCH):
+        out += await multicall.aggregate(pool, mc, calls[i:i + SLOW_BATCH], block, batch=SLOW_BATCH,
+                                         timeout=SLOW_TIMEOUT, state=state)
+    dt = time.monotonic() - t0
+    if dt > 5:
+        print(f"  · чтение {len(calls)} вызовов @ {block}: {dt:.0f} с", flush=True)
+    return out
+
+
 def slow_fork_reads() -> None:
-    """Стенд: anvil с `--compute-units-per-second` подтягивает холодное хранилище из архива минутами — multicall ядра
-    (таймаут 15 с, пачки 150) не дожидается. Только для стендов: малые пачки и долгий таймаут."""
-    slow = functools.partial(multicall.aggregate, batch=30, timeout=600.0)
-    dex.pools.aggregate = protocols.morpho.book.aggregate = slow
+    """Стенд: anvil подтягивает холодное хранилище из архива медленно — multicall ядра (таймаут 15 с, пачки 150 разом)
+    не дожидается. Только для стендов: малые пачки по одной и долгий таймаут; ядро не тронуто."""
+    dex.pools.aggregate = protocols.morpho.book.aggregate = oracle.aggregators.aggregate = _slow_aggregate
 
 
 async def pred_ok(f: Fork, pr: dict) -> bool:

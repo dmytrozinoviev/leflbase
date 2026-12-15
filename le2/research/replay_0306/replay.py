@@ -331,6 +331,7 @@ async def main() -> None:
     ap.add_argument("--up", default="https://base.gateway.tenderly.co")
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--balance-eth", type=float, default=0.35)       # баланс EOA полосы (§6 плана: 0.35–0.75)
+    ap.add_argument("--only", default="", help="номера победителей через запятую (проба стенда), пусто — все")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "result.json"))
     a = ap.parse_args()
     rc, logs, inp = load_data(Path(a.data))
@@ -338,11 +339,17 @@ async def main() -> None:
     print(f"квитанций {len(rc)}, логов оракулов {len(logs)}, победителей к реплею {len(ws)}", flush=True)
     r = Replay(a)
     rows, t0 = [], time.time()
+    skip = {int(x) for x in a.only.split(",") if x} if a.only else set()
     for i, w in enumerate(ws, 1):
+        if skip and i not in skip:
+            continue
+        tw = time.time()
+        print(f"[{i}/{len(ws)}] {w['tx']} …", flush=True)
         try:
             row = await r.one(w, logs, mliq)
         except Exception as e:                       # noqa: BLE001 — сбой одного победителя не роняет прогон
             row = {"tx": w["tx"], "skip": "ошибка", "err": f"{type(e).__name__}: {e}"[:300]}
+        row["sec"] = round(time.time() - tw)
         rows.append(row)
         print(f"[{i}/{len(ws)}] {json.dumps(row, ensure_ascii=False, default=str)}", flush=True)
         Path(a.out).write_text(json.dumps({"summary": summary(rows), "rows": rows}, ensure_ascii=False, indent=1,
