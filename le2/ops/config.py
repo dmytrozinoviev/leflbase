@@ -235,8 +235,8 @@ class Config(_M):
 
     @property
     def read_urls(self) -> list[str]:
-        """Холодное чтение: бесключевые первыми, ключевые — запасом (правило 02.11)."""
-        return [*self.rpc.read, *self.rpc_keyed]
+        """Холодное чтение — только бесключевые; ключевые — запасом пула (`rpc.Pool(reserve=rpc_keyed)`, правило 02.11)."""
+        return list(self.rpc.read)
 
     @property
     def hot_urls(self) -> list[str]:
