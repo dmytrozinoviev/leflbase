@@ -7,6 +7,8 @@ settle и заменой. Здесь он один; стратегия отда�
 Жизненный цикл (одна цель — один EOA — одна tx):
   place   — аренда кошелька роли, nonce = счётчик цепи, ub = текущий блок + window, предикаты плана + `block ≤ ub`,
             maxFee = base × mult + tip, проверка gas × maxFee + L1 fee ≤ баланс − резерв; подпись; отправка.
+            Полы (G10): tip ≥ порога пула (живой замер `vpool_probe`, иначе параметр; проба порога — без пола),
+            maxFee ≥ пола (MF 22.11: пул вытесняет по maxFee; R0 15.12: ниже порога tip стоящая tx не встаёт).
   roll    — после ub: счётчик nonce на блоке ub. Не вырос → tx истекла → тот же nonce ставится заново на новое окно
             (если план ещё нужен: `keep(head)`). Продление ДО истечения заменой не делаем: ×1.2 к tip каждые 13 с
             съедало баланс (mw_vt, MW_VT_RENEW). Цена — «дыра» от ub до новой постановки (≈2–3 блока из 65).
@@ -14,11 +16,18 @@ settle и заменой. Здесь он один; стратегия отда�
             Своего хеша нет — nonce съела чужая tx с этого ключа → кошелёк на паузу (урок 12), тревога.
   replace — смена плана той же цели (новый раунд, новая ставка): тот же nonce, tip и maxFee ≥ ×bump.
   drop    — план больше не нужен: не перекатываем, tx истекает сама (≤ 15 с), кошелёк освобождается после ub.
+  round   — постановка заранее (G11, v1 VT2/MVT): план стоит на answer(R+1) агрегатора (`Plan.round`). Пришёл
+            AnswerUpdated ≥ R+1 → решает стратегия (`Plan.on_round(раунд, answer)`): «keep» — ответ пересёк порог,
+            ждём разлока (Dual); новые предикаты — замена тем же nonce на следующий раунд с tip ×bump; None — снять.
+            Надбавка ×bump живёт только до конца окна: перекат ставит базовый tip плана (v1 VT2: 702 замены за ночь
+            05.11 — ставка не должна копиться от раунда к раунду). Если наша уже легла — замена получит nonce_low,
+            посадку решит обычная проверка по счётчику.
 Режим shadow: всё то же, кроме отправки — по цепи такая tx всегда «истекает».
 """
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import time
 from dataclasses import dataclass, field
 from typing import Callable
@@ -29,6 +38,7 @@ from chain.rpc import Pool
 from exec.validity import SendResult, ValiditySender, classify, pred_block
 from exec.wallet_fleet import Wallet, WalletFleet
 
+KEEP = "keep"                       # ответ on_round: план в силе (ответ пересёк порог — ждём разлока)
 L1_FALLBACK_WEI = 10**14            # оракул L1 fee не ответил — берём с запасом (0.0001 ETH)
 SETTLE_STUCK_BLOCKS = 50            # счётчик на ub не читается дольше (10 с) — тревога
 RECEIPT_GRACE_BLOCKS = 25           # счётчик вырос, квитанции нет: ждём узлы ≤ 5 с, потом «чужой nonce»
@@ -50,6 +60,10 @@ class Plan:
     max_rolls: int = 10_000
     meta: dict = field(default_factory=dict)
     on_done: Callable[[str, dict], None] | None = None   # исход: ("landed", запись) | ("expired", запись)
+    tip_floor: bool = True                         # False — только проба порога пула (мерит ниже пола)
+    round: tuple[str, int] | None = None           # (агрегатор, R+1) — на какой раунд стоит план (G11)
+    on_round: Callable[[int, int], "Callable[[int], list[dict]] | str | None"] | None = None
+    #                                                (раунд, answer) → новые preds(ub) | KEEP | None (снять)
 
 
 @dataclass
@@ -76,7 +90,8 @@ class VtLane:
     def __init__(self, *, fleet: WalletFleet, sender: ValiditySender, clock: BaseClock, gas: Gas, pool: Pool,
                  window_blocks: int, basefee_mult: float, replace_bump: float, reserve_pct: float,
                  nonce_poll_blocks: int, journal: Callable[..., dict], mode: str = "shadow",
-                 paused: Callable[[], str] = lambda: ""):
+                 paused: Callable[[], str] = lambda: "", tip_floor_wei: int = 0, max_fee_floor_wei: int = 0,
+                 live_tip_floor: Callable[[], int | None] = lambda: None):
         self.fleet, self.sender, self.clock, self.gas, self.pool = fleet, sender, clock, gas, pool
         self.window = window_blocks
         self.mult, self.bump, self.reserve = basefee_mult, replace_bump, reserve_pct
@@ -84,10 +99,19 @@ class VtLane:
         self.j = journal
         self.mode = mode
         self.paused = paused
+        self.tip_floor_wei, self.max_fee_floor_wei = int(tip_floor_wei), int(max_fee_floor_wei)
+        self.live_tip_floor = live_tip_floor
         self.standing: dict[str, Standing] = {}
         self._busy = False
+        self._tasks: set[asyncio.Task] = set()
         self.stats = {"placed": 0, "rolled": 0, "landed": 0, "expired": 0, "replaced": 0, "send_err": 0,
-                      "no_funds": 0, "no_wallet": 0, "foreign_nonce": 0}
+                      "no_funds": 0, "no_wallet": 0, "foreign_nonce": 0, "rearmed": 0}
+
+    def tip_floor(self) -> int:
+        """Пол tip (G10): max(параметр, живой порог `vpool_probe`). Живой — «последний tip, при котором проба легла»:
+        одна точка, может устареть и уйти вниз; опустить пол ниже параметра — решение владельца (параметр), не замер.
+        Стратегия читает пол ДО расчёта выгоды: план с tip ниже пола ядро не ставит (не поднимает молча)."""
+        return max(self.tip_floor_wei, int(self.live_tip_floor() or 0))
 
     # ── вход стратегий ─────────────────────────────────────────────────────────────────────────────
     async def submit(self, plan: Plan) -> Standing | None:
@@ -123,15 +147,61 @@ class VtLane:
                 return False
             p = st.plan
             new_tip = max(int(tip_wei if tip_wei is not None else p.tip_wei), int(st.tip * self.bump) + 1)
-            st.plan = Plan(p.key, p.role, p.to, data if data is not None else p.data,
-                           gas_limit or p.gas_limit, new_tip, preds or p.preds, p.value, p.keep, p.max_rolls, p.meta,
-                           p.on_done)
+            st.plan = dataclasses.replace(p, data=data if data is not None else p.data,
+                                          gas_limit=gas_limit or p.gas_limit, tip_wei=new_tip, preds=preds or p.preds)
             ok = await self._place(st, floor_fee=int(st.max_fee * self.bump) + 1, prev_tip=st.tip)
             if ok:
                 self.stats["replaced"] += 1
             else:
                 st.plan = p                            # в пуле осталась прежняя tx — и план прежний
             return ok
+
+    def on_round(self, agg: str, round_id: int, answer: int) -> None:
+        """AnswerUpdated агрегатора (поток логов): планы, стоящие на раунд ≤ round_id, решает их стратегия (G11)."""
+        agg = agg.lower()
+        for st in list(self.standing.values()):
+            r = st.plan.round
+            if st.dropped or st.plan.on_round is None or r is None or r[0] != agg or round_id < r[1]:
+                continue
+            t = asyncio.get_running_loop().create_task(self._rearm(st, round_id, answer))
+            self._tasks.add(t)
+            t.add_done_callback(self._tasks.discard)
+
+    async def _rearm(self, st: Standing, round_id: int, answer: int) -> None:
+        async with st.lock:
+            p = st.plan
+            if self.standing.get(p.key) is not st or st.dropped or p.round is None or round_id < p.round[1] \
+                    or st.landed_seen:
+                return                                 # судьба решилась, уже переставлены или легла (ждём квитанцию)
+            try:
+                res = p.on_round(round_id, answer)
+                if res == KEEP:
+                    self.j("vt_round_keep", key=p.key, round=round_id, answer=answer)
+                    return
+                if res is None:
+                    self.drop(p.key, f"раунд {round_id}: стратегия сняла цель")
+                    return
+                if not callable(res):
+                    raise TypeError(f"on_round вернул {type(res).__name__}, ждали preds(ub) | KEEP | None")
+                why = self.paused() or ("кошелёк на паузе" if st.wallet.paused else "")
+                if why:                                # стоп-кран: замен не шлём, tx истечёт, перекат не пойдёт
+                    self.j("vt_skip", key=p.key, why=f"раунд {round_id}: пауза: {why}")
+                    return
+                st.plan = dataclasses.replace(p, preds=res, round=(p.round[0], round_id + 1))
+                if self.clock.block_at_ms(time.time() * 1000) > st.ub:
+                    ok = True                          # окно прошло: новый план поставит перекат (keep, max_rolls)
+                else:
+                    tip = max(int(p.tip_wei), int(st.tip * self.bump) + 1)
+                    ok = await self._place(st, floor_fee=int(st.max_fee * self.bump) + 1, prev_tip=st.tip, tip=tip)
+            except Exception as e:                     # noqa: BLE001 — сбой стратегии или preds: план прежний
+                st.plan = p
+                self.j("vt_round_error", key=p.key, round=round_id, err=f"{type(e).__name__}: {e}"[:200])
+                return
+            if ok:
+                self.stats["rearmed"] += 1
+            else:
+                st.plan = p                            # в пуле прежняя tx на прежний раунд (или уже легла)
+            self.j("vt_rearm", key=p.key, round=round_id, next=round_id + 1, ok=ok, tip=st.tip, why=st.last_err)
 
     def drop(self, key: str, why: str = "") -> None:
         st = self.standing.get(key)
@@ -140,7 +210,7 @@ class VtLane:
             self.j("vt_drop", key=key, nonce=st.nonce, ub=st.ub, why=why)
 
     # ── постановка ─────────────────────────────────────────────────────────────────────────────────
-    async def _place(self, st: Standing, floor_fee: int, prev_tip: int) -> bool:
+    async def _place(self, st: Standing, floor_fee: int, prev_tip: int, tip: int | None = None) -> bool:
         p, w = st.plan, st.wallet
         if self.gas.base_wei <= 0:                     # головы ещё не было: maxFee = tip может не пройти
             st.last_err = "no_base_fee"
@@ -148,7 +218,12 @@ class VtLane:
             return False
         cur = self.clock.block_at_ms(time.time() * 1000)
         ub = cur + self.window
-        tip = int(p.tip_wei)
+        tip = int(p.tip_wei if tip is None else tip)
+        if p.tip_floor and tip < self.tip_floor():   # ниже порога пула не встанет (R0) — и не поднимаем молча
+            st.last_err = "tip_below_floor"
+            self.j("vt_skip", key=p.key, why="tip ниже пола", tip=tip, floor=self.tip_floor())
+            return False
+        floor_fee = max(int(floor_fee), self.max_fee_floor_wei)
         # G12: +номер переката в wei — новый хеш без перебора (условия validity в хеш не входят); цикл ниже — страховка
         max_fee = max_fee_wei(self.gas.base_wei, tip, self.mult, floor_fee) + (st.rolls if not prev_tip else 0)
         raw, h = w.signer.sign(to=p.to, nonce=st.nonce, gas=p.gas_limit, max_fee=max_fee, max_prio=tip,
@@ -182,6 +257,9 @@ class VtLane:
                 await w.nonce.sync(self.pool)
             if res.kind == "net":                      # ответ потерян, а секвенсер мог принять: ищем и её квитанцию,
                 st.hashes.append(h)                    # и следующая попытка пойдёт другим хешем (G12)
+                if prev_tip:                           # замена могла встать: не перекатываться ниже её цены и не
+                    st.ub = max(st.ub, ub)             # освобождать кошелёк до её ub
+                    st.max_fee, st.tip = max(st.max_fee, max_fee), max(st.tip, tip)
             return False
         st.ub, st.tip, st.max_fee = ub, tip, max_fee
         st.hashes.append(h)

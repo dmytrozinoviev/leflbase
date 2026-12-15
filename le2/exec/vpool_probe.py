@@ -60,7 +60,8 @@ class VpoolProbe:
         tip = self.tip
         plan = Plan(key=f"probe:{self._n}", role=ROLE, to=w.address, data=b"", gas_limit=21000, tip_wei=tip,
                     preds=lambda ub, v=valid_from: [pred_block(">=", v)], keep=lambda head: False,
-                    meta={"probe": True, "valid_from": valid_from}, on_done=self._on_done(tip, valid_from))
+                    meta={"probe": True, "valid_from": valid_from}, on_done=self._on_done(tip, valid_from),
+                    tip_floor=False)
         return await self.lane.submit(plan) is not None
 
     async def run(self) -> None:

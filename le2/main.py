@@ -79,7 +79,9 @@ class Engine:
                            window_blocks=c.vt.window_blocks, basefee_mult=c.vt.basefee_mult,
                            replace_bump=c.vt.replace_bump, reserve_pct=c.vt.reserve_pct,
                            nonce_poll_blocks=c.vt.nonce_poll_blocks, journal=self.j, mode=c.mode,
-                           paused=self.control.paused)
+                           paused=self.control.paused, tip_floor_wei=int(c.vt.tip_floor_gwei * 10**9),
+                           max_fee_floor_wei=int(c.vt.max_fee_floor_gwei * 10**9),
+                           live_tip_floor=lambda: self.probe.threshold_wei)
         self.feed = Feed(chain_id=c.chain.id, ws_heads=c.rpc.ws_heads, ws_logs=c.rpc.ws_logs, read=self.read,
                          logs=self.logs, clock=self.clock, logs_limits=c.rpc.logs_limits,
                          reconcile_blocks=c.rpc.logs_reconcile_blocks, max_head_jump=c.rpc.max_head_jump, log=self.j)
@@ -132,6 +134,8 @@ class Engine:
             r = self.feeds.on_log(lg)
             if r is not None:
                 self.auditor.on_round(r)
+                if r.kind == "round":
+                    self.lane.on_round(r.agg, r.round_id, r.answer)     # G11: планы на answer(R+1)
         elif a == self.morpho.morpho:
             pre = self.auditor.morpho_pre(lg)
             ev = self.morpho.apply_log(lg)

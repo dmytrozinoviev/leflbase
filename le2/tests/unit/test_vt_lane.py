@@ -9,7 +9,7 @@ from tests.unit.fakes import KEY, FakeGas, FakePool, FakeSender, clock_now, rece
 GWEI = 10**9
 
 
-def make(sender=None, mode="live", paused=lambda: ""):
+def make(sender=None, mode="live", paused=lambda: "", **floors):
     pool = FakePool()
     fleet = WalletFleet({"a": KEY}, {"a": "s1"}, 8453)
     w = fleet.wallets["a"]
@@ -23,7 +23,7 @@ def make(sender=None, mode="live", paused=lambda: ""):
 
     lane = VtLane(fleet=fleet, sender=sender or FakeSender(), clock=clock_now(), gas=FakeGas(), pool=pool,
                   window_blocks=65, basefee_mult=4.0, replace_bump=1.2, reserve_pct=5.0, nonce_poll_blocks=10,
-                  journal=journal, mode=mode, paused=paused)
+                  journal=journal, mode=mode, paused=paused, **floors)
     return lane, pool, fleet, w, j
 
 
@@ -179,3 +179,195 @@ async def test_permanent_roll_error_gives_up():
     for k in range(1, 8):
         await lane.tick(st.ub + k)
     assert "t1" not in lane.standing and w.leased_by == "" and st.fail_streak == 5
+
+
+# ── G10: полы tip и maxFee ────────────────────────────────────────────────────────────────────────────────────────
+async def test_tip_below_floor_refused():
+    lane, pool, fleet, w, j = make(tip_floor_wei=10 * GWEI)
+    assert await lane.submit(plan(tip_wei=2 * GWEI)) is None       # не встанет (R0) — и молча не поднимаем
+    assert not lane.sender.sent and w.leased_by == "" and any(r.get("why") == "tip ниже пола" for r in j)
+
+
+async def test_tip_above_floor_untouched():
+    lane, pool, fleet, w, j = make(tip_floor_wei=10 * GWEI)
+    st = await lane.submit(plan(tip_wei=50 * GWEI))
+    assert st.tip == 50 * GWEI and not any(r["k"] == "vt_tip_floor" for r in j)
+
+
+async def test_probe_plan_bypasses_tip_floor():
+    lane, pool, fleet, w, j = make(tip_floor_wei=10 * GWEI)
+    st = await lane.submit(plan(tip_wei=2 * GWEI, tip_floor=False))
+    assert st.tip == 2 * GWEI
+
+
+async def test_live_tip_floor_only_raises_param():
+    live = {"v": None}
+    lane, pool, fleet, w, j = make(tip_floor_wei=10 * GWEI, live_tip_floor=lambda: live["v"])
+    assert lane.tip_floor() == 10 * GWEI                     # замера нет — параметр
+    live["v"] = 3 * GWEI                                     # старый низкий замер не опускает пол (ревью 15.12)
+    assert lane.tip_floor() == 10 * GWEI
+    live["v"] = 15 * GWEI
+    assert lane.tip_floor() == 15 * GWEI
+    assert await lane.submit(plan(tip_wei=12 * GWEI)) is None
+
+
+async def test_max_fee_floor():
+    lane, pool, fleet, w, j = make(max_fee_floor_wei=1_300_000_000)
+    st = await lane.submit(plan(tip_wei=10**8))              # base 0.01 × 4 + 0.1 gwei = 0.14 < 1.3
+    assert st.max_fee >= 1_300_000_000
+    tx = Account.recover_transaction(lane.sender.sent[0][0])
+    assert tx == w.address
+
+
+async def test_replace_keeps_floor_flag():
+    lane, pool, fleet, w, j = make(tip_floor_wei=10 * GWEI)
+    st = await lane.submit(plan(tip_wei=2 * GWEI, tip_floor=False))
+    assert await lane.replace("t1", tip_wei=2 * GWEI)
+    assert st.plan.tip_floor is False and st.tip >= int(2 * GWEI * 1.2)
+
+
+async def test_max_fee_floor_with_g12_roll():
+    lane, pool, fleet, w, j = make(max_fee_floor_wei=1_300_000_000)
+    st = await lane.submit(plan(tip_wei=10**8))
+    fee1 = st.max_fee
+    pool.at[st.ub] = 7
+    await lane.tick(st.ub + 1)                               # пол доминирует, перекат всё равно новым хешем
+    assert st.rolls == 1 and st.max_fee == fee1 + 1 and len(set(st.hashes)) == 2
+
+
+async def test_net_on_replace_keeps_highest_ub_and_fee():
+    lane, pool, fleet, w, j = make()
+    st = await lane.submit(plan())
+    ub0, fee0 = st.ub, st.max_fee
+    lane.clock.block_at_ms = lambda ms, _b=ub0 - 65 + 20: _b      # замена через 20 блоков: новый ub дальше
+    lane.sender.fail_kind = "net"
+    assert not await lane.replace("t1", tip_wei=st.tip)
+    assert st.ub == ub0 + 20 and st.max_fee > fee0 and len(st.hashes) == 2
+
+
+# ── G11: постановка заранее на answer(R+1), перестановка на новый раунд ──────────────────────────────────────────────
+import asyncio  # noqa: E402
+
+from exec.vt_lane import KEEP  # noqa: E402
+
+AGG = "0x" + "ab" * 20
+
+
+async def _settle(lane):
+    while lane._tasks:
+        await asyncio.gather(*list(lane._tasks))
+
+
+def round_plan(decide, **kw):
+    calls = []
+
+    def on_round(rid, ans):
+        calls.append((rid, ans))
+        return decide(rid, ans)
+    return plan(round=(AGG, 101), on_round=on_round, preds=lambda ub: [{"r": 101}], **kw), calls
+
+
+async def test_rearm_next_round_bumps_tip_once_per_window():
+    lane, pool, fleet, w, j = make()
+    p, calls = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]))
+    st = await lane.submit(p)
+    tip0, fee0 = st.tip, st.max_fee
+    lane.on_round(AGG.upper().replace("0X", "0x"), 101, 5)      # регистр адреса не важен
+    await _settle(lane)
+    assert calls == [(101, 5)] and len(lane.sender.sent) == 2 and st.nonce == 7
+    assert st.plan.round == (AGG, 102) and st.plan.preds(0) == [{"r": 102}]
+    assert st.tip == int(tip0 * 1.2) + 1 and st.max_fee >= int(fee0 * 1.2) + 1 and lane.stats["rearmed"] == 1
+    assert st.plan.tip_wei == tip0                               # база плана не тронута
+    # окно истекло → перекат с базовым tip (надбавка не копится между окнами)
+    pool.at[st.ub] = 7
+    await lane.tick(st.ub + 1)
+    assert st.rolls == 1 and st.tip == tip0
+
+
+async def test_round_keep_and_ignore():
+    lane, pool, fleet, w, j = make()
+    p, calls = round_plan(lambda rid, ans: KEEP)
+    st = await lane.submit(p)
+    lane.on_round(AGG, 100, 1)                                   # раунд раньше нашего — не наш
+    lane.on_round("0x" + "cd" * 20, 101, 1)                      # другой агрегатор
+    await _settle(lane)
+    assert calls == [] and len(lane.sender.sent) == 1
+    lane.on_round(AGG, 101, 1)                                   # пересёк порог — ждём разлока
+    await _settle(lane)
+    assert calls == [(101, 1)] and len(lane.sender.sent) == 1 and not st.dropped
+
+
+async def test_round_drop():
+    lane, pool, fleet, w, j = make()
+    p, _ = round_plan(lambda rid, ans: None)
+    st = await lane.submit(p)
+    lane.on_round(AGG, 102, 1)                                   # пропустили лог 101 — решаем по 102; стратегия сняла
+    await _settle(lane)
+    assert st.dropped and len(lane.sender.sent) == 1
+    pool.at[st.ub] = 7
+    await lane.tick(st.ub + 1)                                   # истекла — не перекатываем, кошелёк свободен
+    assert "t1" not in lane.standing and w.leased_by == ""
+
+
+async def test_round_callback_error_keeps_plan():
+    lane, pool, fleet, w, j = make()
+
+    def boom(rid, ans):
+        raise ValueError("x")
+    p, _ = round_plan(boom)
+    st = await lane.submit(p)
+    lane.on_round(AGG, 101, 1)
+    await _settle(lane)
+    assert not st.dropped and st.plan.round == (AGG, 101) and any(r["k"] == "vt_round_error" for r in j)
+
+
+async def test_rearm_send_failure_restores_plan():
+    lane, pool, fleet, w, j = make()
+    p, _ = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]))
+    st = await lane.submit(p)
+    lane.sender.fail_kind = "err:nonce_low"                      # наша уже легла — замена не встаёт
+    lane.on_round(AGG, 101, 1)
+    await _settle(lane)
+    assert st.plan.round == (AGG, 101) and lane.stats["rearmed"] == 0
+
+
+async def test_rearm_respects_pause():
+    why = {"v": ""}
+    lane, pool, fleet, w, j = make(paused=lambda: why["v"])
+    p, _ = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]))
+    st = await lane.submit(p)
+    why["v"] = "STOP"
+    lane.on_round(AGG, 101, 1)
+    await _settle(lane)
+    assert len(lane.sender.sent) == 1 and st.plan.round == (AGG, 101)
+
+
+async def test_rearm_bad_strategy_answer_and_preds_error_keep_plan():
+    lane, pool, fleet, w, j = make()
+    p, _ = round_plan(lambda rid, ans: [{"r": 1}])            # не callable
+    st = await lane.submit(p)
+    lane.on_round(AGG, 101, 1)
+    await _settle(lane)
+    assert st.plan.round == (AGG, 101) and any(r["k"] == "vt_round_error" for r in j)
+
+    def bad_preds(ub):
+        raise RuntimeError("preds")
+    st.plan = __import__("dataclasses").replace(st.plan, on_round=lambda rid, ans: bad_preds)
+    lane.on_round(AGG, 101, 1)
+    await _settle(lane)
+    assert st.plan.round == (AGG, 101) and st.plan.preds(0) == [{"r": 101}]
+    assert sum(r["k"] == "vt_round_error" for r in j) == 2 and len(lane.sender.sent) == 1
+
+
+async def test_rearm_after_window_only_updates_plan():
+    lane, pool, fleet, w, j = make()
+    p, _ = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]))
+    st = await lane.submit(p)
+    tip0 = st.tip
+    lane.clock.block_at_ms = lambda ms, _b=st.ub + 2: _b      # окно прошло, тика ещё не было
+    lane.on_round(AGG, 101, 1)
+    await _settle(lane)
+    assert len(lane.sender.sent) == 1 and st.plan.round == (AGG, 102)
+    pool.at[st.ub] = 7
+    await lane.tick(st.ub + 3)                                 # перекат ставит новый план с базовым tip
+    assert st.rolls == 1 and st.tip == tip0 and lane.sender.sent[-1][1] != []

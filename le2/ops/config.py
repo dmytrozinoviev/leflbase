@@ -68,6 +68,8 @@ class Vt(_M):
     send_timeout_s: float = 3.0
     reserve_pct: float = 5.0
     nonce_poll_blocks: int = 10
+    tip_floor_gwei: float = 10.0
+    max_fee_floor_gwei: float = 1.3
 
     @field_validator("window_blocks")
     @classmethod

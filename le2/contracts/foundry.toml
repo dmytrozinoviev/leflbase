@@ -1,0 +1,12 @@
+# le2 контракты (сессия 4 плана сессий). Тесты на моках — локально; форк на блоках пролива — с сервера.
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+cache_path = "cache"
+libs = []
+solc_version = "0.8.28"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 1000
+via_ir = true

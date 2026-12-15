@@ -6,6 +6,7 @@
 
 🔄 **Фазы 1 и 2 готовы в коде (08.12): ядро без стратегий + данные (фиды, книги Morpho и Moonwell, пулы DEX, аудитор
 раундов). 96 тестов без сети, 4.9k строк, 45 параметров.**
+🔄 **15.12, пауза тени (до итога сессии 1):** полы G10 (tip ≥ 10 gwei по R0, maxFee ≥ 1.3), постановка заранее G11 в `vt_lane`, контракт **Lite V3** (`contracts/`, Lite V1 + `maxSeized`, 16 тестов Foundry), сбор данных сессии 2 на `pylnist` (`research/pour_0306_s2/`); **121 тест** Python.
 🔄 **15.12, сессия 1:** сервер `le2-base` поднят, 105 тестов; **фаза 1 принята** (`vt_probe` 2/2); проба R0: стоящие tx включаются при ≥ 10 gwei (11/11), при 2–5 gwei — нет (0/17); исправлены G12 (перекат тем же хешем) и G13. Данные проб — `docs/probes/`. Moonwell выключен флагом `moonwell_off` до сессии 11 (G16); тень 24 ч — по Morpho. Итоги — `docs/2026-12-15_POUR_0306_REVIEW_AND_SESSIONS.md` «Сессия 1. Итоги 15.12».
 Фаза 0 закрыта: капитал ≈$4000 (≈2.75 ETH), отдельный сервер AWS, старт S1 + S2, журнал + снимок, Python 3.12 asyncio
 (`docs/2026-12-08_PHASE0_DECISIONS.md`). Статусы фаз — `docs/2026-12-08_NEXT_STEPS.md`.
@@ -16,7 +17,7 @@
 |---|---|
 | `main.py` | движок: один процесс, один цикл asyncio; `--smoke` — проверка окружения и сети за ≈10 с |
 | `chain/` | `rpc` (пул OK/NEG/FAIL, карантин лимитов, счётчик «узел × пул × метод»), `feed` (головы и логи), `base_time`, `gas` (base fee, L1 fee, потолок tip), `signer` (coincurve), `codec`, `multicall` |
-| `exec/` | `validity` (предикаты, отправка в секвенсер с хеджем), `nonce` (счётчик цепи на блоке ub), `wallet_fleet` (одна цель — один EOA), `vt_lane` (единственный исполнитель стоящих tx), `vpool_probe` |
+| `exec/` | `validity` (предикаты, отправка в секвенсер с хеджем), `nonce` (счётчик цепи на блоке ub), `wallet_fleet` (одна цель — один EOA), `vt_lane` (единственный исполнитель стоящих tx; полы tip/maxFee G10; постановка заранее на answer(R+1) — `on_round` G11), `vpool_probe` |
 | `ops/` (фаза 2) | `snapshot` (снимок книг `data/book.json.gz`, атомарно), `tg_bot` (команды `/status /pause /resume /book /rounds`; доступ — `LE2_TG_USERS`) |
 | `ops/` | `config` (pydantic + toml, ≤100 параметров, флаги с датой удаления), `journal` (JSONL по суткам), `tg` (IPv4), `control` (пауза `data/STOP`, сторож exit 3) |
 | `networks/base/network.toml` | данные сети: узлы, окна, кошельки (секреты — только `.env`, образец `.env.example`) |
@@ -30,7 +31,9 @@
 | `tools/shadow_report.py` | итог тени наблюдателя: покрытие ликвидаций, lag, CPU, RPC/429, тревоги — пуш в TG (сессия 1) |
 | `tools/seed_books.py` | посев книг перед первым стартом и после простоя дольше ≈28 ч (сухо по умолчанию, только чтение) |
 | `deploy/` | `provision.sh` (чистая Ubuntu 24.04 → под le2), `deploy.sh` (сухой по умолчанию, без `--delete`), юнит `le2-base.service`; сервер `le2-base` 32.197.24.84 (`ssh le2`) с 15.12 |
-| `strategies/ contracts/` | пусто до фаз 3–4 |
+| `contracts/` | Foundry: `src/MorphoLiteLiquidatorV3.sol` (Lite V1 + `maxSeized`, сессия 4), `test/` на моках (`forge test`); форк-тесты — с сервера |
+| `research/pour_0306_s2/` | сессия 2: `make_inputs.py` → `fetch_s2.py` (сбор на Hetzner `pylnist`, бесключевые, малыми дозами) → `analyze_s2.py` (разбор локально); вне бюджета строк движка, `data/` — вне git |
+| `strategies/` | пусто до сессии 5 |
 | `tests/` | `golden/` — векторы из v1 и цепи; `unit/` — исполнитель, поток, конфиг, отправка (без сети) |
 
 Запуск локально: `.venv/bin/python -m pytest` (сеть не трогают). Сетевые прогоны — только на сервере.
