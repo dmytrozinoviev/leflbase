@@ -185,7 +185,7 @@ class Feed:
             except asyncio.CancelledError:
                 raise
             except Exception as e:                 # noqa: BLE001 — обрыв: переподключение
-                self._log("feed_ws_error", src=host(url), kind=kind, err=f"{type(e).__name__}: {e}"[:160])
+                self._log("feed_ws_error", src=host(url), stream=kind, err=f"{type(e).__name__}: {e}"[:160])
             backoff = 1.0 if time.monotonic() - t0 > 30 else min(backoff * 2, 10.0)
             await asyncio.sleep(backoff)
 
