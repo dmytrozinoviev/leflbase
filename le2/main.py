@@ -93,11 +93,15 @@ class Engine:
         self.feeds = Feeds(self.read, mc)
         self.morpho = MorphoBook(self.read, mc, c.morpho.address)
         self.moonwell = MoonwellBook(self.read, mc, c.moonwell.comptroller, c.moonwell.oracle, c.moonwell.min_debt_usd)
+        # флаг moonwell_off (15.12, до сессии 11): счета Moonwell не ведём — ни логов, ни сверки, ни целей раунда, ни
+        # блока в снимке; рынки и цены Moonwell остаются (на них стоит оценка аудитора в USD)
+        self.mw_accounts = not c.flag("moonwell_off")
         self.pools = Pools.from_file(self.read, mc, c.root / "networks" / c.chain.name / "pools.json",
                                      window_ticks=c.dex.window_ticks)
         self.store = audit_store.Store(c.data_dir / "audit.sqlite")
         self.auditor = RoundAuditor(read=self.read, store=self.store, feeds=self.feeds, morpho=self.morpho,
-                                    moonwell=self.moonwell, clock=self.clock, atlas=c.audit.atlas,
+                                    moonwell=self.moonwell, moonwell_targets=self.mw_accounts, clock=self.clock,
+                                    atlas=c.audit.atlas,
                                     window_blocks=c.audit.window_blocks, journal=self.j)
         self.feed.on_log(self._on_log)
         self.snap_path = c.data_dir / "book.json.gz"
@@ -148,7 +152,8 @@ class Engine:
             bad = [f.desc or f.proxy[:10] for f in self.feeds.by_proxy.values() if f.layout_ok is False]
             if bad:
                 self.j("feed_layout_bad", feeds=bad)
-        self.feed.set_addresses([self.morpho.morpho, *self.moonwell.log_addresses(), *self.feeds.aggregators()])
+        mw = self.moonwell.log_addresses() if self.mw_accounts else []
+        self.feed.set_addresses([self.morpho.morpho, *mw, *self.feeds.aggregators()])
 
     async def books_start(self, light: bool = False) -> dict:
         """Тёплый старт: снимок → рынки и фиды → состояние; холодный — посев (Moonwell из файла, Morpho из индексатора).
@@ -161,12 +166,16 @@ class Engine:
         src, snap_block = "снимок", 0
         if snap:
             self.morpho.load(snap.get("morpho", {}))
-            self.moonwell.load(snap.get("moonwell", {}))
+            if self.mw_accounts:
+                if not snap.get("moonwell"):            # снимок писался при moonwell_off — книги Moonwell в нём нет
+                    self.j("book_gap", snap_block=0, head=block, blocks=block, why="moonwell_empty_after_flag")
+                self.moonwell.load(snap.get("moonwell", {}))
             snap_block = int(snap.get("block", 0))
         else:
             src = "посев"
             seed = snapshot.load(self.cfg.root / "networks" / self.cfg.chain.name / "moonwell_seed.json.gz")
-            self.moonwell.load(seed or {})
+            if self.mw_accounts:
+                self.moonwell.load(seed or {})
             if not light:
                 try:
                     self.morpho.add(await census.fetch(self.cfg.chain.id))
@@ -208,7 +217,8 @@ class Engine:
                     await self._markets_and_feeds(block)
                 tick = now - t_tick >= b.tick_s
                 keys = self.morpho.verify_batch(b.verify_per_tick if tick else 0)[:b.refresh_max]
-                accs = self.moonwell.verify_batch(b.verify_per_tick // 10 if tick else 0)[:b.refresh_max // 10]
+                accs = self.moonwell.verify_batch(b.verify_per_tick // 10 if tick else 0)[:b.refresh_max // 10] \
+                    if self.mw_accounts else []
                 await asyncio.gather(self.morpho.refresh(keys, block), self.moonwell.refresh(accs, block))
                 if tick:
                     t_tick = now
@@ -222,9 +232,13 @@ class Engine:
                     await self.pools.refresh_ticks(block)
                 if now - t_snap >= b.snapshot_s:
                     t_snap = now                        # блок снимка — до которого логи дочитаны полностью
-                    snap_block = min(self.morpho.block, self.moonwell.block, self.feed.cursor or block)
+                    snap_block = min(self.morpho.block, *([self.moonwell.block] if self.mw_accounts else []),
+                                     self.feed.cursor or block)
                     await asyncio.to_thread(snapshot.save, self.snap_path, {
-                        "block": snap_block, "morpho": self.morpho.dump(), "moonwell": self.moonwell.dump()})
+                        "block": snap_block, "morpho": self.morpho.dump(),
+                        # moonwell_off: книгу Moonwell не пишем (блок её тика ≠ блок логов) — при снятии флага
+                        # seed_books начнёт с файла посева v1 и дочитает всё
+                        "moonwell": self.moonwell.dump() if self.mw_accounts else {}})
                 if now - t_census >= b.census_h * 3600:
                     t_census = now
                     try:
@@ -249,7 +263,8 @@ class Engine:
                     f"аптайм {(time.time() - self.t_start) / 3600:.1f} ч, голова {h.n if h else '—'}\n"
                     f"кошельков {len(self.fleet)}, стоят {ln['standing']}, легло {ln['landed']}\n"
                     f"Morpho: рынков {len(self.morpho.markets)}, позиций {len(self.morpho.pos)}, блок {self.morpho.block}\n"
-                    f"Moonwell: рынков {len(self.moonwell.markets)}, заёмщиков {len(self.moonwell.accounts)}\n"
+                    f"Moonwell: рынков {len(self.moonwell.markets)}, заёмщиков {len(self.moonwell.accounts)}"
+                    f"{'' if self.mw_accounts else ' (счета выкл до сессии 11)'}\n"
                     f"аудит: {self.auditor.summary()}\nошибок книг {self.book_errors} — /book, раунды — /rounds")
 
         def pause(a: str) -> str:

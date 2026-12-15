@@ -137,9 +137,10 @@ class Node:
                 text = await r.text()
                 ms = (time.perf_counter() - t0) * 1000
                 if r.status != 200:
-                    if r.status == 429 or is_rate_limited(text):
+                    limited = r.status == 429 or is_rate_limited(text)
+                    if limited:
                         _RATE_UNTIL[self.url] = time.monotonic() + RATE_COOLDOWN_S
-                    self._count(method, FAIL)
+                    self._count(method, "rate" if limited else FAIL)     # «rate» — только в счётчике heartbeat
                     return Res(FAIL, error=f"HTTP {r.status} {text[:120]}", node=self.host, ms=ms)
             data = json.loads(text)
         except Exception as e:                    # noqa: BLE001 — транспорт / JSON: всегда FAIL
@@ -149,9 +150,10 @@ class Node:
         if isinstance(data, dict) and "error" in data:
             st = classify_error(data["error"])
             err = json.dumps(data["error"], ensure_ascii=False)[:240]
-            if st == FAIL and is_rate_limited(err):
+            limited = st == FAIL and is_rate_limited(err)
+            if limited:
                 _RATE_UNTIL[self.url] = time.monotonic() + RATE_COOLDOWN_S
-            self._count(method, st)
+            self._count(method, "rate" if limited else st)
             return Res(st, value=data["error"], error=err, node=self.host, ms=ms)
         if not isinstance(data, dict) or "result" not in data:
             self._count(method, FAIL)

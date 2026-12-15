@@ -1,0 +1,160 @@
+"""Итог тени наблюдателя (сессия 1, выход фаз 1–2) — один пуш в TG и файл data/runs/shadow_report_<время>.txt.
+
+Что считает за окно [since, сейчас]:
+- покрытие книги: ликвидации на цепи по протоколам — сколько было в книге ДО ликвидации, в целях раунда, у Atlas
+  (`audit.sqlite`); раунды с ликвидациями — коротко;
+- здоровье: `lag_ms_max` цикла (максимум по heartbeat), ошибки книг, `drift`, тревоги по видам, дыры потока;
+- RPC: вызовы и сбои по узлам (из heartbeat `rpc`), 429 отдельно;
+- процесс: CPU (среднее за окно по `CPUUsageNSec` юнита) и память — если юнит systemd задан.
+
+    python -m tools.shadow_report --since <unix> --from-block <N>          отчёт и пуш
+    python -m tools.shadow_report --since <unix> --from-block <N> --dry    только печать
+Запуск через 24 ч: `sudo systemd-run --on-active=24h --uid=ubuntu -p WorkingDirectory=/opt/le2 \
+    /opt/le2/.venv/bin/python -m tools.shadow_report --since <unix> --from-block <N>`
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import subprocess
+import time
+from collections import Counter
+from pathlib import Path
+
+from audit import store as audit_store
+from ops import config as cfgmod
+from ops.tg import TG, tr_time
+
+
+def journal_records(jdir: Path, since: float) -> list[dict]:
+    out = []
+    for f in sorted(jdir.glob("journal-*.jsonl")):
+        with f.open() as fh:
+            for line in fh:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if r.get("t", 0) >= since:
+                    out.append(r)
+    return out
+
+
+def health(recs: list[dict]) -> dict:
+    hb = [r for r in recs if r.get("k") == "heartbeat"]
+    kinds = Counter(r.get("k") for r in recs)
+    rpc: Counter = Counter()
+    for r in hb:
+        for key, n in (r.get("rpc") or {}).items():
+            rpc[key] += n
+    by_host: dict[str, Counter] = {}
+    for key, n in rpc.items():
+        host, _pool, _method, status = (key.split("|") + ["", "", "", ""])[:4]
+        by_host.setdefault(host, Counter())[status] += n
+    last = hb[-1] if hb else {}
+    return {
+        "heartbeats": len(hb),
+        "lag_ms_max": max((r.get("lag_ms_max") or 0 for r in hb), default=None),
+        "book_errors": last.get("book_errors"),
+        "morpho": last.get("morpho", {}),
+        "feed": last.get("feed", {}),
+        "alerts": {k: n for k, n in kinds.items() if k in (
+            "book_stale", "book_gap", "feed_gap", "audit_missed", "task_died", "clock_alarm", "feed_bad_chain",
+            "feed_layout_bad", "vt_tick_error", "watchdog", "book_error", "feed_sub_error", "audit_error",
+            "log_cb_error", "head_cb_error", "census_error", "feed_ws_error", "tg_bot_error")},
+        "rpc": {h: dict(c) for h, c in sorted(by_host.items(), key=lambda x: -sum(x[1].values()))},
+        "rate429": sum(n for k, n in rpc.items() if k.endswith("|rate")),     # лимит узла (429 / rate limit)
+    }
+
+
+def unit_stats(unit: str) -> dict:
+    try:
+        out = subprocess.run(["systemctl", "show", unit, "-p", "CPUUsageNSec", "-p", "MemoryCurrent",
+                              "-p", "ActiveEnterTimestampMonotonic", "-p", "ActiveState", "-p", "NRestarts"],
+                             capture_output=True, text=True, timeout=10).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    kv = dict(x.split("=", 1) for x in out.split() if "=" in x)
+    res: dict = {"state": kv.get("ActiveState"), "restarts": kv.get("NRestarts")}
+    try:                                                # CPU — среднее с последнего старта юнита (не за окно)
+        cpu_s = int(kv["CPUUsageNSec"]) / 1e9
+        up_s = time.monotonic() - int(kv["ActiveEnterTimestampMonotonic"]) / 1e6
+        res.update(cpu_pct=round(100 * cpu_s / max(up_s, 1), 1), up_h=round(up_s / 3600, 1))
+    except (KeyError, ValueError):
+        pass
+    try:
+        res["mem_mb"] = round(int(kv["MemoryCurrent"]) / 2**20)
+    except (KeyError, ValueError):
+        pass
+    return res
+
+
+def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
+    hours = (time.time() - since) / 3600
+    lines = [f"🌗 Тень le2 — итог за {hours:.1f} ч ({tr_time(since)} → {tr_time()})"]
+    if cov:
+        for proto, c in cov.items():
+            n = c["n"] or 0
+            pct = 100 * (c["in_book"] or 0) / n if n else 0
+            lines.append(f"покрытие {proto}: ликвидаций {n}, в книге {c['in_book'] or 0} ({pct:.0f}%), в целях раунда "
+                         f"{c['in_targets'] or 0}, Atlas {c['atlas'] or 0}, премия ${c['bonus_usd'] or 0:,.0f}")
+    else:
+        lines.append("покрытие: ликвидаций за окно нет (тихий рынок — критерий выхода не проверен)")
+    m = h.get("morpho") or {}
+    lines.append(f"Morpho: рынков {m.get('markets')}, позиций {m.get('positions')}, drift {m.get('drift')}, "
+                 f"ошибок книг {h.get('book_errors')}")
+    lines.append(f"цикл: lag_ms_max {h.get('lag_ms_max')}, heartbeat {h.get('heartbeats')}; "
+                 f"поток: дыр {(h.get('feed') or {}).get('gap')}, сбоев сверки {(h.get('feed') or {}).get('reconcile_fail')}")
+    if u:
+        lines.append(f"процесс: {u.get('state')}, рестартов {u.get('restarts')}, CPU {u.get('cpu_pct')}% "
+                     f"за {u.get('up_h')} ч, память {u.get('mem_mb')} МБ")
+    lines.append(f"тревоги: {h.get('alerts') or 'нет'}")
+    top = list((h.get("rpc") or {}).items())[:6]
+    lines.append(f"RPC (узел: исходы), 429 всего {h.get('rate429')}: "
+                 + "; ".join(f"{host} {dict(c)}" for host, c in top))
+    lines.append("Что сделать: покрытие Morpho < 100% или drift ≠ 0 — смотреть /book и журнал; lag_ms_max > 200 или "
+                 "CPU > 60% — тип сервера (§9.1); иначе — сессия 1 закрыта, дальше сессия 2. "
+                 "Счётчики книг и потока — с последнего старта процесса.")
+    head = "\n".join(lines)
+    return head + "\nраунды с ликвидациями:\n" + (rounds if len(rounds) <= 3900 - len(head) else rounds[:max(0, 3880 - len(head))] + " …")
+
+
+async def run(a: argparse.Namespace) -> int:
+    cfg = cfgmod.load(a.network, a.env)
+    st = audit_store.Store(cfg.data_dir / "audit.sqlite")
+    try:
+        from_block = a.from_block
+        cov = await audit_store.coverage(st, from_block) if from_block else {}
+        rounds = await audit_store.report(st, from_block, limit=8) if from_block else "—"
+    finally:
+        await st.close()
+    h = health(journal_records(cfg.data_dir / "journal", a.since))
+    txt = render(a.since, cov, rounds, h, unit_stats(a.unit))
+    out = cfg.data_dir / "runs" / f"shadow_report_{time.strftime('%Y%m%d_%H%M', time.gmtime())}.txt"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(txt + "\n\n" + json.dumps(h, ensure_ascii=False, indent=1) + "\n")
+    print(txt)
+    if not a.dry:
+        tg = TG(cfg.tg_token, cfg.tg_chat, prefix=f"[{cfg.server}] " if cfg.server else "")
+        ok = await tg.send_now(txt[:4000])
+        await tg.close()
+        if not ok:
+            print(f"⚠ пуш в TG не ушёл — итог только в {out}")
+            return 3
+    return 0
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--network", default="base")
+    ap.add_argument("--env", default=None)
+    ap.add_argument("--since", type=float, required=True, help="unix-время начала тени")
+    ap.add_argument("--from-block", type=int, required=True, help="блок начала тени (покрытие ликвидаций с него)")
+    ap.add_argument("--unit", default="le2-base")
+    ap.add_argument("--dry", action="store_true")
+    raise SystemExit(asyncio.run(run(ap.parse_args())))
+
+
+if __name__ == "__main__":
+    main()

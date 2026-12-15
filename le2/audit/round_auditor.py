@@ -88,8 +88,10 @@ def gain_usd(net: dict[str, dict[str, int]], exclude: set[str], usd: Callable[[s
 
 class RoundAuditor:
     def __init__(self, *, read: Pool, store: Store, feeds: Feeds, morpho: MorphoBook, moonwell: MoonwellBook,
-                 clock: BaseClock, atlas: str, window_blocks: int = 300, journal: Callable[..., object] | None = None):
+                 clock: BaseClock, atlas: str, window_blocks: int = 300, journal: Callable[..., object] | None = None,
+                 moonwell_targets: bool = True):
         self.read, self.store, self.feeds, self.morpho, self.moonwell = read, store, feeds, morpho, moonwell
+        self.mw_targets = moonwell_targets             # флаг moonwell_off: цели раунда Moonwell не считаем
         self.clock, self.atlas, self.window = clock, atlas.lower(), window_blocks
         self._j = journal or (lambda kind, **kw: None)
         self.rounds: OrderedDict[tuple[str, int], RoundRec] = OrderedDict()
@@ -140,7 +142,7 @@ class RoundAuditor:
                 for t in self.morpho.round_targets({proxy: r.answer}, ts):
                     usd = self.usd(self.morpho.markets[t["market"]].loan)
                     rec.targets[("morpho", t["market"], t["borrower"])] = t["bonus"] * usd if usd else 0.0
-                prices = self.moonwell.pending_prices(proxy, r.answer)
+                prices = self.moonwell.pending_prices(proxy, r.answer) if self.mw_targets else {}
                 for t in self.moonwell.round_targets(prices) if prices else ():
                     li = self.moonwell.liquidation_incentive or 10 ** 18
                     rec.targets[("moonwell", t["m_loan"], t["borrower"])] = (

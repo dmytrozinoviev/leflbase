@@ -7,6 +7,7 @@
 Движок на старте сам дочитывает события от блока снимка, но не дальше `books.backfill_max_blocks` (≈28 ч): старше —
 тревога `book_gap` и этот инструмент. Дочитка Moonwell с посева v1 — ≈15 млн блоков, десятки минут на бесключевых
 узлах; идёт кусками, сбой куска — остановка с номером блока (повторный запуск продолжит от снимка).
+При флаге `moonwell_off` (до сессии 11) Moonwell пропускается: в снимке книги Moonwell нет.
 """
 from __future__ import annotations
 
@@ -27,7 +28,9 @@ async def run(go: bool) -> int:
         head = (await eng.read.block_number()).unwrap() - 2
         snap = snapshot.load(eng.snap_path) or {}
         seed = snapshot.load(cfg.root / "networks" / cfg.chain.name / "moonwell_seed.json.gz") or {}
-        frm = eng.moonwell.load(snap.get("moonwell") or seed) + 1
+        # флаг moonwell_off (сессия 11): Moonwell не сеем и не дочитываем; снимок без книги Moonwell — при снятии
+        # флага посев начнётся с файла v1 (блок 52523399) и дочитает весь пропуск
+        frm = eng.moonwell.load(snap.get("moonwell") or seed) + 1 if eng.mw_accounts else head + 1
         await eng.moonwell.load_markets(head)
         eng.feed.set_addresses(eng.moonwell.log_addresses())
         chunks = (head - frm) // eng.feed.max_blocks + 1
@@ -40,13 +43,17 @@ async def run(go: bool) -> int:
         borrow = [t for t, n in MW_EV.items() if n == "Borrow"]
         eng.feed.on_log(lambda lg: None)
         done = await eng.feed.backfill(frm, head, topics=[borrow], parallel=4)
-        eng.moonwell.block = done or frm - 1
+        if eng.mw_accounts:
+            eng.moonwell.block = done or frm - 1
         n = eng.morpho.add(await census.fetch(cfg.chain.id))
         eng.morpho.block = head
-        size = snapshot.save(eng.snap_path, {"block": min(eng.morpho.block, eng.moonwell.block),
-                                             "morpho": eng.morpho.dump(), "moonwell": eng.moonwell.dump()})
-        print(f"готово: Morpho позиций {n}, Moonwell заёмщиков {len(eng.moonwell.accounts)} (дочитано до "
-              f"{eng.moonwell.block} из {head}), снимок {size} байт")
+        blk = min(eng.morpho.block, eng.moonwell.block) if eng.mw_accounts else eng.morpho.block
+        size = snapshot.save(eng.snap_path, {"block": blk,
+                                             "morpho": eng.morpho.dump(),
+                                             "moonwell": eng.moonwell.dump() if eng.mw_accounts else {}})
+        mw = (f"Moonwell заёмщиков {len(eng.moonwell.accounts)} (дочитано до {eng.moonwell.block} из {head})"
+              if eng.mw_accounts else "Moonwell — выкл (moonwell_off)")
+        print(f"готово: Morpho позиций {n}, {mw}, снимок {size} байт")
         return 0 if done == head else 2
     finally:
         await eng.close()

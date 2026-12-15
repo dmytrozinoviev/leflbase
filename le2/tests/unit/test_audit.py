@@ -132,3 +132,14 @@ async def test_trigger_prefers_unlocked_round_over_fresher_locked(tmp_path):
     assert aud._trigger([PROXY], 1010).round_id == 700 and aud._trigger([PROXY], 1009).round_id == 701
     assert aud._trigger([PROXY], 999) is None and aud._trigger([PROXY], 1010 + 301) is None
     await store.close()
+
+
+async def test_moonwell_off_skips_moonwell_targets(tmp_path):
+    """Флаг moonwell_off: цели раунда Moonwell не считаются, цены Moonwell для USD остаются (G16)."""
+    c, morpho, feeds, aud, store, journal = await setup(tmp_path, {ALICE: (MB.shares_for(50_000), 10 ** 8)})
+    aud.mw_targets = False
+    aud.moonwell.pending_prices = lambda *a: (_ for _ in ()).throw(AssertionError("Moonwell при флаге"))
+    aud.on_round(feeds.on_log(log(AGG, [A.T_ANSWER_UPDATED, word(58_000 * 10 ** 8), word(700)], word(1), block=1000, tx_idx=1)))
+    rec = aud.rounds[(AGG, 700)]
+    assert rec.targets and all(k[0] == "morpho" for k in rec.targets) and aud.usd(MB.LOAN)
+    await store.close()
