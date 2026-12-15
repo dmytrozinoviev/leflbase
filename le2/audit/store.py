@@ -21,11 +21,14 @@ CREATE TABLE IF NOT EXISTS liqs (
   tx TEXT NOT NULL, log_idx INTEGER NOT NULL, block INTEGER, tx_idx INTEGER, proto TEXT, market TEXT, pair TEXT,
   borrower TEXT, sender TEXT, contract TEXT, atlas INTEGER, repaid TEXT, seized TEXT, repaid_usd REAL, bonus_usd REAL,
   gain_usd REAL, gas_used INTEGER, tip_gwei REAL, gas_eth REAL, agg TEXT, round_id INTEGER, d_blocks INTEGER,
-  same_tx INTEGER, in_book INTEGER, in_targets INTEGER, hf_model REAL, plan TEXT, PRIMARY KEY (tx, log_idx));
+  same_tx INTEGER, in_book INTEGER, in_targets INTEGER, hf_model REAL, plan TEXT, klass TEXT, d_unlock INTEGER,
+  taker TEXT, PRIMARY KEY (tx, log_idx));
 CREATE INDEX IF NOT EXISTS liqs_block ON liqs (block);
 CREATE INDEX IF NOT EXISTS liqs_round ON liqs (agg, round_id);
 CREATE INDEX IF NOT EXISTS rounds_block ON rounds (block);
 """
+
+ADDED_LIQ_COLS = (("klass", "TEXT"), ("d_unlock", "INTEGER"), ("taker", "TEXT"))
 
 
 class Store:
@@ -41,6 +44,11 @@ class Store:
             self._db = sqlite3.connect(self.path)
             self._db.row_factory = sqlite3.Row
             self._db.executescript("PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;" + SCHEMA)
+            have = {r[1] for r in self._db.execute("PRAGMA table_info(liqs)")}
+            for col, typ in ADDED_LIQ_COLS:             # база, созданная до разметки классов (15.12), — дописать
+                if col not in have:
+                    self._db.execute(f"ALTER TABLE liqs ADD COLUMN {col} {typ}")
+            self._db.commit()
         return self._db
 
     async def _run(self, fn, *a):
@@ -84,6 +92,20 @@ async def coverage(store: Store, from_block: int) -> dict:
     return {x["proto"]: {k: x[k] for k in ("n", "in_book", "in_targets", "atlas", "bonus_usd")} for x in r}
 
 
+async def by_class(store: Store, from_block: int) -> list[dict]:
+    """Деньги по классам и по тому, кто взял: число, премия по оракулу, факт по переводам."""
+    return await store.query(
+        "SELECT COALESCE(klass, '?') klass, COALESCE(taker, '?') taker, COUNT(*) n, ROUND(SUM(bonus_usd)) bonus_usd, "
+        "ROUND(SUM(gain_usd)) gain_usd FROM liqs WHERE block >= ? GROUP BY 1, 2 ORDER BY 1, 2", (from_block,))
+
+
+def class_lines(rows: list[dict]) -> list[str]:
+    out: dict[str, list[str]] = {}
+    for r in rows:
+        out.setdefault(r["klass"], []).append(f"{r['taker']} {r['n']} (${r['bonus_usd'] or 0:,.0f} / факт ${r['gain_usd'] or 0:,.0f})")
+    return [f"  {k}: " + ", ".join(v) for k, v in out.items()]
+
+
 async def report(store: Store, from_block: int, limit: int = 15) -> str:
     """Таблица раундов: кто взял, на каком месте, с какой ставкой и газом, что видела наша модель."""
     rounds = await store.query(
@@ -91,9 +113,9 @@ async def report(store: Store, from_block: int, limit: int = 15) -> str:
         "SUM(l.atlas) atlas, ROUND(SUM(l.bonus_usd)) bonus, ROUND(SUM(l.gain_usd)) gain, SUM(l.in_targets) hit "
         "FROM rounds r JOIN liqs l ON l.agg = r.agg AND l.round_id = r.round_id WHERE l.block >= ? "
         "GROUP BY r.agg, r.round_id ORDER BY MAX(l.block) DESC LIMIT ?", (from_block, limit))
+    out = ["классы (премия / факт):", *class_lines(await by_class(store, from_block))]
     if not rounds:
-        return "раундов с ликвидациями нет"
-    out = []
+        return "\n".join([*out, "раундов с ликвидациями нет"]) if len(out) > 1 else "раундов с ликвидациями нет"
     for r in rounds:
         out.append(f"● {r['feed'] or r['agg'][:10]} R{r['round_id']} блок {r['block']}"
                    + (f" разлок +{r['unlock_block'] - r['block']}" if r["unlock_block"] else "")

@@ -130,6 +130,35 @@ class Audit(_M):
     window_blocks: int = 300
 
 
+class Gate(_M):
+    mid_move: float = 0.003
+    buf: float = 0.01
+    max_move: float = 0.15
+    l_min_frac: float = 0.0
+    max_pools: int = 4
+
+    @field_validator("mid_move", "max_move", "l_min_frac")
+    @classmethod
+    def _frac(cls, v: float) -> float:
+        if not 0.0 <= v < 1.0:
+            raise ValueError("доля должна быть в [0, 1)")
+        return v
+
+
+class Bid(_M):
+    b0_share: float = 0.6
+    b0_cap_gwei: float = 860.0
+    tail_share: float = 0.6
+    tail_cap_gwei: float = 180.0
+
+    @field_validator("b0_share", "tail_share")
+    @classmethod
+    def _share(cls, v: float) -> float:
+        if not 0.0 < v <= 1.0:
+            raise ValueError("доля маржи в ставку — в (0, 1]")
+        return v
+
+
 class Flag(_M):
     on: bool
     remove_by: dt.date
@@ -148,6 +177,8 @@ class Config(_M):
     books: Books = Books()
     dex: Dex = Dex()
     audit: Audit
+    gate: Gate = Gate()
+    bid: Bid = Bid()
     flags: dict[str, Flag] = {}
     # из .env
     mode: str = "shadow"
@@ -196,7 +227,8 @@ def param_count(cfg: Config) -> int:
     """Число настраиваемых параметров: скаляры разделов + записи словарей лимитов. Списки узлов, кошельки и флаги —
     данные, не параметры (флаги считаются отдельно правилом даты удаления)."""
     n = 0
-    for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops, cfg.morpho, cfg.moonwell, cfg.books, cfg.dex, cfg.audit):
+    for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops, cfg.morpho, cfg.moonwell, cfg.books, cfg.dex, cfg.audit,
+                cfg.gate, cfg.bid):
         for name, v in sec:
             if isinstance(v, (int, float, bool)) or (isinstance(v, str) and name not in ("name", "sequencer")):
                 n += 1

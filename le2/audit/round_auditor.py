@@ -11,7 +11,12 @@
   • премия по оракулу (стоимость залога − погашение) и ФАКТ: чистые поступления токенов по событиям Transfer тем
     адресам, которые в tx только получали (контракт бота, его владелец, получатели ставки) — без протокола и пулов.
     Разница между ними и есть то, что v1 не учитывал (урок 1: премия $18.6k при выходе DEX $55);
-  • была ли цель в книге ДО ликвидации и в целях раунда — критерий выхода фазы 2 (покрытие 100%).
+  • была ли цель в книге ДО ликвидации и в целях раунда — критерий выхода фазы 2 (покрытие 100%);
+  • класс (G6, классы разбора пролива 03–06.12, план сессий §0 п.3) — по последнему metacall (разлоку Dual) того же
+    залога, с учётом места в блоке: b0 — в блоке metacall после него; tail — +1..10 блоков; dust — +11..150; cutoff —
+    у залога есть Dual, а metacall рядом не было; no_atlas — у залога рынка нет Dual (Atlas его не продаёт);
+  • кто взял (по образцу v1 `services/liq_attribution.py`): atlas — tx на Atlas EntryPoint; we — отправитель из нашего
+    флота; rival — остальные.
 Всё вне горячего пути: обратные вызовы только запоминают, квитанции читает фоновая задача из холодного пула.
 """
 from __future__ import annotations
@@ -31,6 +36,8 @@ from protocols.morpho.book import EV as MORPHO_EV, MorphoBook
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 ZERO = "0x" + "0" * 40
 LIQ_TOPICS = {t for t, n in {**MORPHO_EV, **MW_EV}.items() if n in ("Liquidate", "LiquidateBorrow")}
+TAIL_BLOCKS, DUST_BLOCKS = 10, 150      # границы классов разбора пролива: +1..10 и +11..150 блоков после metacall
+UNLOCKS_KEEP = 64                       # разлоков на агрегатор в памяти (пролив: десятки за 150 блоков — с запасом)
 
 
 @dataclass
@@ -89,10 +96,12 @@ def gain_usd(net: dict[str, dict[str, int]], exclude: set[str], usd: Callable[[s
 class RoundAuditor:
     def __init__(self, *, read: Pool, store: Store, feeds: Feeds, morpho: MorphoBook, moonwell: MoonwellBook,
                  clock: BaseClock, atlas: str, window_blocks: int = 300, journal: Callable[..., object] | None = None,
-                 moonwell_targets: bool = True):
+                 moonwell_targets: bool = True, ours: set[str] | frozenset = frozenset()):
         self.read, self.store, self.feeds, self.morpho, self.moonwell = read, store, feeds, morpho, moonwell
         self.mw_targets = moonwell_targets             # флаг moonwell_off: цели раунда Moonwell не считаем
         self.clock, self.atlas, self.window = clock, atlas.lower(), window_blocks
+        self.ours = {a.lower() for a in ours}           # адреса нашего флота — «кто взял: we»
+        self.unlocks: dict[str, list[tuple[int, int]]] = {}   # агрегатор → разлоки (блок, idx) по возрастанию
         self._j = journal or (lambda kind, **kw: None)
         self.rounds: OrderedDict[tuple[str, int], RoundRec] = OrderedDict()
         self.last: dict[str, list[RoundRec]] = {}       # агрегатор → последние раунды
@@ -104,6 +113,7 @@ class RoundAuditor:
         self._rc: OrderedDict[str, tuple[dict, dict]] = OrderedDict()
         self.stats = {"rounds": 0, "unlocks": 0, "liqs": 0, "atlas": 0, "missed_book": 0, "missed_targets": 0,
                       "no_round": 0, "rpc_fail": 0}
+        self.klass_n: dict[str, int] = {}
 
     # ── цены для оценки в USD ──────────────────────────────────────────────────────────────────────
     def reprice(self) -> None:
@@ -127,6 +137,11 @@ class RoundAuditor:
 
     def on_round(self, r: Round) -> None:
         if r.kind == "unlock":
+            u = self.unlocks.setdefault(r.agg, [])
+            if (r.block, r.tx_idx) not in u:
+                u.append((r.block, r.tx_idx))
+                u.sort()
+                del u[:-UNLOCKS_KEEP]
             rec = self.rounds.get((r.agg, r.round_id)) or next(
                 (x for x in reversed(self.last.get(r.agg, [])) if x.round_id <= r.round_id), None)
             if rec is None:
@@ -200,6 +215,24 @@ class RoundAuditor:
                     best, best_key = rec, key
         return best
 
+    def klass(self, coll_proxies, block: int, tx_idx: int) -> tuple[str, int | None]:
+        """(класс, блоков от metacall того же залога). Metacall — разлок Dual агрегатора залога не позже (блок, idx)
+        ликвидации; ликвидация в самой tx metacall — b0 (её берёт Atlas). Цена transmit без разлока читается только через
+        cutoff Dual 30 с = 150 блоков (= DUST_BLOCKS), то есть такая ликвидация всегда > 150 блоков от прошлого разлока —
+        отдельного правила для неразлоченного transmit не нужно (ревью 15.12). После рестарта разлоки в памяти пусты:
+        первые 150 блоков Dual-залоги размечаются cutoff."""
+        fs = [f for p in coll_proxies if (f := self.feeds.by_proxy.get(p)) is not None and f.agg]
+        if not fs:
+            return "unknown", None                      # фиды залога не раскрыты (оракул без фидов, композит)
+        duals = {f.agg for f in fs if f.kind == "dual"}
+        if not duals:
+            return "no_atlas", None
+        last = max((u for a in duals for u in self.unlocks.get(a, ()) if u <= (block, tx_idx)), default=None)
+        d = block - last[0] if last else None
+        if d is None or d > DUST_BLOCKS:
+            return "cutoff", d
+        return ("b0" if d == 0 else "tail" if d <= TAIL_BLOCKS else "dust"), d
+
     async def _receipt(self, tx: str) -> tuple[dict, dict] | None:
         """Квитанция и tx; tx с пачкой ликвидаций читается один раз, в пролив — не больше 4 чтений разом."""
         if tx in self._rc:
@@ -222,12 +255,15 @@ class RoundAuditor:
         if proto == "morpho":
             m = self.morpho.markets.get(ev["id"])
             market, proxies = ev["id"], [p for p, _e in m.feeds] if m else []
+            coll_proxies = [p for p, e in m.feeds if e > 0] if m else []      # фиды залога: степень > 0 (нет — unknown)
             pair = f"{m.coll_sym}/{m.loan_sym}" if m else "?"
             exclude = {self.morpho.morpho, ev["borrower"]}
         else:
             ml, mc = self.moonwell.markets.get(ev["m_loan"]), self.moonwell.markets.get(ev["m_coll"])
             market = ev["m_loan"]
             proxies = [f.proxy for x in (ev["m_loan"], ev["m_coll"]) if (f := self.moonwell.feeds.get(x)) and f.proxy]
+            fc = self.moonwell.feeds.get(ev["m_coll"])
+            coll_proxies = [fc.proxy] if fc and fc.proxy else []
             pair = f"{mc.symbol if mc else '?'}/{ml.symbol if ml else '?'}"
             exclude = {*self.moonwell.markets, self.moonwell.comptroller, ev["borrower"]}
         rec = self._trigger(proxies, ev["block"])
@@ -242,6 +278,8 @@ class RoundAuditor:
                        same_tx=int(ev["tx"] in (rec.tx, rec.unlock_tx)))
         else:
             self.stats["no_round"] += 1
+        k, d = self.klass(coll_proxies, ev["block"], ev["tx_idx"])
+        row.update(klass=k, d_unlock=d)
         row.update(self._premium(proto, ev, rec))
         got = await self._receipt(ev["tx"])
         if got is not None:
@@ -254,11 +292,15 @@ class RoundAuditor:
                 b = await self.read.get_block(ev["block"])
                 base = int(b.value.get("baseFeePerGas") or "0x0", 16) if b.ok else None
             g = gain_usd(transfers_net(rc.get("logs", [])), exclude, self.usd)
+            if to == self.atlas:
+                row.update(klass="b0", d_unlock=0)          # Atlas берёт в самой tx metacall
             row.update(sender=sender, contract=to, atlas=int(to == self.atlas), gas_used=gas,
+                       taker="atlas" if to == self.atlas else ("we" if sender in self.ours else "rival"),
                        tip_gwei=round((price - base) / 1e9, 3) if base is not None else None,
                        gas_eth=(gas * price + int(rc.get("l1Fee") or "0x0", 16)) / 1e18,
                        gain_usd=round(g / n_liq, 2) if g is not None else None)
             self.stats["atlas"] += row["atlas"]
+        self.klass_n[row["klass"]] = self.klass_n.get(row["klass"], 0) + 1
         if not pre["in_book"]:
             self.stats["missed_book"] += 1
             self._j("audit_missed", proto=proto, pair=pair, borrower=ev["borrower"], tx=ev["tx"], block=ev["block"])
@@ -267,7 +309,8 @@ class RoundAuditor:
         await self.store.put_liq(row)
         self._j("audit_liq", **{k: row.get(k) for k in ("proto", "pair", "borrower", "block", "tx_idx", "contract",
                                                           "atlas", "d_blocks", "tip_gwei", "gas_used", "bonus_usd",
-                                                          "gain_usd", "in_book", "in_targets", "round_id")})
+                                                          "gain_usd", "in_book", "in_targets", "round_id", "klass",
+                                                          "d_unlock", "taker")})
 
     def _premium(self, proto: str, ev: dict, rec: RoundRec | None) -> dict:
         """Погашение и премия по оракулу в USD (по цене раунда, если он найден)."""
@@ -291,4 +334,4 @@ class RoundAuditor:
         return {"repaid_usd": round(repaid, 2), "bonus_usd": round(seized - repaid, 2)}
 
     def summary(self) -> dict:
-        return {**self.stats, "pending": len(self._tasks)}
+        return {**self.stats, "pending": len(self._tasks), "klass": dict(self.klass_n)}

@@ -6,6 +6,11 @@
 
 🔄 **Фазы 1 и 2 готовы в коде (08.12): ядро без стратегий + данные (фиды, книги Morpho и Moonwell, пулы DEX, аудитор
 раундов). 96 тестов без сети, 4.9k строк, 45 параметров.**
+🔄 **15.12 вечер, сессия 3б до проб (код до чисел сессии 2, числа — параметрами):** ворота по пулам `dex/gates.py`
+(перенос v1 SS3: √P по тикам + строгая глубина L), разметка классов и «кто взял» в аудиторе, ставка по классу
+`exec/bid.py`, кодировщик Lite V3; стенды для `pylnist` — форк 2459 (`research/fork_2459/`), форк Lite V3 на блоках пролива
+(`contracts/test/MorphoLiteV3.fork.t.sol`), слоты пулов (`tools/pool_slots.py`). **136 тестов** Python, 17 Foundry,
+ядро 5.2k строк, 57 параметров. Ревью агентом — замечания исправлены.
 🔄 **15.12, пауза тени (до итога сессии 1):** полы G10 (tip ≥ 10 gwei по R0, maxFee ≥ 1.3), постановка заранее G11 в `vt_lane`, контракт **Lite V3** (`contracts/`, Lite V1 + `maxSeized`, 16 тестов Foundry), сбор данных сессии 2 на `pylnist` (`research/pour_0306_s2/`); **121 тест** Python. ⏳ Ждём две пробы: сбор сессии 2 на `pylnist` (≈15.12 15:30–16:00 UTC) и итог тени (16.12 10:47 UTC) — следующая сессия начинается с их разбора (план сессий §4 «Ждём две пробы»).
 🔄 **15.12, сессия 1:** сервер `le2-base` поднят, 105 тестов; **фаза 1 принята** (`vt_probe` 2/2); проба R0: стоящие tx включаются при ≥ 10 gwei (11/11), при 2–5 gwei — нет (0/17); исправлены G12 (перекат тем же хешем) и G13. Данные проб — `docs/probes/`. Moonwell выключен флагом `moonwell_off` до сессии 11 (G16); тень 24 ч — по Morpho. Итоги — `docs/2026-12-15_POUR_0306_REVIEW_AND_SESSIONS.md` «Сессия 1. Итоги 15.12».
 Фаза 0 закрыта: капитал ≈$4000 (≈2.75 ETH), отдельный сервер AWS, старт S1 + S2, журнал + снимок, Python 3.12 asyncio
@@ -17,22 +22,24 @@
 |---|---|
 | `main.py` | движок: один процесс, один цикл asyncio; `--smoke` — проверка окружения и сети за ≈10 с |
 | `chain/` | `rpc` (пул OK/NEG/FAIL, карантин лимитов, счётчик «узел × пул × метод»), `feed` (головы и логи), `base_time`, `gas` (base fee, L1 fee, потолок tip), `signer` (coincurve), `codec`, `multicall` |
-| `exec/` | `validity` (предикаты, отправка в секвенсер с хеджем), `nonce` (счётчик цепи на блоке ub), `wallet_fleet` (одна цель — один EOA), `vt_lane` (единственный исполнитель стоящих tx; полы tip/maxFee G10; постановка заранее на answer(R+1) — `on_round` G11), `vpool_probe` |
+| `exec/` | `validity` (предикаты, отправка в секвенсер с хеджем), `nonce` (счётчик цепи на блоке ub), `wallet_fleet` (одна цель — один EOA), `vt_lane` (единственный исполнитель стоящих tx; полы tip/maxFee G10; постановка заранее на answer(R+1) — `on_round` G11), `bid` (ставка по классу G5: доля маржи ÷ газ, потолок класса `[bid]` и баланса, пол G10 не поднимает), `vpool_probe` |
 | `ops/` (фаза 2) | `snapshot` (снимок книг `data/book.json.gz`, атомарно), `tg_bot` (команды `/status /pause /resume /book /rounds`; доступ — `LE2_TG_USERS`) |
 | `ops/` | `config` (pydantic + toml, ≤100 параметров, флаги с датой удаления), `journal` (JSONL по суткам), `tg` (IPv4), `control` (пауза `data/STOP`, сторож exit 3) |
 | `networks/base/network.toml` | данные сети: узлы, окна, кошельки (секреты — только `.env`, образец `.env.example`) |
 | `oracle/aggregators.py` | прокси → агрегатор, тип (OCR2 / Dual), слоты раунда и разлока Atlas, предикаты для validity tx, разбор `AnswerUpdated` / разлока / `transmit`, подмена фида для `eth_call`, сверка раскладки слотов с цепью на старте |
 | `protocols/morpho/` | `math` (целочисленная копия Morpho Blue), `book` (все рынки контракта: дельты событий + сверка с цепью по кругу, цели раунда без RPC, confirm под подменой фида одним `eth_call`), `encode` (calldata Lite, слот позиции, страж), `census` (посев из индексатора Morpho) |
 | `protocols/moonwell/` | `math` (копия Comptroller), `book` (рынки, фиды через обёртки OEV, двухфазное чтение позиций, цели раунда, страж). Calldata — в фазе 4 вместе с контрактом |
-| `dex/` | `pools` (состояние и окно тиков CL-пулов; список — `networks/base/pools.json`, 128 пулов), `router` (своп по тикам, налив кусками, общая ёмкость на раунд, бронь под продажу Atlas) |
-| `audit/` | `round_auditor` (раунд → цели по модели → ликвидация на цепи: кто, idx, tip, газ, премия, выход по переводам, была ли цель в книге), `store` (SQLite `data/audit.sqlite`, пишет отдельный поток; покрытие и отчёт) |
+| `dex/` | `pools` (состояние и окно тиков CL-пулов; список — `networks/base/pools.json`, 128 пулов), `router` (своп по тикам, налив кусками, общая ёмкость на раунд, бронь под продажу Atlas), `gates` (ворота G3: условия validity tx на √P пулов маршрута и L ≥ доля·L₀, допуск бисекцией по выходу фиксированных ног, `[gate]`) |
+| `audit/` | `round_auditor` (раунд → цели по модели → ликвидация на цепи: кто, idx, tip, газ, премия, выход по переводам, была ли цель в книге; класс b0/tail/dust/cutoff/no_atlas по metacall залога и кто взял atlas/we/rival — G6), `store` (SQLite `data/audit.sqlite`, пишет отдельный поток; покрытие, отчёт и сводка по классам; новые колонки дописываются в старую базу) |
 | `tools/vt_probe.py` | приёмка фазы 1: полный цикл validity tx на mainnet (сухо по умолчанию) |
 | `tools/retention_probe.py` | проба удержания R0: пары A/B на свежих кошельках, условие storage, итог в TG (сессия 1) |
 | `tools/shadow_report.py` | итог тени наблюдателя: покрытие ликвидаций, lag, CPU, RPC/429, тревоги — пуш в TG (сессия 1) |
+| `tools/pool_slots.py` | золотые векторы слотов √P и L пулов по площадкам (с сервера; до них условие L — только Uniswap V3) |
 | `tools/seed_books.py` | посев книг перед первым стартом и после простоя дольше ≈28 ч (сухо по умолчанию, только чтение) |
 | `deploy/` | `provision.sh` (чистая Ubuntu 24.04 → под le2), `deploy.sh` (сухой по умолчанию, без `--delete`), юнит `le2-base.service`; сервер `le2-base` 32.197.24.84 (`ssh le2`) с 15.12 |
-| `contracts/` | Foundry: `src/MorphoLiteLiquidatorV3.sol` (Lite V1 + `maxSeized`, сессия 4), `test/` на моках (`forge test`); форк-тесты — с сервера |
+| `contracts/` | Foundry: `src/MorphoLiteLiquidatorV3.sol` (Lite V1 + `maxSeized`, сессия 4), `test/` на моках (`forge test`); форк на блоках пролива `test/MorphoLiteV3.fork.t.sol` — с сервера (`FOUNDRY_PROFILE=fork`, `--isolate`, векторы — `research/pour_0306_s2/fork_vectors.py`) |
 | `research/pour_0306_s2/` | сессия 2: `make_inputs.py` → `fetch_s2.py` (сбор на Hetzner `pylnist`, бесключевые, малыми дозами) → `analyze_s2.py` (разбор локально); вне бюджета строк движка, `data/` — вне git |
+| `research/fork_2459/` | форк cbXRP 2459 на коде le2 (план, ставка, ворота, Lite V3 на anvil) против вектора v1 «0 из 24»; `run.sh` — только сервер |
 | `strategies/` | пусто до сессии 5 |
 | `tests/` | `golden/` — векторы из v1 и цепи; `unit/` — исполнитель, поток, конфиг, отправка (без сети) |
 

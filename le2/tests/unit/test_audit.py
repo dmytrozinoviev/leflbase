@@ -72,6 +72,7 @@ async def test_round_then_backrun_liquidation(tmp_path):
     assert (r["pair"], r["borrower"], r["contract"], r["sender"], r["atlas"]) == ("cbBTC/USDC", ALICE, BOT, EOA, 0)
     assert (r["round_id"], r["d_blocks"], r["same_tx"], r["tx_idx"]) == (700, 0, 0, 3)     # блок разлока, за metacall
     assert (r["in_book"], r["in_targets"]) == (1, 1) and r["hf_model"] > 1                # до раунда была здорова
+    assert (r["klass"], r["d_unlock"], r["taker"]) == ("b0", 0, "rival")                  # за metacall в его блоке
     assert r["tip_gwei"] == 500.0 and r["gas_used"] == 300_000 and abs(r["gas_eth"] - 0.15000400) < 1e-6
     assert r["repaid_usd"] == 50_000.0 and r["bonus_usd"] == 2_200.0                       # 0.9 BTC × 58k − 50k
     assert r["gain_usd"] == 1_500.0                                                        # факт меньше премии: DEX
@@ -100,6 +101,7 @@ async def test_missed_borrower_atlas_tx_and_batch_split(tmp_path):
     await aud.drain()
     a, s = await store.query("SELECT * FROM liqs ORDER BY log_idx")
     assert a["atlas"] == s["atlas"] == 1 and a["same_tx"] == 1 and a["tip_gwei"] == 1.0
+    assert (a["klass"], a["taker"]) == ("b0", "atlas")                                   # в самой tx metacall
     assert a["gain_usd"] == s["gain_usd"] == 1_500.0              # выгода tx делится на её ликвидации
     assert (s["in_book"], s["in_targets"]) == (0, 0) and aud.stats["missed_book"] == 1
     assert [k for k, _ in journal if k == "audit_missed"] == ["audit_missed"]              # тревога: цели не было в книге
@@ -142,4 +144,53 @@ async def test_moonwell_off_skips_moonwell_targets(tmp_path):
     aud.on_round(feeds.on_log(log(AGG, [A.T_ANSWER_UPDATED, word(58_000 * 10 ** 8), word(700)], word(1), block=1000, tx_idx=1)))
     rec = aud.rounds[(AGG, 700)]
     assert rec.targets and all(k[0] == "morpho" for k in rec.targets) and aud.usd(MB.LOAN)
+    await store.close()
+
+
+async def test_classes_by_metacall_of_same_collateral(tmp_path):
+    """G6: класс по последнему metacall (разлоку Dual) залога с учётом места в блоке; кто взял — atlas / we / rival."""
+    c, morpho, feeds, aud, store, journal = await setup(tmp_path, {ALICE: (MB.shares_for(50_000), 10 ** 8)})
+    aud.on_round(feeds.on_log(log(AGG, [A.T_ANSWER_UPDATED, word(58_000 * 10 ** 8), word(700)], word(1), block=995)))
+    aud.on_round(feeds.on_log(log(AGG, [A.T_SECONDARY, word(700)], block=1000, tx=TX2, tx_idx=5)))
+    k = aud.klass
+    assert k([PROXY], 1000, 6) == ("b0", 0) and k([PROXY], 1000, 4) == ("cutoff", None)   # до metacall в его блоке
+    assert k([PROXY], 1003, 0) == ("tail", 3) and k([PROXY], 1010, 0) == ("tail", 10)
+    assert k([PROXY], 1011, 0) == ("dust", 11) and k([PROXY], 1150, 0) == ("dust", 150)
+    assert k([PROXY], 1151, 0) == ("cutoff", 151)                                          # metacall далеко — cutoff
+    assert k([], 1003, 0) == ("unknown", None)                                             # фиды залога не раскрыты
+    aud.on_round(feeds.on_log(log(AGG, [A.T_ANSWER_UPDATED, word(57_000 * 10 ** 8), word(701)], word(1), block=1001)))
+    assert k([PROXY], 1150, 0) == ("dust", 150) and k([PROXY], 1152, 0) == ("cutoff", 152)  # R+1 без разлока: cutoff
+    feeds.by_proxy[PROXY].kind = "ocr2"
+    assert k([PROXY], 1003, 0) == ("no_atlas", None)                                       # у залога нет Dual
+    feeds.by_proxy[PROXY].kind = "dual"
+    aud.ours = {EOA}
+    lg = liq_log(ALICE, 50_000, 9 * 10 ** 7, 1004, TX1, 0)
+    c.receipts[TX1] = {"gasUsed": hex(300_000), "effectiveGasPrice": hex(10 ** 7 + 180 * 10 ** 9), "logs": [lg]}
+    c.txs[TX1] = {"from": EOA, "to": BOT}
+    aud.on_head(1004, 10 ** 7)
+    aud.on_liq("morpho", morpho.apply_log(lg), aud.morpho_pre(lg))
+    await aud.drain()
+    (r,) = await store.query("SELECT * FROM liqs")
+    assert (r["klass"], r["d_unlock"], r["taker"]) == ("tail", 4, "we") and aud.summary()["klass"] == {"tail": 1}
+    rows = await S.by_class(store, 0)
+    assert rows == [{"klass": "tail", "taker": "we", "n": 1, "bonus_usd": 2200.0, "gain_usd": None}]
+    assert "tail: we 1" in await S.report(store, 0)
+    await store.close()
+
+
+async def test_store_adds_class_columns_to_old_db(tmp_path):
+    """База аудита на сервере создана до разметки классов — колонки дописываются при открытии, данные целы."""
+    import sqlite3
+    path = tmp_path / "audit.sqlite"
+    old = S.SCHEMA.replace("klass TEXT, d_unlock INTEGER,\n  taker TEXT, ", "")
+    assert "klass" not in old
+    db = sqlite3.connect(path)
+    db.executescript(old)
+    db.execute("INSERT INTO liqs (tx, log_idx, block) VALUES ('0xold', 1, 7)")
+    db.commit()
+    db.close()
+    store = S.Store(path)
+    await store.put_liq({"tx": "0xnew", "log_idx": 2, "block": 8, "klass": "b0", "d_unlock": 0, "taker": "atlas"})
+    rows = await store.query("SELECT tx, klass, taker FROM liqs ORDER BY block")
+    assert rows == [{"tx": "0xold", "klass": None, "taker": None}, {"tx": "0xnew", "klass": "b0", "taker": "atlas"}]
     await store.close()

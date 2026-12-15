@@ -91,3 +91,23 @@ def test_lite_calldata_and_route():
             raise AssertionError("маршрут должен быть отвергнут")
         except ValueError:
             pass
+
+
+def test_lite_v3_calldata_matches_contract_abi():
+    """Селектор Lite V3 — по артефакту forge (methodIdentifiers), аргументы — по порядку контракта; ноги роутера."""
+    import json
+    from pathlib import Path
+    from eth_abi import decode
+    from protocols.morpho.encode import SEL_LITE3, encode_lite_v3, route_legs
+    art = Path(__file__).resolve().parents[2] / "contracts/out/MorphoLiteLiquidatorV3.sol/MorphoLiteLiquidatorV3.json"
+    if not art.exists():                                          # out/ вне git: на чистой копии — после forge build
+        import pytest
+        pytest.skip("нет артефакта forge (contracts/out) — forge build")
+    ids = json.loads(art.read_text())["methodIdentifiers"]
+    assert SEL_LITE3.hex() == ids["liquidate((address,address,address,address,uint256),address,uint256,uint256,bytes)"]
+    pool, tok = "0x" + "ab" * 20, "0x" + "cd" * 20
+    legs = route_legs([{"bps": 7000, "hops": [(pool, tok)]}, {"bps": 0, "hops": [(pool, tok), (pool, tok)]}])
+    data = encode_lite_v3(tuple(a.lower() for a in PARAMS[:4]) + (LLTV,), "0x" + "11" * 20, 5 * 10 ** 7, 9, legs)
+    mp, bor, ms, mn, rt = decode(["(address,address,address,address,uint256)", "address", "uint256", "uint256", "bytes"],
+                                 data[4:])
+    assert (mp[4], bor, ms, mn) == (LLTV, "0x" + "11" * 20, 5 * 10 ** 7, 9) and rt == pack_route(legs)

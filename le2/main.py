@@ -104,7 +104,8 @@ class Engine:
         self.auditor = RoundAuditor(read=self.read, store=self.store, feeds=self.feeds, morpho=self.morpho,
                                     moonwell=self.moonwell, moonwell_targets=self.mw_accounts, clock=self.clock,
                                     atlas=c.audit.atlas,
-                                    window_blocks=c.audit.window_blocks, journal=self.j)
+                                    window_blocks=c.audit.window_blocks, journal=self.j,
+                                    ours={w.address for w in self.fleet.wallets.values()})
         self.feed.on_log(self._on_log)
         self.snap_path = c.data_dir / "book.json.gz"
         self.book_ok_at = 0.0                           # когда книги последний раз обновились целиком

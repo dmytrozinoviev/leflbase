@@ -10,3 +10,10 @@ evm_version = "cancun"
 optimizer = true
 optimizer_runs = 1000
 via_ir = true
+fs_permissions = [{ access = "read", path = "../research" }]   # форк-тест читает векторы сбора сессии 2
+
+# Форк на блоках пролива (с сервера): EVM как на Base (prague — EIP-7702 у owner 0x567E…; при cancun код делегата
+# 0xef0100… исполнился бы как недопустимая инструкция, withdrawETH ложно откатился бы).
+#   FOUNDRY_PROFILE=fork FORK_URL=… FORK_VECTORS=… forge test --match-path test/MorphoLiteV3.fork.t.sol --isolate -vv
+[profile.fork]
+evm_version = "prague"

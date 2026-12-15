@@ -1,0 +1,195 @@
+"""Ворота по цене и глубине пулов — условия validity tx «пулы маршрута не хуже порога» (G3).
+
+Перенос v1 SS3 (`workers/v6_batch.py` `sqrtp_slot`, `safe_pool_preds`, `safe_move`; `core/adapters/morpho_v5_router.py`
+`route_out_at`, `is_mid_pool`; LIVE 10.11, форк cbXRP 2459: «условие истинно, а tx в минус» — 0 из 24) без глобального
+состояния и флагов, поверх `dex/router.SimPool`. Секвенсер проверяет условия прямо перед tx, в том числе после чужой
+продажи раньше в том же блоке: если она сдвинула цену за порог, наша tx не включается и ничего не стоит.
+
+- Продаём token0 → √P падает: условие √P ≥ √P₀·√(1−x); продаём token1 → √P растёт: √P ≤ √P₀/√(1−x). Пул, через который
+  маршрут идёт в обе стороны, — порог не однозначен, не ставим.
+- x — наибольший сдвиг цены пулов залога против нас, при котором ФИКСИРОВАННЫЕ ноги (как в calldata) по модели с тиками
+  дают ≥ порога выхода (долг + газ по ставке + минимум, × (1 + буфер)); магистральные пулы (оба токена — магистральные)
+  сдвинуты на свой малый допуск. Бисекция.
+- Отличие от v1: сдвиг цены в модели идёт по тикам (L меняется на пересечённых тиках; в v1 L оставалась прежней).
+- Глубина (`l_min_frac` > 0): условие L ≥ доля·L₀. На цепи оно видит только АКТИВНУЮ L, а за ближайшим тиком
+  ликвидность могли вывести целиком (ревью 15.12: позиция кончается на соседнем тике). Поэтому модель строгая: L = доля·L₀
+  ровно в диапазоне вокруг сдвинутой цены (границы — инициализированные тики прочитанного состояния; вывод позиций
+  тики только убирает, диапазон шире), за его край не продаём (выход 0, как за окном). Это верно без чужого mint в том
+  же блоке. 0 — условия L нет, модель как в v1 (вывод ликвидности не прикрыт).
+- Пул без прочитанного окна тиков (`ticks is None`) — выход 0 (fail-closed, как `Pools.fresh`).
+- Слот √P: Uniswap V3 и PancakeSwap V3 — 0, все Aerodrome SlipStream — 6 (v1 10.11, все 128 пулов роутера). Слот L:
+  Uniswap V3 — 4 (раскладка UniswapV3Pool); Pancake (slot0 шире 256 бит) и SlipStream — не сверены: золотые векторы
+  `eth_getStorageAt` против `liquidity()` (`tools/pool_slots.py`, с сервера); до них при `l_min_frac` > 0 маршрут через
+  эти площадки не ставится (fail-closed — это большинство маршрутов Base, включать долю только после векторов).
+"""
+from __future__ import annotations
+
+import math
+from bisect import bisect_right
+from dataclasses import dataclass
+from typing import Mapping
+
+from dex.pools import PoolState
+from dex.router import SimPool, sqrt_at
+from exec.validity import pred_storage
+
+SQRTP_MASK = (1 << 160) - 1
+LIQ_MASK = (1 << 128) - 1
+LIQ_SLOT = {"uniswap": 4}                   # прочие площадки — после золотых векторов (tools/pool_slots.py)
+MAX_MOVE_ITERS = 14
+
+
+@dataclass
+class GateParams:
+    mid_move: float = 0.003        # допуск магистральных пулов (v1 V6_VT_SAFE_MID_MOVE)
+    buf: float = 0.01              # запас модели к порогу выхода (v1 V6_VT_SAFE_MODEL_BUF)
+    max_move: float = 0.15         # потолок допуска пулов залога (v1 V6_VT_SAFE_MAX_MOVE)
+    l_min_frac: float = 0.0        # L ≥ доля·L₀ на каждом пуле; 0 — без условия глубины
+    max_pools: int = 4             # больше пулов в маршруте — не ставим (v1 V6_VT_SAFE_MAX_POOLS)
+
+
+def sqrtp_slot(venue: str) -> int | None:
+    v = (venue or "").lower()
+    if v in ("uniswap", "pancake"):
+        return 0
+    if v.startswith("slipstream"):
+        return 6
+    return None
+
+
+def liq_slot(venue: str) -> int | None:
+    return LIQ_SLOT.get((venue or "").lower())
+
+
+def is_mid(st: PoolState, mids) -> bool:
+    return st.t0 in mids and st.t1 in mids
+
+
+def _route(legs: list[dict], coll: str, states: Mapping[str, PoolState]) -> dict[str, str] | None:
+    """Пул → токен, который в него продаём. None — пула нет, токен не его или пул в обе стороны."""
+    want: dict[str, str] = {}
+    for leg in legs:
+        tin = coll
+        for addr, tout in leg["hops"]:
+            st = states.get(addr)
+            if st is None or {tin, tout} != {st.t0, st.t1} or want.get(addr, tin) != tin:
+                return None
+            want[addr], tin = tin, tout
+    return want
+
+
+def _shifted(st: PoolState, tin: str, move: float, l_frac: float) -> SimPool | None:
+    """Пул, цена которого сдвинута против нас на долю move (по тикам), с урезанной глубиной. None — сдвиг выходит
+    за прочитанное окно тиков (ликвидность там неизвестна)."""
+    if st.ticks is None:
+        return None
+    p = SimPool(st)
+    if p.sp <= 0 or not 0.0 <= move < 1.0:
+        return None
+    down, k = tin == p.t0, math.sqrt(1.0 - move)
+    target = p.sp * k if down else p.sp / k
+    L, tc, tk = p.L, p.tc, p.tk
+    if down:
+        if target < sqrt_at(p.lo):
+            return None
+        i = bisect_right(tk, tc) - 1
+        while i >= 0 and tk[i] >= p.lo and sqrt_at(tk[i]) > target:
+            L, tc, i = max(0.0, L - p.net[tk[i]]), tk[i] - 1, i - 1
+    else:
+        if target > sqrt_at(p.hi):
+            return None
+        i = bisect_right(tk, tc)
+        while i < len(tk) and tk[i] <= p.hi and sqrt_at(tk[i]) <= target:
+            L, tc, i = max(0.0, L + p.net[tk[i]]), tk[i], i + 1
+    if l_frac > 0:                                   # строгая глубина: только активный диапазон, L = доля·L₀
+        j = bisect_right(tk, tc)
+        lo = tk[j - 1] if j > 0 and tk[j - 1] >= p.lo else p.lo
+        hi = tk[j] if j < len(tk) and tk[j] <= p.hi else p.hi
+        L, p.tk, p.net, p.lo, p.hi = l_frac * p.L, [], {}, lo, hi
+    p.sp, p.L, p.tc = target, L, tc
+    return p
+
+
+def route_out_at(legs: list[dict], coll: str, states: Mapping[str, PoolState], move: float, mids,
+                 p: GateParams) -> float:
+    """Выход фиксированных ног (ноги по порядку, общие пулы — последовательно) при ценах пулов, сдвинутых против нас:
+    пулы залога — на move, магистральные — на p.mid_move; глубина — × p.l_min_frac. 0 — ноги не исполнимы по модели."""
+    want = _route(legs, coll, states)
+    if want is None:
+        return 0.0
+    sim: dict[str, SimPool] = {}
+    total = 0.0
+    for leg in legs:
+        a, tin = float(leg["amount"]), coll
+        for addr, tout in leg["hops"]:
+            sp = sim.get(addr)
+            if sp is None:
+                st = states[addr]
+                sp = _shifted(st, tin, p.mid_move if is_mid(st, mids) else move, p.l_min_frac)
+                if sp is None:
+                    return 0.0
+                sim[addr] = sp
+            out, s2 = sp.step(tin, a)
+            if out <= 0:
+                return 0.0
+            sp.apply(tin, out, s2)
+            a, tin = out, tout
+        total += a
+    return total
+
+
+def safe_move(legs: list[dict], coll: str, states: Mapping[str, PoolState], floor_out: float, mids,
+              p: GateParams) -> float:
+    """Наибольший сдвиг цены пулов залога против нас (≤ p.max_move), при котором ноги дают ≥ floor_out × (1 + buf).
+    0 — не окупается и без сдвига."""
+    need = floor_out * (1.0 + p.buf)
+
+    def ok(x: float) -> bool:
+        return route_out_at(legs, coll, states, x, mids, p) >= need
+
+    if not ok(0.0):
+        return 0.0
+    lo, hi = 0.0, max(0.0, min(0.5, p.max_move))
+    if ok(hi):
+        return hi
+    for _ in range(MAX_MOVE_ITERS):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+    return lo
+
+
+def pool_preds(legs: list[dict], coll: str, states: Mapping[str, PoolState], move: float, mids,
+               p: GateParams) -> list[dict] | None:
+    """Условия validity tx на хранилище пулов маршрута. None — условие не построить: нет пула или состояния, пул в обе
+    стороны, пулов больше p.max_pools, площадка без сверенного слота — такую tx не ставим (fail-closed)."""
+    want = _route(legs, coll, states)
+    if not want or len(want) > max(1, p.max_pools) or not 0.0 <= move < 1.0:
+        return None
+    out = []
+    for addr, tin in want.items():
+        st = states[addr]
+        slot = sqrtp_slot(st.venue)
+        if slot is None or st.sqrt_p <= 0:
+            return None
+        s = math.sqrt(1.0 - (p.mid_move if is_mid(st, mids) else move))
+        if tin == st.t0:                            # √P падает: не ниже порога (округление — в строгую сторону)
+            out.append(pred_storage(st.addr, slot, ">=", min(SQRTP_MASK, math.ceil(st.sqrt_p * s)), SQRTP_MASK))
+        else:
+            out.append(pred_storage(st.addr, slot, "<=", min(SQRTP_MASK, math.floor(st.sqrt_p / s)), SQRTP_MASK))
+        if p.l_min_frac > 0:
+            ls = liq_slot(st.venue)
+            if ls is None or st.liq <= 0:
+                return None
+            out.append(pred_storage(st.addr, ls, ">=", min(LIQ_MASK, math.ceil(st.liq * p.l_min_frac)), LIQ_MASK))
+    return out
+
+
+def gate(legs: list[dict], coll: str, states: Mapping[str, PoolState], floor_out: float, mids,
+         p: GateParams) -> tuple[float, list[dict]] | None:
+    """(допуск x, условия) для ног плана или None — не окупается без сдвига либо условие не построить."""
+    x = safe_move(legs, coll, states, floor_out, mids, p)
+    if x <= 0:
+        return None
+    preds = pool_preds(legs, coll, states, x, mids, p)
+    return (x, preds) if preds else None
+
