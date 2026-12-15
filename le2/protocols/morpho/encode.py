@@ -64,3 +64,9 @@ def position_slot(market_id: str, borrower: str) -> int:
 def guard_predicate(morpho: str, market_id: str, borrower: str, shares: int, frac: float = 0.5) -> dict:
     """У цели осталось ≥ frac её долей долга (не взята Atlas или конкурентом раньше нас в том же блоке)."""
     return pred_storage(morpho, position_slot(market_id, borrower), ">=", max(1, int(shares * frac)), LOW128)
+
+
+def collateral_predicate(morpho: str, market_id: str, borrower: str, collateral: int) -> dict:
+    """Залог цели не вырос (тот же слот, старшие 128 бит): заёмщик довнёс залог → позиция могла стать здоровой, Lite
+    ответит BatchSkipped, а газ заплачен (ревью 15.12 M1 п.3). Ликвидация залог только уменьшает — условие не мешает."""
+    return pred_storage(morpho, position_slot(market_id, borrower), "<=", int(collateral) << 128, LOW128 << 128)

@@ -17,6 +17,11 @@
     у залога есть Dual, а metacall рядом не было; no_atlas — у залога рынка нет Dual (Atlas его не продаёт);
   • кто взял (по образцу v1 `services/liq_attribution.py`): atlas — tx на Atlas EntryPoint; we — отправитель из нашего
     флота; rival — остальные.
+  • продажа metacall (калибровка `[m1] consume`, как `research/pour_0306_s2/analyze_s2.py` п.3): в tx Atlas с
+    ликвидациями Morpho — сколько изъятого залога ушло в пулы в той же tx (переводы залога адресам, выдавшим Swap V3 /
+    Pancake V3 / V2 / Aerodrome classic / v4 PoolManager), по пулам; одна строка на (tx, залог) в таблице `sales`.
+Разлоки Dual — в снимке книг (`dump`/`load`): дочитка после рестарта восстанавливает их только от блока снимка, а класс
+смотрит на 150 блоков назад — без снимка ликвидации первых 150 блоков после него размечались бы cutoff.
 Всё вне горячего пути: обратные вызовы только запоминают, квитанции читает фоновая задача из холодного пула.
 """
 from __future__ import annotations
@@ -37,6 +42,12 @@ T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
 ZERO = "0x" + "0" * 40
 LIQ_TOPICS = {t for t, n in {**MORPHO_EV, **MW_EV}.items() if n in ("Liquidate", "LiquidateBorrow")}
 TAIL_BLOCKS, DUST_BLOCKS = 10, 150      # границы классов разбора пролива: +1..10 и +11..150 блоков после metacall
+SWAPS = {"0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67",       # Uniswap V3 / SlipStream
+         "0x19b47279256b2a23a1665c810c8d55a1758940ee09377d4f8d26497a3577dc83",       # Pancake V3
+         "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822",       # Uniswap V2
+         "0xb3e2773606abfd36b5bd91394b3a54d1398336c65005baf7bf7a05efeffaf75b",       # Aerodrome classic (Solidly)
+         "0x40e9cecb9f5f1f1c5b9c97dec2917b7ee92e57ba5563708daca94dd84ad7112f"}       # Uniswap v4 (PoolManager)
+T_MORPHO_LIQ = next(t for t, n in MORPHO_EV.items() if n == "Liquidate")
 UNLOCKS_KEEP = 64                       # разлоков на агрегатор в памяти (пролив: десятки за 150 блоков — с запасом)
 
 
@@ -93,6 +104,30 @@ def gain_usd(net: dict[str, dict[str, int]], exclude: set[str], usd: Callable[[s
     return round(total, 2) if priced else None
 
 
+def metacall_sale(logs: list[dict], morpho: str, coll_of: Callable[[str], str | None]) -> dict[str, dict]:
+    """Квитанция metacall → {залог: {"seized", "sold", "pools": {адрес: продано}}}. Изъято — Liquidate Morpho этой tx
+    (data: repaidAssets, repaidShares, seizedAssets, …); продано — переводы залога адресам, выдавшим Swap в этой же tx
+    (пул или PoolManager v4). Залог рынка — `coll_of(id)`; рынок не в книге — его ликвидация не считается."""
+    seized: dict[str, int] = {}
+    for lg in logs:
+        t = lg.get("topics") or []
+        if len(t) >= 2 and t[0].lower() == T_MORPHO_LIQ and lg.get("address", "").lower() == morpho:
+            coll, data = coll_of(t[1].lower()), lg.get("data") or "0x"
+            if coll and len(data) >= 2 + 64 * 3:
+                seized[coll] = seized.get(coll, 0) + int(data[2 + 128:2 + 192], 16)
+    if not seized:
+        return {}
+    swappers = {lg.get("address", "").lower() for lg in logs if (lg.get("topics") or [""])[0].lower() in SWAPS}
+    out = {c: {"seized": a, "sold": 0, "pools": {}} for c, a in seized.items()}
+    for lg in logs:
+        t, tok = lg.get("topics") or [], lg.get("address", "").lower()
+        if tok in out and len(t) == 3 and t[0].lower() == T_TRANSFER and (to := "0x" + t[2][-40:].lower()) in swappers:
+            amt = int(lg.get("data") or "0x0", 16) if len(lg.get("data") or "0x") > 2 else 0
+            out[tok]["sold"] += amt
+            out[tok]["pools"][to] = out[tok]["pools"].get(to, 0) + amt
+    return out
+
+
 class RoundAuditor:
     def __init__(self, *, read: Pool, store: Store, feeds: Feeds, morpho: MorphoBook, moonwell: MoonwellBook,
                  clock: BaseClock, atlas: str, window_blocks: int = 300, journal: Callable[..., object] | None = None,
@@ -114,6 +149,8 @@ class RoundAuditor:
         self.stats = {"rounds": 0, "unlocks": 0, "liqs": 0, "atlas": 0, "missed_book": 0, "missed_targets": 0,
                       "no_round": 0, "rpc_fail": 0}
         self.klass_n: dict[str, int] = {}
+        self.sales_seen: OrderedDict[str, None] = OrderedDict()     # tx metacall, продажа которых уже посчитана
+        self.consume: dict[str, list[float]] = {}                    # символ залога → [изъято USD, продано USD]
 
     # ── цены для оценки в USD ──────────────────────────────────────────────────────────────────────
     def reprice(self) -> None:
@@ -219,8 +256,8 @@ class RoundAuditor:
         """(класс, блоков от metacall того же залога). Metacall — разлок Dual агрегатора залога не позже (блок, idx)
         ликвидации; ликвидация в самой tx metacall — b0 (её берёт Atlas). Цена transmit без разлока читается только через
         cutoff Dual 30 с = 150 блоков (= DUST_BLOCKS), то есть такая ликвидация всегда > 150 блоков от прошлого разлока —
-        отдельного правила для неразлоченного transmit не нужно (ревью 15.12). После рестарта разлоки в памяти пусты:
-        первые 150 блоков Dual-залоги размечаются cutoff."""
+        отдельного правила для неразлоченного transmit не нужно (ревью 15.12). Разлоки переживают рестарт через снимок
+        (`dump`/`load`) и дочитку; без снимка (холодный старт) первые 150 блоков Dual-залоги размечаются cutoff."""
         fs = [f for p in coll_proxies if (f := self.feeds.by_proxy.get(p)) is not None and f.agg]
         if not fs:
             return "unknown", None                      # фиды залога не раскрыты (оракул без фидов, композит)
@@ -294,6 +331,16 @@ class RoundAuditor:
             g = gain_usd(transfers_net(rc.get("logs", [])), exclude, self.usd)
             if to == self.atlas:
                 row.update(klass="b0", d_unlock=0)          # Atlas берёт в самой tx metacall
+                if proto == "morpho" and ev["tx"] not in self.sales_seen:
+                    self.sales_seen[ev["tx"]] = None    # сразу: вторая ликвидация той же tx не посчитает её снова
+                    while len(self.sales_seen) > 2000:
+                        self.sales_seen.popitem(last=False)
+                    try:                                # сбой продажи не роняет строку ликвидации; повтор — следующей
+                                                        # ликвидацией той же tx (если она есть)
+                        await self._sale(ev["tx"], ev["block"], rc.get("logs", []))
+                    except Exception as e:              # noqa: BLE001
+                        self.sales_seen.pop(ev["tx"], None)
+                        self._j("audit_error", err=f"sale {ev['tx']}: {type(e).__name__}: {e}"[:300])
             row.update(sender=sender, contract=to, atlas=int(to == self.atlas), gas_used=gas,
                        taker="atlas" if to == self.atlas else ("we" if sender in self.ours else "rival"),
                        tip_gwei=round((price - base) / 1e9, 3) if base is not None else None,
@@ -333,5 +380,40 @@ class RoundAuditor:
         seized = ours * mc.exchange_rate // 10 ** 18 * prices.get(mc.m, mc.price) / 1e36
         return {"repaid_usd": round(repaid, 2), "bonus_usd": round(seized - repaid, 2)}
 
+    async def _sale(self, tx: str, block: int, logs: list[dict]) -> None:
+        """Продажа залога metacall в той же tx (калибровка `[m1] consume`): строки `sales` и сводка по залогу."""
+        colls = {mid: m.coll for mid, m in self.morpho.markets.items()}
+        syms = {m.coll: m.coll_sym for m in self.morpho.markets.values()}
+        add = []                                        # сводка в памяти — только когда записаны все залоги tx
+        for coll, v in metacall_sale(logs, self.morpho.morpho, colls.get).items():
+            px = self.usd(coll)
+            frac = min(1.0, v["sold"] / v["seized"]) if v["seized"] else 0.0
+            su = v["seized"] * px if px is not None else None
+            if su is not None:
+                add.append((syms.get(coll) or coll[:10], su, su * frac))
+            await self.store.put_sale({"tx": tx, "coll": coll, "sym": syms.get(coll, ""), "block": block,
+                                       "seized": str(v["seized"]), "sold": str(v["sold"]), "frac": round(frac, 4),
+                                       "seized_usd": round(su, 2) if su is not None else None,
+                                       "pools": {a: str(x) for a, x in v["pools"].items()}})
+        for sym, su, sold in add:
+            c = self.consume.setdefault(sym, [0.0, 0.0])
+            c[0], c[1] = c[0] + su, c[1] + sold
+
+    # ── снимок ─────────────────────────────────────────────────────────────────────────────────────
+    def dump(self) -> dict:
+        return {"unlocks": {a: [list(u) for u in us] for a, us in self.unlocks.items()}}
+
+    def load(self, d: dict) -> int:
+        """Разлоки из снимка (сливаются с уже увиденными дочиткой). Возвращает число разлоков."""
+        n = 0
+        for agg, us in (d.get("unlocks") or {}).items():
+            have = self.unlocks.setdefault(agg.lower(), [])
+            have.extend(t for u in us if (t := (int(u[0]), int(u[1]))) not in have)
+            have.sort()
+            del have[:-UNLOCKS_KEEP]
+            n += len(have)
+        return n
+
     def summary(self) -> dict:
-        return {**self.stats, "pending": len(self._tasks), "klass": dict(self.klass_n)}
+        cons = {k: round(v[1] / v[0], 3) for k, v in self.consume.items() if v[0] > 0}
+        return {**self.stats, "pending": len(self._tasks), "klass": dict(self.klass_n), "consume": cons}

@@ -1,0 +1,359 @@
+"""M1 «Morpho за разлоком» (b0 + хвост, сессия 5) — поставщик плана стоящих validity tx. Исполняет ядро (`exec/vt_lane`).
+
+Механизм один на b0 и хвост (план сессий §3): стоящая tx с предикатом разлока Dual (или answer(R+1)), стражем долга
+под наш размер и воротами по цене пулов маршрута. В какой блок она ляжет, решают ворота, а не код: окупается в блоке
+metacall — ляжет в b0; нет — ворота держат её до блока, где пулы восстановились (хвост +1..150), а невключённая tx
+ничего не стоит. Деньги v1 сделаны этим механизмом (VT6 за metacall, `review_v1/01_MONEY.md` §2).
+
+Шаги на цель (по убыванию премии; планов не больше свободных EOA, по убыванию маржи):
+  1. Цели — `MorphoBook.round_targets` под ответом раунда R (по transmit) или позиции у порога (заранее, answer(R+1)).
+  2. Кусок — `router.Book` раунда: сначала бронь `consume` × изъятый залог всех целей раунда (продажа Atlas в b0 раньше
+     нас; сессия 2: cbBTC ≈ 21% — параметр), затем наши планы на общей ёмкости.
+  3. Ставка и класс — сцепка v1 SS3 (`v6_batch.py:1384`): наибольший tip ≤ `exec/bid` класса, при котором допуск
+     ворот x ≥ нужного сдвига. `min_move` — запас на чужие продажи сверх ожидаемого состояния пула в блоке посадки.
+     Класс b0 — x ≥ сдвиг пулов маршрута продажей Atlas по модели + `min_move`; иначе хвост (пулы восстановились,
+     x ≥ `min_move`). Порог выхода ворот включает газ ПО ЭТОЙ ставке: включилась — в плюсе по модели.
+  4. Условия: раунд · страж «долей у цели ≥ нашего куска» · ворота √P (и L при `[gate] l_min_frac` > 0); `block ≤ ub`
+     добавляет ядро. Раунд: по transmit — разлок ≥ R и последний раунд ≤ R; заранее — answer(R+1) за порогом, разлок ≥
+     R+1 и последний ≤ R+1. Привязка «последний ≤ R» обязательна: без неё «разлок ≥ R» истинно и после разлока R+1 с
+     ценой, при которой цель уже здорова (ревёрт в Morpho — газ платим).
+  5. Calldata — Lite V3 (`maxSeized` = кусок; 0 — вся позиция), `encode_lite_v3`.
+
+Перекат и новый раунд: перекат — пока цель жива (долей ≥ нашего куска) и, по transmit, ≤ `max_blocks` от раунда.
+Новый AnswerUpdated решает `on_round` (G11): под новым ответом цель ликвидируема → KEEP (если это раунд плана) или
+условия на этот раунд; нет, но порог в полосе `adv_band` → условия заранее на следующий раунд; иначе — снять. После
+посадки цель ставится снова (`again`). Порог answer — граница позиции по текущим суммам, строже на `ADV_SLACK`.
+
+Только Dual (Atlas/SVR) и рынки, где фид входит в цену один раз со степенью ±1. OCR2 без Atlas — M4 (сессия 9),
+cutoff без разлока — M3 (сессия 7). Стратегия не шлёт tx, не трогает nonce и кошельки; в `main.py` не подключена
+(сессия 6 — тень движка Morpho после разрезки 3а).
+"""
+from __future__ import annotations
+
+import dataclasses
+import math
+from dataclasses import dataclass, field
+from typing import Callable
+
+from dex import gates
+from dex.gates import GateParams
+from dex.pools import Pools
+from dex.router import Book, Params as RouterParams
+from exec.bid import BidClass, bid
+from exec.vt_lane import KEEP, Plan
+from ops.config import M1 as M1Params             # числа — `[m1]` network.toml (один источник значений)
+from oracle.aggregators import Feed, Feeds, Round, answer_predicates, latest_le_predicate, unlock_predicate
+from protocols.morpho import math as M
+from protocols.morpho.book import Market, MorphoBook
+from protocols.morpho.encode import collateral_predicate, encode_lite_v3, guard_predicate, route_legs
+
+ROLE = "m1"
+GWEI = 10 ** 9
+TIP_ITERS = 10                    # бисекция ставки (v1 SS3 — 10)
+ADV_SLACK = 0.001                 # порог answer строже границы позиции на 0.1% (второй фид рынка, округления)
+
+
+@dataclass
+class Env:
+    """Срез ядра на момент решения (стратегия сама сеть не читает)."""
+    head: int
+    ts: int                                    # время блока (проценты Morpho)
+    base_wei: int
+    tip_floor_wei: int                         # `VtLane.tip_floor()` (G10)
+    balance_wei: int                           # баланс свободного EOA роли (наибольший)
+    l1_fee_wei: int
+    free: int                                  # свободных EOA роли
+    bump: float                                # `[vt] replace_bump` (без умолчания: потолок замены = ядру)
+    mult: float                                # `[vt] basefee_mult`
+    reserve_pct: float                         # `[vt] reserve_pct`
+    busy: set = field(default_factory=set)     # ключи уже стоящих планов (`VtLane.standing`)
+
+
+@dataclass
+class Cand:
+    """Цель до плана: позиция, цена оракула размера, раунд и порог answer."""
+    m: Market
+    who: str
+    price: int                                 # цена оракула, по которой размеряем (заранее — граница позиции)
+    feed: Feed
+    round: int                                 # R (по transmit) | R+1 (заранее)
+    mode: str                                  # "transmit" | "advance"
+    th: int                                    # порог answer: за ним цель ликвидируема и не дороже цены размера
+    sign: int                                  # −1 — answer ниже th, +1 — выше
+    block0: int
+    answer_pred: bool = False                  # в условиях есть answer(round) за порогом (заранее, перестановка)
+
+
+def price_move(sp0: float, sp: float) -> float:
+    """Сдвиг цены пула (доля), как его меряют ворота: √P·√(1−x) или √P/√(1−x)."""
+    if sp0 <= 0 or sp <= 0:
+        return 0.0
+    r = (sp / sp0) ** 2
+    return max(1.0 - r, 1.0 - 1.0 / r)
+
+
+def threshold(m: Market, f: Feed, lp: int) -> tuple[int, int] | None:
+    """(порог answer, знак) для границы цены позиции lp: цена оракула ∝ answer^±1 от пары (m.price, m.feed_ans).
+    None — фид входит в цену не один раз или не со степенью ±1, либо ответ на блоке цены неизвестен."""
+    exps = [e for px, e in m.feeds if px == f.proxy]
+    a0 = m.feed_ans.get(f.proxy, 0)
+    if len(exps) != 1 or abs(exps[0]) != 1 or a0 <= 0 or m.price <= 0 or lp <= 0:
+        return None
+    lim = lp * (1.0 - ADV_SLACK)
+    if exps[0] > 0:
+        return math.floor(a0 * lim / m.price), -1
+    return math.ceil(a0 * m.price / lim), 1
+
+
+def trig_preds(agg: str, slot: int, rnd: int, th: int, sign: int, with_answer: bool) -> list[dict]:
+    """Условия раунда: [answer(rnd) за порогом] + разлок ≥ rnd + последний раунд ≤ rnd."""
+    pre = answer_predicates(agg, slot, rnd, th, sign) if with_answer else []
+    return pre + [unlock_predicate(agg, rnd), latest_le_predicate(agg, rnd)]
+
+
+class MorphoUnlock:
+    def __init__(self, book: MorphoBook, feeds: Feeds, pools: Pools, *, lite: str, p: M1Params, gate: GateParams,
+                 router: RouterParams, classes: dict[str, BidClass], wei_per: Callable[[str], float | None],
+                 role: str = ROLE):
+        """wei_per(токен) — wei ETH за сырую единицу токена займа (газ → единицы займа); None — цены нет, не ставим."""
+        self.book, self.feeds, self.pools, self.lite = book, feeds, pools, lite.lower()
+        self.p, self.gp, self.rp, self.cls, self.wei_per, self.role = p, gate, router, classes, wei_per, role
+        self.again_q: dict[str, Cand] = {}         # севшие цели — поставить снова
+        self.stats = {"plans": 0, "b0": 0, "tail": 0, "advance": 0}
+        self.why: dict[str, int] = {}
+
+    # ── входы ядра ──────────────────────────────────────────────────────────────────────────────────
+    def on_transmit(self, r: Round, env: Env) -> list[Plan]:
+        """AnswerUpdated агрегатора Dual (R ещё не разлочен): цели под новым ответом; условие — разлок R."""
+        fs = [f for f in self.feeds.by_agg.get(r.agg, []) if f.kind == "dual" and f.slots]
+        if not fs or r.kind != "round":
+            return []
+        by_proxy = {f.proxy: f for f in fs}
+        cands = []
+        for t in self.book.round_targets({f.proxy: r.answer for f in fs}, env.ts):
+            m = self.book.markets[t["market"]]
+            pos = self.book.pos.get((m.id, t["borrower"]))
+            f = next((by_proxy[px] for px, _e in m.feeds if px in by_proxy), None)
+            if pos is None or f is None:
+                continue
+            thr = threshold(m, f, M.liq_price(pos.coll, pos.shares, m.tba_at(env.ts), m.tbs, m.lltv))
+            if thr is None:
+                self._skip("фид рынка не один или степень ≠ ±1")
+                continue
+            # calldata и ворота размерены по цене R: на новом раунде — только ответ не дальше answer(R) (ревью п.1)
+            th, sign = thr
+            th = min(th, r.answer + 1) if sign < 0 else max(th, r.answer - 1)
+            cands.append(Cand(m, t["borrower"], t["price"], f, r.round_id, "transmit", th, sign, r.block))
+        return self._plans(cands, env)
+
+    def advance(self, agg: str, env: Env) -> list[Plan]:
+        """Заранее на answer(R+1): позиции фидов Dual агрегатора, которым до границы ≤ adv_band."""
+        cands = []
+        for f in self.feeds.by_agg.get(agg, []):
+            if f.kind != "dual" or not f.slots or f.round <= 0:      # раунд ещё не видели (рестарт) — не гадаем
+                continue
+            for mid in self.book.by_proxy.get(f.proxy, ()):
+                m = self.book.markets[mid]
+                for who, lp in self._near(m, env.ts):
+                    thr = threshold(m, f, lp)
+                    if thr is None:
+                        self._skip("фид рынка не один или степень ≠ ±1")
+                        break
+                    cands.append(Cand(m, who, int(lp * (1.0 - ADV_SLACK)), f, f.round + 1, "advance", *thr, env.head,
+                                      True))
+        return self._plans(cands, env)
+
+    def again(self, env: Env) -> list[Plan]:
+        """Севшие цели — снова: страж под новый кусок, ворота по свежим пулам, раунд — на котором план стоял к посадке."""
+        cs = [c for c in self.again_q.values() if env.head - c.block0 <= self._max_age(c)]
+        self.again_q.clear()
+        return self._plans(cs, env)
+
+    # ── отбор и план ────────────────────────────────────────────────────────────────────────────────
+    def _near(self, m: Market, ts: int) -> list[tuple[str, int]]:
+        """Здоровые позиции рынка с границей цены в [price·(1−band), price): (заёмщик, граница по текущим суммам)."""
+        if m.price <= 0:
+            return []
+        tba, lo, out = m.tba_at(ts), m.price * (1.0 - self.p.adv_band), []
+        for who in self.book.by_market.get(m.id, ()):
+            pos = self.book.pos.get((m.id, who))
+            if pos is None or not pos.shares or not pos.coll:
+                continue
+            lp = M.liq_price(pos.coll, pos.shares, tba, m.tbs, m.lltv)
+            if lo <= lp < m.price:
+                out.append((who, lp))
+        return out
+
+    def _plans(self, cands: list[Cand], env: Env) -> list[Plan]:
+        if not self.lite or env.free <= 0 or not cands:
+            return []
+        every = []
+        for c in cands:
+            pos = self.book.pos.get((c.m.id, c.who))
+            if pos is None or not pos.shares:
+                continue
+            q = M.quote(pos.coll, pos.shares, c.m.tba_at(env.ts), c.m.tbs, c.price, c.m.lltv)
+            if q["seized"] > 0 and q["repaid_assets"] > 0:
+                every.append((c, pos, q))
+        quotes = sorted((x for x in every if self.key(x[0]) not in env.busy), key=lambda x: -x[2]["bonus"])
+        b0, tail = Book(self.pools, self.rp), Book(self.pools, self.rp)
+        if self.p.consume > 0:
+            # бронь Atlas (книга b0): все ликвидируемые цели раунда, и те, где мы уже стоим, — Atlas продаёт и их залог;
+            # позиции «заранее» ещё не ликвидируемы — не в брони (ревью п.6)
+            sold: dict[tuple[str, str], int] = {}
+            for c, _pos, q in every:
+                if c.mode == "advance":
+                    continue
+                sold[(c.m.coll, c.m.loan)] = sold.get((c.m.coll, c.m.loan), 0) + q["seized"]
+            for (coll, loan), amt in sold.items():
+                b0.consume(coll, loan, int(amt * self.p.consume))
+        atlas_move = {a: price_move(s.sp0, s.sp) for a, s in b0.sim.items()}
+        out: list[Plan] = []
+        for c, pos, q in quotes[:env.free * 3]:
+            if len(out) >= env.free:
+                break
+            pl = self._one(c, pos, q, (b0, tail), atlas_move, env)
+            if pl is not None:
+                out.append(pl)
+        out.sort(key=lambda pl: -pl.meta["edge_wei"])
+        self.stats["plans"] += len(out)
+        return out
+
+    def _one(self, c: Cand, pos, q: dict, books: tuple[Book, Book], atlas_move: dict, env: Env) -> Plan | None:
+        """Класс b0 — кусок на книге b0 (после брони Atlas), хвост — на книге без брони (пулы к посадке восстановились).
+        Неудачный план b0 остаётся в книге b0 (её ёмкость только занижена — в безопасную сторону)."""
+        m, wpl = c.m, self.wei_per(c.m.loan)
+        if not wpl or wpl <= 0:
+            return self._skip("нет цены токена займа")
+        rpc = q["repaid_assets"] / q["seized"]
+        gas_unit = (env.base_wei + self.cls["tail"].cap_gwei * GWEI) / wpl
+        mids, why = self.rp.mids, "маршрут"
+        for klass, book in zip(("b0", "tail"), books):
+            plan = book.plan(m.coll, m.loan, q["seized"], rpc, gas_unit)
+            if not plan["legs"]:
+                continue
+            part, legs = plan["seized"], plan["legs"]
+            repaid = part * rpc
+            gas_exp = self.p.gas_base + plan["gas"]
+            limit = int(gas_exp * self.p.limit_mult)
+            edge_wei = int((plan["out"] - repaid) * wpl)
+            if c.mode == "advance" and edge_wei < self.p.adv_min_eth * 1e18:
+                why = "заранее: маржа не окупает замены"
+                continue
+            states = {a: self.pools.pools[a] for leg in legs for a in leg["pools"]}
+            a_move = max((atlas_move.get(a, 0.0) for a, st in states.items() if not gates.is_mid(st, mids)),
+                         default=0.0)
+
+            # порог выхода ворот: газ — весь лимит по ставке после одной замены (×bump, ревью п.2) + L1 fee + запас;
+            # дороже такой ставки ядро замену не ставит (`Plan.max_tip`)
+            def tol(tip: int, legs=legs, states=states, repaid=repaid, limit=limit, out=plan["out"]) -> float:
+                cost = limit * (env.base_wei + tip * env.bump + 1) + env.l1_fee_wei + self.p.min_net_eth * 1e18
+                floor_out = repaid + cost / wpl
+                return gates.safe_move(legs, m.coll, states, floor_out, mids, self.gp) if floor_out < out else 0.0
+
+            b = bid(edge_wei, limit, self.cls[klass], floor_wei=env.tip_floor_wei, balance_wei=env.balance_wei,
+                    base_wei=env.base_wei, l1_fee_wei=env.l1_fee_wei, basefee_mult=env.mult,
+                    reserve_pct=env.reserve_pct, headroom=env.bump, gas_spend=gas_exp)
+            need = a_move + self.p.min_move if klass == "b0" else self.p.min_move
+            got = self._tip_for(tol, max(1, env.tip_floor_wei), b.tip_wei, need) if b.tip_wei > 0 else None
+            why = "ставка или ворота"
+            if got is not None:
+                break
+        else:
+            return self._skip(why)
+        tip, x = got
+        gp = gates.pool_preds(legs, m.coll, states, x, mids, self.gp)
+        if not gp:
+            return self._skip("условия ворот")
+        frac = min(1.0, part / q["seized"])
+        need_shares = max(1, int(pos.shares * frac))
+        # страж: долей ≥ нашего куска и залог не вырос (довнесли залог — позиция могла стать здоровой, ревью п.3)
+        guard = [guard_predicate(self.book.morpho, m.id, c.who, pos.shares, frac),
+                 collateral_predicate(self.book.morpho, m.id, c.who, pos.coll)]
+        # maxSeized — всегда наш кусок: объём в ногах не больше смоделированного при любой цене исполнения (ревью п.5)
+        data = encode_lite_v3(m.params(), c.who, part, 0, route_legs(legs))
+        key, slot = self.key(c), c.feed.slots[1]
+        base = trig_preds(c.feed.agg, slot, c.round, c.th, c.sign, c.answer_pred) + guard + gp
+        pin = {"cur": c, "pending": None}      # раунд, на котором стоит tx в пуле; новый — только после удачной замены
+
+        def alive(head: int) -> bool:
+            ps = self.book.pos.get((m.id, c.who))
+            return ps is not None and ps.shares >= need_shares and head - c.block0 <= self._max_age(c)
+
+        def done(outcome: str, _rec: dict) -> None:
+            if outcome == "landed":
+                self.again_q[key] = pin["cur"]
+
+        def rearmed(_rid: int, ok: bool) -> None:
+            if ok and pin["pending"] is not None:
+                pin["cur"] = pin["pending"]
+            pin["pending"] = None
+
+        self.stats[klass] += 1
+        self.stats["advance"] += c.mode == "advance"
+        meta = {"mode": c.mode, "klass": klass, "x": round(x, 5), "a_move": round(a_move, 5), "edge_wei": edge_wei,
+                "tip_gwei": round(tip / GWEI, 3), "market": m.id, "borrower": c.who, "agg": c.feed.agg,
+                "round": c.round, "th": c.th, "seized": part, "part": round(frac, 4), "gas_exp": gas_exp,
+                "block0": c.block0}
+        return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip,
+                    preds=lambda _ub: base, keep=alive, meta=meta, on_done=done,
+                    round=(c.feed.agg, c.round if c.answer_pred else c.round + 1),
+                    on_round=self._on_round(pin, guard + gp), on_rearm=rearmed, max_tip=int(tip * env.bump) + 1)
+
+    @staticmethod
+    def _tip_for(tol: Callable[[int], float], lo: int, hi: int, need: float) -> tuple[int, float] | None:
+        """v1 SS3: наибольший tip в [lo, hi], при котором допуск ворот ≥ need. None — не держит и на полу."""
+        if hi < lo:
+            return None
+        x_hi = tol(hi)
+        if x_hi >= need:
+            return hi, x_hi
+        x_lo = tol(lo)
+        if x_lo < need:
+            return None
+        best = (lo, x_lo)
+        for _ in range(TIP_ITERS):
+            mid = (lo + hi) // 2
+            x = tol(mid)
+            if x >= need:
+                lo, best = mid, (mid, x)
+            else:
+                hi = mid
+        return best
+
+    def _on_round(self, pin: dict, rest: list[dict]) -> Callable[[int, int], object]:
+        """Новый раунд (G11, `VtLane.on_round`): под ответом цель ликвидируема → KEEP, если tx в пуле уже стоит на этот
+        раунд с порогом answer, иначе условия на него; порог в полосе → заранее на следующий; иначе снять (None).
+        Данные tx не меняются: ворота — абсолютные пороги √P тех же ног, страж — тот же кусок, порог answer — не дальше
+        цены размера. Предложенный раунд вступает в силу только после удачной замены (`on_rearm`, ревью п.4)."""
+        def cb(rid: int, answer: int):
+            c = pin["cur"]
+            if answer <= 0:
+                return None
+            if (answer < c.th) if c.sign < 0 else (answer > c.th):
+                if rid == c.round and c.answer_pred:
+                    return KEEP
+                nxt = rid
+            else:
+                dist = (answer - c.th) / answer if c.sign < 0 else (c.th - answer) / c.th
+                if dist > self.p.adv_band:
+                    return None
+                nxt = rid + 1
+            pin["pending"] = dataclasses.replace(c, round=nxt, answer_pred=True)
+            preds = trig_preds(c.feed.agg, c.feed.slots[1], nxt, c.th, c.sign, True) + rest
+            return lambda _ub: preds
+        return cb
+
+    # ── служебное ───────────────────────────────────────────────────────────────────────────────────
+    def _max_age(self, c: Cand) -> int:
+        """Сколько блоков от постановки план живёт: по transmit — хвост раунда, заранее — `adv_max_blocks`."""
+        return self.p.adv_max_blocks if c.mode == "advance" else self.p.max_blocks
+
+    def key(self, c: Cand) -> str:
+        return f"{self.role}:{c.m.id[:18]}:{c.who}"
+
+    def _skip(self, why: str) -> None:
+        self.why[why] = self.why.get(why, 0) + 1
+
+    def summary(self) -> dict:
+        return {**self.stats, "why": dict(self.why), "again": len(self.again_q)}

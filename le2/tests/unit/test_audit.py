@@ -194,3 +194,81 @@ async def test_store_adds_class_columns_to_old_db(tmp_path):
     rows = await store.query("SELECT tx, klass, taker FROM liqs ORDER BY block")
     assert rows == [{"tx": "0xold", "klass": None, "taker": None}, {"tx": "0xnew", "klass": "b0", "taker": "atlas"}]
     await store.close()
+
+
+def swap_log(pool, block=1005, tx=TX1):
+    from audit.round_auditor import SWAPS
+    return log(pool, [sorted(SWAPS)[0]], word(0), block=block, tx=tx)
+
+
+def test_metacall_sale_by_pools():
+    from audit.round_auditor import metacall_sale
+    P2, SOLVER = "0x" + "9e" * 20, "0x" + "5e" * 20
+    seized = 9 * 10 ** 7
+    logs = [liq_log(ALICE, 50_000, seized, 1005, TX1, 1, 5), liq_log(BOB, 10_000, 10 ** 7, 1005, TX1, 1, 6),
+            transfer(MB.COLL, MORPHO, SOLVER, seized + 10 ** 7),
+            transfer(MB.COLL, SOLVER, POOL, 2 * 10 ** 7), swap_log(POOL),            # продажа в пул V3
+            transfer(MB.COLL, SOLVER, P2, 10 ** 7), swap_log(P2),                    # и во второй
+            transfer(MB.COLL, SOLVER, OWNER, 5 * 10 ** 7)]                           # остаток — себе, не продажа
+    got = metacall_sale(logs, MORPHO, {MID: MB.COLL}.get)
+    assert got == {MB.COLL: {"seized": 10 ** 8, "sold": 3 * 10 ** 7, "pools": {POOL: 2 * 10 ** 7, P2: 10 ** 7}}}
+    assert metacall_sale(logs, MORPHO, lambda mid: None) == {}                       # рынок не в книге — не считаем
+    assert metacall_sale(logs[2:], MORPHO, {MID: MB.COLL}.get) == {}                 # без Liquidate Morpho
+
+
+async def test_metacall_sale_row_once_per_tx_and_summary(tmp_path):
+    c, morpho, feeds, aud, store, journal = await setup(tmp_path, {ALICE: (MB.shares_for(50_000), 10 ** 8),
+                                                                    BOB: (MB.shares_for(30_000), 10 ** 8)})
+    aud.on_round(feeds.on_log(log(AGG, [A.T_ANSWER_UPDATED, word(50_000 * 10 ** 8), word(700)], word(1), block=1000)))
+    aud.on_round(feeds.on_log(log(AGG, [A.T_SECONDARY, word(700)], block=1005, tx=TX1, tx_idx=1)))
+    l1, l2 = liq_log(ALICE, 50_000, 6 * 10 ** 7, 1005, TX1, 1, 5), liq_log(BOB, 30_000, 4 * 10 ** 7, 1005, TX1, 1, 6)
+    c.receipts[TX1] = {"gasUsed": hex(900_000), "effectiveGasPrice": hex(2 * 10 ** 9), "logs": [
+        l1, l2, transfer(MB.COLL, MORPHO, ATLAS, 10 ** 8), transfer(MB.COLL, ATLAS, POOL, 2 * 10 ** 7), swap_log(POOL)]}
+    c.txs[TX1] = {"from": EOA, "to": ATLAS}
+    c.blocks[1005] = {"baseFeePerGas": hex(10 ** 9)}
+    for lg in (l1, l2):
+        pre = aud.morpho_pre(lg)
+        aud.on_liq("morpho", morpho.apply_log(lg), pre)
+    await aud.drain()
+    (r,) = await store.query("SELECT * FROM sales")                                  # одна строка на (tx, залог)
+    assert (r["tx"], r["coll"], r["sym"], r["seized"], r["sold"], r["frac"]) == (TX1, MB.COLL, "cbBTC", str(10 ** 8),
+                                                                                str(2 * 10 ** 7), 0.2)
+    assert abs(r["seized_usd"] - 60_000) < 1 and aud.summary()["consume"] == {"cbBTC": 0.2}
+    (cs,) = await S.consume_by_coll(store, 0)
+    assert (cs["sym"], cs["n"], cs["none"]) == ("cbBTC", 1, 0) and cs["sold_usd"] == 12_000
+    assert "consume): cbBTC 20%" in await S.report(store, 0)
+    await store.close()
+
+
+async def test_unlocks_snapshot_roundtrip(tmp_path):
+    _c, _m, feeds, aud, store, _j = await setup(tmp_path, {ALICE: (MB.shares_for(50_000), 10 ** 8)})
+    aud.on_round(feeds.on_log(log(AGG, [A.T_SECONDARY, word(700)], block=1005, tx=TX1, tx_idx=1)))
+    d = aud.dump()
+    _c2, _m2, feeds2, aud2, store2, _j2 = await setup(tmp_path / "b", {ALICE: (MB.shares_for(50_000), 10 ** 8)})
+    assert aud2.klass([PROXY], 1100, 0)[0] == "cutoff"                             # после рестарта без снимка — ложный
+    aud2.on_round(feeds2.on_log(log(AGG, [A.T_SECONDARY, word(701)], block=1050, tx=TX2, tx_idx=2)))   # дочитка
+    assert aud2.load(d) == 2 and aud2.unlocks[AGG] == [(1005, 1), (1050, 2)]
+    assert aud2.load(d) == 2                                                         # повторная загрузка не двоит
+    assert aud2.klass([PROXY], 1100, 0) == ("dust", 50) and aud2.klass([PROXY], 1006, 0) == ("tail", 1)
+    await store.close()
+    await store2.close()
+
+
+async def test_sale_failure_does_not_drop_liq_row(tmp_path):
+    c, morpho, feeds, aud, store, journal = await setup(tmp_path, {ALICE: (MB.shares_for(50_000), 10 ** 8)})
+    aud.on_round(feeds.on_log(log(AGG, [A.T_ANSWER_UPDATED, word(50_000 * 10 ** 8), word(700)], word(1), block=1000)))
+    aud.on_round(feeds.on_log(log(AGG, [A.T_SECONDARY, word(700)], block=1005, tx=TX1, tx_idx=1)))
+    l1 = liq_log(ALICE, 50_000, 6 * 10 ** 7, 1005, TX1, 1, 5)
+    c.receipts[TX1] = {"gasUsed": hex(1), "effectiveGasPrice": hex(1), "logs": [l1]}
+    c.txs[TX1] = {"from": EOA, "to": ATLAS}
+    c.blocks[1005] = {"baseFeePerGas": hex(1)}
+
+    async def boom(_row):
+        raise RuntimeError("диск")
+    store.put_sale = boom
+    pre = aud.morpho_pre(l1)
+    aud.on_liq("morpho", morpho.apply_log(l1), pre)
+    await aud.drain()
+    assert len(await store.query("SELECT * FROM liqs")) == 1                   # строка ликвидации записана
+    assert TX1 not in aud.sales_seen and any(k == "audit_error" for k, _ in journal)
+    await store.close()

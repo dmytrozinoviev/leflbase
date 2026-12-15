@@ -23,9 +23,13 @@ CREATE TABLE IF NOT EXISTS liqs (
   gain_usd REAL, gas_used INTEGER, tip_gwei REAL, gas_eth REAL, agg TEXT, round_id INTEGER, d_blocks INTEGER,
   same_tx INTEGER, in_book INTEGER, in_targets INTEGER, hf_model REAL, plan TEXT, klass TEXT, d_unlock INTEGER,
   taker TEXT, PRIMARY KEY (tx, log_idx));
+CREATE TABLE IF NOT EXISTS sales (
+  tx TEXT NOT NULL, coll TEXT NOT NULL, sym TEXT, block INTEGER, seized TEXT, sold TEXT, frac REAL, seized_usd REAL,
+  pools TEXT, PRIMARY KEY (tx, coll));
 CREATE INDEX IF NOT EXISTS liqs_block ON liqs (block);
 CREATE INDEX IF NOT EXISTS liqs_round ON liqs (agg, round_id);
 CREATE INDEX IF NOT EXISTS rounds_block ON rounds (block);
+CREATE INDEX IF NOT EXISTS sales_block ON sales (block);
 """
 
 ADDED_LIQ_COLS = (("klass", "TEXT"), ("d_unlock", "INTEGER"), ("taker", "TEXT"))
@@ -69,6 +73,9 @@ class Store:
     async def put_liq(self, row: dict) -> None:
         await self._run(self._upsert, "liqs", row, ("tx", "log_idx"))
 
+    async def put_sale(self, row: dict) -> None:
+        await self._run(self._upsert, "sales", row, ("tx", "coll"))
+
     def _query(self, sql: str, args: tuple) -> list[dict]:
         return [dict(r) for r in self._conn().execute(sql, args).fetchall()]
 
@@ -99,6 +106,14 @@ async def by_class(store: Store, from_block: int) -> list[dict]:
         "ROUND(SUM(gain_usd)) gain_usd FROM liqs WHERE block >= ? GROUP BY 1, 2 ORDER BY 1, 2", (from_block,))
 
 
+async def consume_by_coll(store: Store, from_block: int) -> list[dict]:
+    """Продажа metacall в той же tx по залогу (калибровка `[m1] consume`): доля по деньгам и по числу tx."""
+    return await store.query(
+        "SELECT COALESCE(NULLIF(sym, ''), substr(coll, 1, 10)) sym, COUNT(*) n, ROUND(SUM(seized_usd)) seized_usd, "
+        "ROUND(SUM(seized_usd * frac)) sold_usd, SUM(frac = 0) none FROM sales WHERE block >= ? GROUP BY 1 "
+        "ORDER BY 3 DESC", (from_block,))
+
+
 def class_lines(rows: list[dict]) -> list[str]:
     out: dict[str, list[str]] = {}
     for r in rows:
@@ -114,6 +129,11 @@ async def report(store: Store, from_block: int, limit: int = 15) -> str:
         "FROM rounds r JOIN liqs l ON l.agg = r.agg AND l.round_id = r.round_id WHERE l.block >= ? "
         "GROUP BY r.agg, r.round_id ORDER BY MAX(l.block) DESC LIMIT ?", (from_block, limit))
     out = ["классы (премия / факт):", *class_lines(await by_class(store, from_block))]
+    cons = await consume_by_coll(store, from_block)
+    if cons:
+        out.append("продажа metacall в своей tx (consume): " + ", ".join(
+            f"{c['sym']} {c['sold_usd'] / c['seized_usd']:.0%} из ${c['seized_usd']:,.0f} ({c['n']} tx, без продажи "
+            f"{c['none']})" for c in cons[:6] if c["seized_usd"]))
     if not rounds:
         return "\n".join([*out, "раундов с ликвидациями нет"]) if len(out) > 1 else "раундов с ликвидациями нет"
     for r in rounds:

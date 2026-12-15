@@ -68,6 +68,12 @@ def unlock_predicate(agg: str, round_id: int) -> dict:
     return pred_storage(agg, LAYOUTS["dual"][0], ">=", (int(round_id) & U32) << SECONDARY_BIT, U32 << SECONDARY_BIT)
 
 
+def latest_le_predicate(agg: str, round_id: int) -> dict:
+    """Dual: latestAggregatorRoundId ≤ R — новее R transmit не было. Привязка плана к раунду (M1): без неё «разлок ≥ R»
+    истинно и после разлока R+1 с другой ценой, когда цель могла стать здоровой (ревёрт в Morpho, газ платим)."""
+    return pred_storage(agg, LAYOUTS["dual"][0], "<=", (int(round_id) & U32) << ROUND_BIT, U32 << ROUND_BIT)
+
+
 def answer_predicates(agg: str, p: int, round_next: int, threshold: int, direction: int) -> list[dict]:
     """answer(R+1) записан (≠ 0) и пересёк порог: direction −1 — упал ниже, +1 — вырос выше (VT2G, MVT).
     Границу по блоку добавляет исполнитель."""

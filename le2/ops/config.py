@@ -159,6 +159,26 @@ class Bid(_M):
         return v
 
 
+class M1(_M):
+    """M1 «Morpho за разлоком» (strategies/morpho_unlock.py); числа — до сессии 2, уточняет разбор."""
+    consume: float = 0.4
+    min_move: float = 0.04
+    max_blocks: int = 150
+    gas_base: int = 185_000
+    limit_mult: float = 1.35
+    min_net_eth: float = 0.0005
+    adv_band: float = 0.02
+    adv_min_eth: float = 0.01
+    adv_max_blocks: int = 1500
+
+    @field_validator("consume", "min_move", "adv_band")
+    @classmethod
+    def _frac(cls, v: float) -> float:
+        if not 0.0 <= v < 1.0:
+            raise ValueError("доля должна быть в [0, 1)")
+        return v
+
+
 class Flag(_M):
     on: bool
     remove_by: dt.date
@@ -179,6 +199,7 @@ class Config(_M):
     audit: Audit
     gate: Gate = Gate()
     bid: Bid = Bid()
+    m1: M1 = M1()
     flags: dict[str, Flag] = {}
     # из .env
     mode: str = "shadow"
@@ -228,7 +249,7 @@ def param_count(cfg: Config) -> int:
     данные, не параметры (флаги считаются отдельно правилом даты удаления)."""
     n = 0
     for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops, cfg.morpho, cfg.moonwell, cfg.books, cfg.dex, cfg.audit,
-                cfg.gate, cfg.bid):
+                cfg.gate, cfg.bid, cfg.m1):
         for name, v in sec:
             if isinstance(v, (int, float, bool)) or (isinstance(v, str) and name not in ("name", "sequencer")):
                 n += 1

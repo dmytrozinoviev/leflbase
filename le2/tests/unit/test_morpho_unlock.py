@@ -1,0 +1,263 @@
+"""M1 «Morpho за разлоком» на моках: цели раунда → кусок после брони Atlas → класс и ставка (SS3) → условия раунда,
+страж и ворота → Lite V3; заранее на answer(R+1); новый раунд (G11); перекат и повтор после посадки."""
+import math
+
+from dex.gates import GateParams
+from dex.router import Params as RouterParams
+from exec.bid import BidClass
+from exec.vt_lane import KEEP
+from oracle import aggregators as A
+from oracle.aggregators import Feed, Feeds, Round
+from protocols.morpho import math as M
+from protocols.morpho.encode import SEL_LITE3, position_slot
+from strategies.morpho_unlock import Env, M1Params, MorphoUnlock, price_move, threshold
+from tests.unit.test_morpho_book import ALICE, BOB, COLL, LOAN, MID, MORPHO, PROXY, make, shares_for
+from tests.unit.test_router import pool, pools
+
+AGG, LITE, P1 = "0x" + "ab" * 20, "0x" + "11" * 20, "0x" + "b1" * 20
+R = 500
+A0 = 60_000 * 10 ** 8                                  # ответ фида на блоке цены (= $60k, PRICE книги)
+TICK = round(math.log(600) / math.log(1.0001))          # пул cbBTC/USDC: 600 USDC-raw за сат = $60k
+CLS = {"b0": BidClass(0.6, 860.0), "tail": BidClass(0.6, 180.0)}
+WEI_PER_USDC_RAW = 1e18 / 3000 / 1e6                    # ETH $3000
+SLOT_HOT = A.LAYOUTS["dual"][0]
+
+
+def pv(pr):
+    q = pr["params"]
+    return q["address"], int(q["slot"], 16), q["op"], int(q["value"], 16), int(q.get("mask", "0x0"), 16)
+
+
+def env(**kw):
+    e = dict(head=1000, ts=0, base_wei=10 ** 7, tip_floor_wei=10 * 10 ** 9, balance_wei=10 ** 18, l1_fee_wei=10 ** 12,
+             free=4, bump=1.2, mult=4.0, reserve_pct=5.0)
+    e.update(kw)
+    return Env(**e)
+
+
+async def setup(liq=10 ** 12, p=None, pos=None, fround=R - 1, tick=TICK):
+    _c, b = await make(pos or {ALICE: (shares_for(50_000), 10 ** 8), BOB: (shares_for(30_000), 10 ** 8)})
+    fs = Feeds(None, "0x")
+    f = Feed(proxy=PROXY, agg=AGG, kind="dual", answer=A0, round=fround, layout_ok=True)
+    fs.by_proxy[PROXY], fs.by_agg[AGG] = f, [f]
+    ps = pools(pool(P1, COLL, LOAN, liq, tick=tick, lo=tick - 4000, hi=tick + 4000))
+    s = MorphoUnlock(b, fs, ps, lite=LITE, p=p or M1Params(), gate=GateParams(),
+                     router=RouterParams(mids=(), max_age_s=1e9), classes=CLS, wei_per=lambda t: WEI_PER_USDC_RAW)
+    return b, f, s
+
+
+def rnd(answer, rid=R, block=900):
+    return Round(AGG, rid, answer, 0, block, "0x" + "cc" * 32, 3)
+
+
+async def test_transmit_plan_b0_preds_and_calldata():
+    b, f, s = await setup()
+    plans = s.on_transmit(rnd(58_000 * 10 ** 8), env())
+    assert [p.meta["borrower"] for p in plans] == [ALICE]                    # Bob здоров и при $58k
+    p = plans[0]
+    assert p.to == LITE and p.data[:4] == SEL_LITE3 and p.role == "m1" and p.key.endswith(ALICE)
+    assert p.meta["klass"] == "b0" and p.meta["x"] >= p.meta["a_move"] + 0.04 and 0 < p.meta["a_move"] < 0.01
+    assert 180 * 10 ** 9 < p.tip_wei <= 860 * 10 ** 9                         # b0: ворота держат ставку ниже потолка
+    assert p.max_tip == int(p.tip_wei * 1.2) + 1                              # замена дороже — ядро не ставит
+    assert p.round == (AGG, R + 1) and p.on_round is not None
+    pr = p.preds(1065)
+    unlock, latest, guard, coll, gate = (pv(x) for x in pr)
+    assert unlock == (AGG, SLOT_HOT, ">=", R << A.SECONDARY_BIT, A.U32 << A.SECONDARY_BIT)
+    assert latest == (AGG, SLOT_HOT, "<=", R << A.ROUND_BIT, A.U32 << A.ROUND_BIT)    # привязка к раунду
+    assert guard[:3] == (MORPHO, position_slot(MID, ALICE), ">=") and guard[3] == shares_for(50_000) * 1
+    assert coll == (MORPHO, position_slot(MID, ALICE), "<=", 10 ** 8 << 128, ((1 << 128) - 1) << 128)  # залог не рос
+    assert gate[0] == P1 and gate[2] == ">="                                  # продаём token0 — √P не ниже порога
+    q = M.quote(10 ** 8, shares_for(50_000), b.markets[MID].tba, b.markets[MID].tbs, 58_000 * 10 ** 34,
+                b.markets[MID].lltv)
+    assert p.meta["seized"] == q["seized"] and p.meta["part"] == 1.0           # вся позиция → maxSeized = наш кусок
+    assert int.from_bytes(p.data[4 + 6 * 32:4 + 7 * 32], "big") == q["seized"]
+    assert p.gas_limit == int(p.meta["gas_exp"] * 1.35) and s.stats["b0"] == 1
+
+
+async def test_shallow_pool_after_atlas_is_tail():
+    # мелкий пул: продажа Atlas (consume 0.9) съедает допуск — сверх неё запаса min_move нет даже на полу → хвост
+    _b, _f, s = await setup(liq=2 * 10 ** 11, p=M1Params(consume=0.9))
+    plans = s.on_transmit(rnd(58_000 * 10 ** 8), env())
+    assert len(plans) == 1 and plans[0].meta["klass"] == "tail"
+    assert plans[0].meta["a_move"] + 0.04 > plans[0].meta["x"] >= 0.04 and plans[0].tip_wei <= 180 * 10 ** 9
+    _b, _f, s = await setup(liq=10 ** 11, p=M1Params(consume=0.9))
+    t = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert t.meta["klass"] == "tail" and t.meta["part"] > 0.9               # хвост размерен без брони Atlas
+
+
+async def test_no_plan_when_pool_does_not_pay():
+    # пул на $55k: продажа залога не покрывает долг → ни маршрута, ни ставки
+    tick = round(math.log(550) / math.log(1.0001))
+    _b, _f, s = await setup(tick=tick)
+    assert s.on_transmit(rnd(58_000 * 10 ** 8), env()) == []
+    assert s.why
+
+
+async def test_limits_free_busy_lite_price():
+    _b, _f, s = await setup()
+    r = rnd(34_000 * 10 ** 8)                                               # обе цели (Bob — при < $34.9k)
+    assert len(s.on_transmit(r, env())) == 2
+    one = s.on_transmit(r, env(free=1))
+    assert len(one) == 1 and one[0].meta["borrower"] == ALICE                # по убыванию маржи: у Alice долг больше
+    assert [p.meta["borrower"] for p in s.on_transmit(r, env(busy={one[0].key}))] == [BOB]
+    assert s.on_transmit(r, env(free=0)) == []
+    s.lite = ""
+    assert s.on_transmit(r, env()) == []
+    s.lite, s.wei_per = LITE, lambda t: None
+    assert s.on_transmit(r, env()) == [] and s.why.get("нет цены токена займа")
+
+
+async def test_floor_and_balance_stop_plan():
+    _b, _f, s = await setup()
+    r = rnd(58_000 * 10 ** 8)
+    assert s.on_transmit(r, env(tip_floor_wei=10 ** 15)) == []               # пол выше любой ставки
+    low = s.on_transmit(r, env(balance_wei=10 ** 14))                        # баланс режет ставку ниже пола
+    assert low == []
+
+
+async def test_keep_window_and_guard():
+    b, _f, s = await setup()
+    p = s.on_transmit(rnd(58_000 * 10 ** 8, block=900), env())[0]
+    assert p.keep(900 + 150) and not p.keep(900 + 151)                      # хвост ≤ 150 блоков от раунда
+    b.pos[(MID, ALICE)].shares //= 2                                         # цель взяли частью — нашего куска нет
+    assert not p.keep(950)
+
+
+async def test_on_round_transmit_plan():
+    _b, _f, s = await setup(p=M1Params(adv_band=0.05))
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    th = p.meta["th"]
+    assert th < 58_200 * 10 ** 8                                             # граница Alice ≈ $58.14k
+    new = p.on_round(R + 1, 57_000 * 10 ** 8)                                # ликвидируема и под R+1 → условия на R+1
+    pr = [pv(x) for x in new(0)]
+    assert pr[0][2:4] == (">", 0) and pr[1][2:4] == ("<", th)                # answer(R+1) записан и ниже порога
+    assert pr[2][3] == (R + 1) << A.SECONDARY_BIT and pr[3][3] == (R + 1) << A.ROUND_BIT
+    assert pr[0][1] == A.tx_slot(R + 1, 17)
+    s2 = await setup(p=M1Params(adv_band=0.05))
+    p2 = s2[2].on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    near = p2.on_round(R + 1, 59_000 * 10 ** 8)                              # цена вернулась, но в полосе → заранее R+2
+    assert [pv(x)[3] for x in near(0)][2] == (R + 2) << A.SECONDARY_BIT
+    _b, _f, s3 = await setup(p=M1Params(adv_band=0.01))
+    far = s3.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert far.on_round(R + 1, 62_000 * 10 ** 8) is None                     # ушла из полосы → снять
+
+
+async def test_advance_on_answer_next_round():
+    # Alice: граница ≈ $58.14k при цене $60k — до неё 3.1%: в полосе 5%, но не в 2%
+    _b, f, s = await setup(p=M1Params(adv_band=0.05, adv_min_eth=0.0))
+    plans = s.advance(AGG, env())
+    assert [p.meta["borrower"] for p in plans] == [ALICE] and plans[0].meta["mode"] == "advance"
+    p = plans[0]
+    assert p.round == (AGG, R) and p.meta["round"] == R                      # f.round = R−1 → стоим на R
+    th = p.meta["th"]
+    assert th == math.floor(A0 * (M.liq_price(10 ** 8, shares_for(50_000), _b.markets[MID].tba, _b.markets[MID].tbs,
+                                               _b.markets[MID].lltv) * 0.999) / _b.markets[MID].price)
+    pr = [pv(x) for x in p.preds(0)]
+    assert pr[1][2:4] == ("<", th) and pr[2][3] == R << A.SECONDARY_BIT and pr[3][3] == R << A.ROUND_BIT
+    assert p.on_round(R, th - 1) == KEEP                                     # пересёк порог на раунде плана
+    again = p.on_round(R + 1, th - 1)                                        # пересёк на следующем → условия на него
+    assert [pv(x)[3] for x in again(0)][2] == (R + 1) << A.SECONDARY_BIT
+    assert s.advance(AGG, env()) and (await setup(p=M1Params()))[2].advance(AGG, env()) == []   # 2% — вне полосы
+    _b2, _f2, s2 = await setup(p=M1Params(adv_band=0.05, adv_min_eth=100.0))
+    assert s2.advance(AGG, env()) == [] and s2.why.get("заранее: маржа не окупает замены")
+    _b3, _f3, s3 = await setup(p=M1Params(adv_band=0.05), fround=0)
+    assert s3.advance(AGG, env()) == []                                      # раунд не видели (рестарт) — не гадаем
+
+
+async def test_again_after_landing():
+    _b, _f, s = await setup()
+    p = s.on_transmit(rnd(58_000 * 10 ** 8, block=900), env())[0]
+    p.on_done("expired", {})
+    assert s.again(env()) == []
+    p.on_done("landed", {})
+    assert len(s.again(env(head=1000))) == 1 and not s.again_q
+    p.on_done("landed", {})
+    assert s.again(env(head=900 + 151)) == []                               # окно раунда прошло
+
+
+def test_threshold_sign_and_tip_search_and_helpers():
+    class Mk:
+        feeds, feed_ans, price = ((PROXY, -1),), {PROXY: 10 ** 8}, 2 * 10 ** 36
+    th, sign = threshold(Mk, Feed(proxy=PROXY), 10 ** 36)
+    assert sign == 1 and th == math.ceil(10 ** 8 * 2 / 0.999)                # цена ∝ 1/answer: answer должен вырасти
+    Mk.feeds = ((PROXY, 1), (PROXY, 1))
+    assert threshold(Mk, Feed(proxy=PROXY), 10 ** 36) is None                # фид дважды — не размеряем
+    tol = lambda tip: 0.1 - tip / 1e4                                         # noqa: E731 — допуск падает со ставкой
+    tip, x = MorphoUnlock._tip_for(tol, 1, 1000, 0.04)
+    assert x >= 0.04 and tol(tip + 2) < 0.04 + 1e-9 and tip <= 600
+    assert MorphoUnlock._tip_for(tol, 1, 300, 0.04) == (300, tol(300))       # потолок держит — берём его
+    assert MorphoUnlock._tip_for(tol, 900, 1000, 0.04) is None
+    assert abs(price_move(1.0, math.sqrt(0.97)) - 0.03) < 1e-12 and abs(price_move(1.0, 1 / math.sqrt(0.97)) - 0.03) < 1e-12
+
+
+def test_latest_le_predicate():
+    pr = A.latest_le_predicate(AGG, 7)
+    assert pv(pr) == (AGG, 0xD, "<=", 7 << 48, A.U32 << 48)
+
+
+async def test_plan_runs_in_vt_lane_and_rearms_on_next_round():
+    """План M1 исполняет общее ядро: постановка с условиями раунда + block ≤ ub; новый transmit → замена тем же nonce
+    на условия нового раунда (×1.2), цель вышла из полосы → снята."""
+    from tests.unit.test_vt_lane import _settle, make as make_lane
+    lane, _pool, fleet, w, _j = make_lane()
+    w.role = "m1"
+    _b, _f, s = await setup(p=M1Params(adv_band=0.05))
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env(tip_floor_wei=lane.tip_floor()))[0]
+    st = await lane.submit(p)
+    assert st is not None and len(lane.sender.sent) == 1
+    sent = lane.sender.sent[0][1]
+    assert sent[:-1] == p.preds(st.ub) and sent[-1]["type"] == "block_number"        # ядро добавило block ≤ ub
+    tip0 = st.tip
+    lane.on_round(AGG, R + 1, 57_000 * 10 ** 8)
+    await _settle(lane)
+    assert len(lane.sender.sent) == 2 and st.nonce == 7 and st.tip > tip0
+    new = [pv(x) for x in lane.sender.sent[1][1][:4]]
+    assert new[2][3] == (R + 1) << A.SECONDARY_BIT and st.plan.round == (AGG, R + 2)
+    lane.on_round(AGG, R + 2, 70_000 * 10 ** 8)                                  # ушла из полосы → снять
+    await _settle(lane)
+    assert st.dropped
+
+
+async def test_transmit_repin_never_beyond_answer_r():
+    """Ревью п.1: план размерен по цене R — на новом раунде условия только при ответе не выше answer(R)."""
+    _b, _f, s = await setup(p=M1Params(adv_band=0.05))
+    p = s.on_transmit(rnd(57_000 * 10 ** 8), env())[0]
+    assert p.meta["th"] == 57_000 * 10 ** 8 + 1                               # граница Alice ≈58.1k — строже не она
+    up = [pv(x) for x in p.on_round(R + 1, 57_500 * 10 ** 8)(0)]               # отскок, но ещё за границей позиции
+    assert up[2][3] == (R + 2) << A.SECONDARY_BIT                              # не «за порогом» — только заранее на R+2
+    down = [pv(x) for x in p.on_round(R + 1, 56_900 * 10 ** 8)(0)]
+    assert down[1][2:4] == ("<", 57_000 * 10 ** 8 + 1) and down[2][3] == (R + 1) << A.SECONDARY_BIT
+
+
+async def test_failed_rearm_keeps_old_round_no_false_keep():
+    """Ревью п.4: замена не встала — раунд tx в пуле прежний, на следующем раунде не KEEP, а условия на него."""
+    _b, _f, s = await setup(p=M1Params(adv_band=0.05, adv_min_eth=0.0))
+    p = s.advance(AGG, env())[0]
+    th = p.meta["th"]
+    assert callable(p.on_round(R, th + 10 ** 6))                               # в полосе → предложено на R+1
+    p.on_rearm(R, False)                                                       # замена не встала
+    res = p.on_round(R + 1, th - 1)
+    assert res != KEEP and [pv(x)[3] for x in res(0)][2] == (R + 1) << A.SECONDARY_BIT
+    p.on_rearm(R + 1, True)
+    assert p.on_round(R + 1, th - 1) == KEEP                                   # теперь tx стоит на R+1 — ждём разлока
+
+
+async def test_lane_drops_second_rearm_above_max_tip_and_again_uses_pinned_round():
+    """Ревью п.2 и п.7: вторая замена в окне дороже ставки ворот — ядро снимает план; повтор после посадки — на том
+    раунде, где стояла tx."""
+    from tests.unit.test_vt_lane import _settle, make as make_lane
+    lane, _pool, fleet, w, j = make_lane()
+    w.role = "m1"
+    _b, _f, s = await setup(p=M1Params(adv_band=0.05))
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env(tip_floor_wei=lane.tip_floor()))[0]
+    st = await lane.submit(p)
+    lane.on_round(AGG, R + 1, 57_000 * 10 ** 8)
+    await _settle(lane)
+    assert len(lane.sender.sent) == 2 and st.tip <= p.max_tip and not st.dropped
+    lane.on_round(AGG, R + 2, 56_000 * 10 ** 8)                                # вторая замена в том же окне
+    await _settle(lane)
+    assert st.dropped and len(lane.sender.sent) == 2 and any(r["k"] == "vt_drop" for r in j)
+    st.plan.on_done("landed", {})
+    again = s.again(env())
+    assert len(again) == 1 and again[0].round == (AGG, R + 1)                  # стояла на R+1 с порогом answer
+    assert [pv(x)[3] for x in again[0].preds(0)][2] == (R + 1) << A.SECONDARY_BIT

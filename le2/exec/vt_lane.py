@@ -19,7 +19,8 @@ settle и заменой. Здесь он один; стратегия отда�
   round   — постановка заранее (G11, v1 VT2/MVT): план стоит на answer(R+1) агрегатора (`Plan.round`). Пришёл
             AnswerUpdated ≥ R+1 → решает стратегия (`Plan.on_round(раунд, answer)`): «keep» — ответ пересёк порог,
             ждём разлока (Dual); новые предикаты — замена тем же nonce на следующий раунд с tip ×bump; None — снять.
-            Надбавка ×bump живёт только до конца окна: перекат ставит базовый tip плана (v1 VT2: 702 замены за ночь
+            Замена выше `Plan.max_tip` не ставится — план снимается (ворота считались под эту ставку); исход замены
+            стратегия узнаёт через `Plan.on_rearm(раунд, встала)`. Надбавка ×bump живёт только до конца окна: перекат ставит базовый tip плана (v1 VT2: 702 замены за ночь
             05.11 — ставка не должна копиться от раунда к раунду). Если наша уже легла — замена получит nonce_low,
             посадку решит обычная проверка по счётчику.
 Режим shadow: всё то же, кроме отправки — по цепи такая tx всегда «истекает».
@@ -64,6 +65,8 @@ class Plan:
     round: tuple[str, int] | None = None           # (агрегатор, R+1) — на какой раунд стоит план (G11)
     on_round: Callable[[int, int], "Callable[[int], list[dict]] | str | None"] | None = None
     #                                                (раунд, answer) → новые preds(ub) | KEEP | None (снять)
+    on_rearm: Callable[[int, bool], None] | None = None  # (раунд, встала ли замена) — стратегия фиксирует раунд
+    max_tip: int = 0                               # потолок tip замены на новом раунде (под него считались ворота); 0 — нет
 
 
 @dataclass
@@ -186,22 +189,38 @@ class VtLane:
                 why = self.paused() or ("кошелёк на паузе" if st.wallet.paused else "")
                 if why:                                # стоп-кран: замен не шлём, tx истечёт, перекат не пойдёт
                     self.j("vt_skip", key=p.key, why=f"раунд {round_id}: пауза: {why}")
+                    self._rearmed(p, round_id, False)
                     return
                 st.plan = dataclasses.replace(p, preds=res, round=(p.round[0], round_id + 1))
                 if self.clock.block_at_ms(time.time() * 1000) > st.ub:
                     ok = True                          # окно прошло: новый план поставит перекат (keep, max_rolls)
                 else:
                     tip = max(int(p.tip_wei), int(st.tip * self.bump) + 1)
+                    if p.max_tip and tip > p.max_tip:  # выше ставки, под которую считались ворота, — не ставим
+                        st.plan = p
+                        self.drop(p.key, f"раунд {round_id}: tip замены {tip} > потолка {p.max_tip}")
+                        self._rearmed(p, round_id, False)
+                        return
                     ok = await self._place(st, floor_fee=int(st.max_fee * self.bump) + 1, prev_tip=st.tip, tip=tip)
             except Exception as e:                     # noqa: BLE001 — сбой стратегии или preds: план прежний
                 st.plan = p
                 self.j("vt_round_error", key=p.key, round=round_id, err=f"{type(e).__name__}: {e}"[:200])
+                self._rearmed(p, round_id, False)
                 return
             if ok:
                 self.stats["rearmed"] += 1
             else:
                 st.plan = p                            # в пуле прежняя tx на прежний раунд (или уже легла)
             self.j("vt_rearm", key=p.key, round=round_id, next=round_id + 1, ok=ok, tip=st.tip, why=st.last_err)
+            self._rearmed(p, round_id, ok)
+
+    def _rearmed(self, p: Plan, round_id: int, ok: bool) -> None:
+        """Сообщить стратегии, встала ли замена: свой раунд она фиксирует только после удачной (ревью 15.12 п.4)."""
+        if p.on_rearm is not None:
+            try:
+                p.on_rearm(round_id, ok)
+            except Exception as e:                     # noqa: BLE001 — сбой стратегии не роняет исполнителя
+                self.j("vt_round_error", key=p.key, round=round_id, err=f"on_rearm: {type(e).__name__}: {e}"[:200])
 
     def drop(self, key: str, why: str = "") -> None:
         st = self.standing.get(key)

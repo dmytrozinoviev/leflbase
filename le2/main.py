@@ -171,6 +171,7 @@ class Engine:
         src, snap_block = "снимок", 0
         if snap:
             self.morpho.load(snap.get("morpho", {}))
+            self.auditor.load(snap.get("audit", {}))  # разлоки: класс смотрит на 150 блоков до блока снимка
             if self.mw_accounts:
                 if not snap.get("moonwell"):            # снимок писался при moonwell_off — книги Moonwell в нём нет
                     self.j("book_gap", snap_block=0, head=block, blocks=block, why="moonwell_empty_after_flag")
@@ -240,7 +241,7 @@ class Engine:
                     snap_block = min(self.morpho.block, *([self.moonwell.block] if self.mw_accounts else []),
                                      self.feed.cursor or block)
                     await asyncio.to_thread(snapshot.save, self.snap_path, {
-                        "block": snap_block, "morpho": self.morpho.dump(),
+                        "block": snap_block, "morpho": self.morpho.dump(), "audit": self.auditor.dump(),
                         # moonwell_off: книгу Moonwell не пишем (блок её тика ≠ блок логов) — при снятии флага
                         # seed_books начнёт с файла посева v1 и дочитает всё
                         "moonwell": self.moonwell.dump() if self.mw_accounts else {}})
