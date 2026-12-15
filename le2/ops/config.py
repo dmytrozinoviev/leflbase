@@ -293,7 +293,8 @@ def load_env(path: Path | None) -> dict[str, str]:
     return env
 
 
-def load(network: str = "base", env_path: Path | str | None = None, root: Path = ROOT) -> Config:
+def load(network: str = "base", env_path: Path | str | None = None, root: Path = ROOT, keyed: bool = False) -> Config:
+    """keyed=True — только движок (main.py): пробы, стенды и инструменты ключевые узлы не берут (квоты; владелец 15.12)."""
     with open(root / "networks" / network / "network.toml", "rb") as f:
         t = tomllib.load(f)
     if t.get("chain", {}).get("name") != network:
@@ -307,7 +308,7 @@ def load(network: str = "base", env_path: Path | str | None = None, root: Path =
         **t,
         mode=env.get("LE2_MODE", "shadow").strip().lower(),
         keys=keys,
-        rpc_keyed=[u.strip() for u in env.get("LE2_RPC_KEYED", "").split(",") if u.strip()],
+        rpc_keyed=[u.strip() for u in env.get("LE2_RPC_KEYED", "").split(",") if u.strip()] if keyed else [],
         tg_token=env.get("LE2_TG_TOKEN", ""),
         tg_chat=env.get("LE2_TG_CHAT", ""),
         tg_users=[int(x) for x in env.get("LE2_TG_USERS", "").replace(" ", "").split(",") if x.lstrip("-").isdigit()],

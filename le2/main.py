@@ -389,7 +389,7 @@ class Engine:
 
 
 async def _main(args: argparse.Namespace) -> int:
-    cfg = cfgmod.load(args.network, args.env)
+    cfg = cfgmod.load(args.network, args.env, keyed=True)
     eng = Engine(cfg, echo=args.smoke)
     try:
         if args.smoke:

@@ -125,3 +125,12 @@ async def test_sender_refuses_without_upper_bound():
     s = sender(N(Res(OK, "0x")), [])
     with pytest.raises(ValueError):
         await s.send(b"\x01", [pred_block(">=", 5)])
+
+
+def test_keyed_rpc_only_for_engine(monkeypatch):
+    """15.12 владелец: ключевые узлы — только движку; пробы/стенды/инструменты их не берут (квоты другого проекта)."""
+    monkeypatch.setenv("LE2_RPC_KEYED", "https://keyed.example/abc")
+    probe = cfgmod.load("base", "/nonexistent")
+    assert probe.rpc_keyed == [] and "https://keyed.example/abc" not in probe.read_urls + probe.hot_urls
+    eng = cfgmod.load("base", "/nonexistent", keyed=True)
+    assert eng.rpc_keyed == ["https://keyed.example/abc"] and eng.hot_urls[0] == "https://keyed.example/abc"
