@@ -164,25 +164,29 @@ class Node:
 
 class Pool:
     """Узлы по порядку из конфига; сбойный уходит в конец на `cooldown_s`, но не выключается (сбойны все — пробуем все).
-    spread=True — круговой порядок здоровых (фоновые пулы), иначе порядок конфига (горячие)."""
+    spread=True — круговой порядок здоровых (фоновые пулы), иначе порядок конфига (горячие).
+    reserve — запас (ключевые узлы в холодном пуле): в круг не входят, идут только за всеми здоровыми основными;
+    при сбое основных — раньше сбойных основных. Квоты ключей не жгутся фоном (15.12: ≈56% холодных eth_call на ключах)."""
 
     def __init__(self, urls: list[str], name: str = "", timeout: float = 3.0, cooldown_s: float = 5.0,
-                 spread: bool = False):
+                 spread: bool = False, reserve: list[str] | None = None):
         if not urls:
             raise ValueError(f"пул {name}: нет узлов")
         self.name = name
-        self.nodes = [Node(u, timeout, name) for u in urls]
+        self.primary = [Node(u, timeout, name) for u in urls]
+        self.reserve = [Node(u, timeout, name) for u in reserve or [] if u not in urls]
+        self.nodes = self.primary + self.reserve
         self.cooldown_s = cooldown_s
         self.spread = spread
         self._rr = itertools.count()
 
     def order(self) -> list[Node]:
         now = time.monotonic()
-        nodes = self.nodes
+        nodes = self.primary
         if self.spread and len(nodes) > 1:
             k = next(self._rr) % len(nodes)
             nodes = nodes[k:] + nodes[:k]
-        return sorted(nodes, key=lambda n: n.fail_until > now or rate_limited(n.url, now))
+        return sorted(nodes + self.reserve, key=lambda n: n.fail_until > now or rate_limited(n.url, now))
 
     async def call(self, method: str, params: list, timeout: float | None = None,
                    nodes: list[Node] | None = None) -> Res:

@@ -67,7 +67,7 @@ class Engine:
         self.journal = Journal(c.data_dir / "journal", echo=echo)
         self.tg = TG(c.tg_token, c.tg_chat, prefix="".join(f"[{x}] " for x in (c.server, c.tag) if x))
         self._alert_at: dict[str, float] = {}
-        self.read = rpc.Pool(c.read_urls, "read", c.rpc.timeout_s, spread=True)
+        self.read = rpc.Pool(c.read_urls, "read", c.rpc.timeout_s, spread=True, reserve=c.rpc_keyed)
         self.hot = rpc.Pool(c.hot_urls, "hot", c.rpc.timeout_s)
         self.logs = rpc.Pool(c.rpc.logs, "logs", c.rpc.timeout_s, spread=True)
         self.clock = BaseClock(c.chain.denim_block, c.chain.denim_block, c.chain.denim_ms, c.chain.block_ms)
@@ -383,7 +383,7 @@ class Engine:
 
 
 async def _main(args: argparse.Namespace) -> int:
-    cfg = cfgmod.load(args.network, args.env)
+    cfg = cfgmod.load(args.network, args.env, keyed=True)
     eng = Engine(cfg, echo=args.smoke)
     try:
         if args.smoke:
