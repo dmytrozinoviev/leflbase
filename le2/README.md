@@ -38,6 +38,7 @@
 |---|---|
 | [`docs/2026-12-08_REVIEW_LE_BASE_V1_AND_V2_DIRECTION.md`](docs/2026-12-08_REVIEW_LE_BASE_V1_AND_V2_DIRECTION.md) | **итог ревью v1** и направление v2: архитектура, стратегии, процесс, вопросы владельцу |
 | [`docs/2026-12-08_NEXT_STEPS.md`](docs/2026-12-08_NEXT_STEPS.md) | **дальнейшие шаги**: решения D1–D5, фазы 1–5 с задачами и критериями выхода (статусы ведём здесь) |
+| [`docs/2026-12-15_POUR_0306_REVIEW_AND_SESSIONS.md`](docs/2026-12-15_POUR_0306_REVIEW_AND_SESSIONS.md) | **ревью le2 по проливу 03–06.12**: классы по реальным деньгам, пробелы кода G1–G9, движки по классам, план сессий 1–8 |
 | [`docs/2026-12-08_PHASE0_DECISIONS.md`](docs/2026-12-08_PHASE0_DECISIONS.md) | **решения фазы 0**: раздача $4000 по EOA, сервер, хранилище (разбор), стек, мнение о порядке работ |
 | [`docs/review_v1/01_MONEY.md`](docs/review_v1/01_MONEY.md) | срез: деньги — хронология P&L, что выиграло, экономика рынка, причины проигрышей |
 | [`docs/review_v1/02_PATHS_STRATEGIES.md`](docs/review_v1/02_PATHS_STRATEGIES.md) | срез: все пути Morpho/Moonwell, Atlas/SVR и солвер, полосы и кошельки |
