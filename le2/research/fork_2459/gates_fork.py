@@ -22,6 +22,11 @@ from pathlib import Path
 from eth_abi import decode as abi_decode, encode as abi_encode
 from eth_utils import keccak
 
+import functools
+
+import dex.pools
+import protocols.morpho.book
+from chain import multicall
 from chain.rpc import Node, Pool
 from dex import gates
 from dex.pools import Pools
@@ -82,13 +87,42 @@ class Fork:
 
     async def send_raw(self, raw: str, ts: int) -> dict:
         await self.stamp(ts)
-        h = await self("eth_sendRawTransaction", [raw])
+        return await self._wait(await self("eth_sendRawTransaction", [raw]))
+
+    async def send_as(self, t: dict, ts: int) -> dict:
+        """Повтор чужой tx из полного блока от имени отправителя (anvil_impersonateAccount): бесключевые архивы Base не
+        отдают сырые tx старых блоков (publicnode — только с токеном, у остальных метода нет). На состояние — то же,
+        что сырая tx (nonce, газ, цена, данные те же); другой только хэш."""
+        await self("anvil_impersonateAccount", [t["from"]])
+        tx = {k: t[k] for k in ("from", "to", "value", "gas", "nonce") if t.get(k) is not None}
+        tx["data"] = t.get("input") or t.get("data") or "0x"
+        if t.get("maxFeePerGas"):
+            tx["maxFeePerGas"], tx["maxPriorityFeePerGas"] = t["maxFeePerGas"], t["maxPriorityFeePerGas"]
+        else:
+            tx["gasPrice"] = t["gasPrice"]
+        for k in ("accessList", "authorizationList"):
+            if t.get(k):
+                tx[k] = t[k]
+        await self.stamp(ts)
+        try:
+            return await self._wait(await self("eth_sendTransaction", [tx]))
+        finally:
+            await self("anvil_stopImpersonatingAccount", [t["from"]])
+
+    async def _wait(self, h: str) -> dict:
         for _ in range(600):
             rc = await self("eth_getTransactionReceipt", [h])
             if rc:
                 return rc
             await asyncio.sleep(0.5)
         raise RuntimeError(f"нет квитанции {h}")
+
+
+def slow_fork_reads() -> None:
+    """Стенд: anvil с `--compute-units-per-second` подтягивает холодное хранилище из архива минутами — multicall ядра
+    (таймаут 15 с, пачки 150) не дожидается. Только для стендов: малые пачки и долгий таймаут."""
+    slow = functools.partial(multicall.aggregate, batch=30, timeout=600.0)
+    dex.pools.aggregate = protocols.morpho.book.aggregate = slow
 
 
 async def pred_ok(f: Fork, pr: dict) -> bool:
@@ -106,6 +140,7 @@ async def main() -> None:
     ap.add_argument("--up", default="https://base-rpc.publicnode.com")
     ap.add_argument("--out", default=str(D / "result.json"))
     a = ap.parse_args()
+    slow_fork_reads()
     cfg = config.load()
     f, up = Fork(a.fork), Pool([a.up, "https://mainnet.base.org"], "up", timeout=60)
     morpho, mc = cfg.morpho.address.lower(), cfg.chain.multicall3
@@ -119,10 +154,7 @@ async def main() -> None:
         if t.get("type") == "0x7e":
             continue
         idx = int(t["transactionIndex"], 16)
-        r = await up.call("eth_getRawTransactionByBlockNumberAndIndex", [hex(BLK), hex(idx)])
-        if not r.ok or not r.value:
-            raise SystemExit(f"сырая tx idx {idx}: {r.error}")
-        txs.append((idx, r.value, t["from"], int(t.get("maxPriorityFeePerGas") or t.get("gasPrice") or "0x0", 16)))
+        txs.append((idx, t, t["from"], int(t.get("maxPriorityFeePerGas") or t.get("gasPrice") or "0x0", 16)))
     print(f"блок {BLK}: ts {ts}, base {base / GW:.4f} gwei, tx к повтору {len(txs)}", flush=True)
 
     # ── рынок и цели (состояние ДО блока) ──
@@ -137,7 +169,7 @@ async def main() -> None:
     for idx, raw, _fr, _tip in txs:
         if idx > 2:
             break
-        await f.send_raw(raw, ts)
+        await f.send_as(raw, ts)
     p_new = int.from_bytes(await f.call(oracle, price_sel), "big")
     await f("evm_revert", [snap])
     print(f"oracle {p_old} → {p_new} после разлока (×{p_new / p_old:.6f})", flush=True)
@@ -235,7 +267,7 @@ async def main() -> None:
 
     rows = []
     for idx, raw, frm, tip in txs:
-        rc = await f.send_raw(raw, ts)
+        rc = await f.send_as(raw, ts)
         if idx not in CHECK:
             continue
         print(f"\n== после idx {idx} (от {frm[:10]}, tip {tip / GW:.1f} gwei, status {rc['status']})", flush=True)

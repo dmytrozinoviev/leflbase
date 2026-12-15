@@ -38,7 +38,7 @@ from exec.bid import classes
 from oracle.aggregators import T_ANSWER_UPDATED, T_SECONDARY, Feeds, Round
 from ops import config
 from protocols.morpho.book import MorphoBook
-from research.fork_2459.gates_fork import Fork, T_LIQ as T_BATCH, pred_ok, sel
+from research.fork_2459.gates_fork import Fork, T_LIQ as T_BATCH, pred_ok, sel, slow_fork_reads
 from strategies.morpho_unlock import Env, M1Params, MorphoUnlock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -125,6 +125,7 @@ def round_of(logs: list, aggs: set[str], bw: int, iw: int) -> dict | None:
 class Replay:
     def __init__(self, a: argparse.Namespace):
         self.a, self.cfg = a, config.load()
+        slow_fork_reads()
         self.f, self.up = Fork(a.fork), Pool([a.up], "up", timeout=60)
         self.read = Pool([a.fork], "fork-read", timeout=900)
         self.morpho, self.mc = self.cfg.morpho.address.lower(), self.cfg.chain.multicall3
@@ -160,10 +161,7 @@ class Replay:
                 break
             if t.get("type") == "0x7e":
                 continue
-            r = await self.up.call("eth_getRawTransactionByBlockNumberAndIndex", [hex(block), hex(idx)])
-            if not r.ok or not r.value:
-                raise RuntimeError(f"сырая tx {block}/{idx}: {r.error}")
-            await self.f.send_raw(r.value, ts)
+            await self.f.send_as(t, ts)                    # сырые tx старых блоков бесключевые архивы не отдают
 
     async def base_ts(self, block: int) -> tuple[int, int]:
         b = (await self.up.get_block(block)).value
@@ -330,7 +328,7 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--fork", default="http://127.0.0.1:8548")
-    ap.add_argument("--up", default="https://base-rpc.publicnode.com")
+    ap.add_argument("--up", default="https://base.gateway.tenderly.co")
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--balance-eth", type=float, default=0.35)       # баланс EOA полосы (§6 плана: 0.35–0.75)
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "result.json"))

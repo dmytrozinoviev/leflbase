@@ -4,7 +4,7 @@
 # Запуск из корня le2:  DATA=research/pour_0306_s2/data N=30 nohup nice -n 15 research/replay_0306/run.sh > research/replay_0306/run.log 2>&1 &
 set -u
 cd "$(dirname "$0")/../.."
-UP=${UP:-https://base-rpc.publicnode.com}
+UP=${UP:-https://base.gateway.tenderly.co}      # бесключевой архив; publicnode общий по IP с lec (429) и сырые tx старых блоков не отдаёт
 PORT=${PORT:-8548}
 DATA=${DATA:-research/pour_0306_s2/data}
 N=${N:-30}

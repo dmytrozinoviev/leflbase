@@ -4,7 +4,7 @@
 # Запуск из корня le2:  nohup nice -n 15 research/fork_2459/run.sh > research/fork_2459/run.log 2>&1 &
 set -u
 cd "$(dirname "$0")/../.."
-UP=${UP:-https://base-rpc.publicnode.com}
+UP=${UP:-https://base.gateway.tenderly.co}      # бесключевой архив; publicnode общий по IP с lec (429) и сырые tx старых блоков не отдаёт
 PORT=${PORT:-8547}
 export PATH="$HOME/.foundry/bin:$PATH"
 # урок 30.09 (feedback_anvil_fork_fills_disk): без потолка anvil пишет снимок каждого блока в ~/.foundry/anvil/tmp
