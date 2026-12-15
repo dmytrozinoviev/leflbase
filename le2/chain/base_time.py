@@ -22,6 +22,7 @@ class Observation:
     n: int
     drift_ms: int          # timestampMs заголовка − формула до уточнения
     alarm: bool            # |drift| ≥ шага: ритм цепи не совпадает с формулой
+    anchor: bool = False   # первая сверка после старта: только якорь (G13)
 
 
 class BaseClock:
@@ -33,6 +34,7 @@ class BaseClock:
         self.step = int(step_ms)
         self.last: Observation | None = None
         self.alarms = 0
+        self.anchored = False          # первая сверка после старта — только якорь: запасной из конфига устаревает
 
     # ── номер → время ──────────────────────────────────────────────────────────────────────────────
     def ts_ms(self, n: int) -> int:
@@ -68,9 +70,12 @@ class BaseClock:
         """Заголовок (номер, timestampMs) → сдвиг формулы; якорь переносится на этот заголовок."""
         n, ms = int(n), int(ms)
         drift = ms - self.ts_ms(n)
-        alarm = abs(drift) >= self.step
+        # G13 (15.12): с Denim цепь накопила сдвиг ровно 1 с против якоря конфига — первая сверка его только снимает
+        anchor = not self.anchored
+        alarm = not anchor and abs(drift) >= self.step
+        self.anchored = True
         if alarm:
             self.alarms += 1
         self.n0, self.ms0 = n, ms
-        self.last = Observation(n, drift, alarm)
+        self.last = Observation(n, drift, alarm, anchor)
         return self.last

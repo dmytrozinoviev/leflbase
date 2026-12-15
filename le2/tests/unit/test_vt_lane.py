@@ -43,6 +43,7 @@ async def test_place_roll_land():
     lane, pool, fleet, w, j = make()
     st = await lane.submit(plan(on_done=lambda o, r: done.append((o, r))))
     assert st is not None and st.nonce == 7 and w.leased_by == "t1"
+    mf1 = st.max_fee
     raw, preds = lane.sender.sent[0]
     assert upper_bound(preds) == st.ub and decode(raw) == w.address
     ub1 = st.ub
@@ -52,6 +53,9 @@ async def test_place_roll_land():
     pool.at[ub1] = 7
     await lane.tick(ub1 + 1)
     assert len(lane.sender.sent) == 2 and st.rolls == 1 and st.nonce == 7
+    # G12: base не сдвинулся — перекат всё равно новым хешем (секвенсер не должен узнать прежнюю tx)
+    assert len(set(st.hashes)) == 2 and st.max_fee == mf1 + 1
+    assert Account.recover_transaction(lane.sender.sent[1][0]) == w.address
     assert lane.stats["rolled"] == 1 and [r["k"] for r in j][:2] == ["vt_place", "vt_roll"]
     # вторая легла: счётчик на ub2 = 8, квитанция по второму хешу
     st.ub = ub2 = ub1 + 70

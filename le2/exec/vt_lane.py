@@ -149,9 +149,15 @@ class VtLane:
         cur = self.clock.block_at_ms(time.time() * 1000)
         ub = cur + self.window
         tip = int(p.tip_wei)
-        max_fee = max_fee_wei(self.gas.base_wei, tip, self.mult, floor_fee)
+        # G12: +номер переката в wei — новый хеш без перебора (условия validity в хеш не входят); цикл ниже — страховка
+        max_fee = max_fee_wei(self.gas.base_wei, tip, self.mult, floor_fee) + (st.rolls if not prev_tip else 0)
         raw, h = w.signer.sign(to=p.to, nonce=st.nonce, gas=p.gas_limit, max_fee=max_fee, max_prio=tip,
                                data=p.data, value=p.value)
+        while h in st.hashes:
+            # тот же хеш секвенсер узнаёт как «known» и может держать прежнюю копию со старым ub (+1 wei на цену не влияет)
+            max_fee += 1
+            raw, h = w.signer.sign(to=p.to, nonce=st.nonce, gas=p.gas_limit, max_fee=max_fee, max_prio=tip,
+                                   data=p.data, value=p.value)
         l1 = await self.gas.l1_fee(len(raw))
         l1 = L1_FALLBACK_WEI if l1 is None else l1
         if not fits(w.balance - p.value, p.gas_limit, max_fee, l1, self.reserve):
@@ -174,6 +180,8 @@ class VtLane:
             self.stats["send_err"] += 1
             if res.kind == "err:nonce_low":           # счётчик ушёл вперёд: решит ближайший settle по цепи
                 await w.nonce.sync(self.pool)
+            if res.kind == "net":                      # ответ потерян, а секвенсер мог принять: ищем и её квитанцию,
+                st.hashes.append(h)                    # и следующая попытка пойдёт другим хешем (G12)
             return False
         st.ub, st.tip, st.max_fee = ub, tip, max_fee
         st.hashes.append(h)

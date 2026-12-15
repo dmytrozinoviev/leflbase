@@ -52,3 +52,12 @@ def test_observe_reanchors_and_alarms_on_rhythm_change():
     assert o.drift_ms == 50 and not o.alarm and c.ts_ms(ND + 1001) == MS + 200_250
     o = c.observe(ND + 1002, MS + 200_250 + 1000)          # шаг 1 с — ритм сменился
     assert o.alarm and c.alarms == 1
+
+
+def test_first_observe_only_anchors():
+    """G13: первая сверка после старта снимает сдвиг якоря конфига без тревоги; следующие — как раньше."""
+    c = BaseClock(ND, ND, MS)
+    o = c.observe(ND + 17_000_000, MS + 200 * 17_000_000 + 1000)   # сдвиг 1 с от запасного якоря
+    assert o.drift_ms == 1000 and not o.alarm and o.anchor and c.alarms == 0
+    o = c.observe(ND + 17_000_001, MS + 200 * 17_000_001 + 1000 + 1000)
+    assert o.alarm and c.alarms == 1

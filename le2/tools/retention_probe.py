@@ -70,8 +70,8 @@ class Rejected(rpc.RpcError):
 class Probe:
     def __init__(self, cfg: cfgmod.Config, out: Path, keys_path: Path):
         self.cfg = cfg
-        # только бесключевые узлы (холодный путь; правило RPC): LE2_RPC_KEYED проба не трогает
-        self.read = rpc.Pool(cfg.rpc.read, "read", cfg.rpc.timeout_s, spread=True)
+        # холодный пул: бесключевые первыми, ключевые (LE2_RPC_KEYED) хвостом — владелец 15.12: проба малая, ключи можно
+        self.read = rpc.Pool(cfg.read_urls, "read", cfg.rpc.timeout_s, spread=True)
         self.seq = rpc.Node(cfg.rpc.sequencer, cfg.rpc.timeout_s, "seq")
         self.sender = ValiditySender(cfg.rpc.sequencer, cfg.rpc.vt_fallback, cfg.vt.hedge_ms, cfg.vt.send_timeout_s)
         self.gas = Gas(self.read, cfg.chain.gas_oracle)

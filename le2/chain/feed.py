@@ -124,6 +124,8 @@ class Feed:
             if obs.alarm:
                 self.stats["clock_alarm"] += 1
                 self._log("clock_alarm", n=h.n, drift_ms=obs.drift_ms)
+            elif obs.anchor:
+                self._log("clock_anchor", n=h.n, drift_ms=obs.drift_ms)
         for cb in self._head_cbs:
             try:
                 cb(h)
