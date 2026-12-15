@@ -39,7 +39,7 @@ class Journal:
             self._day = day
         return self._f
 
-    def write(self, kind: str, **fields: Any) -> dict:
+    def write(self, kind: str, /, **fields: Any) -> dict:
         t = time.time()
         rec = {"t": round(t, 3), "k": kind, **fields}
         line = json.dumps(rec, ensure_ascii=False, default=_default, separators=(",", ":"))

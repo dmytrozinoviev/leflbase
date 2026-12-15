@@ -103,3 +103,38 @@ async def test_removed_and_foreign_logs_ignored():
     assert not f._accept_log({**lg(1, 0), "removed": True}, "ws")
     assert not f._accept_log({**lg(1, 1), "address": "0x" + "cc" * 20}, "ws")
     assert f._accept_log(lg(1, 2), "ws") and not f._accept_log(lg(1, 2), "http")
+
+
+async def test_ws_drop_is_logged_not_fatal():
+    """G17 (15.12): обрыв WS писался полем kind= и падал TypeError в Engine.j(kind, **f) → exit(3) всего движка."""
+    import asyncio
+    logged = []
+
+    def j(kind, **fields):                       # подпись как у Engine.j
+        logged.append((kind, fields))
+
+    f, _ = feed()
+    f._log = j
+    calls = 0
+
+    async def drop(*a, **kw):
+        nonlocal calls
+        calls += 1
+        raise ConnectionError("closed")
+
+    f._ws_session = drop
+    t = asyncio.create_task(f._ws_loop("wss://node.example/x", "heads"))
+    for _ in range(100):
+        await asyncio.sleep(0.01)
+        if logged:
+            break
+    assert not t.done(), t.exception() if t.done() else None
+    t.cancel()
+    assert logged and logged[0][0] == "feed_ws_error" and logged[0][1]["stream"] == "heads"
+
+
+def test_journal_accepts_kind_field(tmp_path):
+    """G17: поле kind= в записи журнала — законно (kind у write только позиционный)."""
+    from ops.journal import Journal
+    rec = Journal(tmp_path).write("feed_ws_error", kind="heads")
+    assert rec["k"] == "feed_ws_error" and rec["kind"] == "heads"

@@ -113,7 +113,7 @@ class Engine:
         self.bot = Bot(self.tg, self.commands(), set(c.tg_users) or ({int(c.tg_chat)} if c.tg_chat.lstrip("-").isdigit()
                                                                      else set()), log=self.j)
 
-    def j(self, kind: str, **fields) -> dict:
+    def j(self, kind: str, /, **fields) -> dict:
         """Запись в журнал; тревожные события — ещё и в TG (не чаще ALERT_EVERY_S на вид)."""
         rec = self.journal.write(kind, **fields)
         todo = ALERTS.get(kind)
