@@ -70,7 +70,7 @@ class Rejected(rpc.RpcError):
 class Probe:
     def __init__(self, cfg: cfgmod.Config, out: Path, keys_path: Path):
         self.cfg = cfg
-        # холодный пул: бесключевые первыми, ключевые (LE2_RPC_KEYED) хвостом — владелец 15.12: проба малая, ключи можно
+        # холодный пул: только бесключевые — config.load() без keyed; ключи у движка, пробы квоты не жгут (владелец 15.12)
         self.read = rpc.Pool(cfg.read_urls, "read", cfg.rpc.timeout_s, spread=True)
         self.seq = rpc.Node(cfg.rpc.sequencer, cfg.rpc.timeout_s, "seq")
         self.sender = ValiditySender(cfg.rpc.sequencer, cfg.rpc.vt_fallback, cfg.vt.hedge_ms, cfg.vt.send_timeout_s)
