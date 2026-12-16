@@ -34,6 +34,7 @@ from chain.rpc import Pool
 from dex.gates import GateParams
 from dex.pools import Pools
 from dex.router import Params as RouterParams
+from chain.gas import max_tip_wei
 from exec.bid import classes
 from oracle.aggregators import T_ANSWER_UPDATED, T_SECONDARY, Feeds, Round
 from ops import config
@@ -284,7 +285,23 @@ class Replay:
                 took, prof = wds[1] > 0, wds[4]
         gas_eth = gas * (base + p.tip_wei) / 1e18
         prof_eth = prof * wpl / 1e18
+        # ревью 16.12: стенд шлёт лимит × gas_mult с баланса LANE 10 ETH. Пишем, прошла бы tx в боевой конфигурации:
+        # limit_ok — тот же вызов с лимитом плана на том же снимке не откатывается (газ ≤ лимита не доказывает: gauge
+        # Slipstream проверяет gasleft, G18); balance_ok — ставка влезает в баланс полосы по формуле ядра (×bump, резерв)
+        limit_ok = None
+        if took and self.a.gas_mult != 1.0:
+            try:
+                await self.f("eth_call", [{k: tx[k] for k in ("from", "to", "data")} | {"gas": hex(p.gas_limit)}, "latest"])
+                limit_ok = True
+            except RuntimeError:
+                limit_ok = False
+        elif took:
+            limit_ok = True
+        vt = self.cfg.vt
+        room = max_tip_wei(int(self.a.balance_eth * 1e18), int(p.gas_limit * self.a.gas_mult), base, vt.basefee_mult, 0,
+                           vt.reserve_pct, vt.replace_bump)
         return {"what": "взяли" if took else ("ОТКАТ" if rc["status"] == "0x0" else "пусто"), "why": why,
+                "balance_ok": p.tip_wei <= room, "limit_ok": limit_ok,
                 "ts_off": None if stamped is None else stamped - ts, "gas": gas,
                 "profit_eth": round(prof_eth, 6), "gas_eth": round(gas_eth, 6), "net_eth": round(prof_eth - gas_eth, 6)}
 
@@ -325,14 +342,17 @@ class Replay:
             if all([await pred_ok(self.f, pr) for pr in preds]):
                 base, ts = await self.base_ts(rd["b0"])
                 await self.redeploy(m.loan, p.to)
-                return row | {"at": "b0·mc", "ahead": True} | await self.execute(p, base, wpl, ts)
+                # ревью 16.12: порядок в блоке Base — по ставке; победитель в том же b0 — впереди, если наш tip ниже
+                ahead = d > 0 or p.tip_wei >= w["egp"] - base_w
+                return row | {"at": "b0·mc", "ahead": ahead} | await self.execute(p, base, wpl, ts)
         # точки end·b — конец блока b = начало b+1
         for b in range(max(rd["b0"], placed - 1), w["bw"]):
             if await self.preds_up(preds, b):
                 await self.reset(b)
                 base, ts = await self.base_ts(b + 1)
                 await self.redeploy(m.loan, p.to)
-                return row | {"at": f"end·+{b - rd['b0']}", "ahead": True} | await self.execute(p, base, wpl, ts)
+                ahead = b + 1 < w["bw"] or p.tip_wei >= w["egp"] - base_w      # блок b+1 = блок победителя → по tip
+                return row | {"at": f"end·+{b - rd['b0']}", "ahead": ahead} | await self.execute(p, base, wpl, ts)
         # точка bw·pre — тот же блок перед победителем: вперёд только по tip
         if placed <= w["bw"]:
             await self.reset(w["bw"] - 1)
@@ -353,13 +373,15 @@ def summary(rows: list[dict]) -> dict:
             out["skipped"][r["skip"]] = out["skipped"].get(r["skip"], 0) + 1
     for r in done:
         c = out["by_class"].setdefault(r["klass_w"], {"n": 0, "ahead": 0, "true_and_loss": 0, "net_eth": 0.0,
-                                                      "late": 0, "planned_b0": 0})
+                                                      "late": 0, "planned_b0": 0, "limit_short": 0, "balance_short": 0})
         c["n"] += 1
         c["ahead"] += bool(r.get("ahead"))
         c["late"] += bool(r.get("late"))
         c["planned_b0"] += r.get("klass") == "b0"
         if r.get("at"):
             c["true_and_loss"] += r.get("net_eth", 0) <= 0
+            c["limit_short"] += r.get("limit_ok") is False     # газ > лимита плана: в бою — откат «GL» (G18)
+            c["balance_short"] += r.get("balance_ok") is False  # лимит × maxFee не влезает в баланс полосы
             c["net_eth"] = round(c["net_eth"] + (r.get("net_eth", 0) if r.get("ahead") else 0), 6)
     return out
 

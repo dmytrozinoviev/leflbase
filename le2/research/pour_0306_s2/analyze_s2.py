@@ -8,8 +8,9 @@
             доля раундов и денег b0, где постановка по transmit успевает (разлок не раньше transmit + REACT).
   pools   — п.1/п.4: пулы, в которые metacall продал залог: сдвиг цены (тики/резервы) и L в конце b0, b0+1..b0+3
             против b0−1 — восстанавливаются ли к +2..+3 (почему хвост там).
-  cutoff  — п.6: победители Morpho вне Atlas без metacall того же залога в ≤ 150 блоков: блок от transmit, ставка по
-            деньгам, место в блоке, кто берёт.
+  cutoff  — п.6 (ред. 16.12): победители Morpho вне Atlas по раунду Dual-агрегатора оракула их рынка, действующему в их
+            блоке: вступил разлоком (хвост за Atlas) или cutoff 30 с (по времени блока); блок от вступления против
+            базы «случайный блок жизни раунда», ставка, место, кто берёт.
 """
 import json
 import sys
@@ -281,73 +282,149 @@ def pools(R: dict, d: str, src: str) -> None:
         print(f"    b0+{k}: {q[0]:.3f} / {q[1]:.3f} / {q[2]:.3f}")
 
 
-def cutoff(R: dict, d: str, src: str) -> None:
-    import bisect
-    logs = oracle_logs(d)
-    tr, un = rounds(logs)
-    rows = morpho_rows(src)
-    ac = agg_coll(R, un, rows)
-    aggs_of = defaultdict(set)
-    for a, c in ac.items():
-        aggs_of[c].add(a)
-    trs = defaultdict(list)                     # агрегатор → [(блок transmit, раунд)]
-    for (a, r), (b, _i, _tx) in tr.items():
-        trs[a].append((b, r))
-    for a in trs:
-        trs[a].sort()
-    mc = defaultdict(list)                      # залог → блоки metacall с Morpho
-    for h, v in R.items():
-        if v["to"] == ATLAS and rows.get(h):
-            for r in rows[h]:
-                mc[r["coll"]].append(v["blk"])
-    for c in mc:
-        mc[c] = sorted(set(mc[c]))
-    out, seen = [], set()
-    for h, rs in rows.items():
-        v = R.get(h)
-        if not v or v["to"] == ATLAS or h in seen:
+CUT_SEC = 30       # cutoff Dual: раунд отдаётся без разлока, когда recordedTimestamp + 30 < block.timestamp (v1 SS3)
+NEAR = 20          # «близко к вступлению раунда», блоков
+
+
+def block_ts(src: str):
+    """Время блока по парам (блок, ts) из строк разбора: на Base блок 0.2 с, время — целые секунды, 5 блоков на секунду.
+    ts(b) = ⌊(b + K) / 5⌋, K — по первому блоку секунды; проверка, что все пары ложатся в одну решётку."""
+    vs = [5 * r["ts"] - r["blk"] for r in json.load(open(f"{src}/rows_k.json")) if r.get("ts") and r.get("blk")]
+    k = max(vs)
+    if min(vs) < k - 4:
+        raise SystemExit(f"время блока не ложится в 5 блоков/с: 5·ts − b от {min(vs)} до {k}")
+    return lambda b: (b + k) // 5
+
+
+def eff_rounds(tr: dict, un: dict, ts_of) -> dict:
+    """Агрегатор → [(раунд, блок transmit, блок вступления, как)] по номеру раунда. Вступление — разлок (Secondary) или
+    первый блок с ts > ts(transmit) + CUT_SEC (cutoff), что раньше."""
+    out = defaultdict(list)
+    for (a, rd), (t, _i, _tx) in tr.items():
+        lim = ts_of(t) + CUT_SEC
+        c = t + 5 * CUT_SEC - 10                    # ниже границы (5 блоков/с), затем шагом до первого ts > lim
+        while ts_of(c) <= lim:
+            c += 1
+        u = un.get((a, rd))
+        e, how = (u[0], "разлок") if u and u[0] <= c else (c, "cutoff")
+        out[a].append((rd, t, e, how))
+    for a in out:
+        out[a].sort()
+    return out
+
+
+def eff_round(rs: list, bw: int) -> tuple | None:
+    """Раунд, действующий в блоке bw: старший по номеру из вступивших (вступление ≤ bw).
+    → (раунд, как, блок вступления, блок transmit, вступление следующего раунда | None)."""
+    for i in range(len(rs) - 1, -1, -1):
+        rd, t, e, how = rs[i]
+        if t <= bw and e <= bw:
+            nxt = min((x[2] for x in rs[i + 1:i + 8] if x[2] > e), default=None)
+            return rd, how, e, t, nxt
+    return None
+
+
+def oracle_aggs(R: dict, un: dict, MK: dict) -> dict:
+    """Оракул рынка Morpho → Dual-агрегаторы: разлок агрегатора в metacall, ликвидирующем рынки этого оракула (доля
+    голосов оракула ≥ 20%; оракул из двух Dual-фидов получит оба)."""
+    votes = defaultdict(lambda: defaultdict(int))
+    for (a, _r), (_b, _i, tx) in un.items():
+        v = R.get(tx)
+        if not v:
             continue
-        seen.add(h)
-        r = rs[0]
-        c, bw = r["coll"], v["blk"]
-        i = bisect.bisect_right(mc.get(c, []), bw) - 1
-        if i >= 0 and bw - mc[c][i] <= DUST:
-            continue                            # не cutoff: metacall того же залога рядом
-        best = None
-        for a in aggs_of.get(c, ()):
-            j = bisect.bisect_right(trs[a], (bw, 1 << 40)) - 1
-            if j >= 0:
-                b, rd = trs[a][j]
-                cand = (bw - b, a, rd)
-                best = min(best, cand) if best else cand
-        prem = sum(x["prem"] or 0.0 for x in rs)
-        tip = r.get("tip") or 0
-        out.append({"c": c, "dt": best[0] if best else None, "unl": bool(best and (best[1], best[2]) in un),
-                    "prem": prem, "tip": tip / 1e9, "idx": v["idx"], "from": v["from"]})
+        for o in {MK[tp[1]]["oracle"] for ad, tp, _d in v["logs"] if ad == MORPHO and tp and tp[0] == T_LIQ and tp[1] in MK}:
+            votes[o][a] += 1
+    return {o: {a for a, n in vs.items() if n >= 0.2 * sum(vs.values())} for o, vs in votes.items()}
+
+
+def cutoff(R: dict, d: str, src: str) -> None:
+    """п.6 (ред. 16.12 после ревью): победитель Morpho вне Atlas → оракул его рынка (Liquidate) → Dual-агрегаторы оракула
+    → раунд, действующий в блоке победителя, и как он вступил: разлоком Atlas (хвост за разлоком, класс M1) или cutoff
+    30 с (никто не разлочил, класс сессии 7). dt — блоки от вступления; база — доля, которая легла бы в ≤ NEAR блоков
+    при приходе в случайный блок жизни раунда (до вступления следующего): без неё «близко» ничего не значит."""
+    MK = json.load(open(f"{src}/meta.json"))["MK"]
+    ts_of = block_ts(src)
+    tr, un = rounds(oracle_logs(d))
+    rows = morpho_rows(src)
+    oa = oracle_aggs(R, un, MK)
+    mapped = {a for s_ in oa.values() for a in s_}
+    rs = eff_rounds({k: v for k, v in tr.items() if k[0] in mapped}, un, ts_of)
+    n_cut = sum(1 for a in rs for i, x in enumerate(rs[a]) if x[3] == "cutoff"
+                and all(y[2] > x[2] for y in rs[a][i + 1:i + 8]))       # вступил по cutoff и действовал хоть блок
+    out = []
+    for h, xs in rows.items():
+        v = R.get(h)
+        if not v or v["to"] == ATLAS or v.get("status") != 1:
+            continue
+        mkts = {tp[1] for ad, tp, _d in v["logs"] if ad == MORPHO and tp and tp[0] == T_LIQ and tp[1] in MK}
+        aggs = {a for mk in mkts for a in oa.get(MK[mk]["oracle"], ())}
+        bw, best = v["blk"], None
+        for a in aggs:
+            e = eff_round(rs.get(a, []), bw)
+            if e and (best is None or e[2] > best[1][2]):
+                best = (a, e)
+        prem = sum(x["prem"] or 0.0 for x in xs)
+        row = {"multi": len(aggs) > 1, "c": "+".join(sorted({x["coll"] for x in xs})), "prem": prem, "tip": (xs[0].get("tip") or 0) / 1e9,
+               "idx": v["idx"], "from": v["from"], "dual": bool(aggs), "how": None, "dt": None, "key": None, "life": None}
+        if best:
+            a, (rd, how, e, t, nxt) = best
+            row |= {"how": how, "dt": bw - e, "key": (a, rd), "life": (nxt - e) if nxt else None}
+        out.append(row)
     tot = sum(x["prem"] for x in out) or 1e-9
-    dual = [x for x in out if x["dt"] is not None]
-    print(f"cutoff — победителей Morpho вне Atlas без metacall залога в ≤ {DUST} блоков: {len(out)}, премия ${tot:,.0f}; "
-          f"с Dual-агрегатором залога {len(dual)} (${sum(x['prem'] for x in dual):,.0f})")
-    bins = [("< 150", 0, 149), ("150..152", 150, 152), ("153..160", 153, 160), ("161..300", 161, 300),
-            ("> 300", 301, 10 ** 9)]
-    print("  блок победителя от последнего transmit залога: " + hist([(x["dt"], x["prem"]) for x in dual], bins))
-    print(f"  из них раунд разлочен (Secondary есть): {sum(x['prem'] for x in dual if x['unl']) / max(sum(x['prem'] for x in dual), 1e-9):.0%} денег")
-    tips = [(x["tip"], x["prem"]) for x in out if x["prem"] > 0]
-    print(f"  ставка (tip), gwei, по деньгам p25 / p50 / p75: {wq(tips, .25):.0f} / {wq(tips, .5):.0f} / {wq(tips, .75):.0f}")
-    idx = [(x["idx"], x["prem"]) for x in out if x["prem"] > 0]
-    print(f"  место в блоке по деньгам p25 / p50 / p75: {wq(idx, .25)} / {wq(idx, .5)} / {wq(idx, .75)}")
-    by_from, by_c = defaultdict(float), defaultdict(float)
+    m = lambda xs: sum(x["prem"] for x in xs)
+    by_how = defaultdict(list)
     for x in out:
-        by_from[x["from"]] += x["prem"]
-        by_c[x["c"]] += x["prem"]
-    print("  кто берёт (EOA, доля премии): " + ", ".join(f"{a[:10]} {w / tot:.0%}" for a, w in
-                                                         sorted(by_from.items(), key=lambda kv: -kv[1])[:5]))
-    print("  залог: " + ", ".join(f"{c} ${w:,.0f}" for c, w in sorted(by_c.items(), key=lambda kv: -kv[1])[:8]))
-    big = [(x["dt"], x["prem"]) for x in dual if x["prem"] >= 1000]
-    print("  крупные (премия ≥ $1k), блок от transmit: " + hist(big, bins))
-    btip = [(x["tip"], x["prem"]) for x in out if x["prem"] >= 1000]
-    if btip:
-        print(f"  крупные: tip по деньгам p50 {wq(btip, .5):.0f} gwei, n {len(btip)}")
+        by_how[x["how"] if x["how"] else ("Dual, раунда нет в логах" if x["dual"] else "оракул без Dual-разлоков")].append(x)
+    print(f"cutoff — победителей Morpho вне Atlas: {len(out)}, премия ${tot:,.0f}; оракулов с Dual {len(oa)}, агрегаторов "
+          f"{len(mapped)}; их раундов, вступивших по cutoff (и действовавших): {n_cut}")
+    multi = [x for x in out if x["multi"]]                # ревью: привязка по голосам — у оракула могли оказаться чужие
+    print(f"  оракулов с ≥ 2 агрегаторами: {sum(1 for v in oa.values() if len(v) > 1)}; у их победителей ${m(multi):,.0f} "
+          f"({m(multi) / tot:.0%} денег) — для них dt может быть занижен (берётся самое свежее вступление)")
+    print("  как вступил раунд, действующий в блоке победителя (по деньгам):")
+    for k, xs in sorted(by_how.items(), key=lambda kv: -m(kv[1])):
+        print(f"    {k:<28} {len(xs):>5}  ${m(xs):>11,.0f}  ({m(xs) / tot:.0%})")
+    bins = [("0", 0, 0), ("+1", 1, 1), ("+2", 2, 2), ("+3..5", 3, 5), ("+6..20", 6, 20), ("+21..150", 21, 150),
+            ("> 150", 151, 10 ** 9)]
+    for how in ("cutoff", "разлок"):
+        xs = by_how.get(how, [])
+        if not xs:
+            continue
+        print(f"  {how}: блок победителя от вступления раунда — " + hist([(x["dt"], x["prem"]) for x in xs], bins))
+        lived = [x for x in xs if x["life"]]
+        print(f"    без следующего раунда в логах (вне базы): {len(xs) - len(lived)}, ${m(xs) - m(lived):,.0f}")
+        if lived:
+            obs = m([x for x in lived if x["dt"] <= NEAR]) / max(m(lived), 1e-9)
+            base = sum(x["prem"] * min(1.0, (NEAR + 1) / x["life"]) for x in lived) / max(m(lived), 1e-9)
+            print(f"    ≤ {NEAR} блоков: факт {obs:.0%} денег против {base:.0%} при случайном блоке жизни раунда "
+                  f"(жизнь раунда p50 по деньгам {wq([(x['life'], x['prem']) for x in lived], .5)} блоков)")
+        near = [x for x in xs if x["dt"] <= NEAR]
+        if not near:
+            continue
+        tips = [(x["tip"], x["prem"]) for x in near if x["prem"] > 0]
+        idx = [(x["idx"], x["prem"]) for x in near if x["prem"] > 0]
+        print(f"    в ≤ {NEAR} блоков: {len(near)}, ${m(near):,.0f}; maxPriorityFee по деньгам p25/p50/p75 {wq(tips, .25):.0f} / "
+              f"{wq(tips, .5):.0f} / {wq(tips, .75):.0f} gwei (верхняя оценка чаевых); место в блоке p50 {wq(idx, .5)}")
+        big = [x for x in near if x["prem"] >= 1000]
+        if big:
+            bt = [(x["tip"], x["prem"]) for x in big]
+            print(f"    крупные (премия ≥ $1k): {len(big)}, ${m(big):,.0f}; tip p50 {wq(bt, .5):.0f}, p75 {wq(bt, .75):.0f} gwei; "
+                  "блок: " + hist([(x["dt"], x["prem"]) for x in big], bins[:5]))
+        per = defaultdict(list)                 # раунд → победители
+        for x in near:
+            per[x["key"]].append(x)
+        cnt = sorted(len(v) for v in per.values())
+        print(f"    раундов с победителями {len(per)} (с одним — {sum(1 for c in cnt if c == 1)}); победителей на раунд "
+              f"p50 по числу раундов {cnt[len(cnt) // 2]}, по деньгам {wq([(len(v), m(v)) for v in per.values()], .5)} (каскады)")
+        by_from, by_c = defaultdict(float), defaultdict(float)
+        for x in near:
+            by_from[x["from"]] += x["prem"]
+            by_c[x["c"]] += x["prem"]
+        print("    кто берёт (EOA, доля): " + ", ".join(f"{a[:10]} {w / max(m(near), 1e-9):.0%}" for a, w in
+                                                      sorted(by_from.items(), key=lambda kv: -kv[1])[:5]))
+        print("    залог: " + ", ".join(f"{c} ${w:,.0f}" for c, w in sorted(by_c.items(), key=lambda kv: -kv[1])[:6]))
+    late = [x for x in out if x["dt"] is not None and x["dt"] > 150]
+    if late:
+        print(f"  dt > 150 (не по этому раунду: процент, цена займа, старые позиции): {len(late)}, ${m(late):,.0f}")
 
 
 def main() -> None:

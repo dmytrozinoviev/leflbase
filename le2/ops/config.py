@@ -160,8 +160,8 @@ class Bid(_M):
 
 
 class M1(_M):
-    """M1 «Morpho за разлоком» (strategies/morpho_unlock.py); числа — до сессии 2, уточняет разбор."""
-    consume: float = 0.4
+    """M1 «Morpho за разлоком» (strategies/morpho_unlock.py); consume — по сессии 2, газ — до G18 (…_POUR_CHECKS.md §5)."""
+    consume: float = 0.22
     min_move: float = 0.04
     max_blocks: int = 150
     gas_base: int = 185_000

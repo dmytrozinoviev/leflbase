@@ -49,3 +49,7 @@ def test_load_winners_round_and_summary(tmp_path):
     assert s["skipped"] == {"ошибка": 1} and s["by_class"]["b0"]["late"] == 1
     t = s["by_class"]["tail"]
     assert (t["n"], t["ahead"], t["true_and_loss"], t["net_eth"], t["planned_b0"]) == (2, 1, 1, 0.5, 1)
+    rows2 = [{"klass_w": "b0", "at": "b0·mc", "ahead": False, "net_eth": 0.3, "limit_ok": False, "balance_ok": False},
+             {"klass_w": "b0", "at": "b0·mc", "ahead": True, "net_eth": 0.2, "limit_ok": True, "balance_ok": True}]
+    b = R.summary(rows2)["by_class"]["b0"]
+    assert (b["ahead"], b["net_eth"], b["limit_short"], b["balance_short"]) == (1, 0.2, 1, 1)  # за победителем — не в нетто
