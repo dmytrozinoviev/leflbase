@@ -14,9 +14,13 @@ pragma solidity 0.8.28;
  *   FOUNDRY_PROFILE=fork FORK_URL=https://base-rpc.publicnode.com FORK_VECTORS=../research/pour_0306_s2/data/vectors.json \
  *     forge test --match-path test/MorphoLiteV3.fork.t.sol --isolate -vv
  * Без FORK_URL тест ничего не делает (локальный `forge test` — только моки).
+ * `test_fork_gas_split` (16.12, вопрос (в) ревью): Old (размер в контракте, 94066ff) против текущей (размер от ядра);
+ * обе переводят прибыль owner в выстреле. Old−New = цена «размера в контракте» (16.12: 11.4k p50). Перевод прибыли
+ * (28.1k) мерили тем же тестом с вариантом «прибыль на контракте» — владелец его отклонил, вариант удалён.
  */
 
 import {MorphoLiteLiquidatorV3, MarketParams} from "../src/MorphoLiteLiquidatorV3.sol";
+import {MorphoLiteLiquidatorV3Old} from "./variants/LiteV3Old.sol";
 
 interface VmF {
     function envOr(string calldata, string calldata) external view returns (string memory);
@@ -92,7 +96,7 @@ contract MorphoLiteV3ForkTest {
     function _try(MorphoLiteLiquidatorV3 lite, MarketParams memory mp, address b, uint256 maxSeized, bytes memory route)
         internal returns (Run memory x)
     {
-        uint256 before = IBal(mp.loanToken).balanceOf(address(lite));     // 16.12: прибыль копится на контракте
+        uint256 before = IBal(mp.loanToken).balanceOf(OWNER);             // прибыль — owner в выстреле
         x.seized = lite.check(mp, b, maxSeized);                         // 16.12: размер от ядра (зеркало shot_seized)
         bytes memory cd = abi.encodeCall(lite.liquidate, (mp, b, x.seized, 0, route));
         vm.prank(OP);
@@ -100,7 +104,7 @@ contract MorphoLiteV3ForkTest {
         x.gas = vm.lastCallGas().gasTotalUsed + 21000 + _calldataGas(cd);   // исполнение вызова + intrinsic + calldata
         x.ok = ok;
         if (!ok && ret.length >= 4) x.err = bytes4(ret);
-        x.profit = IBal(mp.loanToken).balanceOf(address(lite)) - before;
+        x.profit = IBal(mp.loanToken).balanceOf(OWNER) - before;
     }
 
     function test_fork_vectors() public {
@@ -145,6 +149,49 @@ contract MorphoLiteV3ForkTest {
                 clog.log(string.concat("withdrawETH -> owner (EIP-7702): ok ", eok ? "1" : "0", " owner_delta_wei ",
                     _s(OWNER.balance - ob), " owner_code_len ", _s(OWNER.code.length)));
             }
+        }
+    }
+    function _shot(address lite, MarketParams memory mp, address b, uint256 x, bytes memory route)
+        internal returns (bool ok, uint256 gas)
+    {
+        vm.startPrank(OWNER);
+        MorphoLiteLiquidatorV3(lite).setOperator(OP, true);
+        MorphoLiteLiquidatorV3(lite).approveMorpho(mp.loanToken, true);
+        vm.stopPrank();
+        bytes memory cd = abi.encodeWithSelector(MorphoLiteLiquidatorV3.liquidate.selector, mp, b, x, uint256(0), route);
+        vm.prank(OP);
+        (ok,) = lite.call(cd);
+        gas = vm.lastCallGas().gasTotalUsed + 21000 + _calldataGas(cd);
+    }
+
+    function test_fork_gas_split() public {
+        string memory url = vm.envOr("FORK_URL", string(""));
+        if (bytes(url).length == 0) return;
+        string memory js = vm.readFile(vm.envOr("FORK_VECTORS", string("../research/pour_0306_s2/data/vectors.json")));
+        uint256 n = vm.parseJsonUint(js, ".n");
+        for (uint256 i = 0; i < n; i++) {
+            string memory k = string.concat(".v[", _s(i), "]");
+            vm.createSelectFork(url, vm.parseJsonBytes32(js, string.concat(k, ".tx")));
+            MarketParams memory mp;
+            (mp.loanToken, mp.collateralToken, mp.oracle, mp.irm, mp.lltv) =
+                IMorphoView(MORPHO).idToMarketParams(vm.parseJsonBytes32(js, string.concat(k, ".id")));
+            (bytes memory route, bool rok) = _route(mp.collateralToken, mp.loanToken,
+                vm.parseJsonAddressArray(js, string.concat(k, ".pools")), vm.parseJsonBoolArray(js, string.concat(k, ".zf1")));
+            if (!rok) continue;
+            address b = vm.parseJsonAddress(js, string.concat(k, ".borrower"));
+            uint256 cap = vm.parseJsonUint(js, string.concat(k, ".seized"));
+            vm.startPrank(OWNER);
+            address lNew = address(new MorphoLiteLiquidatorV3(MORPHO));
+            address lOld = address(new MorphoLiteLiquidatorV3Old(MORPHO));
+            vm.stopPrank();
+            uint256 x = MorphoLiteLiquidatorV3(lNew).check(mp, b, cap);        // размер ядра (зеркало shot_seized)
+            uint256 snap = vm.snapshotState();
+            (bool o1, uint256 gOld) = _shot(lOld, mp, b, cap, route);         // старая: maxSeized = cap, размер сама
+            vm.revertToState(snap);
+            (bool o3, uint256 gNew) = _shot(lNew, mp, b, x, route);
+            vm.revertToState(snap);
+            clog.log(string.concat("split v", _s(i), " ok ", o1 ? "1" : "0", o3 ? "1" : "0",
+                " old ", _s(gOld), " new ", _s(gNew)));
         }
     }
 }

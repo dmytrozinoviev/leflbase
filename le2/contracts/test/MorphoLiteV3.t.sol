@@ -3,8 +3,8 @@ pragma solidity 0.8.28;
 
 /**
  * MorphoLiteLiquidatorV3 на моках (сессия 4, без сети): размер от ядра (16.12; `check` — зеркало `shot_seized`,
- * в т.ч. при цене ниже цены размера и процентах), прибыль копится на контракте и не продаётся следующим выстрелом,
- * вывод owner'ом, ProfitTooLow, маршрут (доли ног, два хопа, BadHop), права и колбэки, 0 → BatchSkipped, здоровая
+ * в т.ч. при цене ниже цены размера и процентах), прибыль owner в выстреле, случайный залог на контракте не продаётся,
+ * ProfitTooLow, маршрут (доли ног, два хопа, BadHop), права и колбэки, 0 → BatchSkipped, здоровая
  * позиция → откат внутри Morpho.
  * Мок Morpho повторяет математику Morpho Blue `liquidate` (seizedAssets | repaidShares → repaidAssets, колбэк, затем
  * transferFrom); сверка с настоящим Morpho — форк-тест на блоках пролива 03–06.12 (с сервера).
@@ -191,7 +191,7 @@ contract MorphoLiteV3Test {
 
     function _full() internal view returns (uint256) { return lite.check(mp, B, 0); }
 
-    function test_full_repay_profit_kept_then_withdrawn() public {
+    function test_full_repay_profit_to_owner() public {
         uint256 s0 = _full();
         require(s0 > 0.9e8 && s0 < 0.96e8, "full seize x (1 - SAFETY) ~0.95 BTC");
         uint256 before = usdc.balanceOf(address(this));
@@ -202,14 +202,11 @@ contract MorphoLiteV3Test {
         (uint256 bs, uint256 col) = morpho.position(id, B);
         _eq(col, 1e8 - s0, "seized exactly what the engine passed");
         require(bs > 0 && bs < 50_000e6 * 1e6 / 400, "debt dust <= 0.25% (by seized, not by shares)");
-        _eq(usdc.balanceOf(address(this)), before, "no transfer to the owner in the shot (16.12)");
-        uint256 profit = usdc.balanceOf(address(lite));                 // прибыль лежит на контракте
+        uint256 profit = usdc.balanceOf(address(this)) - before;         // owner = этот тест (деплоил)
         console.log("profit USDC (6 dec)", profit);
         require(profit > 2_000e6 && profit < 2_200e6, "profit ~ LIF premium - pool fee");
+        _eq(usdc.balanceOf(address(lite)), 0, "nothing kept on the contract (16.12: profit to owner in the shot)");
         _eq(btc.balanceOf(address(lite)), 0, "no collateral dust");
-        lite.withdraw(address(usdc), 0);                                // owner = этот тест (деплоил)
-        _eq(usdc.balanceOf(address(this)) - before, profit, "owner takes the kept profit");
-        _eq(usdc.balanceOf(address(lite)), 0, "withdraw all");
     }
 
     function test_max_seized_takes_a_piece() public {
@@ -298,7 +295,7 @@ contract MorphoLiteV3Test {
         uint256 g = gasleft();
         lite.liquidate(mp, B, s0, 1e6, route);
         console.log("gas two legs, 3 swaps (mocks)", g - gasleft());
-        require(usdc.balanceOf(address(lite)) > 0 && usdc.balanceOf(address(this)) == before, "profit kept");
+        require(usdc.balanceOf(address(this)) > before && usdc.balanceOf(address(lite)) == 0, "profit to owner");
         _eq(btc.balanceOf(address(lite)), 0, "all collateral sold");
         _eq(weth.balanceOf(address(lite)), 0, "no WETH dust");
     }
@@ -321,8 +318,8 @@ contract MorphoLiteV3Test {
         require(bs > 0, "no bad debt: debt remains with collateral");
     }
 
-    /// 16.12: прибыль копится; токен займа одного рынка — залог другого. Лежащий на контракте BTC (прибыль рынка с
-    /// займом в BTC) не продаётся выстрелом по рынку с залогом BTC: продаётся только изъятое в этом вызове.
+    /// Токен займа одного рынка — залог другого. Случайно лежащий на контракте BTC не продаётся выстрелом по рынку с
+    /// залогом BTC: продаётся только изъятое в этом вызове.
     function test_kept_balance_of_collateral_token_is_not_sold() public {
         btc.mint(address(lite), 2e8);                                   // «прибыль» в BTC с другого рынка
         uint256 poolBtc = btc.balanceOf(address(pBtcUsdc));

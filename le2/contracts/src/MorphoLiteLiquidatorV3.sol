@@ -2,7 +2,7 @@
 pragma solidity 0.8.28;
 
 /**
- * @title  MorphoLiteLiquidatorV3 (Base) — one target, no flash loan, size from the engine, profit kept on the contract.
+ * @title  MorphoLiteLiquidatorV3 (Base) — one target, no flash loan, size from the engine, profit to the owner in the shot.
  * @notice V3 (le2, 15.12.2026; plan `le2/docs/2026-12-15_POUR_0306_REVIEW_AND_SESSIONS.md`, session 4, gap G2) =
  *         Lite V1 (`0x855DBd30…`, archive/liquidation_engine_base/contracts/src/MorphoLiteLiquidator.sol) + one
  *         argument (15.12: `maxSeized`, a cap; since 16.12 `seizedAssets`, the exact size, 0 = skip — see below). After Atlas sells the
@@ -12,10 +12,11 @@ pragma solidity 0.8.28;
  *         `_sizeEst` of LITE2 (`03bc0b11`, not deployed; V2 name is taken), for a single target.
  *         The rest is V1: flow, callback, route format, events, safety. `withdrawETH` now reverts on failure
  *         (the owner `0x567E…` is an EIP-7702 account — a silent failure would hide the ETH).
- *         16.12 (owner's decision, G18 gas): the profit STAYS on the contract (no transfer to the owner per shot,
- *         ≈27k gas saved); the owner takes it with `withdraw(token, 0)`. Since a loan token of one market is the
- *         collateral of another (WETH, cbBTC), the callback sells only the collateral seized in THIS call
- *         (balance after Morpho's transfer − balance before `liquidate`), never the kept profit.
+ *         16.12: keeping the profit on the contract was tried (28.1k gas saved per shot on the fork) and reverted
+ *         the same day by the owner: it cost 0.09–0.15% of the profit, while up to 4.5–8.3 ETH of one shot would sit
+ *         here within reach of a hot operator key (operator-chosen route and pools). The profit goes to the owner in
+ *         the shot, as in V1. The callback still sells only the collateral seized in THIS call (balance after
+ *         Morpho's transfer − balance before `liquidate`): stray tokens on the contract are never sold.
  *         16.12 (owner's decision, G18 gas): the size comes from the engine — `seizedAssets` straight into Morpho, no
  *         position / market / oracle pre-reads here (≈30–50k gas). The engine passes min(router piece, (full seize,
  *         collateral) × (1 − SAFETY)) (`protocols/morpho/math.shot_seized`), always by seized assets: at an execution
@@ -34,8 +35,7 @@ pragma solidity 0.8.28;
  *   seizedAssets == 0 → BatchSkipped, return.
  *   MORPHO.liquidate(mp, borrower, seizedAssets, 0, data) → onMorphoLiquidate: sell the collateral along the packed `route` (V3 pools only),
  *   proceeds − repaidAssets ≥ minProfit else revert (no balance reads: profit = swap outputs − repaid);
- *   Morpho then pulls repaidAssets (standing allowance, approveMorpho); the profit stays on the contract
- *   — since 16.12 the profit is kept on the contract and withdrawn by the owner in a batch.
+ *   Morpho then pulls repaidAssets (standing allowance, approveMorpho); the profit goes to the owner in the same tx.
  *
  * Events are V7's (BatchLiquidated / BatchSkipped, same signatures) so the engine reads receipts the same way.
  * Callback safety as V7: onMorphoLiquidate only from Morpho inside our own call (transient flag), swap
@@ -154,7 +154,7 @@ contract MorphoLiteLiquidatorV3 {
         _approve(token, address(MORPHO), on ? type(uint256).max : 0);
     }
 
-    /// kept profit (since 16.12) and stray tokens; amount 0 = all.
+    /// stray tokens only (profit goes to the owner in the shot itself); amount 0 = all.
     function withdraw(address token, uint256 amount) external onlyOwner {
         uint256 bal = IERC20(token).balanceOf(address(this));
         _transfer(token, owner, (amount == 0 || amount > bal) ? bal : amount);
@@ -186,13 +186,14 @@ contract MorphoLiteLiquidatorV3 {
             return;
         }
         _tstore(T_IN_LIQ, 1);
-        _tstore(T_COLL_BEFORE, IERC20(mp.collateralToken).balanceOf(address(this)));   // kept profit is not for sale
+        _tstore(T_COLL_BEFORE, IERC20(mp.collateralToken).balanceOf(address(this)));   // stray tokens are not for sale
         (uint256 s, uint256 r) = MORPHO.liquidate(
             mp, borrower, seizedAssets, 0,
             abi.encodePacked(mp.collateralToken, mp.loanToken, minProfit, route));
         uint256 profit = _tload(T_PROFIT);
         _tstore(T_IN_LIQ, 0);
-        emit BatchLiquidated(id, 1, 1, s, r, profit);       // profit stays here (owner: withdraw)
+        if (profit > 0) _transfer(mp.loanToken, owner, profit);   // profit → owner in the shot (16.12: kept on the contract — reverted)
+        emit BatchLiquidated(id, 1, 1, s, r, profit);
     }
 
     /// Off-chain checks / tests: the seizedAssets the engine passes at this block (`math.shot_seized`):

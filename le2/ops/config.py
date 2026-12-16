@@ -165,7 +165,7 @@ class M1(_M):
     consume_by: dict[str, float] = {}           # {адрес залога: доля} — решение владельца 16.12 (WETH 0.39 ≠ 0.22)
     min_move: float = 0.04
     max_blocks: int = 150
-    gas_base: int = 130_000
+    gas_base: int = 158_000
     limit_mult: float = 1.35
     min_net_eth: float = 0.0005
     adv_band: float = 0.02
