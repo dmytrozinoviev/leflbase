@@ -155,15 +155,52 @@ async def test_reconcile_gap_is_reported_and_cursor_is_settable():
 
 
 async def test_watchdog_reports_slow_loop_with_moment():
-    """G19: замер задержки цикла выше 200 мс — отдельное событие (момент виден в журнале), не только максимум за час."""
+    """G19: замер задержки цикла выше 200 мс — отдельное событие с местом остановки (стек цикла снят из потока),
+    не только максимум за час."""
     import asyncio
+    import threading
     import time as _t
     from ops.control import Watchdog
-    got: list[float] = []
-    wd = Watchdog(30.0, on_slow=got.append)
+    got: list[tuple[float, str]] = []
+    wd = Watchdog(30.0, on_slow=lambda ms, where: got.append((ms, where)))
+    stop = threading.Event()
+
+    def sampler():                                   # то же, что делает поток сторожа раз в 50 мс
+        while not stop.is_set():
+            wd.sample()
+            _t.sleep(0.02)
+    th = threading.Thread(target=sampler, daemon=True)
+    th.start()
     task = asyncio.create_task(wd.pulse(period=0.01))
     await asyncio.sleep(0.03)
     _t.sleep(0.25)                                   # синхронная работа в цикле событий
     await asyncio.sleep(0.05)
     task.cancel()
-    assert len(got) == 1 and got[0] > 200 and wd.take_lag() > 200
+    stop.set()
+    th.join()
+    assert len(got) == 1 and got[0][0] > 200 and wd.take_lag() > 200
+    assert "tests/unit/test_ops_phase2.py:" in got[0][1] and "test_watchdog_reports_slow_loop_with_moment" in got[0][1]
+
+
+def _frame_from(path: str, name: str, inner=None):
+    """Кадр функции `name`, «живущей» в файле `path` (для проверок места остановки без настоящих библиотек)."""
+    import sys
+    ns: dict = {"sys": sys, "inner": inner}
+    exec(compile(f"def {name}():\n    return inner() if inner else sys._getframe()\n", path, "exec"), ns)
+    return ns[name]()
+
+
+def test_where_skips_venv_libs_and_sees_other_thread_when_loop_idles(monkeypatch):
+    """Ревью G19: библиотека из `.venv` внутри le2 — не код le2; главный поток в селекторе — место берётся у потоков."""
+    import time as _t
+    from ops import control as C
+    lib = _frame_from(C._ROOT + ".venv/lib/python3.12/site-packages/eth_abi/decoding.py", "decode")
+    w = C._where(lib)
+    assert w.startswith("tests/unit/test_ops_phase2.py:") and w.endswith("< decoding:decode")
+    idle = _frame_from("/usr/lib/python3.12/selectors.py", "select")
+    worker = _frame_from(C._ROOT + "ops/snapshot.py", "save")
+    wd = C.Watchdog(30.0)
+    wd.loop_tid, wd.due = 1, _t.monotonic() - 1.0
+    monkeypatch.setattr(C.sys, "_current_frames", lambda: {1: idle, 2: worker})
+    wd.sample()
+    assert len(wd.where) == 1 and wd.where[0].startswith("поток ops/snapshot.py:2 save")

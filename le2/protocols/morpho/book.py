@@ -110,6 +110,7 @@ class Pos:
     shares: int = 0
     coll: int = 0
     block: int = 0                 # блок последнего чтения с цепи; дельты событий ≤ него уже учтены
+    seen: int = 0                  # блок последнего применённого лога: чтение старше него позицию не затирает
 
 
 class MorphoBook:
@@ -125,7 +126,9 @@ class MorphoBook:
         self._bad: set[str] = set()                   # рынки, чьи параметры не прочитались (повтор — retry_bad)
         self._verify_i = 0
         self.block = 0
-        self.stats = {"events": 0, "refreshed": 0, "drift": 0, "unpriced": 0, "no_feeds": 0, "bad_market": 0}
+        self.stats = {"events": 0, "refreshed": 0, "drift": 0, "late_log": 0, "stale_read": 0, "unpriced": 0,
+                      "no_feeds": 0, "bad_market": 0}
+        self._suspect: dict[tuple[str, str], int] = {}  # drift → блок чтения; лог ≤ него придёт позже — не drift
 
     # ── события ────────────────────────────────────────────────────────────────────────────────────
     def apply_log(self, lg: dict) -> dict | None:
@@ -167,8 +170,13 @@ class MorphoBook:
         if p is None:
             p = self.pos[key] = Pos()
             self.by_market.setdefault(mid, set()).add(who)
+        if self._suspect.get(key, -1) >= block:        # чтение опередило лог своего блока: опоздание, не пропуск
+            del self._suspect[key]                      # (и после _drop: опоздавший лог закрытой позиции)
+            self.stats["drift"] -= 1
+            self.stats["late_log"] += 1
         if block > p.block:
             p.shares, p.coll = max(0, p.shares + d_shares), max(0, p.coll + d_coll)
+        p.seen = max(p.seen, block)
         self.dirty.add(key)
         if mid in self.markets:
             self.markets[mid].touched.add(who)
@@ -290,8 +298,14 @@ class MorphoBook:
                 continue
             shares, coll = int.from_bytes(r[32:64], "big"), int.from_bytes(r[64:96], "big")
             p = self.pos.get(key)
+            if p is not None and p.seen > block:        # пока шло чтение, применён лог новее блока чтения: не затирать,
+                self.stats["stale_read"] += 1           # позиция остаётся в dirty и перечитается следующим проходом
+                continue
             if p is not None and p.block and p.block < block and key not in self.dirty and (p.shares, p.coll) != (shares, coll):
-                self.stats["drift"] += 1                # дельты событий разошлись с цепью: пропущен лог
+                self.stats["drift"] += 1                # дельты событий разошлись с цепью: пропущен лог (или опоздал)
+                if len(self._suspect) > 10_000:
+                    self._suspect.clear()
+                self._suspect[key] = block
             self.dirty.discard(key)
             if shares == 0:
                 self._drop(key)

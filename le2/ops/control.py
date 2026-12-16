@@ -5,11 +5,14 @@
 
 Сторож: цикл событий не отвечает дольше `stall_s` (зависшее ожидание, deadlock — урок 28; web3 на Ohio висел 4 суток)
 → `os._exit(3)` из отдельного потока, systemd перезапускает. Задержка цикла меряется постоянно (lag_ms).
+G19: тот же поток, пока пульс цикла просрочен, снимает стек главного потока — событие `loop_lag` называет место
+(`where`: до 3 разных строк кода le2 и библиотечный кадр под ними), а не только величину.
 """
 from __future__ import annotations
 
 import asyncio
 import os
+import sys
 import threading
 import time
 from pathlib import Path
@@ -40,29 +43,80 @@ class Control:
 
 SLOW_MS = 200.0           # цель задержки цикла (G19): замер выше — событие в журнал с моментом, а не только максимум за час
 SLOW_EVERY_S = 5.0        # не чаще раза в 5 с (ревью 16.12: при затяжной перегрузке — тысячи строк в час)
+SAMPLE_MS = 150.0         # пульс просрочен дольше — снять стек цикла (G19: где синхронная работа)
+WHERE_MAX = 3             # разных мест за одну остановку
+_ROOT = str(Path(__file__).resolve().parents[1]) + os.sep
+_SELF = str(Path(__file__).resolve())
+
+
+def _ours(fn: str) -> bool:
+    """Файл le2, а не библиотека из venv внутри le2 (`/opt/le2/.venv/…/site-packages`) и не сам сторож."""
+    return fn.startswith(_ROOT) and "site-packages" not in fn and os.sep + ".venv" + os.sep not in fn and fn != _SELF
+
+
+def _idle(frame) -> bool:
+    """Главный поток ждёт в селекторе цикла — значит, цикл держит не он (GIL у другого потока)."""
+    return frame is not None and frame.f_code.co_name == "select" and "selectors" in frame.f_code.co_filename
+
+
+def _where(frame) -> str:
+    """Самый глубокий кадр le2 (вне этого файла) и библиотечный кадр под ним: «dex/pools.py:120 refresh < json:…»."""
+    lib, f = "", frame
+    while f is not None:
+        fn = f.f_code.co_filename
+        if _ours(fn):
+            return f"{fn[len(_ROOT):]}:{f.f_lineno} {f.f_code.co_name}" + (f" < {lib}" if lib else "")
+        if not lib:
+            lib = f"{Path(fn).stem}:{f.f_code.co_name}"
+        f = f.f_back
+    return lib
 
 
 class Watchdog:
     def __init__(self, stall_s: float, on_fire: Callable[[str], None] | None = None,
-                 on_slow: Callable[[float], None] | None = None):
+                 on_slow: Callable[[float, str], None] | None = None):
         self.stall_s = stall_s
         self.beat = time.monotonic()
         self.lag_ms_max = 0.0
         self.on_fire = on_fire or (lambda why: None)
-        self.on_slow = on_slow or (lambda ms: None)
+        self.on_slow = on_slow or (lambda ms, where: None)
         self.slow_at = float("-inf")
+        self.due = float("inf")                       # когда пульс должен проснуться (пишет цикл, читает поток)
+        self.loop_tid: int | None = None
+        self.where: list[str] = []                    # места остановки, снятые потоком с прошлого пульса
 
     async def pulse(self, period: float = 0.5) -> None:
         """Задача в цикле событий: отметка жизни и замер задержки цикла."""
+        self.loop_tid = threading.get_ident()
         while True:
             t0 = time.monotonic()
+            self.where = []
+            self.due = t0 + period
             await asyncio.sleep(period)
+            self.due = float("inf")
             lag = (time.monotonic() - t0 - period) * 1000
             self.lag_ms_max = max(self.lag_ms_max, lag)
             self.beat = time.monotonic()
             if lag > SLOW_MS and self.beat - self.slow_at >= SLOW_EVERY_S:
                 self.slow_at = self.beat
-                self.on_slow(lag)
+                self.on_slow(lag, " | ".join(self.where) or "?")
+
+    def sample(self) -> None:
+        """Из потока: пульс просрочен > SAMPLE_MS — запомнить, где сейчас главный поток. Если он ждёт в селекторе,
+        цикл держит GIL другого потока (`to_thread`, пулы библиотек) — тогда места прочих потоков с пометкой «поток»."""
+        lst = self.where                              # тот же список, что у текущего пульса (пульс меняет ссылку)
+        if self.loop_tid is None or (time.monotonic() - self.due) * 1000 < SAMPLE_MS or len(lst) >= WHERE_MAX:
+            return
+        frames = sys._current_frames()
+        main = frames.get(self.loop_tid)
+        if _idle(main):
+            me = threading.get_ident()
+            ws = [f"поток {_where(f)}" for t, f in frames.items() if t not in (self.loop_tid, me) and not _idle(f)]
+        else:
+            ws = [_where(main)] if main is not None else []
+        for w in ws:
+            if w and w not in lst and len(lst) < WHERE_MAX:
+                lst.append(w)
 
     def take_lag(self) -> float:
         v, self.lag_ms_max = self.lag_ms_max, 0.0
@@ -71,7 +125,11 @@ class Watchdog:
     def start_thread(self) -> None:
         def guard() -> None:
             while True:
-                time.sleep(1.0)
+                time.sleep(0.05)
+                try:
+                    self.sample()
+                except Exception:                     # noqa: BLE001 — диагностика не должна убить сторожа
+                    pass
                 idle = time.monotonic() - self.beat
                 if idle > self.stall_s:
                     why = f"цикл событий молчит {idle:.0f} с"

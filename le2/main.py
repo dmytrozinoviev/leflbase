@@ -89,7 +89,7 @@ class Engine:
         self.probe = VpoolProbe(self.lane, self.clock, tip_gwei=c.probe.tip_gwei, max_tip_gwei=c.probe.max_tip_gwei,
                                 lead_blocks=c.probe.lead_blocks, interval_s=c.probe.interval_s, journal=self.j)
         self.watchdog = Watchdog(c.ops.watchdog_stall_s, on_fire=lambda why: self.j("watchdog", why=why),
-                                 on_slow=lambda ms: self.j("loop_lag", ms=round(ms)))
+                                 on_slow=lambda ms, where: self.j("loop_lag", ms=round(ms), where=where))
         self.t_start = time.time()
         # ── фаза 2: данные ──
         mc = c.chain.multicall3

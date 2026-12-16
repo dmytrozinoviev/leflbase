@@ -164,3 +164,48 @@ async def test_feed_used_twice_and_bad_market_retry():
     assert not b.new_markets                                     # битый рынок не дёргает чтение на каждом событии
     b.retry_bad()
     assert b.new_markets == {other}
+
+
+async def test_log_during_read_is_not_overwritten_by_older_state():
+    """Лог блока новее блока чтения пришёл, пока шло чтение: дельта не затирается, позиция перечитается (16.12)."""
+    c, b = await make({ALICE: (shares_for(50_000), 10 ** 8)})
+    key, sh0 = (MID, ALICE), shares_for(50_000)
+    repay = log(MORPHO, [T["Repay"], MID, topic_addr(ALICE), topic_addr(ALICE)], word(1) + word(10 ** 9), block=111)
+    b.dirty.add(key)
+
+    def chain_at_110(a, s):                                      # ответ — состояние блока 110, а лог 111 уже в книге
+        if not b.pos[key].seen:
+            b.apply_log(repay)
+        return word(0) + word(sh0) + word(10 ** 8)
+    c.views[(MORPHO, B.S_POSITION)] = chain_at_110
+    await b.refresh(b.verify_batch(0), 110)
+    p = b.pos[key]
+    assert p.shares == sh0 - 10 ** 9 and key in b.dirty and b.stats["stale_read"] == 1 and b.stats["drift"] == 0
+    c.views[(MORPHO, B.S_POSITION)] = lambda a, s: word(0) + word(sh0 - 10 ** 9) + word(10 ** 8)
+    await b.refresh(b.verify_batch(0), 112)                      # следующий проход: блок чтения ≥ лога — правда цепи
+    assert p.shares == sh0 - 10 ** 9 and p.block == 112 and key not in b.dirty and b.stats["drift"] == 0
+
+
+async def test_late_log_after_read_is_not_drift():
+    """Чтение увидело событие раньше, чем пришёл его лог: drift снимается, дельта не применяется дважды."""
+    c, b = await make({ALICE: (shares_for(50_000), 10 ** 8)})
+    sh = shares_for(50_000) - 10 ** 9
+    c.views[(MORPHO, B.S_POSITION)] = lambda a, s: word(0) + word(sh) + word(10 ** 8)
+    await b.refresh(b.verify_batch(10), 110)                     # на цепи погашение блока 109, лога ещё нет
+    assert b.stats["drift"] == 1
+    b.apply_log(log(MORPHO, [T["Repay"], MID, topic_addr(ALICE), topic_addr(ALICE)], word(1) + word(10 ** 9),
+                    block=109))
+    assert b.stats["drift"] == 0 and b.stats["late_log"] == 1 and b.pos[(MID, ALICE)].shares == sh
+
+
+async def test_late_log_after_drop_is_not_drift():
+    """Чтение увидело закрытую позицию раньше лога (полное погашение): позиция ушла, опоздавший лог — late_log."""
+    c, b = await make({ALICE: (shares_for(50_000), 10 ** 8)})
+    sh = shares_for(50_000)
+    c.views[(MORPHO, B.S_POSITION)] = lambda a, s: word(0) * 3
+    await b.refresh(b.verify_batch(10), 110)
+    assert b.stats["drift"] == 1 and (MID, ALICE) not in b.pos
+    b.apply_log(log(MORPHO, [T["Repay"], MID, topic_addr(ALICE), topic_addr(ALICE)], word(1) + word(sh), block=109))
+    assert b.stats["drift"] == 0 and b.stats["late_log"] == 1 and b.pos[(MID, ALICE)].shares == 0
+    await b.refresh(b.verify_batch(0), 111)
+    assert (MID, ALICE) not in b.pos

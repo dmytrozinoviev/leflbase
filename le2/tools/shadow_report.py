@@ -57,6 +57,7 @@ def health(recs: list[dict]) -> dict:
         "heartbeats": len(hb),
         "lag_ms_max": max((r.get("lag_ms_max") or 0 for r in hb), default=None),
         "loop_lag": sorted(r.get("ms") or 0 for r in recs if r.get("k") == "loop_lag"),     # замеры > 200 мс (G19)
+        "lag_where": Counter(r["where"] for r in recs if r.get("k") == "loop_lag" and r.get("where")).most_common(3),
         "book_errors": last.get("book_errors"),
         "morpho": last.get("morpho", {}),
         "feed": last.get("feed", {}),
@@ -103,12 +104,15 @@ def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
     else:
         lines.append("покрытие: ликвидаций за окно нет (тихий рынок — критерий выхода не проверен)")
     m = h.get("morpho") or {}
-    lines.append(f"Morpho: рынков {m.get('markets')}, позиций {m.get('positions')}, drift {m.get('drift')}, "
+    lines.append(f"Morpho: рынков {m.get('markets')}, позиций {m.get('positions')}, drift {m.get('drift')} "
+                 f"(опоздавших логов {m.get('late_log', '—')}, чтений старше лога {m.get('stale_read', '—')}), "
                  f"ошибок книг {h.get('book_errors')}")
     ll = h.get("loop_lag") or []
     lines.append(f"цикл: lag_ms_max {h.get('lag_ms_max')}, замеров > 200 мс {len(ll)}"
                  f"{f' (p50 {ll[(len(ll) - 1) // 2]}, max {ll[-1]})' if ll else ''}, heartbeat {h.get('heartbeats')}; "
                  f"поток: дыр {(h.get('feed') or {}).get('gap')}, сбоев сверки {(h.get('feed') or {}).get('reconcile_fail')}")
+    if h.get("lag_where"):
+        lines.append("где цикл стоял (G19, раз: место): " + "; ".join(f"{n}: {w}" for w, n in h["lag_where"])[:600])
     if u:
         lines.append(f"процесс: {u.get('state')}, рестартов {u.get('restarts')}, CPU {u.get('cpu_pct')}% "
                      f"за {u.get('up_h')} ч, память {u.get('mem_mb')} МБ")
