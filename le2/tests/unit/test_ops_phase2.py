@@ -115,13 +115,13 @@ def test_config_phase2_sections_and_budget():
 
 async def test_engine_log_dispatch_audits_before_book_applies(tmp_path):
     """Порядок в диспетчере: аудитор снимает «была ли цель в книге» ДО того, как книга применит Liquidate."""
-    import main
+    from engines.observer import Observer
     from protocols.morpho import book as B
     from tests.unit import test_morpho_book as MB
     cfg = cfgmod.load("base", "/nonexistent").model_copy(update={"root": tmp_path})
     (tmp_path / "networks" / "base").mkdir(parents=True)
     (tmp_path / "networks" / "base" / "pools.json").write_text("[]")
-    eng = main.Engine(cfg)
+    eng = Observer(cfg)
     try:
         seen = []
         eng.auditor.on_liq = lambda proto, ev, pre: seen.append((proto, ev["borrower"], pre["in_book"]))

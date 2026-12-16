@@ -14,7 +14,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 
-from main import Engine
+from engines.observer import Observer as Engine
 from ops import config as cfgmod
 from ops import snapshot
 from protocols.moonwell.book import EV as MW_EV

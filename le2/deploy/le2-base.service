@@ -1,8 +1,8 @@
-# le2 — ликвидационный движок Base. Ставит deploy/deploy.sh --go --install.
+# le2 — наблюдатель (разрезка 3а 16.12: все книги, аудитор, TG-команды; tx не шлёт). Ставит deploy/deploy.sh --go --install.
 # .env юнит НЕ подключает (EnvironmentFile не срезает хвостовые комментарии) — main.py читает /opt/le2/.env сам.
 # needrestart / unattended-upgrades не должны рестартовать сервис (урок 27): на сервере — в blacklist.
 [Unit]
-Description=le2 liquidation engine — Base
+Description=le2 observer — Base (все книги, аудитор, TG-команды; tx не шлёт)
 After=network-online.target
 Wants=network-online.target
 

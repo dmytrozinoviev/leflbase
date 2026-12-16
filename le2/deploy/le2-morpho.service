@@ -1,0 +1,22 @@
+# le2 — движок Morpho (горячий процесс, разрезка 3а 16.12). Ставит deploy/deploy.sh --go --install-morpho — только с согласия владельца.
+# .env юнит НЕ подключает (EnvironmentFile не срезает хвостовые комментарии) — main.py читает /opt/le2/.env сам.
+# needrestart / unattended-upgrades не должны рестартовать сервис (урок 27): на сервере — в blacklist.
+[Unit]
+Description=le2 Morpho engine — Base (рынки с Dual, стоящие validity tx)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/opt/le2
+ExecStart=/opt/le2/.venv/bin/python -u main.py --network base --engine morpho
+Restart=always
+RestartSec=10
+StartLimitIntervalSec=0
+Nice=-5
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=le2-morpho
+
+[Install]
+WantedBy=multi-user.target

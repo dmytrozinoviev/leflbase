@@ -4,8 +4,13 @@
 #   LE2_HOST=<ssh-хост> bash deploy/deploy.sh                 сухой прогон: что поедет (rsync -n), ничего не меняет
 #   LE2_HOST=<ssh-хост> bash deploy/deploy.sh --go            pytest локально → rsync → venv+pytest+смоук на сервере
 #                                                             → рестарт сервиса
-#   … --go --install                                          + установить юнит systemd (первый раз)
+#   … --go --install                                          + установить юнит наблюдателя le2-base (первый раз)
+#   … --go --install-morpho                                   + установить и запустить юнит движка le2-morpho
+#                                                             (только с согласия владельца: горячий процесс, ключи)
 #   … --go --tag P1                                           + git-тег le2-ГГГГ-ММ-ДД-P1 (откат: checkout тега → --go)
+#
+# Процессы (разрезка 3а 16.12): le2-base — наблюдатель (рестарт всегда); le2-morpho — движок Morpho (рестарт, только
+# если он уже запущен на сервере). Смоук — обоих.
 #
 # 🔴 Без --delete (rsync --delete сносил серверные backups/ и data/). Exclude — то, что на сервере авторитетнее:
 # .env* (ключи), data/ (журнал, STOP), logs/, .venv/. Код едет только из чистого дерева git (незакоммиченное — отказ).
@@ -15,13 +20,16 @@ readonly SRC="$(cd "$(dirname "$0")/.." && pwd)"
 readonly HOST="${LE2_HOST:?LE2_HOST — ssh-хост сервера}"
 readonly DEST="/opt/le2/"
 readonly SERVICE="le2-base"
-readonly EXCLUDES=('.env*' 'data/' 'logs/' '.venv/' '__pycache__/' '*.pyc' '.pytest_cache/' '.DS_Store')
+readonly ENGINE="le2-morpho"
+readonly EXCLUDES=('.env*' 'data/' 'logs/' '.venv/' '__pycache__/' '*.pyc' '.pytest_cache/' '.DS_Store'
+                   'contracts/out/' 'contracts/cache/')
 
-GO=0; INSTALL=0; TAG=""
+GO=0; INSTALL=0; INSTALL_ENGINE=0; TAG=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --go) GO=1 ;;
     --install) INSTALL=1 ;;
+    --install-morpho) INSTALL_ENGINE=1 ;;
     --tag) TAG=${2:?--tag нужно имя}; shift ;;
     *) echo "неизвестный аргумент: $1"; exit 1 ;;
   esac
@@ -44,14 +52,24 @@ echo "== pytest локально"
 rsync -az -i "${EX[@]}" ./ "$HOST:$DEST" | grep -v '^\.d' || true
 ssh "$HOST" "echo '$HEAD $(date -u +%FT%TZ)' > ${DEST}.DEPLOYED_FROM"
 echo "== сервер: venv, зависимости, pytest, смоук"
-ssh "$HOST" "cd $DEST && { [ -x .venv/bin/python ] || python3.12 -m venv .venv; } && \
+ssh "$HOST" "set -o pipefail; cd $DEST && { [ -x .venv/bin/python ] || python3.12 -m venv .venv; } && \
   .venv/bin/pip install -q -r requirements.lock.txt && .venv/bin/python -m pytest -q 2>&1 | tail -2 && \
-  .venv/bin/python main.py --smoke 2>&1 | tail -5"
+  .venv/bin/python main.py --smoke 2>&1 | tail -5 && .venv/bin/python main.py --engine morpho --smoke 2>&1 | tail -5"
 if [ $INSTALL -eq 1 ]; then
   scp deploy/$SERVICE.service "$HOST:/tmp/$SERVICE.service"
   ssh "$HOST" "sudo install -m 644 /tmp/$SERVICE.service /etc/systemd/system/$SERVICE.service && sudo systemctl daemon-reload && sudo systemctl enable $SERVICE"
 fi
+if [ $INSTALL_ENGINE -eq 1 ]; then
+  scp deploy/$ENGINE.service "$HOST:/tmp/$ENGINE.service"
+  ssh "$HOST" "sudo install -m 644 /tmp/$ENGINE.service /etc/systemd/system/$ENGINE.service && sudo systemctl daemon-reload && sudo systemctl enable $ENGINE"
+fi
 ssh "$HOST" "sudo systemctl restart $SERVICE && sleep 8 && systemctl is-active $SERVICE"
+ACT=$(ssh "$HOST" "systemctl is-active $ENGINE || true")    # сбой ssh → set -e останавливает скрипт
+if [ $INSTALL_ENGINE -eq 1 ] || [ "$ACT" = "active" ]; then
+  ssh "$HOST" "sudo systemctl restart $ENGINE && sleep 8 && systemctl is-active $ENGINE"
+else
+  echo "== $ENGINE не запущен — не трогаю (запуск — --install-morpho, с согласия владельца)"
+fi
 if [ -n "$TAG" ]; then
   T="le2-$(date -u +%F)-$TAG"; git tag -f "$T" HEAD && echo "== тег $T"
 fi

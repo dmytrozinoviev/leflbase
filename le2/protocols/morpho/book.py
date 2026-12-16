@@ -124,6 +124,7 @@ class MorphoBook:
         self.by_proxy: dict[str, set[str]] = {}       # прокси фида → рынки
         self._tokens: dict[str, tuple[str, int]] = {}
         self._bad: set[str] = set()                   # рынки, чьи параметры не прочитались (повтор — retry_bad)
+        self.excluded: dict[str, Market] = {}         # рынки вне состава книги (`restrict`): события и посев мимо
         self._verify_i = 0
         self.block = 0
         self.stats = {"events": 0, "refreshed": 0, "drift": 0, "late_log": 0, "stale_read": 0, "unpriced": 0,
@@ -138,6 +139,8 @@ class MorphoBook:
         if ev is None or lg.get("address", "").lower() != self.morpho or len(topics) < 2:
             return None
         mid = topics[1].lower()
+        if mid in self.excluded:
+            return None
         if mid not in self.markets and mid not in self._bad:
             self.new_markets.add(mid)
         if ev == "CreateMarket":
@@ -187,6 +190,8 @@ class MorphoBook:
         n = 0
         for mid, who in keys:
             key = (mid.lower(), who.lower())
+            if key[0] in self.excluded:
+                continue
             if key not in self.pos:
                 self.pos[key] = Pos()
                 self.by_market.setdefault(key[0], set()).add(key[1])
@@ -245,6 +250,43 @@ class MorphoBook:
 
     def feed_proxies(self) -> set[str]:
         return set(self.by_proxy)
+
+    def restrict(self, keep) -> int:
+        """Состав книги (движок Morpho — только рынки с фидом Dual, решение владельца 16.12): рынок, для которого
+        keep(m) ложно, уходит со всеми позициями и не принимается (события, посев, census), пока `readmit` его не
+        вернёт. Возвращает число отсечённых."""
+        out = [mid for mid, m in self.markets.items() if not keep(m)]
+        for mid in out:
+            m = self.markets.pop(mid)
+            for who in self.by_market.pop(mid, set()):
+                self.pos.pop((mid, who), None)
+                self.dirty.discard((mid, who))
+                self._suspect.pop((mid, who), None)
+            for a, _e in m.feeds:
+                ms = self.by_proxy.get(a)
+                if ms is not None:
+                    ms.discard(mid)
+                    if not ms:
+                        del self.by_proxy[a]
+            self.excluded[mid] = m
+        if out:
+            self.stats["no_feeds"] = sum(1 for m in self.markets.values() if not m.feeds)
+        self.stats["excluded"] = len(self.excluded)
+        return len(out)
+
+    def readmit(self, keep) -> list[str]:
+        """Отсечённые рынки, для которых keep(m) стало истинно (фид перевели на Dual), — обратно в книгу, без позиций:
+        их вносит census (вызывающий), новые — события. Цену и доли рынка обновит ближайший тик."""
+        back = [mid for mid, m in self.excluded.items() if keep(m)]
+        for mid in back:
+            m = self.excluded.pop(mid)
+            m.order_ref = (0, 0)                        # порядок целей пересоберёт ближайший тик
+            self.markets[mid] = m
+            self.by_market.setdefault(mid, set())
+            for a, _e in m.feeds:
+                self.by_proxy.setdefault(a, set()).add(mid)
+        self.stats["excluded"] = len(self.excluded)
+        return back
 
     async def tick(self, block: int) -> None:
         """Суммы рынков, цена оракула, ответы фидов и ставка IRM — на одном блоке."""

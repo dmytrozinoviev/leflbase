@@ -19,7 +19,7 @@ import time
 
 from exec.validity import pred_block
 from exec.vt_lane import Plan
-from main import Engine
+from engines.morpho import MorphoEngine as Engine
 from ops import config as cfgmod
 from ops.tg import tr_time
 

@@ -20,22 +20,50 @@ from typing import Callable
 
 
 class Control:
+    """Пауза — общая для процессов (16.12, разрезка 3а: команды TG принимает наблюдатель, tx ставит движок): файл
+    data/STOP (бессрочно, руками) и data/PAUSE («до unix-времени<TAB>причина», пишет /pause). Файл перечитывается
+    только при смене mtime."""
+
     def __init__(self, stop_file: Path):
         self.stop_file = stop_file
+        self.pause_file = stop_file.with_name("PAUSE")
         self.pause_until = 0.0
         self.pause_why = ""
+        self._mtime: tuple | None = None
 
     def pause(self, minutes: float, why: str = "") -> None:
         self.pause_until = time.time() + minutes * 60
         self.pause_why = why or "ручная пауза"
+        self.pause_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.pause_file.with_name("PAUSE.tmp")
+        tmp.write_text(f"{self.pause_until}\t{self.pause_why}")
+        os.replace(tmp, self.pause_file)
 
     def resume(self) -> None:
         self.pause_until = 0.0
+        self.pause_file.unlink(missing_ok=True)
+
+    def _read(self) -> None:
+        try:
+            st = self.pause_file.stat()
+        except OSError:
+            self.pause_until, self._mtime = 0.0, None
+            return
+        sig = (st.st_mtime_ns, st.st_ino, st.st_size)
+        if sig != self._mtime:
+            try:
+                until, _, why = self.pause_file.read_text().partition("\t")
+                self.pause_until, self.pause_why = float(until), why or "пауза"
+                self._mtime = sig
+            except (OSError, ValueError):               # строже: пауза, пока файл не исправят или не снимут /resume
+                self.pause_until, self.pause_why = time.time() + 3600, "файл data/PAUSE не читается"
+                self._mtime = None
 
     def paused(self) -> str:
         """Причина паузы или «»."""
         if self.stop_file.exists():
             return "файл data/STOP"
+        self._read()
         if time.time() < self.pause_until:
             return self.pause_why
         return ""
