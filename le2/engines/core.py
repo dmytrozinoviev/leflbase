@@ -97,6 +97,7 @@ class Core:
     async def _x_after_resolve(self) -> None: ...
     def _x_pools(self) -> list: return []
     def _x_log_addresses(self) -> list[str]: return []
+    def _x_no_backfill(self) -> set[str]: return set()
     def _x_refresh(self, tick: bool, block: int) -> list: return []
     def _x_tick(self, block: int) -> list: return []
     def _x_after_tick(self) -> None: ...
@@ -164,7 +165,9 @@ class Core:
                 self.j("book_gap", snap_block=snap_block, head=block, blocks=gap)
                 await self.census("book_gap")           # позиции, открытые за простой, — сразу, не через сутки
             else:
-                done = await self.feed.backfill(snap_block + 1, block)
+                skip = self._x_no_backfill()            # адреса, история которых не нужна (живые пулы)
+                addrs = [a for a in self.feed.addresses if a not in skip]
+                done = await self.feed.backfill(snap_block + 1, block, addrs) if addrs else block
                 self.j("backfill", frm=snap_block + 1, upto=block, done=done)
                 if done != block:                       # кусок не прочитан: поток продолжит с него и покажет дыру
                     self.feed.start_from(done if done is not None else snap_block)

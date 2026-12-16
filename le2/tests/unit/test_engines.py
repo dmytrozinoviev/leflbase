@@ -191,3 +191,39 @@ async def test_second_instance_of_engine_process_refuses_and_stale_wallets_dont_
     finally:
         await a.close()
         await b.close()
+
+
+async def test_engine_tracks_route_pools_and_feeds_them_from_logs(tmp_path):
+    from chain.feed import Head
+    from dex.pools import PoolState
+    from tests.unit import test_pools_live as PL
+    eng = MorphoEngine(cfg_at(tmp_path))
+    try:
+        b = eng.morpho
+        m = market("0x" + "7" * 64, PX_D)
+        m.coll, m.loan = PL.T0, PL.T1
+        b.markets[m.id] = m
+        weth = eng.cfg.dex.mids[0].lower()
+        pairs = eng.route_pairs()
+        assert (PL.T0, PL.T1) in pairs and (PL.T0, weth) in pairs and (weth, PL.T1) in pairs
+        eng.pools.pools = {PL.POOL: PoolState(PL.POOL, "uniswap")}
+        p = eng.pools.pools[PL.POOL]
+        p.t0, p.t1 = PL.T0, PL.T1
+        eng.pools.by_pair = {tuple(sorted((PL.T0, PL.T1))): [PL.POOL]}
+        eng.feeds.by_proxy[PX_D] = Feed(proxy=PX_D, agg=AGG_D, kind="dual", layout_ok=True)
+        await eng._x_after_resolve()
+        assert eng.pools.tracked == {PL.POOL} and PL.POOL in eng._x_log_addresses()
+        assert not eng._stream_ok()                                   # нет головы и курсора
+        eng.feed.head, eng.feed._cursor = Head(n=100, hash="0x", ts=0, ms=0, base_fee=1, exact=False, src="t", t_recv=0.0), 90
+        assert eng._stream_ok()
+        eng.feed._cursor = 70
+        assert not eng._stream_ok()                                   # дочитка отстала > live_lag_blocks
+        p.blk = p.tblk = 50
+        eng._on_log(PL.swap(1, -1, 2 ** 96, 10 ** 18, 7, 60))
+        assert p.tick == 7 and eng.pools.stats["events"] == 1
+        for cb in eng.feed._gap_cbs:                                  # дыра потока → все пулы перечитать
+            cb(1, 2)
+        assert p.dirty and p.tdirty and eng.pools.due() == [PL.POOL]
+        assert eng._x_no_backfill() == {PL.POOL}
+    finally:
+        await eng.close()

@@ -69,6 +69,7 @@ class Feed:
         self.head_event = asyncio.Event()
         self._head_cbs: list[Callable[[Head], None]] = []
         self._log_cbs: list[Callable[[dict], None]] = []
+        self._gap_cbs: list[Callable[[int, int], None]] = []   # дыра в логах (frm, upto): события потеряны
         self.addresses: list[str] = []           # адреса логов (lower), меняются через set_addresses
         self._addr_ver = 0
         self._seen: dict[tuple[str, int], int] = {}   # ключ лога → блок (для дедупа и проверки полноты HTTP)
@@ -84,6 +85,9 @@ class Feed:
 
     def on_log(self, cb: Callable[[dict], None]) -> None:
         self._log_cbs.append(cb)
+
+    def on_gap(self, cb: Callable[[int, int], None]) -> None:
+        self._gap_cbs.append(cb)
 
     @property
     def cursor(self) -> int | None:
@@ -226,6 +230,11 @@ class Feed:
         if frm < upto - 10 * self.max_blocks:                 # далеко отстали — всё разом не дочитать: дыра видна
             self.stats["gap_skipped"] += upto - 10 * self.max_blocks - frm
             self._log("feed_gap", frm=frm, upto=upto, skipped=upto - 10 * self.max_blocks - frm)
+            for cb in self._gap_cbs:
+                try:
+                    cb(frm, upto - 10 * self.max_blocks)
+                except Exception as e:             # noqa: BLE001 — сбой потребителя не стопорит курсор
+                    self._log("gap_cb_error", err=f"{type(e).__name__}: {e}"[:200])
             frm = upto - 10 * self.max_blocks
         addrs = list(self.addresses)
         parts = [(a0, min(a0 + self.max_blocks - 1, upto), addrs[i:i + self.max_addrs])

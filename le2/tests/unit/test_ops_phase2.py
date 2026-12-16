@@ -147,11 +147,15 @@ async def test_reconcile_gap_is_reported_and_cursor_is_settable():
              logs_limits={"n1": (10, 2)}, log=lambda k, **kw: seen.append((k, kw)))
     f.set_addresses(["0x" + "01" * 20])
     f.start_from(1000)
+    gaps = []
+    f.on_gap(lambda a, b: gaps.append((a, b)))
+    f.on_gap(lambda a, b: 1 / 0)                                # сбой потребителя не стопорит курсор
     assert f.cursor == 1000
     await f._reconcile(1051)                                    # 50 блоков ≤ 10 кусков — без дыры
     assert f.cursor == 1050 and not seen
     await f._reconcile(1300)                                    # 249 блоков > 100: дыра названа, а не проглочена
     assert f.cursor == 1299 and seen[0][0] == "feed_gap" and seen[0][1]["skipped"] == f.stats["gap_skipped"] == 148
+    assert gaps == [(1051, 1199)] and seen[1][0] == "gap_cb_error"
 
 
 async def test_watchdog_reports_slow_loop_with_moment():

@@ -123,6 +123,7 @@ class Dex(_M):
     mids: list[str] = []
     refresh_s: float = 60.0
     window_ticks: int = 4000
+    live_lag_blocks: int = 15
 
 
 class Audit(_M):

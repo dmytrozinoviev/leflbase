@@ -50,6 +50,9 @@ class MorphoEngine(Core):
                                 lead_blocks=c.probe.lead_blocks, interval_s=c.probe.interval_s, journal=self.j)
         self.pools = Pools.from_file(self.read, c.chain.multicall3, c.root / "networks" / c.chain.name / "pools.json",
                                      window_ticks=c.dex.window_ticks)
+        self.pools.live = True                          # G1: пулы маршрутов — по событиям потока логов
+        self.pools.stream_ok = self._stream_ok
+        self.feed.on_gap(lambda frm, upto: self.pools.invalidate())   # события пулов за дыру потеряны
         self.t_dex = 0.0
         self.was_dual: set[str] = set()                 # прокси, бывшие Dual: рынок с ними не отсекается
         self._lock: int | None = None
@@ -80,6 +83,19 @@ class MorphoEngine(Core):
         tmp.write_text("\n".join(sorted(mine)))
         os.replace(tmp, self.data / "WALLETS")
 
+    def _stream_ok(self) -> bool:
+        h, cur = self.feed.head, self.feed.cursor
+        return h is not None and cur is not None and h.n - cur <= self.cfg.dex.live_lag_blocks
+
+    def route_pairs(self) -> set[tuple[str, str]]:
+        """Пары маршрутов рынков книги: залог → долг напрямую и через магистральные токены."""
+        mids = [x.lower() for x in self.cfg.dex.mids]
+        out: set[tuple[str, str]] = set()
+        for m in self.morpho.markets.values():
+            out.add((m.coll, m.loan))
+            out |= {(m.coll, x) for x in mids if x != m.coll} | {(x, m.loan) for x in mids if x != m.loan}
+        return out
+
     def keep(self, m: Market) -> bool:
         """Рынок остаётся в книге движка: есть фид Dual (сейчас или раньше), или не все фиды ещё распознаны."""
         for px, _e in m.feeds:
@@ -100,8 +116,21 @@ class MorphoEngine(Core):
                 self.lane.on_round(r.agg, r.round_id, r.answer)         # G11: планы на answer(R+1)
         elif a == self.morpho.morpho:
             self.morpho.apply_log(lg)
+        elif a in self.pools.tracked:
+            self.pools.apply_log(lg)
 
     # ── крючки ядра ────────────────────────────────────────────────────────────────────────────────
+    async def _x_load_markets(self, block: int, hourly: bool) -> int:
+        if not self.pools.by_pair or hourly:            # токены пулов — один раз (и повтор недочитанных раз в час)
+            await self.pools.load_static(block)
+        return 0
+
+    def _x_log_addresses(self) -> list[str]:
+        return sorted(self.pools.tracked)
+
+    def _x_no_backfill(self) -> set[str]:
+        return set(self.pools.tracked)                  # история пулов бесполезна: буфер — 300 блоков, чтение — свежее
+
     async def _x_after_resolve(self) -> None:
         self.was_dual |= {px for px, f in self.feeds.by_proxy.items() if f.kind == "dual"}
         back = self.morpho.readmit(self.keep)
@@ -111,17 +140,31 @@ class MorphoEngine(Core):
                    positions=len(self.morpho.pos))
         if back:
             await self.census("readmit")
+        n0 = len(self.pools.tracked)
+        if len(self.pools.track(self.route_pairs())) != n0:
+            self.j("pools_track", pools=len(self.pools.tracked), markets=len(self.morpho.markets))
 
     async def _x_loop(self, block: int, now: float) -> None:
-        if now - self.t_dex >= self.cfg.dex.refresh_s:
+        """Пулы читаются на блоке курсора дочитки логов: все события до него получены — «чтение + буфер» и живое
+        состояние описывают одни и те же события (сверка честная). Грязные / непрочитанные — каждый проход (3 с),
+        все ведомые — раз в dex.refresh_s (сверка живого с цепью)."""
+        cur = self.feed.cursor
+        if cur is None or not self.pools.tracked or not self._stream_ok():
+            return                                      # курсор отстал: чтение на нём буфер может не покрыть
+        full = now - self.t_dex >= self.cfg.dex.refresh_s
+        todo = sorted(self.pools.tracked) if full else self.pools.due()
+        if not todo:
+            return
+        if full:
             self.t_dex = now
-            await self.pools.load_static(block)         # повтор для пулов, не прочитанных раньше
-            await self.pools.refresh(block)
-            await self.pools.refresh_ticks(block)
+        await self.pools.refresh(cur, todo)
+        await self.pools.refresh_ticks(cur, todo)
+        for d in self.pools.take_drift():
+            self.j("pool_drift", **d)
 
     def _x_heartbeat(self) -> dict:
         return {"lane": self.lane.summary(), "vt_send": self.sender.stats, "fleet": self.fleet.summary(),
-                "probe_threshold": self.probe.threshold_wei, "pools": self.pools.stats}
+                "probe_threshold": self.probe.threshold_wei, "pools": self.pools.summary(self._stream_ok())}
 
     def _x_heartbeat_line(self, rec: dict) -> str:
         return f", стоят {rec['lane']['standing']}, легло {rec['lane']['landed']}"
