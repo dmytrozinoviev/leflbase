@@ -38,12 +38,19 @@ class Control:
         return ""
 
 
+SLOW_MS = 200.0           # цель задержки цикла (G19): замер выше — событие в журнал с моментом, а не только максимум за час
+SLOW_EVERY_S = 5.0        # не чаще раза в 5 с (ревью 16.12: при затяжной перегрузке — тысячи строк в час)
+
+
 class Watchdog:
-    def __init__(self, stall_s: float, on_fire: Callable[[str], None] | None = None):
+    def __init__(self, stall_s: float, on_fire: Callable[[str], None] | None = None,
+                 on_slow: Callable[[float], None] | None = None):
         self.stall_s = stall_s
         self.beat = time.monotonic()
         self.lag_ms_max = 0.0
         self.on_fire = on_fire or (lambda why: None)
+        self.on_slow = on_slow or (lambda ms: None)
+        self.slow_at = float("-inf")
 
     async def pulse(self, period: float = 0.5) -> None:
         """Задача в цикле событий: отметка жизни и замер задержки цикла."""
@@ -53,6 +60,9 @@ class Watchdog:
             lag = (time.monotonic() - t0 - period) * 1000
             self.lag_ms_max = max(self.lag_ms_max, lag)
             self.beat = time.monotonic()
+            if lag > SLOW_MS and self.beat - self.slow_at >= SLOW_EVERY_S:
+                self.slow_at = self.beat
+                self.on_slow(lag)
 
     def take_lag(self) -> float:
         v, self.lag_ms_max = self.lag_ms_max, 0.0

@@ -23,8 +23,12 @@ from dex.pools import Pools, PoolState
 
 Q96 = float(2 ** 96)
 HALF_LN_TICK = 0.5 * math.log(1.0001)
-GAS_PER_HOP = {"uniswap": 90_000, "pancake": 130_000}      # прочие (SlipStream: TWAP observe в пуле) — 200k
-GAS_HOP_DEFAULT, GAS_PER_LEG, GAS_PER_TICK = 200_000, 20_000, 13_000
+# Газ хопа = a + b × пересечённые инициализированные тики (G18, калибровка 16.12 по трассам реплея пролива, 20 посадок,
+# газ вызова пула с колбэком и gauge — docs/2026-12-16_POUR_0306_CHECKS.md §5): uniswap n=29, slipstreamN n=16 (gauge
+# проверяет gasleft и платит за тик), pancake n=2 (оба ≈100 тиков — a ненадёжно, с запасом). Старые slipstream* не
+# мерены — как slipstreamN. Было 90k/130k/200k + 13k за тик: факт/модель 0.58–3.17, стало 0.93–1.13.
+GAS_HOP = {"uniswap": (101_000, 24_000), "pancake": (325_000, 32_000)}
+GAS_HOP_DEFAULT, GAS_PER_LEG = (306_000, 63_000), 20_000
 
 
 def sqrt_at(tick: int) -> float:
@@ -33,7 +37,7 @@ def sqrt_at(tick: int) -> float:
 
 class SimPool:
     """Симулируемый пул раунда: общий для всех путей и всех планов, проходящих через него."""
-    __slots__ = ("addr", "venue", "t0", "t1", "L", "sp", "sp0", "fee", "bal0", "bal1", "out0", "out1", "tc", "tc0",
+    __slots__ = ("addr", "venue", "t0", "t1", "L", "sp", "sp0", "fee", "bal0", "bal1", "out0", "out1", "tc",
                  "tk", "net", "lo", "hi")
 
     def __init__(self, p: PoolState):
@@ -41,7 +45,7 @@ class SimPool:
         self.L, self.sp, self.fee = float(p.liq), p.sqrt_p / Q96, p.fee
         self.sp0, self.bal0, self.bal1 = self.sp, float(p.bal0), float(p.bal1)
         self.out0 = self.out1 = 0.0
-        self.tc = self.tc0 = p.tick
+        self.tc = p.tick
         self.tk, self.net, self.lo, self.hi = p.ticks or [], p.net or {}, p.lo, p.hi
 
     def step(self, tok_in: str, amt: float, partial: bool = False) -> tuple[float, tuple]:
@@ -165,6 +169,7 @@ class Book:
         if not paths or collateral <= 0:
             return empty
         n = max(1, self.p.chunks)
+        tc_start = {id(p): p.tc for path in paths for p, _i, _o in path}    # тики считаем только своего плана (G18)
         chunk = collateral / n
         need = chunk * repaid_per_coll * (1.0 + self.p.min_edge)
         used: dict[int, dict] = {}
@@ -198,9 +203,10 @@ class Book:
                          "hops": [(p.addr, tout) for p, _tin, tout in paths[i]], "out": u["out"],
                          "pools": [p.addr for p, _i, _o in paths[i]]})
         touched = {id(p): p for i in used for p, _a, _b in paths[i]}.values()
-        crossed = sum(abs(bisect_right(p.tk, p.tc) - bisect_right(p.tk, p.tc0)) for p in touched)
+        tick_gas = sum(abs(bisect_right(p.tk, p.tc) - bisect_right(p.tk, tc_start[id(p)])) * hop_gas(p.venue)[1]
+                       for p in touched)
         return {"seized": int(chunk * total), "out": sum(l["out"] for l in legs), "legs": legs,
-                "gas": sum(path_gas(paths[i]) for i in used) + crossed * GAS_PER_TICK}
+                "gas": sum(path_gas(paths[i]) for i in used) + tick_gas}
 
     def consume(self, coll: str, loan: str, amount: int) -> float:
         """Бронь: провести чужую продажу `amount` залога по лучшим путям без колпаков и порога выгоды (как её
@@ -229,5 +235,11 @@ class Book:
         return total
 
 
+def hop_gas(venue: str) -> tuple[int, int]:
+    """(газ вызова пула, газ за пересечённый тик) площадки."""
+    return GAS_HOP.get(venue, GAS_HOP_DEFAULT)
+
+
 def path_gas(path) -> int:
-    return GAS_PER_LEG + sum(GAS_PER_HOP.get(p.venue, GAS_HOP_DEFAULT) for p, _i, _o in path)
+    """Газ открытия ноги без тиков: обвязка ноги + вызовы пулов."""
+    return GAS_PER_LEG + sum(hop_gas(p.venue)[0] for p, _i, _o in path)

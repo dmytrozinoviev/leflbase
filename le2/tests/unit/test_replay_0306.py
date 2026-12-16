@@ -53,3 +53,37 @@ def test_load_winners_round_and_summary(tmp_path):
              {"klass_w": "b0", "at": "b0·mc", "ahead": True, "net_eth": 0.2, "limit_ok": True, "balance_ok": True}]
     b = R.summary(rows2)["by_class"]["b0"]
     assert (b["ahead"], b["net_eth"], b["limit_short"], b["balance_short"]) == (1, 0.2, 1, 1)  # за победителем — не в нетто
+
+
+def test_hop_gas_post_trace_and_ticks():
+    """G18: газ пула — кадр вызова пула целиком (колбэк и gauge внутри не дублируются), тики — между тиком до и
+    тиком Swap-события; знак тика и данные Pancake (7 слов) разбираются."""
+    import asyncio
+    from types import SimpleNamespace
+
+    PA, PB = "0x" + "a1" * 20, "0x" + "b2" * 20
+
+    def word(x):
+        return (x % (1 << 256)).to_bytes(32, "big")
+
+    tr = {"to": "0xlite", "gasUsed": hex(900_000), "calls": [
+        {"to": PA.upper().replace("0X", "0x"), "gasUsed": hex(300_000),
+         "calls": [{"to": "0xlite", "gasUsed": hex(50_000)}, {"to": PB, "gasUsed": hex(1)}]},
+        {"to": "0xmorpho", "gasUsed": hex(100_000), "calls": [{"to": PB, "gasUsed": hex(200_000)}]}]}
+
+    async def f(method, params):
+        assert method == "debug_traceTransaction"
+        return tr
+    rep = SimpleNamespace(f=f)
+    rc = {"transactionHash": "0xh", "logs": [
+        {"address": PA, "data": "0x" + (word(-5) + word(5) + word(1) + word(1) + word(-120)).hex()},
+        {"address": PB, "data": "0x" + (word(1) * 4 + word(300) + word(0) * 2).hex()},
+        {"address": PA, "data": "0x" + word(1).hex()}]}                     # не Swap (короткие данные)
+    pools = SimpleNamespace(pools={PA: SimpleNamespace(venue="slipstreamN", ticks=[-200, -100, -60, 0, 60]),
+                                   PB: SimpleNamespace(venue="uniswap", ticks=[100, 200, 300, 400])})
+    hops = {PA: {"t0": 10}, PB: {"t0": 150}}
+    out = asyncio.run(R.Replay.hop_gas_post(rep, rc, hops, pools))
+    by = {h["pool"]: h for h in out}
+    assert by[PA] == {"pool": PA, "venue": "slipstreamN", "gas": 300_000, "ticks": 3}     # -100, -60, 0 в (-120, 10]
+    assert by[PB] == {"pool": PB, "venue": "uniswap", "gas": 200_000, "ticks": 2}         # 200, 300 в (150, 300]
+    assert R._int24(word(-887272)) == -887272

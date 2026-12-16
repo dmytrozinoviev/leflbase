@@ -17,7 +17,7 @@ metacall — ляжет в b0; нет — ворота держат её до б
      добавляет ядро. Раунд: по transmit — разлок ≥ R и последний раунд ≤ R; заранее — answer(R+1) за порогом, разлок ≥
      R+1 и последний ≤ R+1. Привязка «последний ≤ R» обязательна: без неё «разлок ≥ R» истинно и после разлока R+1 с
      ценой, при которой цель уже здорова (ревёрт в Morpho — газ платим).
-  5. Calldata — Lite V3 (`maxSeized` = кусок; 0 — вся позиция), `encode_lite_v3`.
+  5. Calldata — Lite V3 (`seizedAssets` от ядра — `math.shot_seized`, 16.12), `encode_lite_v3`.
 
 Перекат и новый раунд: перекат — пока цель жива (долей ≥ нашего куска) и, по transmit, ≤ `max_blocks` от раунда.
 Новый AnswerUpdated решает `on_round` (G11): под новым ответом цель ликвидируема → KEEP (если это раунд плана) или
@@ -45,7 +45,8 @@ from ops.config import M1 as M1Params             # числа — `[m1]` networ
 from oracle.aggregators import Feed, Feeds, Round, answer_predicates, latest_le_predicate, unlock_predicate
 from protocols.morpho import math as M
 from protocols.morpho.book import Market, MorphoBook
-from protocols.morpho.encode import collateral_predicate, encode_lite_v3, guard_predicate, route_legs
+from protocols.morpho.encode import (collateral_min_predicate, collateral_predicate, encode_lite_v3, guard_predicate,
+                                     route_legs)
 
 ROLE = "m1"
 GWEI = 10 ** 9
@@ -197,7 +198,7 @@ class MorphoUnlock:
                 every.append((c, pos, q))
         quotes = sorted((x for x in every if self.key(x[0]) not in env.busy), key=lambda x: -x[2]["bonus"])
         b0, tail = Book(self.pools, self.rp), Book(self.pools, self.rp)
-        if self.p.consume > 0:
+        if self.p.consume > 0 or self.p.consume_by:
             # бронь Atlas (книга b0): все ликвидируемые цели раунда, и те, где мы уже стоим, — Atlas продаёт и их залог;
             # позиции «заранее» ещё не ликвидируемы — не в брони (ревью п.6)
             sold: dict[tuple[str, str], int] = {}
@@ -206,7 +207,9 @@ class MorphoUnlock:
                     continue
                 sold[(c.m.coll, c.m.loan)] = sold.get((c.m.coll, c.m.loan), 0) + q["seized"]
             for (coll, loan), amt in sold.items():
-                b0.consume(coll, loan, int(amt * self.p.consume))
+                k = self.p.consume_by.get(coll.lower(), self.p.consume)
+                if k > 0:
+                    b0.consume(coll, loan, int(amt * k))
         atlas_move = {a: price_move(s.sp0, s.sp) for a, s in b0.sim.items()}
         out: list[Plan] = []
         for c, pos, q in quotes[:env.free * 3]:
@@ -267,11 +270,17 @@ class MorphoUnlock:
             return self._skip("условия ворот")
         frac = min(1.0, part / q["seized"])
         need_shares = max(1, int(pos.shares * frac))
-        # страж: долей ≥ нашего куска и залог не вырос (довнесли залог — позиция могла стать здоровой, ревью п.3)
+        # размер от ядра (16.12): seizedAssets ≤ кусок роутера и ≤ (полное, залог) × (1 − 0.2%) — объём в ногах не больше
+        # смоделированного (ревью п.5), долей Morpho спишет не больше frac × долей при любой цене исполнения ≤ цены размера
+        seized = M.shot_seized(q["seized"], part, pos.coll)
+        if seized <= 0:
+            return self._skip("кусок 0")
+        # страж: долей ≥ нашего куска, залог не вырос (довнесли — позиция могла стать здоровой, ревью п.3) и не меньше
+        # изъятия (цель частично взяли раньше нас — Morpho откатился бы, а газ платится)
         guard = [guard_predicate(self.book.morpho, m.id, c.who, pos.shares, frac),
-                 collateral_predicate(self.book.morpho, m.id, c.who, pos.coll)]
-        # maxSeized — всегда наш кусок: объём в ногах не больше смоделированного при любой цене исполнения (ревью п.5)
-        data = encode_lite_v3(m.params(), c.who, part, 0, route_legs(legs))
+                 collateral_predicate(self.book.morpho, m.id, c.who, pos.coll),
+                 collateral_min_predicate(self.book.morpho, m.id, c.who, seized)]
+        data = encode_lite_v3(m.params(), c.who, seized, 0, route_legs(legs))
         key, slot = self.key(c), c.feed.slots[1]
         base = trig_preds(c.feed.agg, slot, c.round, c.th, c.sign, c.answer_pred) + guard + gp
         pin = {"cur": c, "pending": None}      # раунд, на котором стоит tx в пуле; новый — только после удачной замены
@@ -293,8 +302,8 @@ class MorphoUnlock:
         self.stats["advance"] += c.mode == "advance"
         meta = {"mode": c.mode, "klass": klass, "x": round(x, 5), "a_move": round(a_move, 5), "edge_wei": edge_wei,
                 "tip_gwei": round(tip / GWEI, 3), "market": m.id, "borrower": c.who, "agg": c.feed.agg,
-                "round": c.round, "th": c.th, "seized": part, "part": round(frac, 4), "gas_exp": gas_exp,
-                "block0": c.block0}
+                "round": c.round, "th": c.th, "seized": seized, "part": round(frac, 4), "gas_exp": gas_exp,
+                "block0": c.block0, "pools": list(states)}     # пулы ног — калибровка газа по площадкам (G18)
         return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip,
                     preds=lambda _ub: base, keep=alive, meta=meta, on_done=done,
                     round=(c.feed.agg, c.round if c.answer_pred else c.round + 1),

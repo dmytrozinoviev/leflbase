@@ -17,7 +17,7 @@ from exec.validity import pred_storage
 LOW128 = (1 << 128) - 1
 POSITION_SLOT = 2                       # mapping(Id => mapping(address => Position)) в Morpho Blue
 SEL_LITE = keccak(text="liquidate((address,address,address,address,uint256),address,uint256,bytes)")[:4]
-# MorphoLiteLiquidatorV3 (le2 contracts/, сессия 4): Lite V1 + maxSeized — потолок изъятого залога (0 — без потолка)
+# MorphoLiteLiquidatorV3 (le2 contracts/, сессия 4): Lite V1 + seizedAssets от ядра (16.12: контракт позицию не читает)
 SEL_LITE3 = keccak(text="liquidate((address,address,address,address,uint256),address,uint256,uint256,bytes)")[:4]
 
 
@@ -42,11 +42,11 @@ def encode_lite(params: tuple, borrower: str, min_profit: int, legs: list) -> by
                                  [mp, to_checksum_address(borrower), int(min_profit), pack_route(legs)])
 
 
-def encode_lite_v3(params: tuple, borrower: str, max_seized: int, min_profit: int, legs: list) -> bytes:
-    """Lite V3: liquidate(mp, borrower, maxSeized, minProfit, route)."""
+def encode_lite_v3(params: tuple, borrower: str, seized_assets: int, min_profit: int, legs: list) -> bytes:
+    """Lite V3: liquidate(mp, borrower, seizedAssets, minProfit, route); seizedAssets — `math.shot_seized`, 0 — пропуск."""
     mp = tuple(to_checksum_address(a) for a in params[:4]) + (int(params[4]),)
     return SEL_LITE3 + abi_encode(["(address,address,address,address,uint256)", "address", "uint256", "uint256", "bytes"],
-                                  [mp, to_checksum_address(borrower), int(max_seized), int(min_profit), pack_route(legs)])
+                                  [mp, to_checksum_address(borrower), int(seized_assets), int(min_profit), pack_route(legs)])
 
 
 def route_legs(plan_legs: list[dict]) -> list[tuple[int, list[tuple[str, str]]]]:
@@ -67,6 +67,12 @@ def guard_predicate(morpho: str, market_id: str, borrower: str, shares: int, fra
 
 
 def collateral_predicate(morpho: str, market_id: str, borrower: str, collateral: int) -> dict:
-    """Залог цели не вырос (тот же слот, старшие 128 бит): заёмщик довнёс залог → позиция могла стать здоровой, Lite
-    ответит BatchSkipped, а газ заплачен (ревью 15.12 M1 п.3). Ликвидация залог только уменьшает — условие не мешает."""
+    """Залог цели не вырос (тот же слот, старшие 128 бит): заёмщик довнёс залог → позиция могла стать здоровой, Morpho
+    откатится (Lite V3 с 16.12 позицию не читает), а газ заплачен (ревью 15.12 M1 п.3). Ликвидация залог только уменьшает — условие не мешает."""
     return pred_storage(morpho, position_slot(market_id, borrower), "<=", int(collateral) << 128, LOW128 << 128)
+
+
+def collateral_min_predicate(morpho: str, market_id: str, borrower: str, seized: int) -> dict:
+    """Залог цели ≥ нашего `seizedAssets` (16.12, размер от ядра): цель частично взяли раньше нас и залога меньше
+    изъятия → Morpho откатился бы (переполнение), а газ платится; со стражем tx просто не включается."""
+    return pred_storage(morpho, position_slot(market_id, borrower), ">=", int(seized) << 128, LOW128 << 128)

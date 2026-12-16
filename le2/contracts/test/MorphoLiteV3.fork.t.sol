@@ -92,15 +92,15 @@ contract MorphoLiteV3ForkTest {
     function _try(MorphoLiteLiquidatorV3 lite, MarketParams memory mp, address b, uint256 maxSeized, bytes memory route)
         internal returns (Run memory x)
     {
-        uint256 before = IBal(mp.loanToken).balanceOf(OWNER);
-        bytes memory cd = abi.encodeCall(lite.liquidate, (mp, b, maxSeized, 0, route));
-        (x.seized,) = lite.check(mp, b, maxSeized);
+        uint256 before = IBal(mp.loanToken).balanceOf(address(lite));     // 16.12: прибыль копится на контракте
+        x.seized = lite.check(mp, b, maxSeized);                         // 16.12: размер от ядра (зеркало shot_seized)
+        bytes memory cd = abi.encodeCall(lite.liquidate, (mp, b, x.seized, 0, route));
         vm.prank(OP);
         (bool ok, bytes memory ret) = address(lite).call(cd);
         x.gas = vm.lastCallGas().gasTotalUsed + 21000 + _calldataGas(cd);   // исполнение вызова + intrinsic + calldata
         x.ok = ok;
         if (!ok && ret.length >= 4) x.err = bytes4(ret);
-        x.profit = IBal(mp.loanToken).balanceOf(OWNER) - before;
+        x.profit = IBal(mp.loanToken).balanceOf(address(lite)) - before;
     }
 
     function test_fork_vectors() public {

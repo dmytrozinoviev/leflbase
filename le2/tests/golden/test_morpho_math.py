@@ -111,3 +111,21 @@ def test_lite_v3_calldata_matches_contract_abi():
     mp, bor, ms, mn, rt = decode(["(address,address,address,address,uint256)", "address", "uint256", "uint256", "bytes"],
                                  data[4:])
     assert (mp[4], bor, ms, mn) == (LLTV, "0x" + "11" * 20, 5 * 10 ** 7, 9) and rt == pack_route(legs)
+
+
+def test_shot_seized_never_over_shares_or_collateral():
+    """16.12, размер от ядра: seizedAssets = min(кусок, (полное, залог) × (1 − 0.2%)). При цене исполнения ниже цены
+    размера и при процентах Morpho списывает долей не больше, чем есть: repaidShares ≤ borrowShares."""
+    from protocols.morpho import math as M
+    tba, tbs, lltv = 10 ** 12, 10 ** 18, 86 * 10 ** 16
+    shares, coll, price = 50_000 * 10 ** 12, 10 ** 8, 55_000 * 10 ** 34
+    q = M.quote(coll, shares, tba, tbs, price, lltv)
+    s = M.shot_seized(q["seized"], 10 ** 9, coll)                  # кусок больше позиции → полное × 0.998
+    assert s == q["seized"] * 998 // 1000 and s < coll
+    f = M.lif(lltv)
+    for px in (price, price * 98 // 100, price // 2):               # цена исполнения ≤ цены размера
+        for tba_x in (tba, tba * 1002 // 1000):                    # + проценты
+            need = M.to_shares_up(M.mul_div_up(M.mul_div_up(s, px, M.ORACLE_SCALE), M.WAD, f), tba_x, tbs)
+            assert need <= shares
+    assert M.shot_seized(q["seized"], 10 ** 6, coll) == 10 ** 6       # кусок меньше — как есть
+    assert M.shot_seized(10 ** 9, 10 ** 9, coll) == coll * 998 // 1000   # упор в залог

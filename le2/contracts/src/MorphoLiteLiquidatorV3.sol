@@ -2,16 +2,27 @@
 pragma solidity 0.8.28;
 
 /**
- * @title  MorphoLiteLiquidatorV3 (Base) — one target, no flash loan, profit to the owner, partial by `maxSeized`.
+ * @title  MorphoLiteLiquidatorV3 (Base) — one target, no flash loan, size from the engine, profit kept on the contract.
  * @notice V3 (le2, 15.12.2026; plan `le2/docs/2026-12-15_POUR_0306_REVIEW_AND_SESSIONS.md`, session 4, gap G2) =
  *         Lite V1 (`0x855DBd30…`, archive/liquidation_engine_base/contracts/src/MorphoLiteLiquidator.sol) + one
- *         argument `maxSeized`: cap on the collateral seized (collateral units, 0 = no cap). After Atlas sells the
+ *         argument (15.12: `maxSeized`, a cap; since 16.12 `seizedAssets`, the exact size, 0 = skip — see below). After Atlas sells the
  *         pool is thin; V1 always took the whole position → ProfitTooLow (21.11: −0.221 ETH) although the router
- *         finds a profitable piece. With the cap the target is taken by `seizedAssets = maxSeized`, sized against
- *         the position AT EXECUTION (another bot may have taken part of it): the boundary target of V7 `_plan` /
+ *         finds a profitable piece. 15.12 the contract sized the piece against the position at execution (the boundary
+ *         target of V7 `_plan` /
  *         `_sizeEst` of LITE2 (`03bc0b11`, not deployed; V2 name is taken), for a single target.
  *         The rest is V1: flow, callback, route format, events, safety. `withdrawETH` now reverts on failure
  *         (the owner `0x567E…` is an EIP-7702 account — a silent failure would hide the ETH).
+ *         16.12 (owner's decision, G18 gas): the profit STAYS on the contract (no transfer to the owner per shot,
+ *         ≈27k gas saved); the owner takes it with `withdraw(token, 0)`. Since a loan token of one market is the
+ *         collateral of another (WETH, cbBTC), the callback sells only the collateral seized in THIS call
+ *         (balance after Morpho's transfer − balance before `liquidate`), never the kept profit.
+ *         16.12 (owner's decision, G18 gas): the size comes from the engine — `seizedAssets` straight into Morpho, no
+ *         position / market / oracle pre-reads here (≈30–50k gas). The engine passes min(router piece, (full seize,
+ *         collateral) × (1 − SAFETY)) (`protocols/morpho/math.shot_seized`), always by seized assets: at an execution
+ *         price ≤ the sizing price and with accrued interest Morpho needs FEWER shares, so it cannot underflow the
+ *         debt; the validity tx guards keep the collateral ≥ seizedAssets and the debt shares ≥ ours. A healthy
+ *         position now reverts inside Morpho (gas paid) instead of a cheap BatchSkipped — the round predicates of the
+ *         validity tx keep such a tx out of the block. `check` stays as a view mirror of the engine sizing (tests).
  *
  *         Lite V1 history: LITE (17.11.2026, research liquidator_market_analysis/base/gas_light_2026-11-17): our V7 single costs
  *         446k–1.04M gas against 241k of the winner of cbXRP round 2822 (0xd4e96922). callTracer of V7 JitoSOL
@@ -19,15 +30,12 @@ pragma solidity 0.8.28;
  *         two-hop sale 169k, own logic 25k, profit transfer to owner 27k. The winner: liquidate with the
  *         onMorphoLiquidate callback (collateral first, debt pulled after the callback) + one V3 swap.
  *
- * Flow (one tx, operator only):
- *   position (one extSloads slot) + market totals + oracle price → HF ≥ 1 or no debt → BatchSkipped, return
- *   (cheap; a validity tx guard normally keeps us out of the block in that case).
- *   size as Morpho does: full repay by shares, unless the collateral does not cover debt × LIF (or is within
- *   SAFETY of it — interest accrues inside Morpho before liquidation) → seize collateral × (1 − SAFETY).
- *   MORPHO.liquidate(…, data) → onMorphoLiquidate: sell the collateral along the packed `route` (V3 pools only),
+ * Flow (one tx, operator only; since 16.12):
+ *   seizedAssets == 0 → BatchSkipped, return.
+ *   MORPHO.liquidate(mp, borrower, seizedAssets, 0, data) → onMorphoLiquidate: sell the collateral along the packed `route` (V3 pools only),
  *   proceeds − repaidAssets ≥ minProfit else revert (no balance reads: profit = swap outputs − repaid);
- *   Morpho then pulls repaidAssets (standing allowance, approveMorpho); the profit goes to the owner in the same tx
- *   (as V7 — owner_profit_sweep.py turns it into ETH for the lanes).
+ *   Morpho then pulls repaidAssets (standing allowance, approveMorpho); the profit stays on the contract
+ *   — since 16.12 the profit is kept on the contract and withdrawn by the owner in a batch.
  *
  * Events are V7's (BatchLiquidated / BatchSkipped, same signatures) so the engine reads receipts the same way.
  * Callback safety as V7: onMorphoLiquidate only from Morpho inside our own call (transient flag), swap
@@ -102,6 +110,7 @@ contract MorphoLiteLiquidatorV3 {
     bytes32 internal constant T_EXPECTED_POOL = keccak256("lite.expectedPool");
     bytes32 internal constant T_MAX_PAY       = keccak256("lite.maxPay");
     bytes32 internal constant T_PROFIT        = keccak256("lite.profit");
+    bytes32 internal constant T_COLL_BEFORE   = keccak256("lite.collBefore");
 
     IMorpho public immutable MORPHO;
     address public immutable owner;
@@ -145,7 +154,7 @@ contract MorphoLiteLiquidatorV3 {
         _approve(token, address(MORPHO), on ? type(uint256).max : 0);
     }
 
-    /// stray tokens only (profit goes to the owner in the shot itself); amount 0 = all.
+    /// kept profit (since 16.12) and stray tokens; amount 0 = all.
     function withdraw(address token, uint256 amount) external onlyOwner {
         uint256 bal = IERC20(token).balanceOf(address(this));
         _transfer(token, owner, (amount == 0 || amount > bal) ? bal : amount);
@@ -160,39 +169,39 @@ contract MorphoLiteLiquidatorV3 {
 
     /**
      * @param borrower   the one target.
-     * @param maxSeized  cap on the collateral to seize (collateral units), 0 = none. When the position allows more,
-     *                   exactly `maxSeized` is seized and Morpho computes the repaid shares; the borrower keeps the
-     *                   rest of the collateral (no bad debt is realised). Sized against the position at execution.
+     * @param seizedAssets collateral to seize (collateral units), sized by the engine (`check` mirrors it); Morpho
+     *                   computes the repaid shares; 0 = skip. The borrower keeps the rest of the collateral.
      * @param minProfit  loan-token units that must remain after the sale (proceeds − repaid), else revert.
      * @param route      packed sale route of the seized collateral, legs back to back:
      *                   [uint16 bps][uint8 nHops][nHops × (address pool, address tokenOut)];
      *                   bps = share of the seized collateral in 1e-4, 0 = everything still unsold (last leg).
      *                   Hops are V3 pools (Uniswap / Pancake / Slipstream); every leg must end in the loan token.
      */
-    function liquidate(MarketParams calldata mp, address borrower, uint256 maxSeized, uint256 minProfit,
+    function liquidate(MarketParams calldata mp, address borrower, uint256 seizedAssets, uint256 minProfit,
                        bytes calldata route) external {
         if (!operators[msg.sender]) revert NotOperator();
         bytes32 id = keccak256(abi.encode(mp));
-        (uint256 seized, uint256 repaidShares) = _size(mp, id, borrower, maxSeized);
-        if (seized == 0 && repaidShares == 0) {
+        if (seizedAssets == 0) {
             emit BatchSkipped(id, SKIP_NONE_LIQUIDATABLE, 1, 0, 0);
             return;
         }
         _tstore(T_IN_LIQ, 1);
+        _tstore(T_COLL_BEFORE, IERC20(mp.collateralToken).balanceOf(address(this)));   // kept profit is not for sale
         (uint256 s, uint256 r) = MORPHO.liquidate(
-            mp, borrower, seized, repaidShares,
+            mp, borrower, seizedAssets, 0,
             abi.encodePacked(mp.collateralToken, mp.loanToken, minProfit, route));
         uint256 profit = _tload(T_PROFIT);
         _tstore(T_IN_LIQ, 0);
-        if (profit > 0) _transfer(mp.loanToken, owner, profit);   // profit → owner (SWEEP refills the lanes)
-        emit BatchLiquidated(id, 1, 1, s, r, profit);
+        emit BatchLiquidated(id, 1, 1, s, r, profit);       // profit stays here (owner: withdraw)
     }
 
-    /// Off-chain checks / tests: (seized, repaidShares) liquidate() would pass at this block; (0, 0) = skip.
-    function check(MarketParams calldata mp, address borrower, uint256 maxSeized)
-        external view returns (uint256, uint256)
-    {
-        return _size(mp, keccak256(abi.encode(mp)), borrower, maxSeized);
+    /// Off-chain checks / tests: the seizedAssets the engine passes at this block (`math.shot_seized`):
+    /// min(maxSeized (0 = none), (full seize, collateral) × (1 − SAFETY)); 0 = healthy or no debt.
+    function check(MarketParams calldata mp, address borrower, uint256 maxSeized) external view returns (uint256) {
+        (uint256 full, uint256 col) = _sizeFull(mp, keccak256(abi.encode(mp)), borrower);
+        if (full == 0) return 0;
+        uint256 cap = _wMulDown(_min(full, col), WAD - SAFETY);
+        return (maxSeized != 0 && maxSeized < cap) ? maxSeized : cap;
     }
 
     // ── Morpho callback: sell the collateral, Morpho pulls repaidAssets right after ──
@@ -202,7 +211,7 @@ contract MorphoLiteLiquidatorV3 {
         address coll = address(bytes20(data[0:20]));
         address loan = address(bytes20(data[20:40]));
         uint256 minProfit = uint256(bytes32(data[40:72]));
-        uint256 total = IERC20(coll).balanceOf(address(this));   // seized (+ any dust we hold)
+        uint256 total = IERC20(coll).balanceOf(address(this)) - _tload(T_COLL_BEFORE);   // seized in this call only
         uint256 sold;
         uint256 out;
         uint256 p = 72;
@@ -228,42 +237,30 @@ contract MorphoLiteLiquidatorV3 {
         _tstore(T_PROFIT, out - repaidAssets);
     }
 
-    // ── Sizing (Morpho's own rules, read-only) ────────────────────────────────
+    // ── Sizing mirror (Morpho's own rules, view only — `check`) ────────────────
 
-    function _size(MarketParams calldata mp, bytes32 id, address borrower, uint256 maxSeized)
-        internal view returns (uint256 seized, uint256 repaidShares)
-    {
-        uint256 est;
-        (seized, repaidShares, est) = _sizeFull(mp, id, borrower);
-        if (maxSeized != 0 && est > maxSeized) return (maxSeized, 0);   // boundary: a piece by seizedAssets
-    }
-
-    /// Morpho's own rules: (seized, repaidShares) for the whole position + est = collateral that would be seized.
+    /// (collateral a full repay would seize, position collateral); (0, 0) = healthy or no debt.
     function _sizeFull(MarketParams calldata mp, bytes32 id, address borrower)
-        internal view returns (uint256 seized, uint256 repaidShares, uint256 est)
+        internal view returns (uint256 full, uint256 col)
     {
         bytes32[] memory slots = new bytes32[](1);
         slots[0] = bytes32(uint256(keccak256(abi.encode(borrower, keccak256(abi.encode(id, POSITION_SLOT))))) + 1);
         uint256 v = uint256(MORPHO.extSloads(slots)[0]);
         uint256 bs = uint128(v);          // Position.borrowShares — low half
-        uint256 col = v >> 128;           // Position.collateral   — high half
-        if (bs == 0 || col == 0) return (0, 0, 0);
+        col = v >> 128;                   // Position.collateral   — high half
+        if (bs == 0 || col == 0) return (0, 0);
 
         (,, uint128 tba, uint128 tbs,,) = MORPHO.market(id);
         uint256 price = IOracle(mp.oracle).price();
         uint256 borrowed = _mulDivUp(bs, uint256(tba) + VIRTUAL_ASSETS, uint256(tbs) + VIRTUAL_SHARES);
         uint256 maxBorrow = _wMulDown(_mulDivDown(col, price, ORACLE_PRICE_SCALE), mp.lltv);
-        if (maxBorrow >= borrowed) return (0, 0, 0);
+        if (maxBorrow >= borrowed) return (0, 0);
 
         uint256 lif = _min(
             MAX_LIQUIDATION_INCENTIVE_FACTOR,
             _wDivDown(WAD, WAD - _wMulDown(LIQUIDATION_CURSOR, WAD - mp.lltv))
         );
-        uint256 seizedFull = _mulDivDown(_wMulDown(borrowed, lif), ORACLE_PRICE_SCALE, price);
-        if (_wMulDown(seizedFull, WAD + SAFETY) <= col) return (0, bs, seizedFull);   // full repay by shares
-        // collateral-bound (or within SAFETY of it): seize a hair less than all of it → repaid shares < bs
-        seized = _wMulDown(_min(col, seizedFull), WAD - SAFETY);
-        return seized == 0 ? (0, 0, 0) : (seized, 0, seized);
+        full = _mulDivDown(_wMulDown(borrowed, lif), ORACLE_PRICE_SCALE, price);
     }
 
     // ── Swap (V3 pools) ───────────────────────────────────────────────────────

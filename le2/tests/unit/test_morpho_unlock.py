@@ -61,16 +61,18 @@ async def test_transmit_plan_b0_preds_and_calldata():
     assert p.max_tip == int(p.tip_wei * 1.2) + 1                              # замена дороже — ядро не ставит
     assert p.round == (AGG, R + 1) and p.on_round is not None
     pr = p.preds(1065)
-    unlock, latest, guard, coll, gate = (pv(x) for x in pr)
+    unlock, latest, guard, coll, cmin, gate = (pv(x) for x in pr)
     assert unlock == (AGG, SLOT_HOT, ">=", R << A.SECONDARY_BIT, A.U32 << A.SECONDARY_BIT)
     assert latest == (AGG, SLOT_HOT, "<=", R << A.ROUND_BIT, A.U32 << A.ROUND_BIT)    # привязка к раунду
     assert guard[:3] == (MORPHO, position_slot(MID, ALICE), ">=") and guard[3] == shares_for(50_000) * 1
     assert coll == (MORPHO, position_slot(MID, ALICE), "<=", 10 ** 8 << 128, ((1 << 128) - 1) << 128)  # залог не рос
+    assert cmin == (MORPHO, position_slot(MID, ALICE), ">=", p.meta["seized"] << 128, ((1 << 128) - 1) << 128)
     assert gate[0] == P1 and gate[2] == ">="                                  # продаём token0 — √P не ниже порога
     q = M.quote(10 ** 8, shares_for(50_000), b.markets[MID].tba, b.markets[MID].tbs, 58_000 * 10 ** 34,
                 b.markets[MID].lltv)
-    assert p.meta["seized"] == q["seized"] and p.meta["part"] == 1.0           # вся позиция → maxSeized = наш кусок
-    assert int.from_bytes(p.data[4 + 6 * 32:4 + 7 * 32], "big") == q["seized"]
+    # вся позиция → seizedAssets от ядра = полное изъятие × (1 − 0.2%) (16.12: всегда «по залогу», не «по долям»)
+    assert p.meta["part"] == 1.0 and p.meta["seized"] == q["seized"] * (10 ** 18 - 2 * 10 ** 15) // 10 ** 18
+    assert int.from_bytes(p.data[4 + 6 * 32:4 + 7 * 32], "big") == p.meta["seized"]
     assert p.gas_limit == int(p.meta["gas_exp"] * 1.35) and s.stats["b0"] == 1
 
 
@@ -83,6 +85,18 @@ async def test_shallow_pool_after_atlas_is_tail():
     _b, _f, s = await setup(liq=10 ** 11, p=M1Params(consume=0.9))
     t = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
     assert t.meta["klass"] == "tail" and t.meta["part"] > 0.9               # хвост размерен без брони Atlas
+
+
+async def test_consume_by_collateral_overrides_default():
+    # доля по залогу (решение 16.12) берётся вместо общей: 0.9 по адресу залога (регистр не важен) → хвост, как выше;
+    # доля 0 по залогу снимает бронь при общей 0.9 → b0; validator приводит ключи к нижнему регистру
+    _b, _f, s = await setup(liq=2 * 10 ** 11, p=M1Params(consume=0.0, consume_by={COLL.upper().replace("0X", "0x"): 0.9}))
+    t = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert t.meta["klass"] == "tail" and t.meta["a_move"] > 0
+    _b, _f, s = await setup(liq=2 * 10 ** 11, p=M1Params(consume=0.9, consume_by={COLL: 0.0}))
+    t = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert t.meta["klass"] == "b0" and t.meta["a_move"] == 0.0
+    assert "pools" in t.meta and t.meta["pools"] == [P1]                  # пулы ног — для калибровки газа (G18)
 
 
 async def test_no_plan_when_pool_does_not_pay():

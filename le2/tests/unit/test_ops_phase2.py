@@ -152,3 +152,18 @@ async def test_reconcile_gap_is_reported_and_cursor_is_settable():
     assert f.cursor == 1050 and not seen
     await f._reconcile(1300)                                    # 249 блоков > 100: дыра названа, а не проглочена
     assert f.cursor == 1299 and seen[0][0] == "feed_gap" and seen[0][1]["skipped"] == f.stats["gap_skipped"] == 148
+
+
+async def test_watchdog_reports_slow_loop_with_moment():
+    """G19: замер задержки цикла выше 200 мс — отдельное событие (момент виден в журнале), не только максимум за час."""
+    import asyncio
+    import time as _t
+    from ops.control import Watchdog
+    got: list[float] = []
+    wd = Watchdog(30.0, on_slow=got.append)
+    task = asyncio.create_task(wd.pulse(period=0.01))
+    await asyncio.sleep(0.03)
+    _t.sleep(0.25)                                   # синхронная работа в цикле событий
+    await asyncio.sleep(0.05)
+    task.cancel()
+    assert len(got) == 1 and got[0] > 200 and wd.take_lag() > 200

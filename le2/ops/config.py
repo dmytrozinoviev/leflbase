@@ -161,15 +161,23 @@ class Bid(_M):
 
 class M1(_M):
     """M1 «Morpho за разлоком» (strategies/morpho_unlock.py); consume — по сессии 2, газ — до G18 (…_POUR_CHECKS.md §5)."""
-    consume: float = 0.22
+    consume: float = 0.22                       # по умолчанию для залога без своей доли
+    consume_by: dict[str, float] = {}           # {адрес залога: доля} — решение владельца 16.12 (WETH 0.39 ≠ 0.22)
     min_move: float = 0.04
     max_blocks: int = 150
-    gas_base: int = 185_000
+    gas_base: int = 130_000
     limit_mult: float = 1.35
     min_net_eth: float = 0.0005
     adv_band: float = 0.02
     adv_min_eth: float = 0.01
     adv_max_blocks: int = 1500
+
+    @field_validator("consume_by")
+    @classmethod
+    def _fracs(cls, v: dict[str, float]) -> dict[str, float]:
+        if any(not 0.0 <= x < 1.0 for x in v.values()):
+            raise ValueError("consume_by: доли должны быть в [0, 1)")
+        return {k.lower(): x for k, x in v.items()}
 
     @field_validator("consume", "min_move", "adv_band")
     @classmethod

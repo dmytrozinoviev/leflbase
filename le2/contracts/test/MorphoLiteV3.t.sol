@@ -2,8 +2,10 @@
 pragma solidity 0.8.28;
 
 /**
- * MorphoLiteLiquidatorV3 на моках (сессия 4, без сети): размер целиком / по залогу / кусок `maxSeized`, прибыль
- * owner'у, ProfitTooLow, маршрут (доли ног, два хопа, BadHop), права и колбэки, здоровая позиция → BatchSkipped.
+ * MorphoLiteLiquidatorV3 на моках (сессия 4, без сети): размер от ядра (16.12; `check` — зеркало `shot_seized`,
+ * в т.ч. при цене ниже цены размера и процентах), прибыль копится на контракте и не продаётся следующим выстрелом,
+ * вывод owner'ом, ProfitTooLow, маршрут (доли ног, два хопа, BadHop), права и колбэки, 0 → BatchSkipped, здоровая
+ * позиция → откат внутри Morpho.
  * Мок Morpho повторяет математику Morpho Blue `liquidate` (seizedAssets | repaidShares → repaidAssets, колбэк, затем
  * transferFrom); сверка с настоящим Morpho — форк-тест на блоках пролива 03–06.12 (с сервера).
  *
@@ -185,30 +187,34 @@ contract MorphoLiteV3Test {
 
     // ── размер ─────────────────────────────────────────────────────────────────────────────────────
 
-    function test_full_repay_profit_to_owner() public {
-        (uint256 s0, uint256 sh0) = lite.check(mp, B, 0);
-        _eq(s0, 0, "full: by shares");
-        _eq(sh0, 50_000e6 * 1e6, "full: all shares");
+    uint256 constant KEEP = 1e18 - 0.002e18;          // seizedAssets от ядра: × (1 − SAFETY)
+
+    function _full() internal view returns (uint256) { return lite.check(mp, B, 0); }
+
+    function test_full_repay_profit_kept_then_withdrawn() public {
+        uint256 s0 = _full();
+        require(s0 > 0.9e8 && s0 < 0.96e8, "full seize x (1 - SAFETY) ~0.95 BTC");
         uint256 before = usdc.balanceOf(address(this));
         vm.prank(OP);
         uint256 g = gasleft();
-        lite.liquidate(mp, B, 0, 1e6, _route1(address(pBtcUsdc)));
+        lite.liquidate(mp, B, s0, 1e6, _route1(address(pBtcUsdc)));
         console.log("gas full, one V3 leg (mocks)", g - gasleft());
         (uint256 bs, uint256 col) = morpho.position(id, B);
-        _eq(bs, 0, "debt repaid");
-        require(col > 0 && col < 0.06e8, "collateral left ~5%");
-        uint256 profit = usdc.balanceOf(address(this)) - before;       // owner = этот тест (деплоил)
+        _eq(col, 1e8 - s0, "seized exactly what the engine passed");
+        require(bs > 0 && bs < 50_000e6 * 1e6 / 400, "debt dust <= 0.25% (by seized, not by shares)");
+        _eq(usdc.balanceOf(address(this)), before, "no transfer to the owner in the shot (16.12)");
+        uint256 profit = usdc.balanceOf(address(lite));                 // прибыль лежит на контракте
         console.log("profit USDC (6 dec)", profit);
         require(profit > 2_000e6 && profit < 2_200e6, "profit ~ LIF premium - pool fee");
-        _eq(usdc.balanceOf(address(lite)), 0, "nothing stays on the contract");
         _eq(btc.balanceOf(address(lite)), 0, "no collateral dust");
+        lite.withdraw(address(usdc), 0);                                // owner = этот тест (деплоил)
+        _eq(usdc.balanceOf(address(this)) - before, profit, "owner takes the kept profit");
+        _eq(usdc.balanceOf(address(lite)), 0, "withdraw all");
     }
 
     function test_max_seized_takes_a_piece() public {
         uint256 cap = 0.3e8;
-        (uint256 s0, uint256 sh0) = lite.check(mp, B, cap);
-        _eq(s0, cap, "piece by seizedAssets");
-        _eq(sh0, 0, "piece: shares 0");
+        _eq(lite.check(mp, B, cap), cap, "piece below full: as is");
         vm.prank(OP);
         lite.liquidate(mp, B, cap, 0, _route1(address(pBtcUsdc)));
         (uint256 bs, uint256 col) = morpho.position(id, B);
@@ -219,27 +225,48 @@ contract MorphoLiteV3Test {
     }
 
     function test_max_seized_above_position_is_full() public view {
-        (uint256 s0, uint256 sh0) = lite.check(mp, B, 5e8);
-        _eq(s0, 0, "cap above: full by shares");
-        _eq(sh0, 50_000e6 * 1e6, "cap above: all shares");
+        _eq(lite.check(mp, B, 5e8), _full(), "cap above: full x (1 - SAFETY)");
     }
 
     function test_collateral_bound() public {
         address c = address(0xC0C);
         morpho.setPosition(id, c, 50_000e6 * 1e6, 0.9e8);               // залог $49.5k < долг × LIF
-        (uint256 s0, uint256 sh0) = lite.check(mp, c, 0);
-        _eq(sh0, 0, "collateral-bound: by seized");
-        _eq(s0, 0.9e8 * (1e18 - 0.002e18) / 1e18, "seize collateral x (1 - SAFETY)");
-        (s0,) = lite.check(mp, c, 0.5e8);
-        _eq(s0, 0.5e8, "cap below collateral-bound size");
+        _eq(lite.check(mp, c, 0), 0.9e8 * KEEP / 1e18, "seize collateral x (1 - SAFETY)");
+        _eq(lite.check(mp, c, 0.5e8), 0.5e8, "cap below collateral-bound size");
     }
 
-    function test_healthy_skips_without_revert() public {
-        oracle.set(PX * 2);
+    /// 16.12: размер от ядра при цене исполнения НИЖЕ цены размера (заранее) и с процентами — Morpho списывает
+    /// меньше долей, переполнения нет: полный кусок, посчитанный по цене $55k, проходит при $50k и +0.2% процентов.
+    function test_engine_size_survives_lower_price_and_interest() public {
+        uint256 s0 = _full();
+        oracle.set(PX * 50 / 55);
+        morpho.setTotals(id, 1_002_000e6, 1_000_000e6 * 1e6);
+        MockPool p50 = new MockPool(address(btc), address(usdc), 49_950e6, 1e8);
+        usdc.mint(address(p50), 10_000_000e6);
         vm.prank(OP);
-        lite.liquidate(mp, B, 0, 0, _route1(address(pBtcUsdc)));
+        lite.liquidate(mp, B, s0, 0, _route1(address(p50)));
+        (uint256 bs, uint256 col) = morpho.position(id, B);
+        _eq(col, 1e8 - s0, "seized as passed");
+        require(bs > 0, "debt shares left, no underflow");
+    }
+
+    function test_zero_skips_and_healthy_check_is_zero() public {
+        vm.prank(OP);
+        lite.liquidate(mp, B, 0, 0, _route1(address(pBtcUsdc)));       // 0 → BatchSkipped, без вызова Morpho
         (uint256 bs,) = morpho.position(id, B);
         _eq(bs, 50_000e6 * 1e6, "untouched");
+        oracle.set(PX * 2);
+        _eq(lite.check(mp, B, 0.3e8), 0, "healthy: 0 even with cap");
+    }
+
+    /// 16.12: здоровую позицию контракт больше не проверяет — откат внутри Morpho (газ платится). В бою такую tx не
+    /// пускают условия раунда validity tx; тест фиксирует поведение.
+    function test_healthy_reverts_in_morpho() public {
+        uint256 s0 = _full();
+        oracle.set(PX * 2);
+        vm.prank(OP);
+        vm.expectRevert();
+        lite.liquidate(mp, B, s0, 0, _route1(address(pBtcUsdc)));
     }
 
     // ── прибыль и маршрут ──────────────────────────────────────────────────────────────────────────
@@ -247,15 +274,17 @@ contract MorphoLiteV3Test {
     function test_profit_too_low_reverts() public {
         MockPool bad = new MockPool(address(btc), address(usdc), 50_000e6, 1e8);   // пул на 9% ниже оракула
         usdc.mint(address(bad), 10_000_000e6);
+        uint256 s0 = _full();
         vm.prank(OP);
         vm.expectRevert();
-        lite.liquidate(mp, B, 0, 0, _route1(address(bad)));
+        lite.liquidate(mp, B, s0, 0, _route1(address(bad)));
     }
 
     function test_min_profit_enforced() public {
+        uint256 s0 = _full();
         vm.prank(OP);
         vm.expectRevert();
-        lite.liquidate(mp, B, 0, 3_000e6, _route1(address(pBtcUsdc)));    // прибыль ≈ 2.1k < 3k
+        lite.liquidate(mp, B, s0, 3_000e6, _route1(address(pBtcUsdc)));    // прибыль ≈ 2.1k < 3k
     }
 
     function test_two_legs_and_two_hops() public {
@@ -264,26 +293,22 @@ contract MorphoLiteV3Test {
             uint16(0), uint8(2), address(pBtcWeth), address(weth), address(pWethUsdc), address(usdc)   // остаток через WETH
         );
         uint256 before = usdc.balanceOf(address(this));
+        uint256 s0 = _full();
         vm.prank(OP);
         uint256 g = gasleft();
-        lite.liquidate(mp, B, 0, 1e6, route);
+        lite.liquidate(mp, B, s0, 1e6, route);
         console.log("gas two legs, 3 swaps (mocks)", g - gasleft());
-        require(usdc.balanceOf(address(this)) > before, "profit");
+        require(usdc.balanceOf(address(lite)) > 0 && usdc.balanceOf(address(this)) == before, "profit kept");
         _eq(btc.balanceOf(address(lite)), 0, "all collateral sold");
         _eq(weth.balanceOf(address(lite)), 0, "no WETH dust");
     }
 
     function test_bad_hop_reverts() public {
         bytes memory route = abi.encodePacked(uint16(0), uint8(1), address(pBtcWeth), address(weth));
+        uint256 s0 = _full();
         vm.prank(OP);
         vm.expectRevert(MorphoLiteLiquidatorV3.BadHop.selector);
-        lite.liquidate(mp, B, 0, 0, route);
-    }
-
-    function test_healthy_with_cap_skips() public {
-        oracle.set(PX * 2);
-        (uint256 s0, uint256 sh0) = lite.check(mp, B, 0.3e8);
-        _eq(s0 + sh0, 0, "healthy: skip even with cap");
+        lite.liquidate(mp, B, s0, 0, route);
     }
 
     function test_collateral_bound_piece_leaves_collateral() public {
@@ -294,6 +319,19 @@ contract MorphoLiteV3Test {
         (uint256 bs, uint256 col) = morpho.position(id, c);
         _eq(col, 0.4e8, "piece of a collateral-bound position");
         require(bs > 0, "no bad debt: debt remains with collateral");
+    }
+
+    /// 16.12: прибыль копится; токен займа одного рынка — залог другого. Лежащий на контракте BTC (прибыль рынка с
+    /// займом в BTC) не продаётся выстрелом по рынку с залогом BTC: продаётся только изъятое в этом вызове.
+    function test_kept_balance_of_collateral_token_is_not_sold() public {
+        btc.mint(address(lite), 2e8);                                   // «прибыль» в BTC с другого рынка
+        uint256 poolBtc = btc.balanceOf(address(pBtcUsdc));
+        uint256 s0 = _full();
+        vm.prank(OP);
+        lite.liquidate(mp, B, s0, 1e6, _route1(address(pBtcUsdc)));
+        _eq(btc.balanceOf(address(lite)), 2e8, "kept BTC untouched");
+        (, uint256 col) = morpho.position(id, B);
+        _eq(btc.balanceOf(address(pBtcUsdc)) - poolBtc, 1e8 - col, "pool got exactly the seized collateral");
     }
 
     function test_withdraw_eth_reverts_when_owner_refuses() public {

@@ -60,11 +60,24 @@ def test_plan_splits_and_capacity_is_shared_across_plans():
     a = one.plan(COLL, USDC, amount, repaid_per_coll=0.90)
     assert a["seized"] == amount and len(a["legs"]) == 2 and a["legs"][-1]["bps"] == 0
     assert sum(l["amount"] for l in a["legs"]) == amount and 0 < a["legs"][0]["bps"] < 10_000
-    assert a["legs"][0]["hops"] == [(P1, USDC)] and a["gas"] == (20_000 + 90_000) + (20_000 + 200_000)
+    assert a["legs"][0]["hops"] == [(P1, USDC)] and a["gas"] == (20_000 + 101_000) + (20_000 + 306_000)   # G18: uniswap / прочие
     b = one.plan(COLL, USDC, amount, repaid_per_coll=0.90)        # вторая цель того же раунда — пулы уже сдвинуты
     assert 0 < b["out"] < a["out"]
     fresh = Book(ps, params).plan(COLL, USDC, amount, repaid_per_coll=0.90)
     assert fresh["out"] == pytest.approx(a["out"])                # новая книга раунда — нетронутые пулы
+
+
+def test_tick_gas_counts_own_plan_only_by_venue():
+    """G18: газ за тик — по площадке и только за тики своего плана; тики брони Atlas (consume) не наши."""
+    ticks = {-100: 5 * 10 ** 17}
+    params = Params(chunks=10, min_edge=0.0, max_move=0.9)
+    own = Book(pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks)), params).plan(COLL, USDC, 3 * 10 ** 16, 0.5)
+    assert own["gas"] == 20_000 + 101_000 + 24_000                                  # пересёк −100 сам
+    slip = Book(pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks, venue="slipstreamN")), params)
+    assert slip.plan(COLL, USDC, 3 * 10 ** 16, 0.5)["gas"] == 20_000 + 306_000 + 63_000
+    after = Book(pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks)), params)
+    after.consume(COLL, USDC, 3 * 10 ** 16)                                        # Atlas уже пересёк −100
+    assert after.plan(COLL, USDC, 10 ** 15, 0.3)["gas"] == 20_000 + 101_000
 
 
 def test_plan_stops_where_selling_stops_paying():

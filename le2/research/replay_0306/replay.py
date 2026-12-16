@@ -51,6 +51,12 @@ LANE = "0x0000000000000000000000000000000000e20306"     # свой адрес н
 GW = 10 ** 9
 REACT = 3                     # tx в пуле через N блоков после transmit: голова на N+2 (Denim) + подпись
 DUST = 150
+SEL_SLOT0 = sel("slot0()")
+
+
+def _int24(w: bytes) -> int:
+    """int24 из слова ABI (знаковое расширение на 32 байта)."""
+    return int.from_bytes(w, "big", signed=True)
 
 
 def words(data: str) -> list[int]:
@@ -237,7 +243,47 @@ class Replay:
         mine = next((p for p in plans if p.meta["borrower"] == w["borrower"]), None)
         return (mine, s, wei_per(m.loan)) if mine else (None, s, 0.0)
 
-    async def execute(self, p, base: int, wpl: float, ts: int) -> dict:
+    async def hop_gas_pre(self, p) -> dict[str, dict]:
+        """G18: тик каждого пула ног до нашей tx (slot0 — слово 1 у UniV3/Pancake/SlipStream)."""
+        out: dict[str, dict] = {}
+        for a in p.meta.get("pools", []):
+            try:
+                r = await self.f("eth_call", [{"to": a, "data": "0x" + SEL_SLOT0.hex()}, "latest"])
+                out[a] = {"t0": _int24(bytes.fromhex(r[2:])[32:64])}
+            except Exception:                         # замер газа не должен ронять строку реплея (ревью 16.12)
+                out[a] = {"t0": None}
+        return out
+
+    async def hop_gas_post(self, rc: dict, hops: dict[str, dict], pools) -> list[dict]:
+        """G18: газ вызова каждого пула по трассе (кадр вызова пула целиком, с колбэком) и пересечённые
+        инициализированные тики (тик до → тик Swap-события; тики пула — из чтения плана)."""
+        try:
+            tr = await self.f("debug_traceTransaction", [rc["transactionHash"], {"tracer": "callTracer"}])
+        except RuntimeError as e:
+            return [{"err": str(e)[:80]}]
+        gas: dict[str, int] = {}
+        stack = [tr]
+        while stack:
+            node = stack.pop()
+            to = (node.get("to") or "").lower()
+            if to in hops:
+                gas[to] = gas.get(to, 0) + int(node.get("gasUsed", "0x0"), 16)
+                continue                              # вложенные кадры (колбэк, gauge) — внутри газа пула
+            stack.extend(node.get("calls") or [])
+        t1: dict[str, int] = {}
+        for lg in rc["logs"]:
+            a, data = lg["address"].lower(), bytes.fromhex(lg["data"][2:])
+            if a in hops and len(data) >= 160:        # Swap: amount0, amount1, √P, L, tick (+ у Pancake комиссии)
+                t1[a] = _int24(data[128:160])
+        out = []
+        for a, h in hops.items():
+            st = pools.pools.get(a)
+            tk, lo, hi = (st.ticks or []) if st else [], h.get("t0"), t1.get(a)
+            n = sum(1 for t in tk if min(lo, hi) < t <= max(lo, hi)) if lo is not None and hi is not None else None
+            out.append({"pool": a, "venue": st.venue if st else "?", "gas": gas.get(a), "ticks": n})
+        return out
+
+    async def execute(self, p, base: int, wpl: float, ts: int, pools=None) -> dict:
         """Наша tx на текущем состоянии anvil: прибыль Lite V3 (в займе) → ETH, газ по историческому base fee."""
         await self.f("anvil_impersonateAccount", [LANE])
         await self.f("anvil_setNextBlockBaseFeePerGas", [hex(base)])   # исторический base fee блока посадки
@@ -252,8 +298,12 @@ class Replay:
                 continue
         tx = {"from": LANE, "to": p.to, "data": "0x" + p.data.hex(), "gas": hex(int(p.gas_limit * self.a.gas_mult)),
               "maxPriorityFeePerGas": hex(p.tip_wei), "maxFeePerGas": hex(p.tip_wei + 4 * base + GW)}
+        hops = await self.hop_gas_pre(p) if pools is not None else {}
+        hop_rows = None
         try:
             rc = await self.f.send(tx)
+            if hops and rc["status"] == "0x1":       # трасса — до отката снимка (после него tx на форке нет)
+                hop_rows = await self.hop_gas_post(rc, hops, pools)
         finally:
             await self.f("evm_revert", [sn])
         why = None
@@ -302,7 +352,7 @@ class Replay:
                            vt.reserve_pct, vt.replace_bump)
         return {"what": "взяли" if took else ("ОТКАТ" if rc["status"] == "0x0" else "пусто"), "why": why,
                 "balance_ok": p.tip_wei <= room, "limit_ok": limit_ok,
-                "ts_off": None if stamped is None else stamped - ts, "gas": gas,
+                "ts_off": None if stamped is None else stamped - ts, "gas": gas, "hops": hop_rows,
                 "profit_eth": round(prof_eth, 6), "gas_eth": round(gas_eth, 6), "net_eth": round(prof_eth - gas_eth, 6)}
 
     async def one(self, w: dict, logs: list, mliq: dict) -> dict:
@@ -344,7 +394,7 @@ class Replay:
                 await self.redeploy(m.loan, p.to)
                 # ревью 16.12: порядок в блоке Base — по ставке; победитель в том же b0 — впереди, если наш tip ниже
                 ahead = d > 0 or p.tip_wei >= w["egp"] - base_w
-                return row | {"at": "b0·mc", "ahead": ahead} | await self.execute(p, base, wpl, ts)
+                return row | {"at": "b0·mc", "ahead": ahead} | await self.execute(p, base, wpl, ts, _s.pools)
         # точки end·b — конец блока b = начало b+1
         for b in range(max(rd["b0"], placed - 1), w["bw"]):
             if await self.preds_up(preds, b):
@@ -352,7 +402,7 @@ class Replay:
                 base, ts = await self.base_ts(b + 1)
                 await self.redeploy(m.loan, p.to)
                 ahead = b + 1 < w["bw"] or p.tip_wei >= w["egp"] - base_w      # блок b+1 = блок победителя → по tip
-                return row | {"at": f"end·+{b - rd['b0']}", "ahead": ahead} | await self.execute(p, base, wpl, ts)
+                return row | {"at": f"end·+{b - rd['b0']}", "ahead": ahead} | await self.execute(p, base, wpl, ts, _s.pools)
         # точка bw·pre — тот же блок перед победителем: вперёд только по tip
         if placed <= w["bw"]:
             await self.reset(w["bw"] - 1)
@@ -360,7 +410,7 @@ class Replay:
             oks = [await pred_ok(self.f, pr) for pr in preds]
             if all(oks):
                 await self.redeploy(m.loan, p.to)
-                return row | {"at": "bw·pre", "ahead": p.tip_wei >= w["egp"] - base_w} | await self.execute(p, base_w, wpl, ts_w)
+                return row | {"at": "bw·pre", "ahead": p.tip_wei >= w["egp"] - base_w} | await self.execute(p, base_w, wpl, ts_w, _s.pools)
             return row | {"at": None, "ahead": False, "false": [i for i, o in enumerate(oks) if not o]}
         return row | {"at": None, "ahead": False, "late": True}
 

@@ -34,7 +34,7 @@ from dex.router import Book, Params
 from exec.bid import bid, classes
 from ops import config
 from protocols.morpho import math as M
-from protocols.morpho.encode import encode_lite_v3, guard_predicate, route_legs
+from protocols.morpho.encode import collateral_min_predicate, encode_lite_v3, guard_predicate, route_legs
 
 D = Path(__file__).resolve().parent
 ROOT = D.parents[1]
@@ -281,8 +281,9 @@ async def main() -> None:
             why["ворота"] = why.get("ворота", 0) + 1
             continue
         frac = part / q["seized"]
-        preds = [guard_predicate(morpho, MID, b, pos[1], frac)] + g[1]
-        data = encode_lite_v3(mp, b, 0 if part >= q["seized"] else part, 0, route_legs(plan["legs"]))
+        seized = M.shot_seized(q["seized"], part, pos[2])         # 16.12: размер от ядра (0 больше не «вся позиция»)
+        preds = [guard_predicate(morpho, MID, b, pos[1], frac), collateral_min_predicate(morpho, MID, b, seized)] + g[1]
+        data = encode_lite_v3(mp, b, seized, 0, route_legs(plan["legs"]))
         singles.append({"b": b, "prize": prize, "tip": bd.tip_wei, "limit": limit, "gas_exp": gas_exp, "x": g[0],
                         "legs": len(plan["legs"]), "hops": sum(len(l["hops"]) for l in plan["legs"]),
                         "part": round(frac, 4), "preds": preds, "data": data})

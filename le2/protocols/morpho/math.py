@@ -104,3 +104,15 @@ def quote(collateral: int, shares: int, tba: int, tbs: int, price: int, lltv: in
     repaid = to_assets_up(repaid_shares, tba, tbs)
     return {"seized": seized, "repaid_shares": repaid_shares, "repaid_assets": repaid,
             "bonus": mul_div_down(seized, price, ORACLE_SCALE) - repaid}
+
+
+SHOT_SAFETY = 2 * 10 ** 15          # 0.2% (= SAFETY Lite V3): проценты внутри Morpho между планом и исполнением
+
+
+def shot_seized(full_seized: int, part: int, collateral: int) -> int:
+    """`seizedAssets` выстрела Lite V3 (16.12, размер от ядра — контракт позицию не читает): кусок роутера, но не больше
+    полного изъятия и залога за вычетом 0.2%. Всегда «по залогу», а не «по долям»: при цене исполнения ниже цены
+    размера (заранее) и при процентах долей на это изъятие нужно МЕНЬШЕ — Morpho не уходит в переполнение долей;
+    залог ≥ изъятия держит страж validity (`collateral_min_predicate`). Цена — 0.2% долга-пыли у заёмщика."""
+    cap = mul_div_down(min(full_seized, collateral), WAD - SHOT_SAFETY, WAD)
+    return max(0, min(part, cap))
