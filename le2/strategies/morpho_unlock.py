@@ -18,6 +18,13 @@ metacall — ляжет в b0; нет — ворота держат её до б
      R+1 и последний ≤ R+1. Привязка «последний ≤ R» обязательна: без неё «разлок ≥ R» истинно и после разлока R+1 с
      ценой, при которой цель уже здорова (ревёрт в Morpho — газ платим).
   5. Calldata — Lite V3 (`seizedAssets` от ядра — `math.shot_seized`, 16.12), `encode_lite_v3`.
+  6. Второй фид рынка (16.12, (а)): Dual за ценой размера не пустит, но второй множитель оракула (CBETH/ETH, RETH/ETH,
+     CHF/USD, RedStone…) может сдвинуть цену, пока tx стоит: долей на изъятие не хватит или позиция станет здоровой
+     (откат в Morpho, газ платим). Размер — по живому ответу второго фида (поток логов, не тик книги); на каждый
+     проверяемый фид (OCR2/Dual со сверенной раскладкой, раунд виден, у Dual нет неприменённого transmit) — условие
+     «последний раунд ≤ раунда размера»; сменился раунд — план снимается (`alive`, `on_round`). Непроверяемый фид (не
+     Chainlink, раскладка не сверена) — кусок урезается до полного по долгу ÷ (1+second_move) ДО роутера; риск
+     «позиция стала здоровой» на нём остаётся (решение владельца). Вольт оракула (BASE_VAULT) — рост за минуты ≈1e-7.
 
 Перекат и новый раунд: перекат — пока цель жива (долей ≥ нашего куска) и, по transmit, ≤ `max_blocks` от раунда.
 Новый AnswerUpdated решает `on_round` (G11): под новым ответом цель ликвидируема → KEEP (если это раунд плана) или
@@ -93,17 +100,18 @@ def price_move(sp0: float, sp: float) -> float:
     return max(1.0 - r, 1.0 - 1.0 / r)
 
 
-def threshold(m: Market, f: Feed, lp: int) -> tuple[int, int] | None:
-    """(порог answer, знак) для границы цены позиции lp: цена оракула ∝ answer^±1 от пары (m.price, m.feed_ans).
+def threshold(m: Market, f: Feed, lp: int, price: int = 0) -> tuple[int, int] | None:
+    """(порог answer, знак) для границы цены позиции lp: цена оракула ∝ answer^±1 от пары (цена, m.feed_ans).
+    `price` — цена при ответе m.feed_ans[f] и живых ответах прочих фидов (по умолчанию m.price тика).
     None — фид входит в цену не один раз или не со степенью ±1, либо ответ на блоке цены неизвестен."""
     exps = [e for px, e in m.feeds if px == f.proxy]
-    a0 = m.feed_ans.get(f.proxy, 0)
-    if len(exps) != 1 or abs(exps[0]) != 1 or a0 <= 0 or m.price <= 0 or lp <= 0:
+    a0, px0 = m.feed_ans.get(f.proxy, 0), price or m.price
+    if len(exps) != 1 or abs(exps[0]) != 1 or a0 <= 0 or px0 <= 0 or lp <= 0:
         return None
     lim = lp * (1.0 - ADV_SLACK)
     if exps[0] > 0:
-        return math.floor(a0 * lim / m.price), -1
-    return math.ceil(a0 * m.price / lim), 1
+        return math.floor(a0 * lim / px0), -1
+    return math.ceil(a0 * px0 / lim), 1
 
 
 def trig_preds(agg: str, slot: int, rnd: int, th: int, sign: int, with_answer: bool) -> list[dict]:
@@ -120,7 +128,7 @@ class MorphoUnlock:
         self.book, self.feeds, self.pools, self.lite = book, feeds, pools, lite.lower()
         self.p, self.gp, self.rp, self.cls, self.wei_per, self.role = p, gate, router, classes, wei_per, role
         self.again_q: dict[str, Cand] = {}         # севшие цели — поставить снова
-        self.stats = {"plans": 0, "b0": 0, "tail": 0, "advance": 0}
+        self.stats = {"plans": 0, "b0": 0, "tail": 0, "advance": 0, "cut2": 0}
         self.why: dict[str, int] = {}
 
     # ── входы ядра ──────────────────────────────────────────────────────────────────────────────────
@@ -131,21 +139,34 @@ class MorphoUnlock:
             return []
         by_proxy = {f.proxy: f for f in fs}
         cands = []
-        for t in self.book.round_targets({f.proxy: r.answer for f in fs}, env.ts):
-            m = self.book.markets[t["market"]]
-            pos = self.book.pos.get((m.id, t["borrower"]))
+        for mid in {mid for f in fs for mid in self.book.by_proxy.get(f.proxy, ())}:
+            m = self.book.markets[mid]
             f = next((by_proxy[px] for px, _e in m.feeds if px in by_proxy), None)
-            if pos is None or f is None:
+            if f is None:
                 continue
-            thr = threshold(m, f, M.liq_price(pos.coll, pos.shares, m.tba_at(env.ts), m.tbs, m.lltv))
-            if thr is None:
-                self._skip("фид рынка не один или степень ≠ ±1")
+            live = self._live2(m, f)                    # (а): прочие фиды — живые ответы, а не тик книги (≤ 30 с)
+            base = m.price_under(live) if live else m.price
+            if base <= 0:
+                self._skip("нет цены рынка")
                 continue
-            # calldata и ворота размерены по цене R: на новом раунде — только ответ не дальше answer(R) (ревью п.1)
-            th, sign = thr
-            th = min(th, r.answer + 1) if sign < 0 else max(th, r.answer - 1)
-            cands.append(Cand(m, t["borrower"], t["price"], f, r.round_id, "transmit", th, sign, r.block))
+            mine = {px: r.answer for px, _e in m.feeds if self._same(px, f)}   # все прокси агрегатора раунда
+            for t in self.book.targets(m, m.price_under({**live, **mine}), env.ts):
+                c = self._transmit_cand(m, f, t, r, base, env)
+                if c is not None:
+                    cands.append(c)
         return self._plans(cands, env)
+
+    def _transmit_cand(self, m: Market, f: Feed, t: dict, r: Round, base: int, env: Env) -> Cand | None:
+        pos = self.book.pos.get((m.id, t["borrower"]))
+        if pos is None:
+            return None
+        thr = threshold(m, f, M.liq_price(pos.coll, pos.shares, m.tba_at(env.ts), m.tbs, m.lltv), base)
+        if thr is None:
+            return self._skip("фид рынка не один или степень ≠ ±1")
+        # calldata и ворота размерены по цене R: на новом раунде — только ответ не дальше answer(R) (ревью п.1)
+        th, sign = thr
+        th = min(th, r.answer + 1) if sign < 0 else max(th, r.answer - 1)
+        return Cand(m, t["borrower"], t["price"], f, r.round_id, "transmit", th, sign, r.block)
 
     def advance(self, agg: str, env: Env) -> list[Plan]:
         """Заранее на answer(R+1): позиции фидов Dual агрегатора, которым до границы ≤ adv_band."""
@@ -155,6 +176,9 @@ class MorphoUnlock:
                 continue
             for mid in self.book.by_proxy.get(f.proxy, ()):
                 m = self.book.markets[mid]
+                if self._live2(m, f):                   # (а): второй фид сдвинулся после тика — ждём тик (≤ 30 с)
+                    self._skip("заранее: второй фид после тика")
+                    continue
                 for who, lp in self._near(m, env.ts):
                     thr = threshold(m, f, lp)
                     if thr is None:
@@ -230,9 +254,15 @@ class MorphoUnlock:
             return self._skip("нет цены токена займа")
         rpc = q["repaid_assets"] / q["seized"]
         gas_unit = (env.base_wei + self.cls["tail"].cap_gwei * GWEI) / wpl
+        # (а): проверяемые прочие фиды — условие их раунда; непроверяемый — кусок ≤ полное по долгу ÷ (1+second_move)
+        feed2, pinned, blind = self._second(m, c.feed)
+        want = q["seized"]
+        if blind:
+            debt = M.quote(1 << 200, pos.shares, m.tba_at(env.ts), m.tbs, c.price, m.lltv)["seized"]
+            want = min(want, M.mul_div_down(debt, M.WAD, M.WAD + int(self.p.second_move * M.WAD)))
         mids, why = self.rp.mids, "маршрут"
         for klass, book in zip(("b0", "tail"), books):
-            plan = book.plan(m.coll, m.loan, q["seized"], rpc, gas_unit)
+            plan = book.plan(m.coll, m.loan, want, rpc, gas_unit)
             if not plan["legs"]:
                 continue
             part, legs = plan["seized"], plan["legs"]
@@ -279,7 +309,7 @@ class MorphoUnlock:
         # изъятия (цель частично взяли раньше нас — Morpho откатился бы, а газ платится)
         guard = [guard_predicate(self.book.morpho, m.id, c.who, pos.shares, frac),
                  collateral_predicate(self.book.morpho, m.id, c.who, pos.coll),
-                 collateral_min_predicate(self.book.morpho, m.id, c.who, seized)]
+                 collateral_min_predicate(self.book.morpho, m.id, c.who, seized)] + feed2
         data = encode_lite_v3(m.params(), c.who, seized, 0, route_legs(legs))
         key, slot = self.key(c), c.feed.slots[1]
         base = trig_preds(c.feed.agg, slot, c.round, c.th, c.sign, c.answer_pred) + guard + gp
@@ -287,7 +317,8 @@ class MorphoUnlock:
 
         def alive(head: int) -> bool:
             ps = self.book.pos.get((m.id, c.who))
-            return ps is not None and ps.shares >= need_shares and head - c.block0 <= self._max_age(c)
+            return (ps is not None and ps.shares >= need_shares and head - c.block0 <= self._max_age(c)
+                    and not self._moved(pinned))
 
         def done(outcome: str, _rec: dict) -> None:
             if outcome == "landed":
@@ -300,14 +331,55 @@ class MorphoUnlock:
 
         self.stats[klass] += 1
         self.stats["advance"] += c.mode == "advance"
+        self.stats["cut2"] += want < q["seized"]                 # поставленные планы с урезанным куском (а)
         meta = {"mode": c.mode, "klass": klass, "x": round(x, 5), "a_move": round(a_move, 5), "edge_wei": edge_wei,
                 "tip_gwei": round(tip / GWEI, 3), "market": m.id, "borrower": c.who, "agg": c.feed.agg,
                 "round": c.round, "th": c.th, "seized": seized, "part": round(frac, 4), "gas_exp": gas_exp,
-                "block0": c.block0, "pools": list(states)}     # пулы ног — калибровка газа по площадкам (G18)
+                "block0": c.block0, "pools": list(states),     # пулы ног — калибровка газа по площадкам (G18)
+                "feed2": pinned}
         return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip,
                     preds=lambda _ub: base, keep=alive, meta=meta, on_done=done,
                     round=(c.feed.agg, c.round if c.answer_pred else c.round + 1),
-                    on_round=self._on_round(pin, guard + gp), on_rearm=rearmed, max_tip=int(tip * env.bump) + 1)
+                    on_round=self._on_round(pin, guard + gp, pinned), on_rearm=rearmed, max_tip=int(tip * env.bump) + 1)
+
+    def _second(self, m: Market, dual: Feed) -> tuple[list[dict], dict[str, int], bool]:
+        """Другие фиды оракула рынка: (предикаты «раунд не сменился», {агрегатор: раунд}, есть ли непроверяемый).
+        Dual с неприменённым transmit — непроверяемый: его цена сменится разлоком или по cutoff без записи раунда."""
+        preds, pinned, blind = [], {}, False
+        for px, _e in m.feeds:
+            f = self.feeds.by_proxy.get(px)
+            if self._same(px, dual):
+                continue
+            if (f is None or not f.slots or f.layout_ok is not True or f.round <= 0
+                    or (f.kind == "dual" and (f.secondary < f.round or f.pending))):
+                blind = True
+            elif f.agg not in pinned:
+                pinned[f.agg] = f.round
+                preds.append(latest_le_predicate(f.agg, f.round, f.kind))
+        return preds, pinned, blind
+
+    def _same(self, px: str, dual: Feed) -> bool:
+        """Прокси `px` читает тот же агрегатор, что фид раунда (или это он сам)."""
+        f = self.feeds.by_proxy.get(px)
+        return px == dual.proxy or (f is not None and bool(f.agg) and f.agg == dual.agg)
+
+    def _live2(self, m: Market, dual: Feed) -> dict[str, int]:
+        """{прокси: живой ответ} прочих фидов рынка, сдвинувшихся после тика книги. Живой — только у фидов, которые ведёт
+        поток логов: OCR2 со сверенной раскладкой и Dual без неприменённого transmit (после cutoff прокси отдаёт новый
+        раунд без лога разлока). Адаптеры, RedStone, композиты (`other`: ответ — из `resolve` раз в час) — тик книги."""
+        out = {}
+        for px, _e in m.feeds:
+            f = self.feeds.by_proxy.get(px)
+            if (self._same(px, dual) or f is None or f.answer <= 0 or f.layout_ok is not True or not f.slots
+                    or (f.kind == "dual" and (f.secondary < f.round or f.pending))):
+                continue
+            if f.answer != m.feed_ans.get(px, 0):
+                out[px] = f.answer
+        return out
+
+    def _moved(self, pinned: dict[str, int]) -> bool:
+        """Раунд закреплённого второго фида сменился (или сменился его агрегатор) — условие tx ложно навсегда."""
+        return any(max((f.round for f in self.feeds.by_agg.get(a, [])), default=0) != r for a, r in pinned.items())
 
     @staticmethod
     def _tip_for(tol: Callable[[int], float], lo: int, hi: int, need: float) -> tuple[int, float] | None:
@@ -330,14 +402,15 @@ class MorphoUnlock:
                 hi = mid
         return best
 
-    def _on_round(self, pin: dict, rest: list[dict]) -> Callable[[int, int], object]:
+    def _on_round(self, pin: dict, rest: list[dict], pinned: dict[str, int] | None = None) -> Callable[[int, int], object]:
         """Новый раунд (G11, `VtLane.on_round`): под ответом цель ликвидируема → KEEP, если tx в пуле уже стоит на этот
         раунд с порогом answer, иначе условия на него; порог в полосе → заранее на следующий; иначе снять (None).
         Данные tx не меняются: ворота — абсолютные пороги √P тех же ног, страж — тот же кусок, порог answer — не дальше
-        цены размера. Предложенный раунд вступает в силу только после удачной замены (`on_rearm`, ревью п.4)."""
+        цены размера. Предложенный раунд вступает в силу только после удачной замены (`on_rearm`, ревью п.4).
+        Сменился раунд второго фида (`pinned`, (а)) — снять: кусок размерен по его старой цене, план даст новый transmit."""
         def cb(rid: int, answer: int):
             c = pin["cur"]
-            if answer <= 0:
+            if answer <= 0 or self._moved(pinned or {}):
                 return None
             if (answer < c.th) if c.sign < 0 else (answer > c.th):
                 if rid == c.round and c.answer_pred:

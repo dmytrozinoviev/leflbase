@@ -68,10 +68,11 @@ def unlock_predicate(agg: str, round_id: int) -> dict:
     return pred_storage(agg, LAYOUTS["dual"][0], ">=", (int(round_id) & U32) << SECONDARY_BIT, U32 << SECONDARY_BIT)
 
 
-def latest_le_predicate(agg: str, round_id: int) -> dict:
-    """Dual: latestAggregatorRoundId ≤ R — новее R transmit не было. Привязка плана к раунду (M1): без неё «разлок ≥ R»
-    истинно и после разлока R+1 с другой ценой, когда цель могла стать здоровой (ревёрт в Morpho, газ платим)."""
-    return pred_storage(agg, LAYOUTS["dual"][0], "<=", (int(round_id) & U32) << ROUND_BIT, U32 << ROUND_BIT)
+def latest_le_predicate(agg: str, round_id: int, kind: str = "dual") -> dict:
+    """latestAggregatorRoundId ≤ R — новее R transmit не было (hotVars: Dual — слот 0xD, OCR2 — 0xB, бит 48).
+    Dual: привязка плана к раунду (M1) — без неё «разлок ≥ R» истинно и после разлока R+1 с другой ценой, когда цель
+    могла стать здоровой (ревёрт в Morpho, газ платим). Второй фид рынка: его цена не сменилась с размера (16.12, (а))."""
+    return pred_storage(agg, LAYOUTS[kind][0], "<=", (int(round_id) & U32) << ROUND_BIT, U32 << ROUND_BIT)
 
 
 def answer_predicates(agg: str, p: int, round_next: int, threshold: int, direction: int) -> list[dict]:

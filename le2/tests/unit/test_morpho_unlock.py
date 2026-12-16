@@ -275,3 +275,135 @@ async def test_lane_drops_second_rearm_above_max_tip_and_again_uses_pinned_round
     again = s.again(env())
     assert len(again) == 1 and again[0].round == (AGG, R + 1)                  # стояла на R+1 с порогом answer
     assert [pv(x)[3] for x in again[0].preds(0)][2] == (R + 1) << A.SECONDARY_BIT
+
+
+# ── (а) 16.12: второй фид рынка ─────────────────────────────────────────────────────────────────────
+AGG2, PROXY2 = "0x" + "a2" * 20, "0x" + "f2" * 20
+R2 = 77
+
+
+async def setup2(kind="ocr2", layout_ok=True, fround=R2, **kw):
+    """Рынок с двумя фидами: Dual (раунд M1) и второй множитель цены (как CBETH/ETH у cbETH/USDC)."""
+    b, f, s = await setup(**kw)
+    m = b.markets[MID]
+    m.feeds = ((PROXY, 1), (PROXY2, 1))
+    m.feed_ans = {**m.feed_ans, PROXY2: 10 ** 8}
+    f2 = Feed(proxy=PROXY2, agg=AGG2 if kind != "other" else "", kind=kind, answer=10 ** 8, round=fround,
+              layout_ok=layout_ok)
+    s.feeds.by_proxy[PROXY2] = f2
+    if f2.agg:
+        s.feeds.by_agg[AGG2] = [f2]
+    return b, f2, s
+
+
+async def test_full_shot_pins_second_feed_round():
+    b, f2, s = await setup2()
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.meta["part"] == 1.0 and p.meta["feed2"] == {AGG2: R2}
+    pr = [pv(x) for x in p.preds(1065)]
+    assert (AGG2, 0xB, "<=", R2 << A.ROUND_BIT, A.U32 << A.ROUND_BIT) in pr      # OCR2: hotVars 0xB
+    q = M.quote(10 ** 8, shares_for(50_000), b.markets[MID].tba, b.markets[MID].tbs, 58_000 * 10 ** 34,
+                b.markets[MID].lltv)
+    assert p.meta["seized"] == q["seized"] * (10 ** 18 - 2 * 10 ** 15) // 10 ** 18   # кусок не урезан
+    assert p.on_round(R + 1, 57_000 * 10 ** 8) is not None                     # второй фид тот же — перестановка идёт
+    f2.round = R2 + 1                                                          # второй фид сменил раунд
+    assert p.on_round(R + 1, 57_000 * 10 ** 8) is None                         # кусок размерен по старой цене — снять
+
+
+async def test_part_shot_also_pins_second_feed():
+    """Рост второго фида опасен и куску: позиция станет здоровой (ревью (а)) — условие раунда на любой кусок."""
+    _b, _f2, s = await setup2(liq=5 * 10 ** 10, p=M1Params(consume=0.0))    # мелкий пул — кусок ≈45% полного
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.meta["part"] < 0.9 and p.meta["feed2"] == {AGG2: R2}
+
+
+async def test_blind_second_feed_cuts_shot_before_route():
+    for kind, ok, fr, pend in (("other", None, 0, {}), ("ocr2", False, R2, {}), ("ocr2", True, 0, {}),
+                               ("dual", True, R2, {R2: 10 ** 8})):      # Dual с неприменённым transmit
+        b, f2, s = await setup2(kind=kind, layout_ok=ok, fround=fr)
+        f2.pending, f2.secondary = dict(pend), (R2 - 1 if pend else R2)
+        p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+        m = b.markets[MID]
+        debt = M.quote(1 << 200, shares_for(50_000), m.tba, m.tbs, 58_000 * 10 ** 34, m.lltv)["seized"]
+        assert p.meta["feed2"] == {} and p.meta["seized"] * 106 <= debt * 100, kind
+        assert all(pv(x)[0] != AGG2 for x in p.preds(1065)) and s.stats["cut2"] == 1
+        q = M.quote(10 ** 8, shares_for(50_000), m.tba, m.tbs, 58_000 * 10 ** 34, m.lltv)
+        assert p.meta["part"] < 1 / 1.059 and p.meta["seized"] < q["seized"]     # роутер размерен на урезанный кусок
+
+
+async def test_live_second_feed_answer_sizes_and_advance_waits_tick():
+    b, f2, s = await setup2()
+    m = b.markets[MID]
+    p0 = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    f2.answer, f2.round = 10 ** 8 * 99 // 100, R2 + 1           # второй фид −1% после тика книги
+    p1 = s.on_transmit(rnd(58_000 * 10 ** 8, rid=R + 1), env())[0]
+    assert p1.meta["feed2"] == {AGG2: R2 + 1} and p1.meta["seized"] > p0.meta["seized"]   # размер по цене −1%
+    q = M.quote(10 ** 8, shares_for(50_000), m.tba, m.tbs, 58_000 * 10 ** 34 * 99 // 100, m.lltv)
+    assert p1.meta["seized"] == q["seized"] * (10 ** 18 - 2 * 10 ** 15) // 10 ** 18
+    assert s.advance(AGG, env()) == [] and s.why["заранее: второй фид после тика"] >= 1
+
+
+async def test_alive_drops_when_second_feed_round_moves_and_dedup():
+    b, f2, s = await setup2()
+    m = b.markets[MID]
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.keep(950)
+    f2.round = R2 + 1
+    assert not p.keep(950)                                       # tx мертва — EOA и цель не держим
+    _b, f2, s = await setup2()
+    m = _b.markets[MID]
+    m.feeds = ((PROXY, 1), (PROXY2, 1), ("0x" + "f3" * 20, -1))
+    f3 = Feed(proxy="0x" + "f3" * 20, agg=AGG2, kind="ocr2", answer=10 ** 8, round=R2, layout_ok=True)
+    m.feed_ans["0x" + "f3" * 20] = 10 ** 8
+    s.feeds.by_proxy[f3.proxy] = f3
+    s.feeds.by_agg[AGG2].append(f3)
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert sum(pv(x)[0] == AGG2 for x in p.preds(1065)) == 1    # один агрегатор — одно условие
+
+
+def test_latest_le_predicate_ocr2():
+    assert pv(A.latest_le_predicate(AGG, 7, "ocr2")) == (AGG, 0xB, "<=", 7 << 48, A.U32 << 48)
+
+
+async def test_price_rise_after_sizing_morpho_shares():
+    """Почему (а): Morpho спишет repaidShares = toSharesUp(seized·цена/LIF). Полный кусок (−0.2%) при цене +0.3% просит
+    долей больше, чем у заёмщика (откат); урезанный по second_move — нет и при +6%."""
+    b, _f2, s = await setup2(kind="other", layout_ok=None, fround=0)
+    m, sh = b.markets[MID], shares_for(50_000)
+    px = 58_000 * 10 ** 34
+
+    def need(seized, price):
+        return M.to_shares_up(M.mul_div_up(M.mul_div_up(seized, price, M.ORACLE_SCALE), M.WAD, M.lif(m.lltv)), m.tba, m.tbs)
+    full = M.quote(10 ** 8, sh, m.tba, m.tbs, px, m.lltv)["seized"]
+    full_cut = M.shot_seized(full, full, 10 ** 8)
+    assert need(full_cut, px) <= sh and need(full_cut, px * 1003 // 1000) > sh
+    cut = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0].meta["seized"]
+    assert need(cut, px * 106 // 100) <= sh
+
+
+async def test_collateral_min_false_after_competitor_takes_part():
+    """План сессий 16.12: конкурент изъял часть залога раньше нас — условие «залог ≥ нашего seized» ложно, tx не войдёт."""
+    _b, _f, s = await setup()
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    _addr, _slot, op, val, mask = [pv(x) for x in p.preds(1065)][4]
+    assert op == ">="
+
+    def holds(coll: int, borrow_shares: int = 5) -> bool:         # слово позиции: collateral(128) | borrowShares(128)
+        return ((coll << 128 | borrow_shares) & mask) >= val
+    assert holds(10 ** 8) and holds(p.meta["seized"]) and not holds(p.meta["seized"] - 1)
+    assert not holds(10 ** 8 // 2)                                # взяли половину залога
+
+
+async def test_stale_answer_of_unlogged_feed_does_not_override_tick():
+    """Повторное ревью (а): у `other` (ответ из resolve раз в час) и Dual после cutoff (без лога разлока) f.answer ≠
+    тик книги — размер по тику, «заранее» не глохнет."""
+    for kind, ok, pend in (("other", None, {}), ("dual", True, {R2: 10 ** 8 * 97 // 100})):
+        b, f2, s = await setup2(kind=kind, layout_ok=ok, fround=R2)
+        f2.pending, f2.secondary = dict(pend), (R2 - 1 if pend else R2)
+        f2.answer = 10 ** 8 * 97 // 100                              # старый/неприменённый ответ ≠ тик (10**8)
+        assert s._live2(b.markets[MID], s.feeds.by_proxy[PROXY]) == {}, kind
+        p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+        assert p.meta["feed2"] == {} and s.stats["cut2"] == 1          # непроверяемый — кусок урезан, цена — тик
+        assert "заранее: второй фид после тика" not in s.why
+        s.advance(AGG, env())
+        assert "заранее: второй фид после тика" not in s.why

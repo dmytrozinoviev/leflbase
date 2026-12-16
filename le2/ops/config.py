@@ -171,6 +171,7 @@ class M1(_M):
     adv_band: float = 0.02
     adv_min_eth: float = 0.01
     adv_max_blocks: int = 1500
+    second_move: float = 0.06
 
     @field_validator("consume_by")
     @classmethod
@@ -179,7 +180,7 @@ class M1(_M):
             raise ValueError("consume_by: доли должны быть в [0, 1)")
         return {k.lower(): x for k, x in v.items()}
 
-    @field_validator("consume", "min_move", "adv_band")
+    @field_validator("consume", "min_move", "adv_band", "second_move")
     @classmethod
     def _frac(cls, v: float) -> float:
         if not 0.0 <= v < 1.0:
