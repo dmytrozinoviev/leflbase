@@ -4,7 +4,7 @@
 # Запуск из корня le2:  DATA=research/pour_0306_s2/data N=30 nohup nice -n 15 research/replay_0306/run.sh > research/replay_0306/run.log 2>&1 &
 set -u
 cd "$(dirname "$0")/../.."
-UP=${UP:-https://base.gateway.tenderly.co}      # бесключевой архив; publicnode общий по IP с lec (429) и сырые tx старых блоков не отдаёт
+UP=${UP:-https://mainnet.base.org}       # 16.12: публичный Tenderly с pylnist — 429 на всё (квота)      # бесключевой архив; publicnode общий по IP с lec (429) и сырые tx старых блоков не отдаёт
 PORT=${PORT:-8548}
 DATA=${DATA:-research/pour_0306_s2/data}
 N=${N:-30}
@@ -22,5 +22,5 @@ for _ in $(seq 1 60); do
        "http://127.0.0.1:$PORT" >/dev/null && break
   sleep 1
 done
-.venv/bin/python -u -m research.replay_0306.replay --data "$DATA" --fork "http://127.0.0.1:$PORT" --up "$UP" --n "$N" ${ONLY:+--only "$ONLY"}
+.venv/bin/python -u -m research.replay_0306.replay --data "$DATA" --fork "http://127.0.0.1:$PORT" --up "$UP" --n "$N" ${ONLY:+--only "$ONLY"} ${GASM:+--gas-mult "$GASM"}
 df -h "$HOME" | tail -1

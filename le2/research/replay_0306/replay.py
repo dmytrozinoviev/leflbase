@@ -38,7 +38,8 @@ from exec.bid import classes
 from oracle.aggregators import T_ANSWER_UPDATED, T_SECONDARY, Feeds, Round
 from ops import config
 from protocols.morpho.book import MorphoBook
-from research.fork_2459.gates_fork import Fork, T_LIQ as T_BATCH, pred_ok, sel, slow_fork_reads
+from research.fork_2459 import gates_fork
+from research.fork_2459.gates_fork import Fork, PatientPool, T_LIQ as T_BATCH, pred_ok, sel, slow_fork_reads
 from strategies.morpho_unlock import Env, M1Params, MorphoUnlock
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -126,8 +127,15 @@ class Replay:
     def __init__(self, a: argparse.Namespace):
         self.a, self.cfg = a, config.load()
         slow_fork_reads()
-        self.f, self.up = Fork(a.fork), Pool([a.up], "up", timeout=60)
-        self.read = Pool([a.fork], "fork-read", timeout=900)
+        self.f = Fork(a.fork)
+        self.up = PatientPool([u for u in a.reads.split(",") if u] or [a.up], "up", timeout=120, spread=True)
+        # чтения книги/фидов/пулов — на блоке, где форк ещё не тронут: то же состояние берём из архива напрямую (16.12:
+        # через холодный anvil план читал ≈14k вызовов ≈45 мин на победителя); anvil — только для наших tx и повтора блока
+        self.read = self.up
+        gates_fork.SLOW_BATCH = 100
+        self.errs = {e["name"]: "0x" + keccak(text=e["name"] + "(" + ",".join(i["type"] for i in e["inputs"]) + ")").hex()[:8]
+                     for e in json.loads((ROOT / "contracts/out/MorphoLiteLiquidatorV3.sol/MorphoLiteLiquidatorV3.json")
+                                         .read_text())["abi"] if e["type"] == "error"}
         self.morpho, self.mc = self.cfg.morpho.address.lower(), self.cfg.chain.multicall3
         self.table = json.loads((ROOT / "networks" / self.cfg.chain.name / "pools.json").read_text())
         self.art = json.loads((ROOT / "contracts/out/MorphoLiteLiquidatorV3.sol/MorphoLiteLiquidatorV3.json").read_text())
@@ -228,16 +236,47 @@ class Replay:
         mine = next((p for p in plans if p.meta["borrower"] == w["borrower"]), None)
         return (mine, s, wei_per(m.loan)) if mine else (None, s, 0.0)
 
-    async def execute(self, p, base: int, wpl: float) -> dict:
+    async def execute(self, p, base: int, wpl: float, ts: int) -> dict:
         """Наша tx на текущем состоянии anvil: прибыль Lite V3 (в займе) → ETH, газ по историческому base fee."""
         await self.f("anvil_impersonateAccount", [LANE])
         await self.f("anvil_setNextBlockBaseFeePerGas", [hex(base)])   # исторический base fee блока посадки
         sn = await self.f("evm_snapshot", [])
+        stamped = None                             # время блока посадки (16.12: без него — часы сервера → gauge Slipstream «GL»)
+        for t in (ts, ts + 1, ts + 2):             # anvil не берёт время ≤ последнего блока (b0 уже повторён с ts)
+            try:
+                await self.f("evm_setNextBlockTimestamp", [t])
+                stamped = t
+                break
+            except RuntimeError:
+                continue
+        tx = {"from": LANE, "to": p.to, "data": "0x" + p.data.hex(), "gas": hex(int(p.gas_limit * self.a.gas_mult)),
+              "maxPriorityFeePerGas": hex(p.tip_wei), "maxFeePerGas": hex(p.tip_wei + 4 * base + GW)}
         try:
-            rc = await self.f.send({"from": LANE, "to": p.to, "data": "0x" + p.data.hex(), "gas": hex(p.gas_limit),
-                                    "maxPriorityFeePerGas": hex(p.tip_wei), "maxFeePerGas": hex(p.tip_wei + 4 * base + GW)})
+            rc = await self.f.send(tx)
         finally:
             await self.f("evm_revert", [sn])
+        why = None
+        if rc["status"] == "0x0":                  # причина отката: тот же вызов на том же состоянии (снимок откачен)
+            try:
+                await self.f("eth_call", [{k: tx[k] for k in ("from", "to", "data", "gas")}, "latest"])
+                why = "eth_call прошёл (откат только в блоке: газ/окружение)"
+            except RuntimeError as e:
+                s = str(e)
+                why = next((f"{n} {sel_}" for n, sel_ in self.errs.items() if sel_ in s), s[:160])
+            try:                                   # кто внутри откатился: самый глубокий кадр с ошибкой (callTracer anvil)
+                tr = await self.f("debug_traceCall", [{k: tx[k] for k in ("from", "to", "data", "gas")}, "latest",
+                                                      {"tracer": "callTracer"}])
+                path, node = [], tr
+                while node:
+                    path.append(f"{node.get('type', '')} {node.get('to', '')[:10]} {(node.get('input') or '')[:10]}")
+                    bad = [c for c in node.get("calls") or [] if c.get("error")]
+                    if not bad:
+                        break
+                    node = bad[-1]
+                why = f"{why} | {node.get('error')} {node.get('revertReason') or ''} @ {node.get('to')} " \
+                      f"sel {(node.get('input') or '')[:10]} | путь: " + " → ".join(path)
+            except RuntimeError as e:
+                why = f"{why} | трасса: {str(e)[:80]}"
         gas, prof, took = int(rc["gasUsed"], 16), 0, False
         for lg in rc["logs"]:
             if lg["address"].lower() == p.to and lg["topics"][0] == T_BATCH:
@@ -245,7 +284,8 @@ class Replay:
                 took, prof = wds[1] > 0, wds[4]
         gas_eth = gas * (base + p.tip_wei) / 1e18
         prof_eth = prof * wpl / 1e18
-        return {"what": "взяли" if took else ("ОТКАТ" if rc["status"] == "0x0" else "пусто"), "gas": gas,
+        return {"what": "взяли" if took else ("ОТКАТ" if rc["status"] == "0x0" else "пусто"), "why": why,
+                "ts_off": None if stamped is None else stamped - ts, "gas": gas,
                 "profit_eth": round(prof_eth, 6), "gas_eth": round(gas_eth, 6), "net_eth": round(prof_eth - gas_eth, 6)}
 
     async def one(self, w: dict, logs: list, mliq: dict) -> dict:
@@ -266,7 +306,7 @@ class Replay:
         if rd is None:
             return row | {"skip": "cutoff или нет transmit в логах (M3)"}
         d = w["bw"] - rd["b0"]
-        base_w, _ = await self.base_ts(w["bw"])
+        base_w, ts_w = await self.base_ts(w["bw"])
         row |= {"pair": f"{m.coll_sym}/{m.loan_sym}", "b0": rd["b0"], "d": d, "lead": rd["b0"] - rd["bt"],
                 "klass_w": "b0" if d == 0 else "tail" if d <= 10 else "dust", "tip_w_gwei": round((w["egp"] - base_w) / GW, 3)}
         borrowers = {b for blk, b in mliq.get(w["id"], []) if rd["b0"] <= blk <= rd["b0"] + DUST}
@@ -283,16 +323,16 @@ class Replay:
             await self.reset(rd["b0"] - 1)
             await self.replay_block(rd["b0"], rd["i0"])
             if all([await pred_ok(self.f, pr) for pr in preds]):
-                base, _ = await self.base_ts(rd["b0"])
+                base, ts = await self.base_ts(rd["b0"])
                 await self.redeploy(m.loan, p.to)
-                return row | {"at": "b0·mc", "ahead": True} | await self.execute(p, base, wpl)
+                return row | {"at": "b0·mc", "ahead": True} | await self.execute(p, base, wpl, ts)
         # точки end·b — конец блока b = начало b+1
         for b in range(max(rd["b0"], placed - 1), w["bw"]):
             if await self.preds_up(preds, b):
                 await self.reset(b)
-                base, _ = await self.base_ts(b + 1)
+                base, ts = await self.base_ts(b + 1)
                 await self.redeploy(m.loan, p.to)
-                return row | {"at": f"end·+{b - rd['b0']}", "ahead": True} | await self.execute(p, base, wpl)
+                return row | {"at": f"end·+{b - rd['b0']}", "ahead": True} | await self.execute(p, base, wpl, ts)
         # точка bw·pre — тот же блок перед победителем: вперёд только по tip
         if placed <= w["bw"]:
             await self.reset(w["bw"] - 1)
@@ -300,7 +340,7 @@ class Replay:
             oks = [await pred_ok(self.f, pr) for pr in preds]
             if all(oks):
                 await self.redeploy(m.loan, p.to)
-                return row | {"at": "bw·pre", "ahead": p.tip_wei >= w["egp"] - base_w} | await self.execute(p, base_w, wpl)
+                return row | {"at": "bw·pre", "ahead": p.tip_wei >= w["egp"] - base_w} | await self.execute(p, base_w, wpl, ts_w)
             return row | {"at": None, "ahead": False, "false": [i for i, o in enumerate(oks) if not o]}
         return row | {"at": None, "ahead": False, "late": True}
 
@@ -328,9 +368,12 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     ap.add_argument("--fork", default="http://127.0.0.1:8548")
-    ap.add_argument("--up", default="https://base.gateway.tenderly.co")
+    ap.add_argument("--up", default="https://mainnet.base.org")
     ap.add_argument("--n", type=int, default=30)
     ap.add_argument("--balance-eth", type=float, default=0.35)       # баланс EOA полосы (§6 плана: 0.35–0.75)
+    ap.add_argument("--reads", default="https://mainnet.base.org,https://base-mainnet.public.blastapi.io,"
+                    "https://base.drpc.org", help="бесключевые архивы для чтений по кругу (16.12: Tenderly — 429 на IP)")
+    ap.add_argument("--gas-mult", type=float, default=1.0, help="лимит газа плана × k (диагностика отката «GL»)")
     ap.add_argument("--only", default="", help="номера победителей через запятую (проба стенда), пусто — все")
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent / "result.json"))
     a = ap.parse_args()

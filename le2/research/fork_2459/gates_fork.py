@@ -27,7 +27,7 @@ import dex.pools
 import oracle.aggregators
 import protocols.morpho.book
 from chain import multicall
-from chain.rpc import Node, Pool
+from chain.rpc import FAIL, Node, Pool
 from dex import gates
 from dex.pools import Pools
 from dex.router import Book, Params
@@ -55,15 +55,43 @@ def sel(sig: str) -> bytes:
     return keccak(text=sig)[:4]
 
 
+PATIENT_TRIES = 12                 # 429 / таймаут публичного архива: ждать 15 с → 10 мин, а не пропускать (реплей 16.12)
+
+
+def _transient(err: str) -> bool:
+    e = err.lower()
+    return any(w in e for w in ("429", "rate limit", "max retries", "timeout", "timed out", "temporar", "502", "503",
+                                "504", "connection", "disconnect", "failed to fetch"))
+
+
+class PatientPool(Pool):
+    """Пул стенда: сбой узла (429, таймаут) — пауза с ростом и повтор; вердикт (NEG) — сразу."""
+
+    async def call(self, method: str, params: list, timeout: float | None = None, nodes=None):
+        r = None
+        for k in range(PATIENT_TRIES):
+            for n in self.nodes:
+                n.fail_until = 0.0
+            r = await super().call(method, params, timeout, nodes)
+            if r.status != FAIL:
+                return r
+            await asyncio.sleep(min(600, 15 * 2 ** k))
+        return r
+
+
 class Fork:
     def __init__(self, url: str):
         self.n = Node(url, timeout=900, pool="fork")
 
     async def __call__(self, method: str, params: list):
-        r = await self.n.call(method, params, timeout=900)
-        if not r.ok:
-            raise RuntimeError(f"{method}: {r.error}")
-        return r.value
+        """Ошибка anvil из-за архива (429 / таймаут при `anvil_reset` и холодном чтении) — пауза и повтор."""
+        for k in range(PATIENT_TRIES):
+            r = await self.n.call(method, params, timeout=900)
+            if r.ok:
+                return r.value
+            if not _transient(r.error or "") or k == PATIENT_TRIES - 1:
+                raise RuntimeError(f"{method}: {r.error}")
+            await asyncio.sleep(min(600, 15 * 2 ** k))
 
     async def call(self, to: str, data: bytes, block="latest") -> bytes:
         return bytes.fromhex((await self("eth_call", [{"to": to, "data": "0x" + data.hex()}, block]))[2:])
