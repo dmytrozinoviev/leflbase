@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import subprocess
 import time
 from collections import Counter
@@ -57,7 +58,7 @@ def health(recs: list[dict]) -> dict:
         "heartbeats": len(hb),
         "lag_ms_max": max((r.get("lag_ms_max") or 0 for r in hb), default=None),
         "loop_lag": sorted(r.get("ms") or 0 for r in recs if r.get("k") == "loop_lag"),     # замеры > 200 мс (G19)
-        "lag_where": Counter(r["where"] for r in recs if r.get("k") == "loop_lag" and r.get("where")).most_common(3),
+        "lag_where": lag_places(recs),
         "book_errors": last.get("book_errors"),
         "morpho": last.get("morpho", {}),
         "feed": last.get("feed", {}),
@@ -112,7 +113,7 @@ def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
                  f"{f' (p50 {ll[(len(ll) - 1) // 2]}, max {ll[-1]})' if ll else ''}, heartbeat {h.get('heartbeats')}; "
                  f"поток: дыр {(h.get('feed') or {}).get('gap')}, сбоев сверки {(h.get('feed') or {}).get('reconcile_fail')}")
     if h.get("lag_where"):
-        lines.append("где цикл стоял (G19, раз: место): " + "; ".join(f"{n}: {w}" for w, n in h["lag_where"])[:600])
+        lines.append("где цикл стоял (G19, выборок по 50 мс: место): " + "; ".join(f"{n}: {w}" for w, n in h["lag_where"])[:600])
     if u:
         lines.append(f"процесс: {u.get('state')}, рестартов {u.get('restarts')}, CPU {u.get('cpu_pct')}% "
                      f"за {u.get('up_h')} ч, память {u.get('mem_mb')} МБ")
@@ -125,6 +126,18 @@ def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
                  "Счётчики книг и потока — с последнего старта процесса.")
     head = "\n".join(lines)
     return head + "\nраунды с ликвидациями:\n" + (rounds if len(rounds) <= 3900 - len(head) else rounds[:max(0, 3880 - len(head))] + " …")
+
+
+def lag_places(recs: list[dict]) -> list[tuple[str, int]]:
+    """Места остановок цикла по всем `loop_lag`: «место ×N < lib | …» → {место: выборок} (старый формат без ×N = 1)."""
+    c: Counter = Counter()
+    for r in recs:
+        if r.get("k") == "loop_lag" and r.get("where"):
+            for part in str(r["where"]).split(" | "):
+                place = part.split(" < ")[0]
+                m = re.search(r" ×(\d+)$", place)
+                c[place[:m.start()] if m else place] += int(m.group(1)) if m else 1
+    return c.most_common(3)
 
 
 async def run(a: argparse.Namespace) -> int:

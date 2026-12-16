@@ -28,7 +28,10 @@ async def aggregate(pool: Pool, mc: str, calls: list[tuple[str, bytes]], block: 
         r = await pool.eth_call(mc, data, block, timeout=timeout, state=state)
         if not r.ok:
             raise MulticallError(f"aggregate3 {len(chunk)} @ {block}: {r.status} {r.error[:200]}")
-        out = decode_aggregate3(r.value)
+        try:
+            out = decode_aggregate3(r.value, expect=len(chunk))
+        except ValueError as e:                     # битый ответ узла — сбой, не вердикт: повтор следующим проходом
+            raise MulticallError(f"aggregate3 {len(chunk)} @ {block}: {e}") from e
         if len(out) != len(chunk):
             raise MulticallError(f"aggregate3: {len(out)} ответов на {len(chunk)}")
         return [rd if ok else None for ok, rd in out]

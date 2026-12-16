@@ -195,12 +195,20 @@ def test_where_skips_venv_libs_and_sees_other_thread_when_loop_idles(monkeypatch
     import time as _t
     from ops import control as C
     lib = _frame_from(C._ROOT + ".venv/lib/python3.12/site-packages/eth_abi/decoding.py", "decode")
-    w = C._where(lib)
-    assert w.startswith("tests/unit/test_ops_phase2.py:") and w.endswith("< decoding:decode")
+    w, under = C._where(lib)
+    assert w.startswith("tests/unit/test_ops_phase2.py:") and under == "decoding:decode"
     idle = _frame_from("/usr/lib/python3.12/selectors.py", "select")
     worker = _frame_from(C._ROOT + "ops/snapshot.py", "save")
     wd = C.Watchdog(30.0)
     wd.loop_tid, wd.due = 1, _t.monotonic() - 1.0
     monkeypatch.setattr(C.sys, "_current_frames", lambda: {1: idle, 2: worker})
     wd.sample()
-    assert len(wd.where) == 1 and wd.where[0].startswith("поток ops/snapshot.py:2 save")
+    wd.sample()
+    assert C._fmt(wd.where).startswith("поток ops/snapshot.py:2 save ×2")
+
+
+def test_where_counts_samples_per_place_and_caps_places():
+    from ops import control as C
+    where = {"a.py:1 f": [2, ""], "b.py:2 g": [5, "json:dumps"]}
+    assert C._fmt(where) == "b.py:2 g ×5 < json:dumps | a.py:1 f ×2"
+    assert C._fmt({}) == "?"

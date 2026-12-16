@@ -44,7 +44,7 @@ class Control:
 SLOW_MS = 200.0           # цель задержки цикла (G19): замер выше — событие в журнал с моментом, а не только максимум за час
 SLOW_EVERY_S = 5.0        # не чаще раза в 5 с (ревью 16.12: при затяжной перегрузке — тысячи строк в час)
 SAMPLE_MS = 150.0         # пульс просрочен дольше — снять стек цикла (G19: где синхронная работа)
-WHERE_MAX = 3             # разных мест за одну остановку
+WHERE_MAX = 3             # разных мест за одну остановку (выборки сверх — в счётчик своего места)
 _ROOT = str(Path(__file__).resolve().parents[1]) + os.sep
 _SELF = str(Path(__file__).resolve())
 
@@ -59,17 +59,23 @@ def _idle(frame) -> bool:
     return frame is not None and frame.f_code.co_name == "select" and "selectors" in frame.f_code.co_filename
 
 
-def _where(frame) -> str:
-    """Самый глубокий кадр le2 (вне этого файла) и библиотечный кадр под ним: «dex/pools.py:120 refresh < json:…»."""
+def _where(frame) -> tuple[str, str]:
+    """(самый глубокий кадр le2 вне этого файла, библиотечный кадр под ним): («dex/pools.py:120 refresh», «json:…»)."""
     lib, f = "", frame
     while f is not None:
         fn = f.f_code.co_filename
         if _ours(fn):
-            return f"{fn[len(_ROOT):]}:{f.f_lineno} {f.f_code.co_name}" + (f" < {lib}" if lib else "")
+            return f"{fn[len(_ROOT):]}:{f.f_lineno} {f.f_code.co_name}", lib
         if not lib:
             lib = f"{Path(fn).stem}:{f.f_code.co_name}"
         f = f.f_back
-    return lib
+    return lib, ""
+
+
+def _fmt(where: dict[str, list]) -> str:
+    """{место: [выборок, библиотека]} → «chain/codec.py:28 encode ×7 < types:is_bytes | …», частые первыми."""
+    return " | ".join(f"{w} ×{n}" + (f" < {lib}" if lib else "")
+                      for w, (n, lib) in sorted(where.items(), key=lambda kv: -kv[1][0])) or "?"
 
 
 class Watchdog:
@@ -83,14 +89,14 @@ class Watchdog:
         self.slow_at = float("-inf")
         self.due = float("inf")                       # когда пульс должен проснуться (пишет цикл, читает поток)
         self.loop_tid: int | None = None
-        self.where: list[str] = []                    # места остановки, снятые потоком с прошлого пульса
+        self.where: dict[str, list] = {}              # {место: [выборок, библиотека]} с прошлого пульса (поток)
 
     async def pulse(self, period: float = 0.5) -> None:
         """Задача в цикле событий: отметка жизни и замер задержки цикла."""
         self.loop_tid = threading.get_ident()
         while True:
             t0 = time.monotonic()
-            self.where = []
+            self.where = {}
             self.due = t0 + period
             await asyncio.sleep(period)
             self.due = float("inf")
@@ -99,24 +105,27 @@ class Watchdog:
             self.beat = time.monotonic()
             if lag > SLOW_MS and self.beat - self.slow_at >= SLOW_EVERY_S:
                 self.slow_at = self.beat
-                self.on_slow(lag, " | ".join(self.where) or "?")
+                self.on_slow(lag, _fmt(self.where))
 
     def sample(self) -> None:
         """Из потока: пульс просрочен > SAMPLE_MS — запомнить, где сейчас главный поток. Если он ждёт в селекторе,
         цикл держит GIL другого потока (`to_thread`, пулы библиотек) — тогда места прочих потоков с пометкой «поток»."""
-        lst = self.where                              # тот же список, что у текущего пульса (пульс меняет ссылку)
-        if self.loop_tid is None or (time.monotonic() - self.due) * 1000 < SAMPLE_MS or len(lst) >= WHERE_MAX:
+        acc = self.where                              # тот же словарь, что у текущего пульса (пульс меняет ссылку)
+        if self.loop_tid is None or (time.monotonic() - self.due) * 1000 < SAMPLE_MS:
             return
         frames = sys._current_frames()
         main = frames.get(self.loop_tid)
         if _idle(main):
             me = threading.get_ident()
-            ws = [f"поток {_where(f)}" for t, f in frames.items() if t not in (self.loop_tid, me) and not _idle(f)]
+            ws = [("поток " + w, lib) for t, f in frames.items() if t not in (self.loop_tid, me) and not _idle(f)
+                  for w, lib in [_where(f)]]
         else:
             ws = [_where(main)] if main is not None else []
-        for w in ws:
-            if w and w not in lst and len(lst) < WHERE_MAX:
-                lst.append(w)
+        for w, lib in ws:
+            if w in acc:
+                acc[w][0] += 1
+            elif w and len(acc) < WHERE_MAX:
+                acc[w] = [1, lib]
 
     def take_lag(self) -> float:
         v, self.lag_ms_max = self.lag_ms_max, 0.0
