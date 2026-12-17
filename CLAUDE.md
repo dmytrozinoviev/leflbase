@@ -22,6 +22,7 @@ S1+S2, журнал+снимок, Python 3.12 asyncio — `le2/docs/2026-12-08_P
 
 1. `le2/README.md`, план `le2/docs/2026-12-08_NEXT_STEPS.md` (статусы фаз) и итог ревью
    `le2/docs/2026-12-08_REVIEW_LE_BASE_V1_AND_V2_DIRECTION.md`; срезы ревью — `le2/docs/review_v1/01–05`.
+   Карта стратегий (классы пролива, деньги, порядок после M1) — `le2/docs/2026-12-17_STRATEGIES_MAP.md`.
 2. По задаче — паспорта v1 в `.claude/` (это справка о v1 и о сети Base):
    `VIRGINIA.md` (сервер и журнал выкладок; 380 КБ, читать шапку и нужные разделы), `MORPHO_PATHS.md` («ТЕКУЩАЯ
    СХЕМА 20.11.2026»), `MOONWELL_PATHS.md` (шапка 21.11 MPO), `RPC_MAP.md`, `ATLAS.md`, `ATLAS_SOLVER_STRATEGY.md`,
