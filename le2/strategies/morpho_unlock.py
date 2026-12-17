@@ -52,7 +52,8 @@ from dex.router import Book, Params as RouterParams
 from exec.bid import BidClass, bid
 from exec.vt_lane import KEEP, Plan
 from ops.config import M1 as M1Params             # числа — `[m1]` network.toml (один источник значений)
-from oracle.aggregators import Feed, Feeds, Round, answer_predicates, latest_le_predicate, unlock_predicate
+from oracle.aggregators import (Feed, Feeds, Round, answer_predicates, latest_le_predicate, other_feeds, pin_moved,
+                                unlock_predicate)
 from protocols.morpho import math as M
 from protocols.morpho.book import Market, MorphoBook
 from protocols.morpho.encode import (collateral_min_predicate, collateral_predicate, encode_lite_v3, guard_predicate,
@@ -61,6 +62,7 @@ from protocols.morpho.encode import (collateral_min_predicate, collateral_predic
 ROLE = "m1"
 GWEI = 10 ** 9
 TIP_ITERS = 10                    # бисекция ставки (v1 SS3 — 10)
+ROUTE_TIP_GWEI = 180              # цена газа ноги для роутера (открывать ли ногу; M1-7), если у хвоста нет потолка
 ADV_SLACK = 0.001                 # порог answer строже границы позиции на 0.1% (второй фид рынка, округления)
 
 
@@ -133,9 +135,12 @@ class MorphoUnlock:
         self.book, self.feeds, self.pools, self.lite = book, feeds, pools, lite.lower()
         self.p, self.gp, self.rp, self.cls, self.wei_per, self.role = p, gate, router, classes, wei_per, role
         self.again_q: dict[str, Cand] = {}         # севшие цели — поставить снова
+        self.wait_q: dict[str, Cand] = {}          # нет полосы / вытеснены — ждут освобождения полосы (движок)
         self.stats = {"plans": 0, "b0": 0, "tail": 0, "advance": 0, "cut2": 0, "budget": 0}
         self.why: dict[str, int] = {}
         self.cut = ""                              # где последний расчёт обрезан по бюджету ("" — не обрезан)
+        self.head = 0                              # голова (движок — на каждом блоке): граница cutoff второго фида (R11)
+        self.banned: set[str] = set()              # рынки в карантине (слой 4, движок): откат в Morpho — до разбора
 
     def _over(self, env: Env, where: str) -> bool:
         """Бюджет расчёта вышел: отметить место (первое) и прекратить сбор/расчёт. Время — perf_counter."""
@@ -160,7 +165,7 @@ class MorphoUnlock:
             f = next((by_proxy[px] for px, _e in m.feeds if px in by_proxy), None)
             if f is None:
                 continue
-            live = self._live2(m, f)                    # (а): прочие фиды — живые ответы, а не тик книги (≤ 30 с)
+            live = self._live2(m, f, env.head)          # (а): прочие фиды — что прокси отдаёт сейчас, а не тик книги
             base = m.price_under(live) if live else m.price
             if base <= 0:
                 self._skip("нет цены рынка")
@@ -193,7 +198,7 @@ class MorphoUnlock:
                 continue
             for mid in self.book.by_proxy.get(f.proxy, ()):
                 m = self.book.markets[mid]
-                if self._live2(m, f):                   # (а): второй фид сдвинулся после тика — ждём тик (≤ 30 с)
+                if self._live2(m, f, env.head):         # (а): второй фид сдвинулся после тика — ждём тик (≤ 30 с)
                     self._skip("заранее: второй фид после тика")
                     continue
                 for who, lp in self._near(m, env.ts):
@@ -210,6 +215,9 @@ class MorphoUnlock:
         self.cut = ""
         cs = [c for c in self.again_q.values() if env.head - c.block0 <= self._max_age(c)]
         self.again_q.clear()
+        if env.free <= 0 and self.lite:                 # полос нет — ждать освобождения, не считать на каждой голове
+            self.wait_q.update((self.key(c), c) for c in cs if self.key(c) not in env.busy)
+            return []
         out = self._plans(cs, env)
         if self.cut or env.free <= 0 or not self.lite:  # не считали (бюджет, нет полос, нет Lite) — вернуть в очередь
             done = {pl.key for pl in out}
@@ -239,7 +247,7 @@ class MorphoUnlock:
         every = []
         for c in cands:
             pos = self.book.pos.get((c.m.id, c.who))
-            if pos is None or not pos.shares:
+            if pos is None or not pos.shares or c.m.id in self.banned:
                 continue
             q = M.quote(pos.coll, pos.shares, c.m.tba_at(env.ts), c.m.tbs, c.price, c.m.lltv)
             if q["seized"] > 0 and q["repaid_assets"] > 0:
@@ -262,6 +270,9 @@ class MorphoUnlock:
         out: list[Plan] = []
         for i, (c, pos, q) in enumerate(quotes[:env.free * 3]):
             if len(out) >= env.free or (i and self._over(env, "планы")):
+                q_ = self.wait_q if len(out) >= env.free else self.again_q   # M1-2: нет полосы — ждать её;
+                for c2, _p2, _q2 in quotes[i:i + max(env.free, 1) * 3]:        # бюджет — перестановка на голове
+                    q_.setdefault(self.key(c2), c2)
                 break                                   # бюджет: лучшая по премии цель считается всегда
             k = len(out)                                # i-я поставленная цель (по убыванию премии) — i-я по балансу полоса
             lane_env = dataclasses.replace(env, balance_wei=env.balances[k]) if k < len(env.balances) else env
@@ -279,9 +290,11 @@ class MorphoUnlock:
         if not wpl or wpl <= 0:
             return self._skip("нет цены токена займа")
         rpc = q["repaid_assets"] / q["seized"]
-        gas_unit = (env.base_wei + self.cls["tail"].cap_gwei * GWEI) / wpl
+        gas_unit = (env.base_wei + (self.cls["tail"].cap_gwei or ROUTE_TIP_GWEI) * GWEI) / wpl
         # (а): проверяемые прочие фиды — условие их раунда; непроверяемый — кусок ≤ полное по долгу ÷ (1+second_move)
-        feed2, pinned, blind = self._second(m, c.feed)
+        feed2, pinned, _live, blind = other_feeds(self.feeds, m.feeds, c.feed, env.head)
+        if feed2 is None:
+            return self._skip("второй фид Dual: не знаем ответ")
         want = q["seized"]
         if blind:
             debt = M.quote(1 << 200, pos.shares, m.tba_at(env.ts), m.tbs, c.price, m.lltv)["seized"]
@@ -366,11 +379,13 @@ class MorphoUnlock:
         def alive(head: int) -> bool:
             ps = self.book.pos.get((m.id, c.who))
             return (ps is not None and ps.shares >= need_shares and head - c.block0 <= self._max_age(c)
-                    and not self._moved(pinned))
+                    and not pin_moved(self.feeds, pinned, head))
 
         def done(outcome: str, rec: dict) -> None:
-            if outcome == "landed" and rec.get("status") == 1:     # откат (GL, проигрыш) — не ставить снова тем же планом
+            if outcome == "landed" and rec.get("status") == 1:     # откат — не ставить снова
                 self.again_q[key] = pin["cur"]
+            elif outcome in ("evicted", "no_lane"):  # M1-2: ждать полосу (ревью п.3: не симулировать на каждом блоке)
+                self.wait_q[key] = pin["cur"]
 
         def rearmed(_rid: int, ok: bool) -> None:
             if ok and pin["pending"] is not None:
@@ -384,7 +399,7 @@ class MorphoUnlock:
                 "tip_gwei": round(tip / GWEI, 3), "market": m.id, "borrower": c.who, "agg": c.feed.agg,
                 "round": c.round, "th": c.th, "seized": seized, "part": round(frac, 4), "gas_exp": gas_exp,
                 "block0": c.block0, "pools": list(states),     # пулы ног — калибровка газа по площадкам (G18)
-                "feed2": pinned, "worst": worst, "loan": m.loan, "wpl": wpl}
+                "feed2": pinned, "worst": worst, "loan": m.loan, "wpl": wpl, "oracle": m.params()[2], "price": c.price}
         # баланс под ставку с запасом на замену: аренда возьмёт наименьшую полосу не меньше (17.12)
         min_bal = need_balance(limit, tip, env.base_wei, env.mult, env.l1_fee_wei, env.reserve_pct, env.bump)
         return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip, min_balance=min_bal,
@@ -392,44 +407,16 @@ class MorphoUnlock:
                     round=(c.feed.agg, c.round if c.answer_pred else c.round + 1),
                     on_round=self._on_round(pin, guard + gp, pinned), on_rearm=rearmed, max_tip=int(tip * env.bump) + 1)
 
-    def _second(self, m: Market, dual: Feed) -> tuple[list[dict], dict[str, int], bool]:
-        """Другие фиды оракула рынка: (предикаты «раунд не сменился», {агрегатор: раунд}, есть ли непроверяемый).
-        Dual с неприменённым transmit — непроверяемый: его цена сменится разлоком или по cutoff без записи раунда."""
-        preds, pinned, blind = [], {}, False
-        for px, _e in m.feeds:
-            f = self.feeds.by_proxy.get(px)
-            if self._same(px, dual):
-                continue
-            if (f is None or not f.slots or f.layout_ok is not True or f.round <= 0
-                    or (f.kind == "dual" and (f.secondary < f.round or f.pending))):
-                blind = True
-            elif f.agg not in pinned:
-                pinned[f.agg] = f.round
-                preds.append(latest_le_predicate(f.agg, f.round, f.kind))
-        return preds, pinned, blind
-
     def _same(self, px: str, dual: Feed) -> bool:
         """Прокси `px` читает тот же агрегатор, что фид раунда (или это он сам)."""
         f = self.feeds.by_proxy.get(px)
         return px == dual.proxy or (f is not None and bool(f.agg) and f.agg == dual.agg)
 
-    def _live2(self, m: Market, dual: Feed) -> dict[str, int]:
-        """{прокси: живой ответ} прочих фидов рынка, сдвинувшихся после тика книги. Живой — только у фидов, которые ведёт
-        поток логов: OCR2 со сверенной раскладкой и Dual без неприменённого transmit (после cutoff прокси отдаёт новый
-        раунд без лога разлока). Адаптеры, RedStone, композиты (`other`: ответ — из `resolve` раз в час) — тик книги."""
-        out = {}
-        for px, _e in m.feeds:
-            f = self.feeds.by_proxy.get(px)
-            if (self._same(px, dual) or f is None or f.answer <= 0 or f.layout_ok is not True or not f.slots
-                    or (f.kind == "dual" and (f.secondary < f.round or f.pending))):
-                continue
-            if f.answer != m.feed_ans.get(px, 0):
-                out[px] = f.answer
-        return out
-
-    def _moved(self, pinned: dict[str, int]) -> bool:
-        """Раунд закреплённого второго фида сменился (или сменился его агрегатор) — условие tx ложно навсегда."""
-        return any(max((f.round for f in self.feeds.by_agg.get(a, [])), default=0) != r for a, r in pinned.items())
+    def _live2(self, m: Market, dual: Feed, head: int) -> dict[str, int]:
+        """{прокси: ответ} прочих проверяемых фидов рынка, сдвинувшихся после тика книги (R11: Dual — с раундами,
+        вступившими по cutoff). Адаптеры, RedStone, композиты (ответ — из `resolve` раз в час) — тик книги."""
+        live = other_feeds(self.feeds, m.feeds, dual, head)[2]
+        return {px: a for px, a in live.items() if a != m.feed_ans.get(px, 0)}
 
     @staticmethod
     def _tip_for(tol: Callable[[int], float], lo: int, hi: int, need: float) -> tuple[int, float] | None:
@@ -460,7 +447,7 @@ class MorphoUnlock:
         Сменился раунд второго фида (`pinned`, (а)) — снять: кусок размерен по его старой цене, план даст новый transmit."""
         def cb(rid: int, answer: int):
             c = pin["cur"]
-            if answer <= 0 or self._moved(pinned or {}):
+            if answer <= 0 or pin_moved(self.feeds, pinned or {}, self.head):
                 return None
             if (answer < c.th) if c.sign < 0 else (answer > c.th):
                 if rid == c.round and c.answer_pred:
@@ -488,4 +475,4 @@ class MorphoUnlock:
         self.why[why] = self.why.get(why, 0) + 1
 
     def summary(self) -> dict:
-        return {**self.stats, "why": dict(self.why), "again": len(self.again_q)}
+        return {**self.stats, "why": dict(self.why), "again": len(self.again_q), "wait": len(self.wait_q)}

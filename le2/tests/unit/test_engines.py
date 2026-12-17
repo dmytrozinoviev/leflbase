@@ -246,7 +246,7 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
     class Pre:                                                       # симуляция (слой 1) — подставная, без сети
         stats: dict = {}
 
-        async def check(self, preds, extra, data, frm, loan):
+        async def check(self, preds, extra, data, frm, loan, oracle=""):
             sims.append((frm, loan))
             return SimOut(True, gas=500_000, gas_worst=500_000, gas_cur=450_000, profit=10 ** 18)
     eng.pre = Pre()
@@ -406,5 +406,32 @@ async def test_sim_fail_or_unprofitable_worst_point_blocks_plan(tmp_path):
         n = len(rec)
         await eng._m1_place(pl, eng.m1_env())
         assert [k for k, _ in rec[n:]] == ["m1_sim_fail"] and not eng.lane.standing     # бой без узлов — не ставим
+    finally:
+        await eng.close()
+
+
+async def test_m1_revert_quarantine_then_pause_and_owner_clears(tmp_path):
+    """Слой 4 (аудит §9.5): первый откат — причина в карантин (выход/газ — пулы маршрута вон из маршрутов, Morpho —
+    рынок), второй за сутки — пауза (data/PAUSE); карантин переживает рестарт; файл удалён — снят."""
+    from engines.morpho import MorphoEngine
+    from exec.vt_lane import Plan
+    eng = MorphoEngine(cfg_at(tmp_path))
+    rec = []
+    eng.j = lambda k, **kw: rec.append((k, kw)) or {}
+    try:
+        pool_a = "0x" + "ab" * 20
+        pl = Plan(key="m1:x:y", role="m1", to="0x" + "00" * 20, data=b"", gas_limit=1, tip_wei=1, preds=lambda ub: [],
+                  meta={"pools": [pool_a], "market": "0x" + "7" * 64})
+        eng._m1_revert(pl, {"cause": "выход", "hash": "0x1", "cost_eth": 0.1})
+        assert pool_a in eng.pools.banned and not eng.control.paused() and rec[-1][0] == "m1_quarantine"
+        assert eng.pools.for_pair("a", "b") == []
+        eng._m1_revert(pl, {"cause": "morpho", "hash": "0x2", "cost_eth": 0.01})
+        assert "0x" + "7" * 64 in eng.m1.banned and eng.control.paused() and rec[-1][0] == "m1_pause"
+        eng2 = MorphoEngine(cfg_at(tmp_path))                     # рестарт — карантин с диска
+        assert pool_a in eng2.pools.banned and len(eng2.quar["reverts"]) == 2
+        eng2.quar_file.unlink()
+        eng2._quar_load()
+        assert not eng2.pools.banned and not eng2.m1.banned
+        await eng2.close()
     finally:
         await eng.close()

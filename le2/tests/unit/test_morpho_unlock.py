@@ -188,7 +188,9 @@ async def test_again_after_landing():
     p.on_done("landed", {"status": 1})
     assert len(s.again(env(head=1000))) == 1 and not s.again_q
     p.on_done("landed", {"status": 1})
-    assert s.again(env(head=1000, free=0)) == [] and s.again_q               # полос нет — цель ждёт в очереди
+    assert s.again(env(head=1000, free=0)) == [] and s.wait_q and not s.again_q   # полос нет — ждёт полосу (M1-2)
+    s.again_q.update(s.wait_q)
+    s.wait_q.clear()
     assert s.again(env(head=900 + 151)) == [] and not s.again_q              # окно раунда прошло
 
 
@@ -302,7 +304,7 @@ async def setup2(kind="ocr2", layout_ok=True, fround=R2, **kw):
 async def test_full_shot_pins_second_feed_round():
     b, f2, s = await setup2()
     p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
-    assert p.meta["part"] == 1.0 and p.meta["feed2"] == {AGG2: R2}
+    assert p.meta["part"] == 1.0 and p.meta["feed2"] == {AGG2: (R2, -1, 0)}
     pr = [pv(x) for x in p.preds(1065)]
     assert (AGG2, 0xB, "<=", R2 << A.ROUND_BIT, A.U32 << A.ROUND_BIT) in pr      # OCR2: hotVars 0xB
     q = M.quote(10 ** 8, shares_for(50_000), b.markets[MID].tba, b.markets[MID].tbs, 58_000 * 10 ** 34,
@@ -317,12 +319,15 @@ async def test_part_shot_also_pins_second_feed():
     """Рост второго фида опасен и куску: позиция станет здоровой (ревью (а)) — условие раунда на любой кусок."""
     _b, _f2, s = await setup2(liq=5 * 10 ** 10, p=M1Params(consume=0.0))    # мелкий пул — кусок ≈45% полного
     p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
-    assert p.meta["part"] < 0.9 and p.meta["feed2"] == {AGG2: R2}
+    assert p.meta["part"] < 0.9 and p.meta["feed2"] == {AGG2: (R2, -1, 0)}
 
 
 async def test_blind_second_feed_cuts_shot_before_route():
-    for kind, ok, fr, pend in (("other", None, 0, {}), ("ocr2", False, R2, {}), ("ocr2", True, 0, {}),
-                               ("dual", True, R2, {R2: 10 ** 8})):      # Dual с неприменённым transmit
+    b, f2, s = await setup2(kind="dual", layout_ok=True, fround=R2)        # Dual с неприменённым transmit, блок
+    f2.pending, f2.secondary = {R2: 10 ** 8}, R2 - 1                         # transmit неизвестен (рестарт) — не
+    assert s.on_transmit(rnd(58_000 * 10 ** 8), env()) == []                 # планировать (ревью 17.12 п.1)
+    assert s.why.get("второй фид Dual: не знаем ответ") == 1
+    for kind, ok, fr, pend in (("other", None, 0, {}), ("ocr2", False, R2, {}), ("ocr2", True, 0, {})):
         b, f2, s = await setup2(kind=kind, layout_ok=ok, fround=fr)
         f2.pending, f2.secondary = dict(pend), (R2 - 1 if pend else R2)
         p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
@@ -340,7 +345,7 @@ async def test_live_second_feed_answer_sizes_and_advance_waits_tick():
     p0 = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
     f2.answer, f2.round = 10 ** 8 * 99 // 100, R2 + 1           # второй фид −1% после тика книги
     p1 = s.on_transmit(rnd(58_000 * 10 ** 8, rid=R + 1), env())[0]
-    assert p1.meta["feed2"] == {AGG2: R2 + 1} and p1.meta["seized"] > p0.meta["seized"]   # размер по цене −1%
+    assert p1.meta["feed2"] == {AGG2: (R2 + 1, -1, 0)} and p1.meta["seized"] > p0.meta["seized"]   # размер по цене −1%
     q = M.quote(10 ** 8, shares_for(50_000), m.tba, m.tbs, 58_000 * 10 ** 34 * 99 // 100, m.lltv)
     assert p1.meta["seized"] == q["seized"] * (10 ** 18 - 2 * 10 ** 15) // 10 ** 18
     assert s.advance(AGG, env()) == [] and s.why["заранее: второй фид после тика"] >= 1
@@ -366,6 +371,42 @@ async def test_alive_drops_when_second_feed_round_moves_and_dedup():
 
 def test_latest_le_predicate_ocr2():
     assert pv(A.latest_le_predicate(AGG, 7, "ocr2")) == (AGG, 0xB, "<=", 7 << 48, A.U32 << 48)
+
+
+async def test_r11_second_dual_pending_unlock_pinned_with_cutoff_cap():
+    """R11 (учения №3, 17.12): второй фид Dual с ожидающим разлоком. До cutoff — проверяемый: «разлок ≤ нынешнего»,
+    «последний ≤ R2», block ≤ cutoff ожидающего раунда; цена — применённый ответ. Разлок или граница — tx мертва."""
+    b, f2, s = await setup2(kind="dual")
+    f2.secondary, f2.round = R2 - 1, R2
+    f2.pending, f2.pending_blk = {R2: 10 ** 8 * 97 // 100}, {R2: 950}        # transmit R2 в блоке 950, голова 1000
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    cap = 950 + A.DUAL_CUTOFF_BLOCKS - A.CUTOFF_EDGE
+    assert p.meta["feed2"] == {AGG2: (R2, R2 - 1, cap)} and s.stats["cut2"] == 0          # кусок не урезан
+    pr = [pv(x) for x in p.preds(1065) if x["type"] == "storage"]
+    assert (AGG2, 0xD, "<=", (R2 - 1) << A.SECONDARY_BIT, A.U32 << A.SECONDARY_BIT) in pr
+    assert (AGG2, 0xD, "<=", R2 << A.ROUND_BIT, A.U32 << A.ROUND_BIT) in pr
+    assert {"type": "block_number", "params": {"op": "<=", "value": hex(cap)}} in p.preds(1065)
+    assert p.keep(1000) and not p.keep(cap + 1)                              # за границей cutoff — снять
+    f2.secondary = R2                                                        # разлок второго фида
+    assert not p.keep(1000)
+
+
+async def test_r11_second_dual_after_cutoff_sizes_by_effective_answer():
+    """Ожидающий раунд прошёл cutoff — прокси уже отдаёт его ответ (без лога разлока): размер по нему, разлок цену не
+    сменит (условия разлока нет); у границы cutoff — непроверяемый (кусок урезан)."""
+    b, f2, s = await setup2(kind="dual")
+    f2.secondary, f2.round = R2 - 1, R2
+    f2.pending, f2.pending_blk = {R2: 10 ** 8 * 99 // 100}, {R2: 1000 - A.DUAL_CUTOFF_BLOCKS - 10}
+    m = b.markets[MID]
+    assert s._live2(m, s.feeds.by_proxy[PROXY], 1000) == {PROXY2: 10 ** 8 * 99 // 100}
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.meta["feed2"] == {AGG2: (R2, -1, 0)}
+    q = M.quote(10 ** 8, shares_for(50_000), m.tba, m.tbs, 58_000 * 10 ** 34 * 99 // 100, m.lltv)
+    assert p.meta["seized"] == q["seized"] * (10 ** 18 - 2 * 10 ** 15) // 10 ** 18
+    f2.pending_blk = {R2: 1000 - A.DUAL_CUTOFF_BLOCKS}                       # голова у границы cutoff — не знаем,
+    assert s.on_transmit(rnd(58_000 * 10 ** 8, rid=R + 1), env()) == []      # вступил ли раунд: не планировать
+    f2.pending_blk = {R2: 1000 - A.DUAL_CUTOFF_BLOCKS + A.CAP_MIN_LEFT}      # граница ближе CAP_MIN_LEFT — тоже
+    assert s.on_transmit(rnd(58_000 * 10 ** 8, rid=R + 2), env()) == []
 
 
 async def test_price_rise_after_sizing_morpho_shares():
@@ -400,11 +441,11 @@ async def test_collateral_min_false_after_competitor_takes_part():
 async def test_stale_answer_of_unlogged_feed_does_not_override_tick():
     """Повторное ревью (а): у `other` (ответ из resolve раз в час) и Dual после cutoff (без лога разлока) f.answer ≠
     тик книги — размер по тику, «заранее» не глохнет."""
-    for kind, ok, pend in (("other", None, {}), ("dual", True, {R2: 10 ** 8 * 97 // 100})):
+    for kind, ok, pend in (("other", None, {}),):            # Dual без блока transmit — не планируется (п.1 ревью)
         b, f2, s = await setup2(kind=kind, layout_ok=ok, fround=R2)
         f2.pending, f2.secondary = dict(pend), (R2 - 1 if pend else R2)
         f2.answer = 10 ** 8 * 97 // 100                              # старый/неприменённый ответ ≠ тик (10**8)
-        assert s._live2(b.markets[MID], s.feeds.by_proxy[PROXY]) == {}, kind
+        assert s._live2(b.markets[MID], s.feeds.by_proxy[PROXY], 1000) == {}, kind
         p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
         assert p.meta["feed2"] == {} and s.stats["cut2"] == 1          # непроверяемый — кусок урезан, цена — тик
         assert "заранее: второй фид после тика" not in s.why
@@ -523,3 +564,31 @@ async def test_gas_at_shift_fails_b0_falls_to_tail():
     p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
     assert p.meta["klass"] == "tail" and p.meta["gas_exp"] > 10 * first.meta["gas_exp"]
     assert p.gas_limit == int(p.meta["gas_exp"] * 1.35)
+
+
+async def test_no_lane_targets_queue_for_next_free_lane():
+    """M1-2 (17.12): целей больше свободных полос — остальные ждут полосу (`wait_q`; движок переносит их в перестановку,
+    когда полоса освободится — ревью п.3: не симулировать на каждом блоке); «вытеснен» / «нет полосы» — тоже."""
+    _b, _f, s = await setup()
+    plans = s.on_transmit(rnd(34_000 * 10 ** 8), env(free=1))               # обе цели ликвидируемы, полоса одна
+    assert len(plans) == 1 and len(s.wait_q) == 1 and plans[0].key not in s.wait_q and not s.again_q
+    s.wait_q.clear()
+    plans[0].on_done("evicted", {})
+    assert plans[0].key in s.wait_q and not s.again_q
+    s.again_q.update(s.wait_q)
+    again = s.again(env(free=2))
+    assert any(p.key == plans[0].key for p in again)
+
+
+async def test_dual_second_feed_after_restart_pins_both_and_cuts():
+    """2-е ревью п.2: после рестарта блок transmit старых раундов Dual неизвестен — до cutoff от старта не планируем, после —
+    они уже вступили: закрепить раунд и разлок, кусок урезан как у непроверяемого."""
+    b, f2, s = await setup2(kind="dual", layout_ok=True, fround=R2)
+    f2.pending, f2.secondary = {}, R2 - 1
+    f2.seen_blk = 1000 - 100                                                 # cutoff от чтения фида ещё не прошёл
+    assert s.on_transmit(rnd(58_000 * 10 ** 8), env()) == []
+    f2.seen_blk = 0                                                          # блок чтения неизвестен — с первого вопроса
+    assert s.on_transmit(rnd(58_000 * 10 ** 8, rid=R + 2), env()) == [] and f2.seen_blk == 1000
+    f2.seen_blk = 1000 - A.DUAL_CUTOFF_BLOCKS - A.CUTOFF_EDGE - 1
+    p = s.on_transmit(rnd(58_000 * 10 ** 8, rid=R + 1), env())[0]
+    assert p.meta["feed2"] == {AGG2: (R2, R2 - 1, 0)} and s.stats["cut2"] == 1

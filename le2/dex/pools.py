@@ -117,6 +117,7 @@ class Pools:
     def __init__(self, read: RpcPool, multicall3: str, table: list[dict], window_ticks: int = 4000):
         self.read, self.mc = read, multicall3
         self.pools = {p["pool"].lower(): PoolState(p["pool"].lower(), p["venue"]) for p in table}
+        self.banned: set[str] = set()
         self.window = window_ticks
         self.by_pair: dict[tuple[str, str], list[str]] = {}
         self.stats = {"ok": 0, "skipped": 0, "ticks_ok": 0, "ticks_bad": 0, "events": 0, "out_of_order": 0,
@@ -157,7 +158,8 @@ class Pools:
         return want
 
     def for_pair(self, a: str, b: str) -> list[PoolState]:
-        return [self.pools[x] for x in self.by_pair.get(tuple(sorted((a, b))), ())]
+        """Пулы пары; пулы в карантине (слой 4: откат через пул — до разбора владельцем) — не в маршрутах."""
+        return [self.pools[x] for x in self.by_pair.get(tuple(sorted((a, b))), ()) if x not in self.banned]
 
     async def refresh(self, block: int, only: list[str] | None = None) -> int:
         """√P, tick, L, fee, резервы. Пул с любым неудачным полем пропускается целиком (прошлое состояние стареет)."""

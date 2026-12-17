@@ -35,4 +35,9 @@ def test_floor_never_raises_tip():
 
 def test_classes_from_config():
     c = classes(config.load().bid)
-    assert c == {"b0": BidClass(0.6, 860.0), "tail": BidClass(0.6, 180.0)}
+    assert c == {"b0": BidClass(0.6, 0.0), "tail": BidClass(0.6, 0.0)}           # 17.12: потолки сняты (слои 1–3)
+
+
+def test_zero_cap_means_balance_only():
+    big = bid(10 ** 19, 400_000, BidClass(0.6, 0.0), **KW)                   # маржа 10 ETH: потолка класса нет
+    assert big.capped == "баланс" and big.tip_wei > 860 * GW

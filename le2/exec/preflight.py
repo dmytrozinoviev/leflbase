@@ -28,10 +28,14 @@ from chain.rpc import Pool
 
 U256 = (1 << 256) - 1
 LOW128 = (1 << 128) - 1
+L_MAX = LOW128
 VOWNER = "0x00000000000000000000000000000000001e2517"          # виртуальный владелец Lite V3 в симуляции тени
+VREADER = "0x00000000000000000000000000000000001e2518"         # чтение price() в симуляции: свой nonce (учения №4 — от
+#                                                               VOWNER сдвигал nonce, Lite разворачивался по другому адресу)
 T_TRANSFER = "0x" + keccak(b"Transfer(address,address,uint256)").hex()
 SEL_APPROVE_MORPHO = keccak(b"approveMorpho(address,bool)")[:4]
-SEL_TICKS = keccak(b"ticks(int24)")[:4]                 # SlipStream: (gross, net, stakedNet, …) — третье слово
+SEL_TICKS = keccak(b"ticks(int24)")[:4]
+SEL_PRICE = keccak(b"price()")[:4]                      # оракул Morpho: цена в худшей точке (M1-11)                 # SlipStream: (gross, net, stakedNet, …) — третье слово
 _ERRS = ["ProfitTooLow(uint256,uint256)", "NotOperator()", "NotOwner()", "BadCallback()", "BadHop()",
          "TokenCallFailed()", "EthSendFailed()"]
 ERR_NAMES = {keccak(e.encode())[:4].hex(): e.split("(")[0] for e in _ERRS}
@@ -128,9 +132,15 @@ class SimOut:
     gas_cur: int = 0
     profit: int = 0                # прибыль в худшей точке, сырые единицы токена займа
     profit_cur: int = 0
+    price_worst: int = 0           # price() оракула рынка в худшей точке (M1-11); 0 — не читали
     ms: float = 0.0
     node: str = ""
     extra: dict = field(default_factory=dict)
+
+    @property
+    def node_err(self) -> bool:
+        """Провал от узла (таймаут, 429, чтение), а не от плана — не вердикт (ревью 17.12 п.4)."""
+        return not self.ok and _node_why(self.why)
 
 
 class Preflight:
@@ -150,11 +160,13 @@ class Preflight:
             self._creation = code + bytes.fromhex(self.morpho[2:]).rjust(32, b"\0")
         return self._creation
 
-    def _calls(self, data: bytes, frm: str, loan: str) -> tuple[list[dict], str]:
+    def _calls(self, data: bytes, frm: str, loan: str, oracle: str = "") -> tuple[list[dict], str]:
+        """Вызовы симуляции; первым — price() оракула рынка (M1-11: цена в той же точке, что и выстрел)."""
+        pre = [{"from": VREADER, "to": oracle, "data": "0x" + SEL_PRICE.hex()}] if oracle else []
         if self.lite:
-            return [{"from": frm, "to": self.lite, "data": "0x" + data.hex()}], self.lite
+            return pre + [{"from": frm, "to": self.lite, "data": "0x" + data.hex()}], self.lite
         appr = SEL_APPROVE_MORPHO + bytes.fromhex(loan[2:]).rjust(32, b"\0") + (1).to_bytes(32, "big")
-        return [{"from": VOWNER, "data": "0x" + self.creation().hex()},
+        return pre + [{"from": VOWNER, "data": "0x" + self.creation().hex()},
                 {"from": VOWNER, "to": self.vlite, "data": "0x" + appr.hex()},
                 {"from": VOWNER, "to": self.vlite, "data": "0x" + data.hex()}], self.vlite
 
@@ -166,7 +178,7 @@ class Preflight:
         return self.owner
 
     async def _run(self, words: dict[tuple[str, int], int], calls: list[dict], lite: str, loan: str) -> tuple:
-        """(ok, why, газ выстрела, прибыль, узел, мс)."""
+        """(ok, why, газ выстрела, прибыль, узел, мс, цена оракула | 0 — если первым шёл price())."""
         over: dict[str, dict] = {}
         for (a, s), w in words.items():
             over.setdefault(a, {"stateDiff": {}})["stateDiff"]["0x" + s.to_bytes(32, "big").hex()] = \
@@ -174,22 +186,26 @@ class Preflight:
         r = await self.sim.call("eth_simulateV1", [{"blockStateCalls": [{"stateOverrides": over, "calls": calls}],
                                                     "validation": False}, "latest"], self.timeout / 2)   # узел — ½ потолка: успеть к следующему
         if not r.ok:
-            return False, f"узел: {r.error[:120]}", 0, 0, r.node, r.ms
+            return False, f"узел: {r.error[:120]}", 0, 0, r.node, r.ms, 0
         try:
             res = r.value[0]["calls"]
         except (TypeError, KeyError, IndexError):
-            return False, "ответ без calls", 0, 0, r.node, r.ms
+            return False, "ответ без calls", 0, 0, r.node, r.ms, 0
         if not isinstance(res, list) or len(res) != len(calls):
-            return False, f"ответ: вызовов {len(res) if isinstance(res, list) else '?'} из {len(calls)}", 0, 0, r.node, r.ms
+            return False, f"ответ: вызовов {len(res) if isinstance(res, list) else '?'} из {len(calls)}", 0, 0, r.node, r.ms, 0
         for c in res[:-1]:
             if int(c.get("status", "0x0"), 16) != 1:
-                return False, f"подготовка симуляции: {_err(c)}", 0, 0, r.node, r.ms
+                return False, f"подготовка симуляции: {_err(c)}", 0, 0, r.node, r.ms, 0
+        px = 0
+        if calls[0].get("data") == "0x" + SEL_PRICE.hex():
+            rd = res[0].get("returnData") or "0x"
+            px = int(rd[2:66], 16) if len(rd) >= 66 else 0
         last = res[-1]
         gas = int(last.get("gasUsed", "0x0"), 16)
         if int(last.get("status", "0x0"), 16) != 1:
             e = last.get("error") or {}
             raw = (e.get("data") or last.get("returnData") or "")[:74]
-            return False, f"откат: {_err(last)}" + (f" [{raw}]" if raw and raw != "0x" else ""), gas, 0, r.node, r.ms
+            return False, f"откат: {_err(last)}" + (f" [{raw}]" if raw and raw != "0x" else ""), gas, 0, r.node, r.ms, px
         # прибыль — перевод токена займа от Lite ВЛАДЕЛЬЦУ; Lite → Morpho — погашение долга (ревью 17.12: суммировали
         # оба — окупаемость проходила всегда)
         frm_topic, to_topic = ("0x" + a[2:].lower().rjust(64, "0") for a in (lite, self.owner))
@@ -197,34 +213,37 @@ class Preflight:
                      if lg.get("address", "").lower() == loan and len(lg.get("topics", [])) == 3
                      and lg["topics"][0] == T_TRANSFER and lg["topics"][1].lower() == frm_topic
                      and lg["topics"][2].lower() == to_topic)
-        return True, "", gas, profit, r.node, r.ms
+        return True, "", gas, profit, r.node, r.ms, px
 
     async def _staked(self, staked: list, cur: dict[tuple[str, int], int]) -> list[tuple[str, int, int, int]] | str:
         """SlipStream: stakedLiquidity на пороге = нынешний ∓ stakedLiquidityNet пересечённых тиков (как своп)."""
         out = []
         reads = await asyncio.gather(*(asyncio.gather(*(self.read.eth_call(addr, SEL_TICKS + (t & U256).to_bytes(32, "big"))
-                                                        for t in crossed)) for addr, _s, crossed, _d, _L in staked))
-        for (addr, slot, _crossed, down, L), rs in zip(staked, reads):   # пулы — параллельно (ревью 17.12)
+                                                        for t in crossed)) for addr, _s, crossed, *_r in staked))
+        for (addr, slot, _crossed, down, L, ls), rs in zip(staked, reads):   # пулы — параллельно (ревью 17.12)
             if not all(r.ok and len(r.value) >= 96 for r in rs):
                 return "узел: чтение тиков SlipStream"
             nets = [int.from_bytes(r.value[64:96], "big", signed=True) for r in rs]
             v = (cur[(addr, slot)] & LOW128) + (-sum(nets) if down else sum(nets))
-            if not 0 <= v <= L:
-                return f"stakedLiquidity на пороге {v} вне [0, L]"
+            if not 0 <= v <= L_MAX:
+                return f"stakedLiquidity на пороге {v} вне [0, 2^128)"
             out.append((addr, slot, LOW128, v))
+            if v > L:                          # слой 2: вывод уносит только незастейканную ликвидность — L ≥ staked
+                out.append((addr, ls, LOW128, v))
         return out
 
-    async def check(self, preds: list[dict], worst: dict, data: bytes, frm: str, loan: str) -> SimOut:
+    async def check(self, preds: list[dict], worst: dict, data: bytes, frm: str, loan: str, oracle: str = "") -> SimOut:
         """Симуляция в худшей точке и при нынешних пулах. worst — `dex.gates.worst_fields`. Решение «окупается ли» — у
         вызывающего (ставка, L1). Вся проверка — не дольше timeout_s, иначе отказ (план не ставим)."""
         t0 = time.perf_counter()
         try:
-            return await asyncio.wait_for(self._check(t0, preds, worst, data, frm, loan), self.timeout)
+            return await asyncio.wait_for(self._check(t0, preds, worst, data, frm, loan, oracle), self.timeout)
         except asyncio.TimeoutError:
             self.stats["err"] += 1
             return SimOut(False, f"узел: проверка дольше {self.timeout} с", ms=_ms(t0))
 
-    async def _check(self, t0: float, preds: list[dict], worst: dict, data: bytes, frm: str, loan: str) -> SimOut:
+    async def _check(self, t0: float, preds: list[dict], worst: dict, data: bytes, frm: str, loan: str,
+                     oracle: str = "") -> SimOut:
         loan = loan.lower()
         extra = list(worst.get("fields", []))
         keys = sorted(set(slots_of(preds, extra)) | {(a, s) for a, s, *_ in worst.get("staked", [])})
@@ -242,18 +261,27 @@ class Preflight:
             self.stats["err"] += 1
             return SimOut(False, "узел: owner() Lite не прочитан", ms=_ms(t0))
         extra += st
+        # условия «=» (слой 2: net тиков и карта тиков зоны; сверка слотов на цепи) должны совпадать с цепью сейчас —
+        # иначе tx мертва с постановки (или слот посчитан неверно)
+        for (a, sl, mk), cons in _fields(preds).items():
+            if any(op == "=" and (cur[(a, sl)] & mk) != v for op, v in cons):
+                self.stats["fail"] += 1
+                return SimOut(False, f"условие «=» не совпало с цепью: {a[:10]} слот {hex(sl)[:12]}", ms=_ms(t0))
         pools = {a for a, _s, _m, _v in extra}
         w_worst = worst_words(preds, extra, cur)
         w_cur = worst_words(preds, extra, cur, skip=pools)
         if w_worst is None or w_cur is None:
             self.stats["fail"] += 1
             return SimOut(False, "условия несовместны", ms=_ms(t0))
-        calls, lite = self._calls(data, frm, loan)
-        (ok1, why1, g1, p1, node, _), (ok2, why2, g2, p2, _n, _) = await asyncio.gather(
+        calls, lite = self._calls(data, frm, loan, oracle.lower())
+        (ok1, why1, g1, p1, node, _, px1), (ok2, why2, g2, p2, _n, _, _px) = await asyncio.gather(
             self._run(w_worst, calls, lite, loan), self._run(w_cur, calls, lite, loan))
-        out = SimOut(ok1 and ok2, why1 and f"худшая точка — {why1}" or why2 and f"пулы как сейчас — {why2}",
-                     gas=max(g1, g2), gas_worst=g1, gas_cur=g2, profit=p1, profit_cur=p2, ms=_ms(t0), node=node)
-        if why1.startswith("узел") or why2.startswith("узел"):
+        ws = [w for w in (why1 and f"худшая точка — {why1}", why2 and f"пулы как сейчас — {why2}") if w]
+        ws.sort(key=_node_why)                       # 3-е ревью: вердикт по плану в одной точке важнее сбоя узла в другой
+        out = SimOut(ok1 and ok2, ws[0] if ws else "",
+                     gas=max(g1, g2), gas_worst=g1, gas_cur=g2, profit=p1, profit_cur=p2, price_worst=px1, ms=_ms(t0),
+                     node=node)
+        if out.node_err:
             self.stats["err"] += 1
         else:
             self.stats["ok" if out.ok else "fail"] += 1
@@ -273,6 +301,12 @@ def _err(c: dict) -> str:
         except ValueError:
             pass
     return (e.get("message") or data[:8] or "?")[:80]
+
+
+def _node_why(w: str) -> bool:
+    """Причина отказа — от узла (таймаут, 429, чтение, неполный ответ), а не от плана."""
+    w = w.split(" — ", 1)[1] if w.startswith(("худшая точка — ", "пулы как сейчас — ")) else w
+    return w.startswith(("узел", "чтение слотов", "ответ без calls", "ответ: вызовов"))
 
 
 def _ms(t0: float) -> float:

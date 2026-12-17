@@ -25,7 +25,7 @@ from eth_utils import keccak
 from chain.codec import decode
 from chain.multicall import aggregate
 from chain.rpc import NEG, Pool
-from exec.validity import pred_storage
+from exec.validity import pred_block, pred_storage
 
 U192 = (1 << 192) - 1
 U32 = 0xFFFFFFFF
@@ -74,12 +74,108 @@ def latest_le_predicate(agg: str, round_id: int, kind: str = "dual") -> dict:
     return pred_storage(agg, LAYOUTS[kind][0], "<=", (int(round_id) & U32) << ROUND_BIT, U32 << ROUND_BIT)
 
 
+def secondary_le_predicate(agg: str, round_id: int) -> dict:
+    """Dual: latestSecondaryRoundId ≤ R — разлока новее R не было (R11 17.12: второй фид рынка с ожидающим разлоком —
+    разлок сменил бы цену без нового раунда, «последний ≤ R» его не видит)."""
+    return pred_storage(agg, LAYOUTS["dual"][0], "<=", (int(round_id) & U32) << SECONDARY_BIT, U32 << SECONDARY_BIT)
+
+
 def answer_predicates(agg: str, p: int, round_next: int, threshold: int, direction: int) -> list[dict]:
     """answer(R+1) записан (≠ 0) и пересёк порог: direction −1 — упал ниже, +1 — вырос выше (VT2G, MVT).
     Границу по блоку добавляет исполнитель."""
     slot = tx_slot(round_next, p)
     return [pred_storage(agg, slot, ">", 0, U192),
             pred_storage(agg, slot, "<" if direction < 0 else ">", int(threshold), U192)]
+
+
+# ── второй фид рынка: цена во время стояния (R11) ────────────────────────────────────────────────
+DUAL_CUTOFF_BLOCKS = 150        # cutoff Dual 30 с (с 04.11) × 5 блоков/с: раунд вступает без разлока (`base_time`)
+CUTOFF_EDGE = 3                 # блоков у границы cutoff: вступил ли раунд — не знаем, фид непроверяемый
+CAP_MIN_LEFT = 10               # граница блока ближе — tx встанет мёртвой (ревью 17.12): как «не знаем»
+
+
+def dual_view(f: "Feed", head: int) -> tuple[int, bool, int] | None:
+    """Dual: (ответ, который прокси отдаёт сейчас; нужен ли запрет разлока; блок, до которого ни один ожидающий раунд не
+    вступит по cutoff — 0, если ждать нечего). Вступает раунд по разлоку или через cutoff от своего transmit; действует
+    старший из вступивших (`research/pour_0306_s2` eff_round). None — не знаем: блок transmit ожидающего раунда неизвестен
+    (рестарт) или голова у границы cutoff."""
+    if f.secondary >= f.round:
+        return f.answer, False, 0
+    ans, eff, cap = f.answer, f.secondary, 0
+    for r in range(f.secondary + 1, f.round + 1):
+        b = f.pending_blk.get(r)
+        if b is None or r not in f.pending:
+            return None
+        cut = b + DUAL_CUTOFF_BLOCKS
+        if head > cut + CUTOFF_EDGE:
+            ans, eff = f.pending[r], r
+        elif head >= cut - CUTOFF_EDGE:
+            return None
+        else:
+            cap = min(cap or cut, cut)
+    return ans, eff < f.round, (cap - CUTOFF_EDGE if cap else 0)
+
+
+def other_feeds(feeds: "Feeds", m_feeds, dual: "Feed", head: int) -> tuple[list[dict] | None, dict, dict[str, int], bool]:
+    """Прочие фиды оракула рынка (не агрегатор раунда `dual`): (условия «их цена не сменится, пока tx стоит»;
+    закрепление {агрегатор: (раунд, разлок | −1, граница блока | 0)}; ответы {прокси: что прокси отдаёт сейчас};
+    есть ли непроверяемый). Проверяемый — OCR2/Dual со сверенной раскладкой и известным раундом. Dual с ожидающим
+    разлоком (R11, 17.12) — «разлок ≤ нынешнего» и block ≤ cutoff ожидающего раунда; Dual, у которого не знаем, что
+    отдаёт прокси (рестарт без блока transmit, голова у границы cutoff, граница ближе CAP_MIN_LEFT), — условия None:
+    закрепить нельзя, план не ставится; ответ — с учётом раундов,
+    вступивших по cutoff (прокси отдаёт их без лога разлока). Непроверяемый — адаптеры, RedStone, композиты."""
+    preds, pinned, live, blind = [], {}, {}, False
+    for px, _e in m_feeds:
+        f = feeds.by_proxy.get(px)
+        if px == dual.proxy or (f is not None and f.agg and f.agg == dual.agg):
+            continue
+        v = dual_view(f, head) if f is not None and f.kind == "dual" and f.round > 0 else None
+        if f is None or not f.slots or f.layout_ok is not True or f.round <= 0 or f.answer <= 0:
+            blind = True
+            continue
+        if f.kind == "dual" and v is None and _pre_start(f, head):
+            # 2-е ревью п.2: после рестарта блока transmit у старых раундов нет, но через cutoff от старта они уже
+            # вступили (ответ прокси на цепи — без нашего лога) — дальше прокси сменят только новые раунды и разлок:
+            # закрепить оба, кусок урезан как у непроверяемого; ответ — на цепи (слой 1 и M1-11 сверяют цену)
+            if f.agg not in pinned:
+                pinned[f.agg] = (f.round, f.secondary, 0)
+                preds += [latest_le_predicate(f.agg, f.round, f.kind), secondary_le_predicate(f.agg, f.secondary)]
+            blind = True
+            continue
+        if f.kind == "dual" and (v is None or (v[2] and v[2] - head < CAP_MIN_LEFT)):
+            return None, {}, live, True             # ревью 17.12 п.1: Dual в состоянии «не знаем» — не планировать
+        ans, unl, cap = v if v is not None else (f.answer, False, 0)
+        live[px] = ans
+        if f.agg in pinned:
+            continue
+        pinned[f.agg] = (f.round, f.secondary if unl else -1, cap)
+        preds.append(latest_le_predicate(f.agg, f.round, f.kind))
+        if unl:
+            preds.append(secondary_le_predicate(f.agg, f.secondary))
+        if cap:
+            preds.append(pred_block("<=", cap))
+    return preds, pinned, live, blind
+
+
+def _pre_start(f: "Feed", head: int, start: int = 0) -> bool:
+    """Все ожидающие раунды Dual — без блока transmit (прочитаны из hotVars при классификации фида — рестарт, новый рынок,
+    смена агрегатора — или обрезаны), и с чтения прошёл cutoff: каждый из них уже вступил (3-е ревью: отсчёт — от
+    чтения этого фида, не от старта процесса). Блок чтения неизвестен — с первого вопроса (позже — строже)."""
+    if not f.seen_blk:
+        f.seen_blk = head
+    return (head > f.seen_blk + DUAL_CUTOFF_BLOCKS + CUTOFF_EDGE
+            and all(f.pending_blk.get(r) is None for r in range(f.secondary + 1, f.round + 1)))
+
+
+def pin_moved(feeds: "Feeds", pinned: dict, head: int) -> bool:
+    """Закреплённый второй фид сменил раунд или разлок, либо прошла граница cutoff — условие tx ложно навсегда."""
+    for a, (rnd, sec, cap) in pinned.items():
+        fs = feeds.by_agg.get(a, [])
+        if max((f.round for f in fs), default=0) != rnd or (sec >= 0 and max((f.secondary for f in fs), default=0) != sec):
+            return True
+        if cap and head > cap:
+            return True
+    return False
 
 
 # ── события и calldata ───────────────────────────────────────────────────────────────────────────
@@ -166,6 +262,8 @@ class Feed:
     round: int = 0                 # последний раунд агрегатора (AnswerUpdated)
     secondary: int = 0             # последний разлоченный раунд (Dual)
     pending: dict[int, int] = field(default_factory=dict)   # раунд → answer, ещё не разлочен (Dual)
+    pending_blk: dict[int, int] = field(default_factory=dict)   # раунд → блок transmit (cutoff, R11)
+    seen_blk: int = 0              # блок чтения hotVars (`_classify`): раунды без блока transmit — не позже него
 
     @property
     def slots(self) -> tuple[int, int] | None:
@@ -241,6 +339,7 @@ class Feeds:
                 w = await self.read.storage(f.agg, f.slots[0], block)
                 if w.ok:
                     f.round, f.secondary = hot_rounds(w.value)
+                    f.seen_blk = block if isinstance(block, int) else 0   # раунды без лога — до этого блока (R11)
 
     def on_log(self, lg: dict) -> Round | None:
         """Лог агрегатора → Round; состояние фидов обновляется (раунд, разлок, ожидающие ответы Dual)."""
@@ -252,8 +351,10 @@ class Feeds:
                 f.round = max(f.round, r.round_id)
                 if f.kind == "dual":
                     f.pending[r.round_id] = r.answer
+                    f.pending_blk[r.round_id] = r.block
                     for old in [k for k in f.pending if k < r.round_id - 50]:
                         del f.pending[old]
+                        f.pending_blk.pop(old, None)
                 else:
                     f.answer = r.answer
             else:
@@ -262,6 +363,7 @@ class Feeds:
                     f.answer = f.pending[r.round_id]
                 for old in [k for k in f.pending if k <= r.round_id]:
                     del f.pending[old]
+                    f.pending_blk.pop(old, None)
         return r
 
     def summary(self) -> dict:

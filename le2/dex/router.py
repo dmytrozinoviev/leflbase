@@ -42,7 +42,7 @@ def sqrt_at(tick: int) -> float:
 class SimPool:
     """Симулируемый пул раунда: общий для всех путей и всех планов, проходящих через него."""
     __slots__ = ("addr", "venue", "t0", "t1", "L", "sp", "sp0", "fee", "bal0", "bal1", "out0", "out1", "tc",
-                 "tk", "net", "lo", "hi")
+                 "tk", "net", "lo", "hi", "red")
 
     def __init__(self, p: PoolState):
         self.addr, self.venue, self.t0, self.t1 = p.addr, p.venue, p.t0, p.t1
@@ -51,6 +51,7 @@ class SimPool:
         self.out0 = self.out1 = 0.0
         self.tc = p.tick
         self.tk, self.net, self.lo, self.hi = p.ticks or [], p.net or {}, p.lo, p.hi
+        self.red = 0.0                                  # слой 2 (ворота): L каждого отрезка − red (широкий вывод ≤ R)
 
     def step(self, tok_in: str, amt: float, partial: bool = False) -> tuple[float, tuple]:
         """(выход, (√P, L, tick) после). За краем окна: partial — выход до края (как pool.swap без лимита цены),
@@ -58,17 +59,18 @@ class SimPool:
         L, tc, sp, tk = self.L, self.tc, self.sp, self.tk
         if sp <= 0 or amt <= 0:
             return 0.0, (sp, L, tc)
-        a, out, down = amt * (1.0 - self.fee / 1e6), 0.0, tok_in == self.t0
+        a, out, down, red = amt * (1.0 - self.fee / 1e6), 0.0, tok_in == self.t0, self.red
         while a > 0:
+            Le = L - red if L > red else 0.0            # L отрезка в модели (raw L ведёт пересечения тиков)
             if down:                                    # продаём token0: √P падает, следующий тик ≤ tc
                 i = bisect_right(tk, tc) - 1
                 t_next, edge = (tk[i], False) if i >= 0 and tk[i] >= self.lo else (self.lo, True)
                 sp_t = sqrt_at(t_next)
-                need = L * (1.0 / sp_t - 1.0 / sp) if L > 0 and sp_t < sp else 0.0
-                if L > 0 and a < need:
-                    sp2 = L / (L / sp + a)
-                    return out + L * (sp - sp2), (sp2, L, tc)
-                out += L * (sp - sp_t) if L > 0 and sp_t < sp else 0.0
+                need = Le * (1.0 / sp_t - 1.0 / sp) if Le > 0 and sp_t < sp else 0.0
+                if Le > 0 and a < need:
+                    sp2 = Le / (Le / sp + a)
+                    return out + Le * (sp - sp2), (sp2, L, tc)
+                out += Le * (sp - sp_t) if Le > 0 and sp_t < sp else 0.0
                 a -= need
                 if edge:
                     return (out if partial else 0.0), (sp_t, L, tc)
@@ -77,11 +79,11 @@ class SimPool:
                 i = bisect_right(tk, tc)
                 t_next, edge = (tk[i], False) if i < len(tk) and tk[i] <= self.hi else (self.hi, True)
                 sp_t = sqrt_at(t_next)
-                need = L * (sp_t - sp) if L > 0 and sp_t > sp else 0.0
-                if L > 0 and a < need:
-                    sp2 = sp + a / L
-                    return out + L * (1.0 / sp - 1.0 / sp2), (sp2, L, tc)
-                out += L * (1.0 / sp - 1.0 / sp_t) if L > 0 and sp_t > sp else 0.0
+                need = Le * (sp_t - sp) if Le > 0 and sp_t > sp else 0.0
+                if Le > 0 and a < need:
+                    sp2 = sp + a / Le
+                    return out + Le * (1.0 / sp - 1.0 / sp2), (sp2, L, tc)
+                out += Le * (1.0 / sp - 1.0 / sp_t) if Le > 0 and sp_t > sp else 0.0
                 a -= need
                 if edge:
                     return (out if partial else 0.0), (sp_t, L, tc)

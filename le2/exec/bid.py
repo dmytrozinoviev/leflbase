@@ -11,6 +11,8 @@
 
 Пол G10 ставку не поднимает: ниже пола tx не встанет в пул (R0 15.12), а поднять — переплатить за мелкую цель. Такой
 план не ставится (tip = 0, причина в `why`). Аварийных потолков gwei и «snap» к круглым числам здесь нет.
+17.12 (решение владельца, аудит §9): план M1 ставится только после симуляции в худшей точке (слои 1–3) — потолки
+классов сняты (`cap_gwei` = 0), сверху только баланс полосы.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from chain.gas import GWEI, max_tip_wei
 @dataclass(frozen=True)
 class BidClass:
     share: float                   # доля ожидаемой маржи в ставку
-    cap_gwei: float                # потолок класса (≈ p50 ставок по деньгам)
+    cap_gwei: float                # потолок класса (≈ p50 ставок по деньгам); 0 — без потолка
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,7 @@ def bid(edge_wei: int, gas_limit: int, cls: BidClass, *, floor_wei: int, balance
     want = int(cls.share * edge_wei / (gas_spend if 0 < gas_spend <= gas_limit else gas_limit))
     tip, capped = want, ""
     cap = int(cls.cap_gwei * GWEI)
-    if tip > cap:
+    if cap > 0 and tip > cap:                      # 0 — без потолка класса (17.12: сверху только баланс полосы)
         tip, capped = cap, "класс"
     room = max_tip_wei(balance_wei, gas_limit, base_wei, basefee_mult, l1_fee_wei, reserve_pct, headroom)
     if tip > room:

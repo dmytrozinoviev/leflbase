@@ -406,3 +406,128 @@ async def test_replace_fits_at_balance_ceiling():
         assert st is not None
         st.rolls = 3                                                    # maxFee несёт номер переката (G12)
         assert await lane.replace("t1") is True, [r for r in j if r["k"] == "vt_no_funds"]
+
+
+# ── 17.12: повтор симуляции (слой 1) и отмена заменой ─────────────────────────────────────────────
+def _checker(answers):
+    calls = []
+
+    async def check(preds, frm, tip):
+        calls.append((preds, frm, tip))
+        return answers.pop(0) if answers else True
+    return check, calls
+
+
+async def test_cancel_replaces_with_false_condition_same_nonce():
+    from exec.vt_lane import CANCEL_ADDR, CANCEL_SLOT
+    lane, pool, fleet, w, j = make()
+    st = await lane.submit(plan())
+    tip0, fee0, ub0 = st.tip, st.max_fee, st.ub
+    assert await lane.cancel("t1", "тест")
+    raw, preds = lane.sender.sent[1]
+    assert decode(raw) == w.address and st.dropped and lane.stats["cancelled"] == 1
+    sp = [p["params"] for p in preds if p["type"] == "storage"]
+    assert sp == [{"address": CANCEL_ADDR, "slot": "0x" + CANCEL_SLOT.to_bytes(32, "big").hex(), "op": "=",
+                   "value": "0x1"}]
+    assert upper_bound(preds) == ub0 and st.tip == int(tip0 * 1.2) + 1 and st.max_fee >= int(fee0 * 1.2) + 1
+    assert j[-1]["k"] == "vt_cancel" and j[-1]["ok"]
+    pool.at[ub0] = 7                                            # не легла ни одна — кошелёк свободен после ub, переката нет
+    await lane.tick(ub0 + 1)
+    assert "t1" not in lane.standing and len(lane.sender.sent) == 2 and w.leased_by == ""
+
+
+async def test_roll_check_fail_does_not_roll():
+    lane, pool, fleet, w, j = make()
+    check, calls = _checker([False])
+    st = await lane.submit(plan(check=check))
+    pool.at[st.ub] = 7
+    await lane.tick(st.ub + 1)
+    assert calls and calls[0][1] == w.address and len(lane.sender.sent) == 1 and "t1" not in lane.standing
+    assert lane.stats["check_fail"] == 1 and j[-1]["k"] == "vt_expired" and j[-1]["why"] == "симуляция"
+
+
+async def test_rearm_check_fail_cancels_old_tx():
+    lane, pool, fleet, w, j = make()
+    check, calls = _checker([False])
+    p, _calls = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]), check=check)
+    st = await lane.submit(p)
+    tip0 = st.tip
+    lane.on_round(AGG, 101, 5)
+    await _settle(lane)
+    assert calls[0][0] == [{"r": 102}] and calls[0][2] == int(tip0 * 1.2) + 1
+    assert st.dropped and lane.stats["cancelled"] == 1 and st.plan.round == (AGG, 101)
+    assert [r["k"] for r in j if r["k"].startswith("vt_")][-1] == "vt_cancel"
+
+
+async def test_rearm_check_ok_replaces():
+    lane, pool, fleet, w, j = make()
+    check, calls = _checker([True])
+    p, _calls = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]), check=check)
+    st = await lane.submit(p)
+    lane.on_round(AGG, 101, 5)
+    await _settle(lane)
+    assert calls and lane.stats["rearmed"] == 1 and st.plan.round == (AGG, 102) and not st.dropped
+
+
+async def test_preempt_swaps_plan_same_nonce_and_evicts_old():
+    lane, pool, fleet, w, j = make()
+    out = []
+    st = await lane.submit(plan(on_done=lambda o, r: out.append(o)))
+    tip0 = st.tip
+    new = plan(key="t2", tip_wei=50 * GWEI, max_tip=10 ** 12)
+    assert await lane.preempt("t1", new)
+    assert "t1" not in lane.standing and lane.standing["t2"] is st and st.nonce == 7 and w.leased_by == "t2"
+    assert st.tip == int(tip0 * 1.2) + 1 and out == ["evicted"] and j[-1]["k"] == "vt_preempt"
+    assert not await lane.preempt("t2", plan(key="t3", tip_wei=1, max_tip=2))      # выше потолка ставки — нет
+
+
+async def test_preempt_send_failure_restores_old_plan():
+    lane, pool, fleet, w, j = make()
+    st = await lane.submit(plan())
+    lane.sender.fail_kind = "err:underpriced"
+    assert not await lane.preempt("t1", plan(key="t2", max_tip=10 ** 12))
+    assert lane.standing["t1"] is st and "t2" not in lane.standing and w.leased_by == "t1" and st.plan.key == "t1"
+
+
+async def test_preempted_old_tx_lands_receipt_goes_to_old_plan():
+    """Ревью п.5: квитанция вытесненной tx (села раньше замены) — старому плану, нынешний — в очередь («evicted»)."""
+    lane, pool, fleet, w, j = make()
+    out, reverts = [], []
+    lane.on_revert = lambda p, rec: reverts.append(p.key)
+    st = await lane.submit(plan(on_done=lambda o, r: out.append(("t1", o))))
+    h_old = st.hashes[0]
+    assert await lane.preempt("t1", plan(key="t2", max_tip=10 ** 12, on_done=lambda o, r: out.append(("t2", o))))
+    pool.at[st.ub] = 8
+    pool.receipts[h_old] = receipt(h_old, st.ub - 1, status=0, gas=200_000)
+    await lane.tick(st.ub + 1)
+    assert reverts == ["t1"] and ("t1", "landed") in out and ("t2", "evicted") in out
+
+
+async def test_cancel_only_the_checked_tx():
+    """Ревью п.6: пока шла проверка, встала замена (другой план / ставка) — отмена по старой проверке не идёт."""
+    lane, pool, fleet, w, j = make()
+    st = await lane.submit(plan())
+    p0, tip0 = st.plan, st.tip
+    assert not await lane.cancel("t1", "тест", plan=p0, tip=tip0 + 1)
+    assert not st.dropped and len(lane.sender.sent) == 1
+    assert await lane.cancel("t1", "тест", plan=p0, tip=tip0) and st.dropped
+
+
+async def test_check_node_error_is_not_a_verdict():
+    """Ревью п.4: проверка не состоялась (узел) — None: перекат ждёт следующей головы, замена не отменяет прежнюю tx."""
+    lane, pool, fleet, w, j = make()
+    check, calls = _checker([None, True])
+    st = await lane.submit(plan(check=check))
+    pool.at[st.ub] = 7
+    ub0 = st.ub
+    await lane.tick(ub0 + 1)
+    assert "t1" in lane.standing and len(lane.sender.sent) == 1 and lane.stats["check_fail"] == 0
+    await lane.tick(ub0 + 2)
+    assert len(lane.sender.sent) == 2 and st.rolls == 1 and st.fail_streak == 0   # вторая проверка прошла — перекат
+    lane2, pool2, fleet2, w2, j2 = make()
+    check2, _c = _checker([None])
+    p, _calls = round_plan(lambda rid, ans: (lambda ub: [{"r": rid + 1}]), check=check2)
+    st2 = await lane2.submit(p)
+    lane2.on_round(AGG, 101, 5)
+    await _settle(lane2)
+    assert not st2.dropped and lane2.stats["cancelled"] == 0 and len(lane2.sender.sent) == 1

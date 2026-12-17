@@ -164,7 +164,7 @@ async def test_slipstream_staked_liquidity_follows_crossed_ticks():
     st = pool(P1, COLL, USDC, 10 ** 15, tick=0, ticks={-40: 10 ** 14, -300: 10 ** 14}, venue="slipstream")
     legs = [{"amount": 10 ** 12, "hops": [(P1, USDC)], "pools": [P1]}]
     w = worst_fields(legs, COLL, {P1: st}, 0.01, (), GateParams())
-    assert w["staked"] == [(P1, STAKED_SLOT["slipstream"], (-40,), True, 10 ** 15 - 10 ** 14)]
+    assert w["staked"] == [(P1, STAKED_SLOT["slipstream"], (-40,), True, 10 ** 15 - 10 ** 14, 16)]
 
     class ReadT(Read):
         async def eth_call(self, to, data, block="latest", **kw):
@@ -182,7 +182,14 @@ async def test_slipstream_staked_liquidity_follows_crossed_ticks():
     assert r.ok
     word = int(sims[0][P1]["stateDiff"]["0x" + (15).to_bytes(32, "big").hex()], 16)
     assert word == (7 << 128) | (5 * 10 ** 14 - 3 * 10 ** 13)                # старшие биты слова — как на цепи
-    rd.snet = {-40: -10 ** 15}                                                # staked > L — несогласовано
+    rd.snet = {-40: -10 ** 15}                                                # staked > L — L поднята до staked (слой 2:
+    sims.clear()                                                              # вывод уносит только незастейканную)
+    r = await pre.check(pool_preds(legs, COLL, {P1: st}, 0.01, (), GateParams()), w, b"\x01", VOWNER, LOAN)
+    diff = sims[0][P1]["stateDiff"]
+    v = 5 * 10 ** 14 + 10 ** 15
+    assert r.ok and int(diff["0x" + (15).to_bytes(32, "big").hex()], 16) & ((1 << 128) - 1) == v
+    assert int(diff["0x" + (16).to_bytes(32, "big").hex()], 16) & ((1 << 128) - 1) == v
+    rd.snet = {-40: 10 ** 15}                                                 # staked < 0 — несогласовано
     r = await pre.check(pool_preds(legs, COLL, {P1: st}, 0.01, (), GateParams()), w, b"\x01", VOWNER, LOAN)
     assert not r.ok and "stakedLiquidity" in r.why
 
@@ -194,3 +201,11 @@ async def test_live_profit_is_transfer_to_lite_owner_only():
                     Read({}), MORPHO, lite=lite)
     r = await pre.check(m1_preds(), {}, b"\x01", "0x" + "22" * 20, LOAN)
     assert r.ok and r.profit == 7 and pre.owner == OWNER
+
+
+def test_node_error_in_one_point_does_not_hide_revert_in_other():
+    """3-е ревью п.2: худшая точка — 429, «пулы как сейчас» — откат: это вердикт (отменить), а не сбой узла."""
+    from exec.preflight import SimOut, _node_why
+    ws = sorted(["худшая точка — узел: 429", "пулы как сейчас — откат: LS"], key=_node_why)
+    assert ws[0] == "пулы как сейчас — откат: LS" and not SimOut(False, ws[0]).node_err
+    assert SimOut(False, "худшая точка — ответ без calls").node_err and not SimOut(True, "узел").node_err

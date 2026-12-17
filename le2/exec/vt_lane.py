@@ -31,12 +31,14 @@ import asyncio
 import dataclasses
 import time
 from dataclasses import dataclass, field
-from typing import Callable
+from typing import Awaitable, Callable
+
+from eth_utils import keccak
 
 from chain.base_time import BaseClock
 from chain.gas import Gas, fits, max_fee_wei
 from chain.rpc import Pool
-from exec.validity import SendResult, ValiditySender, classify, pred_block
+from exec.validity import SendResult, ValiditySender, classify, pred_block, pred_storage
 from exec.wallet_fleet import Wallet, WalletFleet
 
 KEEP = "keep"                       # ответ on_round: план в силе (ответ пересёк порог — ждём разлока)
@@ -44,6 +46,12 @@ L1_FALLBACK_WEI = 10**14            # оракул L1 fee не ответил �
 SETTLE_STUCK_BLOCKS = 50            # счётчик на ub не читается дольше (10 с) — тревога
 RECEIPT_GRACE_BLOCKS = 25           # счётчик вырос, квитанции нет: ждём узлы ≤ 5 с, потом «чужой nonce»
 RETRY_KINDS = ("net", "err:underpriced", "err:other")   # перекат не встал по этим причинам — повтор на следующей голове
+# отмена (аудит §9.4, проба 17.12 15:16 UTC — замена с ложным условием принята, прежняя вытеснена, ничего не легло):
+# тот же nonce, tip и maxFee ×bump, 21000 газа, условие «слот WETH (метка) == 1» — слот пуст, условие не станет истинным
+CANCEL_ADDR = "0x4200000000000000000000000000000000000006"
+CANCEL_SLOT = int.from_bytes(keccak(b"le2.cancel_probe.A"), "big")
+REVERT_EARLY_GAS = 120_000          # откат раньше свопов — Morpho (позиция здорова / залога меньше / разрешения), §9.5
+MAX_PREDS = 63                      # условий на tx у секвенсера (аудит §9.2): больше — не ставим (вместе с block ≤ ub)
 MAX_FAIL_STREAK = 5                 # подряд неудачных постановок — цель снимается (постоянная ошибка не крутится вечно)
 
 
@@ -68,6 +76,9 @@ class Plan:
     on_rearm: Callable[[int, bool], None] | None = None  # (раунд, встала ли замена) — стратегия фиксирует раунд
     max_tip: int = 0                               # потолок tip замены на новом раунде (под него считались ворота); 0 — нет
     min_balance: int = 0                           # баланс EOA, под который считалась ставка (аренда — наименьший ≥ него)
+    check: Callable[[list[dict], str, int], Awaitable[bool | None]] | None = None   # None — не проверили (узел)
+    #                  слой 1 повтором (17.12): (условия, кошелёк, tip) → проходит ли симуляция; перед перекатом и заменой
+    #                  на новом раунде; False — не ставим (замена: отмена прежней tx)
 
 
 @dataclass
@@ -79,6 +90,7 @@ class Standing:
     tip: int = 0
     max_fee: int = 0
     hashes: list[str] = field(default_factory=list)
+    owner: dict = field(default_factory=dict)     # хеш → план, с которым он ушёл (ревью п.5: вытеснение меняет план)
     placed_block: int = 0
     rolls: int = 0
     last_check: int = 0
@@ -106,10 +118,11 @@ class VtLane:
         self.tip_floor_wei, self.max_fee_floor_wei = int(tip_floor_wei), int(max_fee_floor_wei)
         self.live_tip_floor = live_tip_floor
         self.standing: dict[str, Standing] = {}
+        self.on_revert: Callable[[Plan, dict], None] | None = None   # слой 4 (движок): откат с причиной → карантин/пауза
         self._busy = False
         self._tasks: set[asyncio.Task] = set()
         self.stats = {"placed": 0, "rolled": 0, "landed": 0, "expired": 0, "replaced": 0, "send_err": 0,
-                      "no_funds": 0, "no_wallet": 0, "foreign_nonce": 0, "rearmed": 0}
+                      "no_funds": 0, "no_wallet": 0, "foreign_nonce": 0, "rearmed": 0, "cancelled": 0, "check_fail": 0}
 
     def tip_floor(self) -> int:
         """Пол tip (G10): max(параметр, живой порог `vpool_probe`). Живой — «последний tip, при котором проба легла»:
@@ -192,6 +205,17 @@ class VtLane:
                     self.j("vt_skip", key=p.key, why=f"раунд {round_id}: пауза: {why}")
                     self._rearmed(p, round_id, False)
                     return
+                tip_chk = max(int(p.tip_wei), int(st.tip * self.bump) + 1)
+                chk = True if p.check is None else await p.check(res(st.ub), st.wallet.address, tip_chk)
+                if chk is None:                    # не проверили (узел): прежняя tx стоит, замены нет — повтор на перекате
+                    self.j("vt_skip", key=p.key, why=f"раунд {round_id}: симуляция замены — узел")
+                    self._rearmed(p, round_id, False)
+                    return
+                if not chk:
+                    self.stats["check_fail"] += 1  # замена не прошла симуляцию: прежняя tx (старый раунд) — отменить
+                    await self._cancel_locked(st, f"раунд {round_id}: замена не прошла симуляцию")
+                    self._rearmed(p, round_id, False)
+                    return
                 st.plan = dataclasses.replace(p, preds=res, round=(p.round[0], round_id + 1))
                 if self.clock.block_at_ms(time.time() * 1000) > st.ub:
                     ok = True                          # окно прошло: новый план поставит перекат (keep, max_rolls)
@@ -229,6 +253,71 @@ class VtLane:
             st.dropped = True
             self.j("vt_drop", key=key, nonce=st.nonce, ub=st.ub, why=why)
 
+    async def preempt(self, old_key: str, plan: Plan) -> bool:
+        """Вытеснение (аудит §9.5, M1-3): стоящий план `old_key` заменяется новым тем же nonce и кошельком; tip ≥ прежнего
+        × bump (не выше `plan.max_tip` — под него считались ворота). Прежний план узнаёт исход «evicted» (`on_done`)."""
+        st = self.standing.get(old_key)
+        if st is None or plan.key in self.standing:
+            return False
+        async with st.lock:
+            if self.standing.get(old_key) is not st or st.dropped or st.landed_seen or self.paused():
+                return False
+            tip = max(int(plan.tip_wei), int(st.tip * self.bump) + 1)
+            if (plan.max_tip and tip > plan.max_tip) or st.wallet.balance < plan.min_balance:
+                return False
+            old = st.plan
+            if plan.check is not None and await plan.check(plan.preds(st.ub), st.wallet.address, tip) is not True:
+                return False
+            st.plan, st.rolls = plan, 0
+            self.standing.pop(old_key, None)
+            self.standing[plan.key] = st
+            st.wallet.leased_by = plan.key
+            ok = await self._place(st, floor_fee=int(st.max_fee * self.bump) + 1, prev_tip=st.tip, tip=tip)
+            if not ok:                                 # в пуле прежняя tx — и план прежний
+                st.plan = old
+                self.standing.pop(plan.key, None)
+                self.standing[old_key] = st
+                st.wallet.leased_by = old_key
+                return False
+            self.stats["preempted"] = self.stats.get("preempted", 0) + 1
+            self.j("vt_preempt", key=plan.key, old=old_key, wallet=st.wallet.name, nonce=st.nonce, tip=tip)
+        self._done(old, "evicted", {"by": plan.key})
+        return True
+
+    async def cancel(self, key: str, why: str, plan: Plan | None = None, tip: int = 0) -> bool:
+        """Отмена стоящей tx заменой с ложным условием (бесплатно: не включится ни прежняя, ни замена). plan / tip —
+        отменять, только если стоит та самая tx (ревью п.6: пока шла проверка, могла встать замена)."""
+        st = self.standing.get(key)
+        if st is None:
+            return False
+        async with st.lock:
+            if self.standing.get(key) is not st or (plan is not None and (st.plan is not plan or st.tip != tip)):
+                return False
+            return await self._cancel_locked(st, why)
+
+    async def _cancel_locked(self, st: Standing, why: str) -> bool:
+        p, w = st.plan, st.wallet
+        st.dropped = True                              # перекат не пойдёт; кошелёк — после ub
+        cur = self.clock.block_at_ms(time.time() * 1000)
+        if cur > st.ub or not st.hashes or st.landed_seen:
+            self.j("vt_cancel", key=p.key, nonce=st.nonce, ub=st.ub, ok=False, res="нечего отменять", why=why)
+            return False
+        tip = int(st.tip * self.bump) + 1
+        max_fee = max(int(st.max_fee * self.bump) + 1, max_fee_wei(self.gas.base_wei, tip, self.mult, 0))
+        raw, h = w.signer.sign(to=w.address, nonce=st.nonce, gas=21000, max_fee=max_fee, max_prio=tip)
+        preds = [pred_storage(CANCEL_ADDR, CANCEL_SLOT, "=", 1), pred_block("<=", st.ub)]
+        res = (SendResult(True, h, "shadow", "", "shadow", 0.0) if self.mode != "live"
+               else await self.sender.send(raw, preds))
+        self.j("vt_cancel", key=p.key, wallet=w.name, nonce=st.nonce, ub=st.ub, tip=tip, max_fee=max_fee, hash=h,
+               ok=res.ok, res=res.kind, err=res.error[:160], why=why)
+        if res.ok or res.kind == "net":
+            st.hashes.append(h)                        # квитанцию ищем и по ней (включиться она не может)
+            st.owner[h] = p
+            st.tip, st.max_fee = max(st.tip, tip), max(st.max_fee, max_fee)
+        if res.ok:
+            self.stats["cancelled"] += 1
+        return res.ok
+
     # ── постановка ─────────────────────────────────────────────────────────────────────────────────
     async def _place(self, st: Standing, floor_fee: int, prev_tip: int, tip: int | None = None) -> bool:
         p, w = st.plan, st.wallet
@@ -261,6 +350,10 @@ class VtLane:
             self.j("vt_no_funds", key=p.key, wallet=w.name, bal=w.balance, gas=p.gas_limit, max_fee=max_fee, l1=l1)
             return False
         preds = [*p.preds(ub), pred_block("<=", ub)]
+        if len(preds) > MAX_PREDS:
+            st.last_err = "too_many_preds"
+            self.j("vt_skip", key=p.key, why=f"условий {len(preds)} > {MAX_PREDS}")
+            return False
         if self.mode != "live":
             res = SendResult(True, h, "shadow", "", "shadow", 0.0)
         else:
@@ -277,12 +370,14 @@ class VtLane:
                 await w.nonce.sync(self.pool)
             if res.kind == "net":                      # ответ потерян, а секвенсер мог принять: ищем и её квитанцию,
                 st.hashes.append(h)                    # и следующая попытка пойдёт другим хешем (G12)
+                st.owner[h] = st.plan
                 if prev_tip:                           # замена могла встать: не перекатываться ниже её цены и не
                     st.ub = max(st.ub, ub)             # освобождать кошелёк до её ub
                     st.max_fee, st.tip = max(st.max_fee, max_fee), max(st.tip, tip)
             return False
         st.ub, st.tip, st.max_fee = ub, tip, max_fee
         st.hashes.append(h)
+        st.owner[h] = st.plan
         st.fail_streak = 0
         st.placed_block = cur
         st.last_check = cur
@@ -340,6 +435,15 @@ class VtLane:
     async def _expired(self, st: Standing, head: int) -> None:
         p = st.plan
         again = not st.dropped and not self.paused() and st.rolls < p.max_rolls and p.keep(head)
+        why = ""
+        chk = (True if not again or p.check is None
+               else await p.check(p.preds(head + self.window), st.wallet.address, int(p.tip_wei)))
+        if chk is None and st.fail_streak < MAX_FAIL_STREAK:
+            st.fail_streak += 1                        # не проверили (узел) — повтор на следующей голове, не вердикт
+            return
+        if not chk:
+            self.stats["check_fail"] += 1              # перекат не прошёл симуляцию (слой 1 повтором) — не ставим
+            again, why = False, "симуляция" if chk is False else "симуляция: узел"
         if again:
             st.rolls += 1
             if await self._place(st, floor_fee=0, prev_tip=0):
@@ -348,8 +452,8 @@ class VtLane:
                 return                                 # ub прежний → на следующей голове снова «истекла» → повтор
         self.stats["expired"] += 1
         rec = self.j("vt_expired", key=p.key, wallet=st.wallet.name, nonce=st.nonce, ub=st.ub, rolls=st.rolls,
-                     why="drop" if st.dropped else ("пауза" if self.paused() else
-                                                    ("стоп плана" if not again else "сбой постановки")))
+                     why=why or ("drop" if st.dropped else ("пауза" if self.paused() else
+                                                           ("стоп плана" if not again else "сбой постановки"))))
         await self._release(st)
         self._done(p, "expired", rec)
 
@@ -360,7 +464,8 @@ class VtLane:
             if r.ok and r.value:
                 rc = r.value
                 break
-        p, w = st.plan, st.wallet
+        cur_plan, w = st.plan, st.wallet
+        p = st.owner.get(rc["transactionHash"], cur_plan) if rc is not None else cur_plan
         if rc is None:
             if self.mode == "live" and not st.landed_seen:
                 st.landed_seen = head                  # узлы бывают позади по квитанциям — подождём
@@ -387,10 +492,19 @@ class VtLane:
                meta=p.meta)
         w.balance -= gas_used * price + l1
         if rec.get("status") == 0:                     # откат: газ по ставке заплачен — тревога в TG (ядро, 17.12)
-            self.j("vt_revert", key=p.key, wallet=w.name, hash=rc["transactionHash"], cost_eth=round(
-                (gas_used * price + l1) / 1e18, 5), gas_used=gas_used, limit=p.gas_limit, oog=gas_used >= p.gas_limit * 0.98)
+            oog = gas_used >= p.gas_limit * 0.98
+            cause = "газ" if oog else ("morpho" if gas_used < REVERT_EARLY_GAS else "выход")   # §9.5: по квитанции
+            rv = self.j("vt_revert", key=p.key, wallet=w.name, hash=rc["transactionHash"], cost_eth=round(
+                (gas_used * price + l1) / 1e18, 5), gas_used=gas_used, limit=p.gas_limit, oog=oog, cause=cause)
+            if self.on_revert is not None:
+                try:
+                    self.on_revert(p, {**rv, "cause": cause})
+                except Exception as e:                 # noqa: BLE001 — предохранитель не роняет исполнителя
+                    self.j("vt_on_done_error", key=p.key, err=f"on_revert: {type(e).__name__}: {e}"[:200])
         await self._release(st)
         self._done(p, "landed", rec)
+        if p.key != cur_plan.key:                      # села tx вытесненного плана: нынешний не встал — в очередь
+            self._done(cur_plan, "evicted", {"by": p.key, "landed": rec.get("hash")})
 
     def _done(self, p: Plan, outcome: str, rec: dict) -> None:
         if p.on_done is not None:

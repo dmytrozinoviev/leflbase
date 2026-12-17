@@ -236,3 +236,198 @@ def test_worst_corner_price_at_threshold_and_min_depth():
         n += 1
         assert total >= floor * (1 - 1e-6), (case, lf, total / floor)
     assert n >= 30
+
+
+# ── слой 2 (17.12): условия на ликвидность зоны ──────────────────────────────────────────────────────
+LOW128 = (1 << 128) - 1
+
+
+def _store(s0, sp: SimPool) -> dict[int, int]:
+    """Слоты пула по модели (после чужих действий): √P, L, Tick.Info (net — старшие 128), карта тиков."""
+    ts, out, words = gates.ticks_slot(s0.venue), {}, {}
+    for k in sp.tk:
+        out[gates._mkey(k, ts)] = (int(sp.net[k]) & LOW128) << 128 | 1
+        c = k // s0.spacing
+        words[c >> 8] = words.get(c >> 8, 0) | 1 << (c & 255)
+    for w, v in words.items():
+        out[gates._mkey(w, ts + 1)] = v
+    out[gates.liq_slot(s0.venue)] = int(sp.L)
+    out[gates.sqrtp_slot(s0.venue)] = int(sp.sp * Q96)
+    return out
+
+
+def _true(pred, store) -> bool:
+    q = pred["params"]
+    v, mask, op = store.get(int(q["slot"], 16), 0) & int(q["mask"], 16), int(q["mask"], 16), q["op"]
+    w = int(q["value"], 16)
+    return {"=": v == w, ">=": v >= w, "<=": v <= w}[op] and mask >= 0
+
+
+def _segments_ok(sp: SimPool) -> bool:
+    """Все отрезки окна с L ≥ 0 (иначе действие невозможно на цепи)."""
+    L = sp.L
+    for k in reversed([t for t in sp.tk if t <= sp.tc]):
+        L -= sp.net[k]
+        if L < 0:
+            return False
+    L = sp.L
+    for k in [t for t in sp.tk if t > sp.tc]:
+        L += sp.net[k]
+        if L < 0:
+            return False
+    return True
+
+
+def test_l2_invariant_any_liquidity_change_passing_preds_meets_floor():
+    """Инвариант слоя 2: чужие действия — широкий вывод любого размера, mint/burn узких позиций где угодно, продажа и
+    рост цены; если все условия tx истинны на слотах после них — наши ноги дают ≥ порога выхода."""
+    rng = random.Random(1712)
+    checked = held = blocked = 0
+    gp = GateParams(buf=0.0, l2=True, l2_max_preds=60)
+    for case in range(50):
+        nets_a = {t: rng.choice((1, -1)) * rng.randint(1, 4) * 10 ** 17 for t in rng.sample(range(-2000, 2000, 10), 14)}
+        a = pool(P1, COLL, WETH, 2 * 10 ** 18, ticks=nets_a)
+        b = pool(P2, COLL, USDC, 10 ** 18, tick=rng.randint(-50, 50) * 10)
+        w = pool(P3, WETH, USDC, 5 * 10 ** 18, tick=100)
+        st = states(a, b, w)
+        plan = Book(pools(a, b, w), Params(mids=MIDS, min_edge=0.0, max_move=0.3, max_out_frac=1.0)).plan(
+            COLL, USDC, rng.randint(1, 30) * 10 ** 16, repaid_per_coll=0.8)
+        if not plan["legs"]:
+            continue
+        legs = [{"amount": l["amount"], "hops": l["hops"]} for l in plan["legs"]]
+        floor = gates.route_out_at(legs, COLL, st, 0.0, MIDS, GateParams(buf=0.0)) * rng.uniform(0.6, 0.95)
+        g = gates.gate(legs, COLL, st, floor, MIDS, gp)
+        if g is None:
+            continue
+        _x, preds = g
+        for _trial in range(40):
+            live, stores = {}, {}
+            for s0 in (a, b, w):
+                sp = SimPool(s0)
+                sp.tk, sp.net = list(s0.ticks), dict(s0.net)
+                for _op in range(rng.randint(0, 3)):
+                    kind = rng.random()
+                    if kind < 0.35:                                       # широкий вывод: L всех отрезков − D
+                        D = int(sp.L * rng.uniform(0, 0.5))
+                        sp.L -= D
+                        if not _segments_ok(sp):
+                            sp.L += D
+                    elif kind < 0.7:                                      # узкая позиция: mint или burn
+                        t1, t2 = sorted(rng.sample(range(-2000, 2001, 10), 2))
+                        d = rng.choice((1, -1)) * rng.randint(1, 3) * 10 ** 17
+                        old = (sp.L, dict(sp.net), list(sp.tk))
+                        for t, v in ((t1, d), (t2, -d)):
+                            sp.net[t] = sp.net.get(t, 0) + v
+                            if t not in sp.tk:
+                                sp.tk = sorted(sp.tk + [t])
+                        if t1 <= sp.tc < t2:
+                            sp.L += d
+                        if sp.L < 0 or not _segments_ok(sp):
+                            sp.L, sp.net, sp.tk = old
+                    else:                                                 # продажа (против нас или в нашу пользу)
+                        tin = s0.t0 if rng.random() < 0.7 else s0.t1
+                        depth = sp.L / sp.sp if tin == s0.t0 else sp.L * sp.sp
+                        o, s2 = sp.step(tin, rng.uniform(0, 0.1) * depth, partial=True)
+                        if o > 0:
+                            sp.apply(tin, o, s2)
+                live[s0.addr], stores[s0.addr] = sp, _store(s0, sp)
+            if not all(_true(pr, stores[pr["params"]["address"]]) for pr in preds):
+                blocked += 1
+                continue
+            checked += 1
+            total = 0.0
+            for lg in legs:
+                amt, tin = float(lg["amount"]), COLL
+                for addr, tout in lg["hops"]:
+                    o, s2 = live[addr].step(tin, amt)
+                    live[addr].apply(tin, o, s2)
+                    amt, tin = o, tout
+                total += amt
+            held += total >= floor * (1 - 1e-6)
+    assert checked >= 150 and held == checked and blocked > 0, (checked, held, blocked)
+
+
+def test_l2_preds_count_budget_and_worst_depth():
+    nets = {t: (10 ** 16 if (t // 50) % 2 else -10 ** 16) for t in range(-1000, 1000, 50)}   # почти ровная L
+    a = pool(P1, COLL, USDC, 2 * 10 ** 18, ticks=nets)
+    legs, st = legs1(P1, 10 ** 16), states(a)
+    gp = GateParams(l2=True, l2_max_preds=60)
+    pr = gates.l2_preds(legs, COLL, st, 0.05, MIDS, gp)
+    r = gates._route_sim(legs, COLL, st, 0.05, MIDS, gp, 0.0)
+    assert pr is not None and gates._l2(r[0], st, 0.05, MIDS, gp, True) == len(pr)
+    ops = [p["params"]["op"] for p in pr]
+    assert ops[:2] == ["<=", ">="] and set(ops[2:]) == {"="}                  # потолок √P, L ≥ T, зона
+    T, R, _tc, _lo = gates.l2_reach(a, COLL, 0.05, gp)
+    assert pv(pr[1])[2] == T and R > 0
+    assert gates.l2_preds(legs, COLL, st, 0.05, MIDS, GateParams(l2=True, l2_max_preds=3)) is None   # не влезает
+    x_small = gates.safe_move(legs, COLL, st, 0.9 * gates.route_out_at(legs, COLL, st, 0, MIDS, GateParams()), MIDS,
+                              GateParams(l2=True, l2_max_preds=8))
+    x_big = gates.safe_move(legs, COLL, st, 0.9 * gates.route_out_at(legs, COLL, st, 0, MIDS, GateParams()), MIDS, gp)
+    assert x_small < x_big                                                    # бюджет условий режет допуск
+    wf = gates.worst_fields(legs, COLL, st, 0.05, MIDS, gp)
+    Lw = [v for (_a, s, m, v) in wf["fields"] if m == LIQ_MASK][0]
+    assert T <= Lw                                                             # худшая точка: L на пороге − D, D ≤ L − T
+    allp = gates.pool_preds(legs, COLL, st, 0.05, MIDS, gp)
+    thr, lmin, zone = gates.preds_bounds(allp, st)
+    assert lmin == {P1: T} and thr[P1] == pv(allp[0])[2]                      # порог ворот, а не потолок
+    assert zone[P1] and zone[P1] <= set(a.ticks)
+    assert gates.worst_at(thr, lmin, zone, st) == wf
+
+
+def test_l2_zone_skips_fully_burned_tick():
+    """Учения №5–6: тик, у которого вывели всю ликвидность (gross 0), в окне остаётся — бит карты и net его не ждём."""
+    a = pool(P1, COLL, USDC, 2 * 10 ** 18, ticks={-100: 10 ** 16, -50: -10 ** 16})
+    a.gross = {-100: 10 ** 16, -50: 0}
+    zp = gates._zone_preds(a, -200, 0)
+    ts = gates.ticks_slot(a.venue)
+    slots = {int(p["params"]["slot"], 16) for p in zp}
+    assert gates._mkey(-100, ts) in slots and gates._mkey(-50, ts) not in slots
+    word = [p for p in zp if int(p["params"]["slot"], 16) == gates._mkey(-1, ts + 1)][0]["params"]
+    assert int(word["value"], 16) == 1 << ((-100 // 10) & 255)              # бит только у живого тика
+
+
+def test_l2_thick_current_segment_picks_tight_T_and_worst_point_walks_up():
+    """17.12 вечер (реплей: слой 2 с T от самого тонкого отрезка терял 5 из 8 целей): цена в толстом отрезке, ниже —
+    тонкий. T = 0.9·L текущего: вывод мал, tx выключена в тонком отрезке; худшая точка — нижняя граница, где
+    «L ≥ T» истинно, а не порог ворот."""
+    a = pool(P1, COLL, USDC, 4 * 10 ** 18, ticks={-300: 5 * 10 ** 17, -100: 3 * 10 ** 18})   # ниже −100 L = 10**18
+    legs, st = legs1(P1, 10 ** 16), states(a)
+    gp = GateParams(l2=True, l2_max_preds=60)
+    T1 = gates.l2_reach(a, COLL, 0.02, gp)[0]
+    assert gates.l2_cands(a, COLL, 0.02, gp) == [T1, int(4 * 10 ** 18 * 0.9)]
+    out_old = gates.route_out_at(legs, COLL, st, 0.02, MIDS, GateParams(l2=True, l2_max_preds=60, l2_drop=0.1))
+    assert out_old > 0
+    pr = gates.pool_preds(legs, COLL, st, 0.02, MIDS, gp)
+    thr, lmin, zone = gates.preds_bounds(pr, st)
+    assert lmin[P1] == int(4 * 10 ** 18 * 0.9)                                 # выбран T от текущего отрезка
+    wf = gates.worst_at(thr, lmin, zone, st)
+    f = {m: v for (_a, _s, m, v) in wf["fields"]}
+    assert f[gates.SQRTP_MASK] == thr[P1] and f[LIQ_MASK] == lmin[P1]        # порог с L = T (чужой широкий mint)
+
+
+def test_l2_wide_mint_into_thin_segment_keeps_floor():
+    """2-е ревью 17.12: широкий mint (оба края вне зоны) условия не видят — он поднимает L тонкого отрезка до T, и tx
+    исполнима на пороге в тонком отрезке. Модель считает и эти точки (L = T): при истинных условиях выход ≥ порога."""
+    from dex.router import Q96
+    for amt in (10 ** 15, 10 ** 16, 10 ** 17):
+        for thin in (5 * 10 ** 16, 3 * 10 ** 17, 10 ** 18):
+            a = pool(P1, COLL, USDC, 4 * 10 ** 18, ticks={-2000: thin, -100: 4 * 10 ** 18 - thin, 1900: -4 * 10 ** 18})
+            legs, st = legs1(P1, amt), states(a)
+            gp = GateParams(l2=True, l2_max_preds=60, buf=0.0)
+            base = gates.route_out_at(legs, COLL, st, 0.0, (), GateParams(buf=0.0))
+            for fr in (0.95, 0.9, 0.8):
+                g = gates.gate(legs, COLL, st, base * fr, (), gp)
+                if g is None:
+                    continue
+                thr, lmin, _z = gates.preds_bounds(g[1], st)
+                tt = gates.tick_at_sqrt_ratio(thr[P1])
+                Lseg = a.liq - sum(a.net[k] for k in a.ticks if tt < k <= a.tick)
+                M = max(0, lmin[P1] - Lseg)
+                sp = SimPool(a)
+                sp.tk, sp.net = list(a.ticks), dict(a.net)
+                sp.sp, sp.tc, sp.L = thr[P1] / Q96, tt, Lseg + M
+                sp.net[-2000] += M
+                sp.net[1900] -= M
+                assert all(_true(q, _store(a, sp)) for q in g[1])
+                out, _ = sp.step(COLL, float(legs[0]["amount"]))
+                assert out >= base * fr * (1 - 1e-6), (amt, thin, fr, out / (base * fr))

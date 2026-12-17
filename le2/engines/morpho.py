@@ -27,14 +27,18 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import fcntl
+import json
 import math
 import os
 import time
 
+from eth_utils import keccak
+
 from chain import rpc
 from chain.feed import Head
+from dex import gates
 from dex.gates import GateParams
-from dex.pools import Pools
+from dex.pools import T_BURN, T_MINT, Pools
 from dex.router import Params as RouterParams
 from engines.core import Core
 from chain.gas import need_balance
@@ -53,6 +57,9 @@ SUB = "morpho"
 WETH = "0x4200000000000000000000000000000000000006"         # предразвёрнутый WETH OP Stack (Base)
 SHADOW_LITE = "0x" + "00" * 20                          # тень без Lite V3: calldata никуда не уходит
 L1_FEE_TX_BYTES = 700                                   # размер tx Lite V3 с маршрутом — для L1 fee в Env
+PREEMPT_AGE = 10                                        # вытеснение: хвост старше N блоков с закрытыми воротами (§9.5)
+PREEMPT_EDGE = 2.0                                      # маржа новой цели ≥ k × маржи вытесняемой
+PX_TOL = 1e-4                                           # M1-11: допуск цены оракула худшей точки к цене размера
 M1_JOURNAL_MS = 50                                      # m1_eval в журнал — если есть планы или расчёт дольше
 
 
@@ -93,6 +100,15 @@ class MorphoEngine(Core):
         self.pre = (Preflight(self.sim, self.read, c.morpho.address, "" if self.m1_virtual else c.m1.lite,
                               timeout_s=c.m1.sim_timeout_s) if self.sim else None)   # тень — Lite в симуляции
         self.m1_inflight: set[str] = set()              # ключи планов на симуляции — не строить их снова
+        self.m1_free_last: set = set()
+        self.m1_noop: set[str] = set()                  # полосы m1, снятые проверкой оператора Lite V3
+        self.m1_rechk: set[str] = set()                 # стоящие планы на повторе симуляции (Mint/Burn)
+        # слой 4 (аудит §9.5): откат → причина в карантин до разбора владельцем; второй откат за сутки → пауза
+        self.quar_file = self.data / "QUARANTINE.json"
+        self.quar: dict = {"pools": [], "markets": [], "reverts": []}
+        self._quar_mtime = None
+        self._quar_load()
+        self.lane.on_revert = self._m1_revert
 
     def claim_wallets(self) -> None:
         """Один кошелёк — один процесс-исполнитель: свои адреса → data/<процесс>/WALLETS; чужие файлы — сверка."""
@@ -144,6 +160,7 @@ class MorphoEngine(Core):
     def _on_head(self, h: Head) -> None:
         super()._on_head(h)
         self.lane.on_head(h.n)
+        self.m1.head = h.n
         self.m1_again()
 
     def _on_log(self, lg: dict) -> None:
@@ -158,6 +175,9 @@ class MorphoEngine(Core):
             self.morpho.apply_log(lg)
         elif a in self.pools.tracked:
             self.pools.apply_log(lg)
+            t0 = (lg.get("topics") or [""])[0].lower()
+            if (t0 == T_MINT or t0 == T_BURN) and self.lane.standing:
+                self._m1_pool_event(a)
 
     # ── M1 ─────────────────────────────────────────────────────────────────────────────────────────
     def wei_per(self, tok: str) -> float | None:
@@ -186,7 +206,8 @@ class MorphoEngine(Core):
         else:
             ws = [w for w in self.fleet.by_role(M1_ROLE)
                   if not w.leased_by and not w.paused and w.balance > 0 and w.nonce.chain >= 0]   # как `lease`
-            bals = sorted((w.balance for w in ws), reverse=True)
+            vict = self._m1_victims(h.n)               # вытеснение (§9.5): их полосы — тоже кандидаты под крупные цели
+            bals = sorted([w.balance for w in ws] + [st.wallet.balance for *_x, st in vict], reverse=True)
             busy = set(self.lane.standing)
         busy |= self.m1_inflight
         free, bal = len(bals), bals[0] if bals else 0
@@ -211,6 +232,16 @@ class MorphoEngine(Core):
     def m1_again(self) -> None:
         """Севшие цели (`again_q`: посадка, долей у цели ещё хватает) — поставить снова на тот же раунд (17.12: раньше
         очередь копилась, а движок её не забирал — перестановка ждала следующего раунда)."""
+        if self.m1_virtual:
+            free = {i for i in range(len(self.cfg.m1.shadow_lanes_eth))} - {i for _u, i in self.m1_vbusy.values()}
+        else:
+            free = {w.name for w in self.fleet.by_role(M1_ROLE)
+                    if not w.leased_by and not w.paused and w.balance > 0 and w.nonce.chain >= 0}
+        if self.m1.wait_q and free - self.m1_free_last:   # M1-2: освободилась полоса — ждавшие цели в перестановку
+            for k, c in self.m1.wait_q.items():
+                self.m1.again_q.setdefault(k, c)
+            self.m1.wait_q.clear()
+        self.m1_free_last = free
         if self.m1.again_q and not self.control.paused() and (self.m1_virtual or self.cfg.m1.lite):
             self._m1_run(self.m1.again, kind="again")
 
@@ -246,35 +277,181 @@ class MorphoEngine(Core):
                 if self.m1_virtual:
                     self._m1_journal(pl, env)
                 return
-            wl = [w for w in self.fleet.by_role(M1_ROLE) if w.nonce.chain >= 0]
+            wl = [w for w in self.fleet.by_role(M1_ROLE) if w.nonce.chain >= 0 and not w.paused]
             frm = VOWNER if self.m1_virtual else (wl[0].address if wl else "")
             if not frm:
                 self.j("m1_sim_fail", key=pl.key, why="нет кошелька m1")
                 return
-            r = await self.pre.check(pl.preds(env.head), m["worst"], pl.data, frm, m["loan"])
-            tip_r = int(pl.tip_wei * env.bump) + 1                    # после замены — как считались ворота
-            cost = r.gas * (env.base_wei + tip_r) + env.l1_fee_wei + int(self.cfg.m1.min_net_eth * 1e18)
-            value = int(r.profit * m["wpl"])
-            ok = r.ok and value >= cost
-            rec = dict(key=pl.key, klass=m["klass"], mode=m["mode"], round=m["round"], gas=r.gas, gas_worst=r.gas_worst,
-                       gas_cur=r.gas_cur, gas_exp=m["gas_exp"], profit_eth=round(value / 1e18, 6),
-                       cost_eth=round(cost / 1e18, 6), ms=r.ms, node=r.node)
+            ok, rec = await self._m1_sim(pl.key, m, pl.preds(env.head), m["worst"], pl.data, frm, pl.tip_wei)
             if not ok:
-                self.j("m1_sim_fail", **rec, why=r.why or "прибыль в худшей точке не покрывает газ по ставке")
                 return
-            self.j("m1_sim", **rec)
             # слой 3 (аудит §9.3): худший газ симуляции (две точки) и модели (5 точек допуска) × k
-            limit = max(pl.gas_limit, math.ceil(max(r.gas, m["gas_exp"]) * self.cfg.m1.sim_limit_mult))
+            limit = max(pl.gas_limit, math.ceil(max(rec["gas"], m["gas_exp"]) * self.cfg.m1.sim_limit_mult))
             if limit != pl.gas_limit:
                 pl = dataclasses.replace(pl, gas_limit=limit, min_balance=need_balance(
                     limit, pl.tip_wei, env.base_wei, env.mult, env.l1_fee_wei, env.reserve_pct, env.bump))
-            pl.meta["sim_gas"] = r.gas
+            pl.meta["sim_gas"] = rec["gas"]
             if self.m1_virtual:
                 self._m1_journal(pl, env)
             else:
-                await self.lane.submit(pl)
+                pl = dataclasses.replace(pl, check=self._m1_checker(pl))
+                if (await self.lane.submit(pl) is None and not self.control.paused()
+                        and not self._m1_free(max(1, pl.min_balance))):
+                    if not await self._m1_preempt(pl) and pl.on_done is not None:
+                        pl.on_done("no_lane", {})          # M1-2: цель — в очередь, встанет на освободившуюся полосу
         finally:
             self.m1_inflight.discard(pl.key)
+
+    async def _m1_sim(self, key: str, m: dict, preds: list[dict], worst: dict | None, data: bytes, frm: str,
+                      tip: int, why0: str = "") -> tuple[bool, dict]:
+        """Симуляция плана (слой 1) и окупаемость по ставке после замены; запись `m1_sim` / `m1_sim_fail`."""
+        if worst is None:
+            self.j("m1_sim_fail", key=key, why=f"{why0}худшая точка пулов не строится")
+            return False, {}
+        r = await self.pre.check(preds, worst, data, frm, m["loan"], m.get("oracle", ""))
+        tip_r = int(tip * self.cfg.vt.replace_bump) + 1                 # после замены — как считались ворота
+        cost = r.gas * (self.gas.base_wei + tip_r) + self.l1_wei + int(self.cfg.m1.min_net_eth * 1e18)
+        value = int(r.profit * m["wpl"])
+        # M1-11: цена оракула на цепи в худшей точке заметно выше цены размера (> 0.01%; округление answer — не повод:
+        # выстрел в этой точке уже прошёл) — страж долей посчитан по заниженной цене
+        px_hi = bool(r.price_worst and m.get("price") and r.price_worst > m["price"] * (1 + PX_TOL))
+        ok = r.ok and value >= cost and not px_hi
+        rec = dict(node_err=r.node_err, key=key, klass=m["klass"], mode=m["mode"], round=m["round"], gas=r.gas, gas_worst=r.gas_worst,
+                   gas_cur=r.gas_cur, gas_exp=m["gas_exp"], profit_eth=round(value / 1e18, 6),
+                   cost_eth=round(cost / 1e18, 6), ms=r.ms, node=r.node,
+                   px=round(r.price_worst / m["price"] - 1, 9) if r.price_worst and m.get("price") else None)
+        if not ok:
+            self.j("m1_sim_fail", **rec, why=why0 + (r.why or ("цена оракула в худшей точке выше цены размера" if px_hi
+                                                           else "прибыль в худшей точке не покрывает газ по ставке")))
+        else:
+            self.j("m1_sim", **rec, **({"why": why0.rstrip(": ")} if why0 else {}))
+        return ok, rec
+
+    def _m1_checker(self, pl):
+        """Повтор слоя 1 для стоящей tx (17.12): перед перекатом, заменой на новом раунде и на Mint/Burn пула ног.
+        Пороги ворот — из условий tx (абсолютные), худшая точка — по нынешнему окну тиков пулов."""
+        meta, data = pl.meta, pl.data
+
+        async def check(preds: list[dict], frm: str, tip: int) -> bool | None:
+            """True — прошла; False — план не держит (отменить); None — не проверили (узел): не отменять, повтор."""
+            if self.pre is None:
+                return None
+            worst = gates.worst_at(*gates.preds_bounds(preds, self.pools.pools), self.pools.pools)
+            ok, rec = await self._m1_sim(pl.key, meta, preds, worst, data, frm, tip, "повтор: ")
+            return None if rec.get("node_err") else ok
+        return check
+
+    def _m1_pool_event(self, addr: str) -> None:
+        """Mint/Burn пула (G1): стоящие планы M1 через этот пул — повтор симуляции; не прошла — отмена заменой."""
+        for key, st in list(self.lane.standing.items()):
+            p = st.plan
+            if (p.role != M1_ROLE or p.check is None or st.dropped or addr not in p.meta.get("pools", ())
+                    or key in self.m1_rechk):
+                continue
+            self.m1_rechk.add(key)
+            t = asyncio.get_running_loop().create_task(self._m1_recheck(key, st))
+            self._m1_tasks.add(t)
+            t.add_done_callback(self._m1_done)
+
+    async def _m1_recheck(self, key: str, st) -> None:
+        try:
+            await asyncio.sleep(0)                      # пачка логов блока — применяется целиком до проверки
+            if self.lane.standing.get(key) is not st or st.dropped:
+                return
+            plan, ub, tip = st.plan, st.ub, st.tip
+            if await plan.check(plan.preds(ub), st.wallet.address, tip) is False:
+                # ревью п.6: пока шла проверка, `_rearm` мог поставить замену — отменяем только ту tx, что проверяли
+                await self.lane.cancel(key, "повтор симуляции на Mint/Burn пула не прошёл", plan=plan, tip=tip)
+        finally:
+            self.m1_rechk.discard(key)
+
+    # ── вытеснение (аудит §9.5, M1-3) ──────────────────────────────────────────────────────────────
+    def _m1_free(self, need: int = 1) -> int:
+        """Свободных полос m1 с балансом ≥ need (как `lease`; ревью п.2: мелкая свободная полоса крупный план не берёт)."""
+        return sum(1 for w in self.fleet.by_role(M1_ROLE)
+                   if not w.leased_by and not w.paused and w.balance >= need and w.nonce.chain >= 0)
+
+    def _m1_victims(self, head: int) -> list:
+        """Стоящие планы M1, которые можно вытеснить, по очереди: «заранее» → хвост старше PREEMPT_AGE блоков с
+        закрытыми по живым пулам воротами (не войдёт в ближайший блок); b0 по transmit — никогда. (ранг, маржа, ключ, st)."""
+        out = []
+        for key, st in self.lane.standing.items():
+            p, m = st.plan, st.plan.meta
+            if p.role != M1_ROLE or st.dropped or st.landed_seen:
+                continue
+            if m.get("mode") == "advance":
+                out.append((0, m.get("edge_wei", 0), key, st))
+            elif m.get("klass") == "tail" and head - st.placed_block > PREEMPT_AGE and not self._gates_open(p.preds(st.ub)):
+                out.append((1, m.get("edge_wei", 0), key, st))
+        return sorted(out, key=lambda x: (x[0], x[1]))
+
+    def _gates_open(self, preds: list[dict]) -> bool:
+        """Условия √P ворот истинны по живому состоянию пулов (G1)."""
+        for q in (x["params"] for x in preds if x.get("type") == "storage"):
+            st = self.pools.pools.get(q["address"].lower())
+            if st is None or int(q.get("mask", "0x0"), 16) != gates.SQRTP_MASK:
+                continue
+            v = int(q["value"], 16)
+            if not (st.sqrt_p >= v if q["op"] == ">=" else st.sqrt_p <= v):
+                return False
+        return True
+
+    async def _m1_preempt(self, pl) -> bool:
+        h = self.feed.head
+        for _rank, edge, key, _st in self._m1_victims(h.n if h else 0):
+            if pl.meta.get("edge_wei", 0) >= PREEMPT_EDGE * max(edge, 1) and await self.lane.preempt(key, pl):
+                return True
+        return False
+
+    # ── слой 4: предохранитель ─────────────────────────────────────────────────────────────────────
+    def _quar_load(self) -> None:
+        """Карантин с диска (переживает рестарт); файл удалён владельцем — карантин снят."""
+        try:
+            st = self.quar_file.stat()
+        except OSError:
+            self.quar, self._quar_mtime = {"pools": [], "markets": [], "reverts": []}, None
+        else:
+            if st.st_mtime_ns != self._quar_mtime:
+                try:
+                    self.quar = {"pools": [], "markets": [], "reverts": [], **json.loads(self.quar_file.read_text())}
+                    self._quar_mtime = st.st_mtime_ns
+                except (OSError, ValueError):            # строже: битый файл — пауза m1 до разбора
+                    self.control.pause(10 ** 7, "m1: data/morpho/QUARANTINE.json не читается")
+        self.pools.banned = {a.lower() for a in self.quar["pools"]}
+        self.m1.banned = {m.lower() for m in self.quar["markets"]}
+
+    def _quar_save(self) -> None:
+        self.data.mkdir(parents=True, exist_ok=True)
+        tmp = self.quar_file.with_name("QUARANTINE.tmp")
+        tmp.write_text(json.dumps(self.quar, ensure_ascii=False, indent=1))
+        os.replace(tmp, self.quar_file)
+        self._quar_mtime = self.quar_file.stat().st_mtime_ns
+
+    def _m1_revert(self, p, rec: dict) -> None:
+        """Откат выстрела M1 (причина — по квитанции, `VtLane`): газ / выход — пулы маршрута вон из маршрутов, Morpho —
+        рынок не ставится; до разбора владельцем. Второй откат за 24 ч — пауза (data/PAUSE, снимает /resume)."""
+        if p.role != M1_ROLE:
+            return
+        now, m = time.time(), p.meta
+        if rec["cause"] == "morpho":
+            self.quar["markets"] = sorted(set(self.quar["markets"]) | {m.get("market", "")} - {""})
+        else:
+            self.quar["pools"] = sorted(set(self.quar["pools"]) | set(m.get("pools", ())))
+        self.quar["reverts"] = [t for t in self.quar["reverts"] if now - t < 86_400] + [now]
+        self._quar_save()
+        self._quar_load()
+        self.j("m1_quarantine", key=p.key, cause=rec["cause"], hash=rec.get("hash"), cost_eth=rec.get("cost_eth"),
+               pools=m.get("pools") if rec["cause"] != "morpho" else None, market=m.get("market"),
+               reverts_24h=len(self.quar["reverts"]))
+        if len(self.quar["reverts"]) >= 2:
+            self.control.pause(10 ** 7, "m1: второй откат за сутки — до разбора владельцем")
+            self.j("m1_pause", reverts_24h=len(self.quar["reverts"]), last=rec.get("hash"))
+        for key, st in list(self.lane.standing.items()):   # стоящие планы через ту же причину — отменить
+            pm = st.plan.meta
+            if st.plan.role == M1_ROLE and (set(pm.get("pools", ())) & self.pools.banned or pm.get("market") in self.m1.banned):
+                t = asyncio.get_running_loop().create_task(self.lane.cancel(key, f"карантин: {rec['cause']}"))
+                self._m1_tasks.add(t)                   # 2-е ревью п.5: ссылка и сбор исключения (`_m1_done`)
+                t.add_done_callback(self._m1_done)
 
     def _m1_done(self, t: asyncio.Task) -> None:
         self._m1_tasks.discard(t)
@@ -357,7 +534,31 @@ class MorphoEngine(Core):
     def _x_heartbeat_line(self, rec: dict) -> str:
         return f", стоят {rec['lane']['standing']}, легло {rec['lane']['landed']}"
 
+    async def _m1_operators(self, first: bool = False) -> None:
+        """R8 / ревью п.7: выстрел — от любой полосы m1, оператор Lite V3 — у каждой. Нет — полоса снята (откат
+        NotOperator с газом); не прочитали — на старте снята до чтения (fail-closed), повтор раз в минуту (ревью п.13)."""
+        if not self.cfg.m1.lite or self.m1_virtual:
+            return
+        sel = keccak(b"operators(address)")[:4]
+        for w in self.fleet.by_role(M1_ROLE):
+            if not first and w.name not in self.m1_noop:
+                continue
+            r = await self.hot.eth_call(self.cfg.m1.lite, sel + bytes.fromhex(w.address[2:].rjust(64, "0")))
+            if r.ok and len(r.value) >= 32 and int.from_bytes(r.value[:32], "big") == 1:
+                if w.name in self.m1_noop:
+                    self.m1_noop.discard(w.name)
+                    w.paused = False
+                    self.j("m1_operator_ok", wallet=w.name)
+                continue
+            if r.ok or first:
+                if w.name not in self.m1_noop:
+                    self.j("m1_not_operator" if r.ok else "m1_operator_unread", wallet=w.name, address=w.address)
+                self.m1_noop.add(w.name)
+                w.paused = True
+
     async def _x_minute(self) -> None:
+        self._quar_load()
+        await self._m1_operators()
         await self.fleet.refresh(self.hot)
         fee = await self.gas.l1_fee(L1_FEE_TX_BYTES)
         if fee is not None:
@@ -373,6 +574,7 @@ class MorphoEngine(Core):
             self.l1_wei = fee
         errs = await self.fleet.refresh(self.hot)
         out.update(wallets=self.fleet.summary(), wallet_errors=errs)
+        await self._m1_operators(first=True)
         if self.fleet.wallets:
             out["sign_p50_ms"] = round(next(iter(self.fleet.wallets.values())).signer.bench(100), 3)
 

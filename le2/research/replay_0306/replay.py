@@ -476,4 +476,29 @@ async def main() -> None:
 
 
 if __name__ == "__main__":
+    import dataclasses as _dc
+    import os as _os
+    from dex import gates as _gd
+    _X: list = []
+    if _os.environ.get("L2DIAG"):                   # 17.12 вечер: допуск ворот со слоем 2 и без, по каждому вызову
+        _sm = _gd.safe_move
+
+        def _safe_move(legs, coll, states, floor_out, mids, p):
+            x = _sm(legs, coll, states, floor_out, mids, p)
+            if p.l2:
+                x0 = _sm(legs, coll, states, floor_out, mids, _dc.replace(p, l2=False))
+                pools_ = [a for lg in legs for a, _t in lg["hops"]]
+                _X.append((round(x, 5), round(x0, 5), len(pools_),
+                           [(states[a].venue, states[a].spacing, len(states[a].ticks or ())) for a in pools_][:2]))
+            return x
+        _gd.safe_move = _safe_move
     asyncio.run(main())
+    if _X:
+        import statistics as _s
+        r = [a / b for a, b, *_ in _X if b > 0]
+        print(f"L2DIAG вызовов {len(_X)}, x_l2/x_без: p10 {_s.quantiles(r, n=10)[0]:.2f} p50 {_s.median(r):.2f}, "
+              f"x_l2 = 0 при x_без > 0: {sum(1 for a, b, *_ in _X if a == 0 < b)}")
+        for row in sorted(_X, key=lambda t: (t[0] / t[1]) if t[1] else 9)[:25]:
+            print("  ", row)
+    from dex import gates as _g
+    print("слой 2 не строится:", json.dumps(_g.L2_WHY, ensure_ascii=False))

@@ -141,8 +141,12 @@ class Gate(_M):
     max_move: float = 0.15
     l_min_frac: float = 0.0
     max_pools: int = 4
+    l2: bool = False                            # слой 2 (аудит §9.2): условия на ликвидность зоны пулов
+    l2_drop: float = 0.1
+    up_move: float = 0.01
+    l2_max_preds: int = 40
 
-    @field_validator("mid_move", "max_move", "l_min_frac")
+    @field_validator("mid_move", "max_move", "l_min_frac", "l2_drop", "up_move")
     @classmethod
     def _frac(cls, v: float) -> float:
         if not 0.0 <= v < 1.0:
@@ -155,6 +159,13 @@ class Bid(_M):
     b0_cap_gwei: float = 860.0
     tail_share: float = 0.6
     tail_cap_gwei: float = 180.0
+
+    @field_validator("b0_cap_gwei", "tail_cap_gwei")
+    @classmethod
+    def _cap(cls, v: float) -> float:
+        if v < 0:
+            raise ValueError("потолок класса ≥ 0 (0 — без потолка)")
+        return v
 
     @field_validator("b0_share", "tail_share")
     @classmethod
