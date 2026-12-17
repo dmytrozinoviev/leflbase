@@ -61,7 +61,8 @@ class Core:
         self.control = Control(c.data_dir / "STOP")     # общий для всех процессов
         self.feed = Feed(chain_id=c.chain.id, ws_heads=c.rpc.ws_heads, ws_logs=c.rpc.ws_logs, read=self.read,
                          logs=self.logs, clock=self.clock, logs_limits=c.rpc.logs_limits,
-                         reconcile_blocks=c.rpc.logs_reconcile_blocks, max_head_jump=c.rpc.max_head_jump, log=self.j)
+                         reconcile_blocks=c.rpc.logs_reconcile_blocks, max_head_jump=c.rpc.max_head_jump,
+                         ws_pause_s=c.rpc.ws_pause_s, http_heads_s=c.rpc.http_heads_s, log=self.j)
         self.feed.on_head(self._on_head)
         self.feed.on_log(self._on_log)
         self.watchdog = Watchdog(c.ops.watchdog_stall_s, on_fire=lambda why: self.j("watchdog", why=why),

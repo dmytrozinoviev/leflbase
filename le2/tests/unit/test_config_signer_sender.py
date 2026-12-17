@@ -49,7 +49,7 @@ def test_live_flag_counts_and_reads(tmp_path):
 def test_banned_rpc_hosts(tmp_path):
     root = _copy(tmp_path)
     p = root / "networks/base/network.toml"
-    p.write_text(p.read_text().replace('"https://base.drpc.org",\n', '"https://rpc.ankr.com/base",\n', 1))
+    p.write_text(p.read_text().replace('read = [', 'read = ["https://rpc.ankr.com/base", ', 1))
     with pytest.raises(ValueError, match="Ankr"):
         cfgmod.load("base", root=root)
 

@@ -16,14 +16,20 @@ gas_oracle = "0x420000000000000000000000000000000000000F"   # GasPriceOracle (L1
 # Правило владельца (02.11): горячее — ключи законны; холодное — только бесключевые, ключевые (из .env) — запас пула
 # (15.12: в круг не входят, идут лишь при сбое всех бесключевых); пробы и стенды ключей не берут (квоты другого проекта).
 # Ankr и платный Alchemy — нигде. Мёртвые на 11.2026: Lava, 1rpc, Nodereal, BlockPI, Thirdweb, Dwellir, Tatum, GetBlock.
-read = ["https://base-rpc.publicnode.com", "https://base.gateway.tenderly.co", "https://base.drpc.org",
-        "https://base-mainnet.public.blastapi.io", "https://mainnet.base.org"]
-# getLogs: preconf не отдаёт (-32011); blastapi — ≤10 блоков; publicnode — ≤10 адресов (лимиты ниже).
-logs = ["https://base.gateway.tenderly.co", "https://base-rpc.publicnode.com", "https://base.drpc.org"]
-# Головы: publicnode — первый в 99% (VIRGINIA 05.11); второй источник — для дедупа и на случай обрыва.
+# Раскладка — проба с le2-base 17.12 (`research/rpc_probe/probe.py`, итог — план сессий §4 «RPC 17.12»).
+read = ["https://base-rpc.publicnode.com", "https://base.gateway.tenderly.co", "https://base-public.nodies.app",
+        "https://base-mainnet.public.blastapi.io", "https://mainnet.base.org", "https://base.drpc.org"]
+# getLogs: кусок режется под узел, который его берёт (потолки ниже); первыми — кому нужно меньше запросов. nodies —
+# все адреса, ≤50 блоков, очередь 10/10 без 429; Tenderly — очередь 1/10; publicnode — ≤10 адресов (запас);
+# mainnet.base.org — getLogs всегда 429, preconf — не отдаёт (-32011): не ставим.
+logs = ["https://base-public.nodies.app", "https://base.gateway.tenderly.co", "https://base-mainnet.public.blastapi.io",
+        "https://base.drpc.org", "https://base-rpc.publicnode.com"]
+# Головы: publicnode — первый в 100/100 (17.12); Tenderly — запас (WS отказывал 429 — пауза растёт до `ws_pause_s`);
+# drpc WS закрывает соединение без данных — не ставим; все WS молчат — голова по HTTP (`http_heads_s`).
 ws_heads = ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]
-# Логи по подписке: mainnet-preconf 24/24 первым (05.11), publicnode терял ≈87% событий — не ставим.
-ws_logs = ["wss://mainnet-preconf.base.org", "wss://base.gateway.tenderly.co"]
+# Логи по подписке: publicnode — 306/306 за 20 с на 129 адресах, 428 адресов держит (17.12; запись 05.11 «теряет 87%» не
+# подтвердилась); preconf — подписку на логи отвергает (-32611, G14) — снят; Tenderly — второй. Полноту держит дочитка HTTP.
+ws_logs = ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]
 sequencer = "https://mainnet-sequencer.base.org"
 # Узлы, которые передают base_sendRawTransactionValidity секвенсеру дословно (проба с прода 10.11, VSF).
 vt_fallback = ["https://mainnet-preconf.base.org", "https://mainnet.base.org", "https://base-rpc.publicnode.com"]
@@ -31,11 +37,15 @@ timeout_s = 3.0
 rate_cooldown_s = 30.0
 logs_reconcile_blocks = 5          # дочитка логов HTTP раз в N блоков (≈1 запрос/с): полнота поверх WS
 max_head_jump = 300                # скачок головы > N блоков (60 с) — не верим без сверки eth_blockNumber
+ws_pause_s = 300.0                 # потолок паузы WS после отказов подряд (10 → 60 → 300 с; 17.12: Tenderly держали в 429)
+http_heads_s = 1.0                 # головы по WS молчат дольше — голова по HTTP (запас, пока WS живы — ноль запросов)
 
-[rpc.logs_limits]                  # потолки узлов для eth_getLogs: хост → [блоков, адресов]; нет хоста — без потолка
+[rpc.logs_limits]                  # потолки узлов для eth_getLogs: хост → [блоков, адресов]; нет хоста — [1000, 1000]
 "base-mainnet.public.blastapi.io" = [10, 1000]
 "base-rpc.publicnode.com" = [5000, 10]
 "base.gateway.tenderly.co" = [1000, 1000]
+"base-public.nodies.app" = [50, 1000]
+"base.drpc.org" = [100, 1000]             # G15: бесплатно ≤ 100 блоков
 
 [vt]
 window_blocks = 65                 # срок условной tx (секвенсер mainnet: ≤15 с = 75 блоков; запас 10)

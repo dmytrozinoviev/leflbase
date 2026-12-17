@@ -44,6 +44,8 @@ class Rpc(_M):
     logs_limits: dict[str, tuple[int, int]] = {}
     logs_reconcile_blocks: int = 5
     max_head_jump: int = 300
+    ws_pause_s: float = 300.0
+    http_heads_s: float = 1.0
 
     @field_validator("read", "logs", "ws_heads")
     @classmethod

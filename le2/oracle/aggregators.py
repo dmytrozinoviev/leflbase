@@ -44,7 +44,6 @@ def _sel(sig: str) -> bytes:
 
 T_ANSWER_UPDATED = _topic("AnswerUpdated(int256,uint256,uint256)")
 T_SECONDARY = _topic("SecondaryRoundIdUpdated(uint32)")
-T_CUTOFF_SET = "0xb24a681ce3399a408a89fd0c2b59dfc24bdad592b1c7ec7671cf060596c1c4d1"   # CutoffTimeSet(uint32), v1
 S_AGGREGATOR, S_DECIMALS, S_DESCRIPTION = _sel("aggregator()"), _sel("decimals()"), _sel("description()")
 S_LATEST_ROUND_DATA, S_LATEST_ANSWER, S_LATEST_ROUND = (_sel("latestRoundData()"), _sel("latestAnswer()"),
                                                         _sel("latestRound()"))
@@ -287,16 +286,3 @@ async def check_layout(pool: Pool, agg: str, kind: str, block: int) -> bool | No
     if not s.ok:
         return None
     return (s.value & U192) == int.from_bytes(la.value[:32], "big")
-
-
-async def read_cutoff(logs: Pool, agg: str, head: int, lookback: int = 200_000, chunk: int = 1000) -> int | None:
-    """Последний CutoffTimeSet агрегатора Dual за lookback блоков → секунды; нет события — None (действует значение
-    по умолчанию, его меряют по цепи: 04.11 cutoff вырос 10 → 30 с БЕЗ события — см. audit: delay_blocks раундов)."""
-    for hi in range(head, max(0, head - lookback), -chunk):
-        r = await logs.call("eth_getLogs", [{"fromBlock": hex(max(0, hi - chunk + 1)), "toBlock": hex(hi),
-                                              "address": agg, "topics": [T_CUTOFF_SET]}])
-        if not r.ok:
-            return None
-        if r.value:
-            return int(r.value[-1]["data"], 16)
-    return None

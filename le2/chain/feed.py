@@ -8,7 +8,13 @@
        `max_head_jump` не принимается без сверки `eth_blockNumber` по HTTP;
   21 — «успешный» пустой ответ getLogs: лог, пришедший по WS, но не вернувшийся в HTTP-дочитке того же диапазона,
        считается недостачей узла (`http_short`), курсор дочитки не двигается при любом сбое куска;
-  22 — потолки узлов (publicnode ≤10 адресов, blastapi ≤10 блоков): дочитка режет запрос по самым строгим лимитам.
+  22 — потолки узлов (publicnode ≤10 адресов, blastapi ≤10 блоков, nodies ≤50 блоков): кусок режется под узел, который
+       его берёт (17.12; раньше — по минимуму пула, и 72 адреса уходили 8 запросами даже в узел без потолка адресов);
+       первыми идут узлы, которым нужно меньше запросов; несданные куски — следующему узлу.
+Отказ WS (429/403/503 на рукопожатии, отказ подписки, сессия закрылась без единого сообщения) — пауза растёт
+10 → 60 → `ws_pause_s` по отказам подряд: частые повторы сами держат узел в 429 (17.12: Tenderly 631 отказ за 53 мин),
+а разовый отказ единственного живого WS не выключает его надолго. Головы молчат дольше `http_heads_s` — голова по HTTP (запас на
+случай, когда жив один WS-источник).
 Реакция по RPC на Base — только N+2 (Denim), поэтому деньги делают стоящие validity tx; поток нужен для их
 постановки, переката и аудита, а не для «выстрела по событию».
 """
@@ -23,7 +29,13 @@ from typing import Callable
 import aiohttp
 
 from chain.base_time import BaseClock
-from chain.rpc import Pool, host
+from chain.rpc import FAIL, Pool, Res, host, rate_limited
+
+STEP_MAX = 1000          # шаг дочитки по блокам — самый широкий узел пула логов, но не больше (тяжёлый запрос — отказ)
+LOGS_PARALLEL = 4        # одновременных getLogs одной дочитки (очередь из 10 Tenderly отдал 1/10 — 429)
+HEAD_MARGIN = 2          # дочитка до головы − 2: nodies/blastapi отстают на блок (17.12), пустой «успех» по блоку,
+                         # которого узел ещё не видел, урок 21 ловит только для логов, пришедших по WS
+_WS_REJECT = {403, 429, 503}
 
 
 @dataclass(frozen=True)
@@ -46,6 +58,27 @@ def parse_head(h: dict, src: str) -> Head:
                 exact=bool(ms_raw), src=src, t_recv=time.time())
 
 
+def _merge(parts: list[tuple[int, int, list[str]]]) -> list[tuple[int, int, list[str]]]:
+    """Несданные куски — обратно в крупные: адреса одного диапазона вместе, смежные диапазоны одних адресов подряд."""
+    by_rng: dict[tuple[int, int], set[str]] = {}
+    for a, b, ad in parts:
+        by_rng.setdefault((a, b), set()).update(ad)
+    by_addr: dict[tuple[str, ...], list[tuple[int, int]]] = {}
+    for (a, b), ad in sorted(by_rng.items()):
+        by_addr.setdefault(tuple(sorted(ad)), []).append((a, b))
+    out: list[tuple[int, int, list[str]]] = []
+    for ad, rngs in by_addr.items():
+        lo, hi = rngs[0]
+        for a, b in rngs[1:]:
+            if a == hi + 1:
+                hi = b
+            else:
+                out.append((lo, hi, list(ad)))
+                lo, hi = a, b
+        out.append((lo, hi, list(ad)))
+    return out
+
+
 def log_key(lg: dict) -> tuple[str, int]:
     return lg.get("transactionHash", ""), int(lg.get("logIndex", "0x0"), 16)
 
@@ -53,17 +86,19 @@ def log_key(lg: dict) -> tuple[str, int]:
 class Feed:
     def __init__(self, *, chain_id: int, ws_heads: list[str], ws_logs: list[str], read: Pool, logs: Pool,
                  clock: BaseClock, logs_limits: dict[str, tuple[int, int]], reconcile_blocks: int = 5,
-                 max_head_jump: int = 300, log: Callable[..., None] | None = None):
+                 max_head_jump: int = 300, ws_pause_s: float = 300.0, http_heads_s: float = 1.0,
+                 log: Callable[..., None] | None = None):
         self.chain_id = chain_id
         self.ws_heads, self.ws_logs = ws_heads, ws_logs
         self.read, self.logs = read, logs
         self.clock = clock
         self.reconcile_blocks = max(1, reconcile_blocks)
         self.max_head_jump = max_head_jump
-        hosts = {n.host for n in logs.nodes}
-        lim = [v for h, v in logs_limits.items() if h in hosts]
-        self.max_blocks = min([b for b, _ in lim], default=2000)
-        self.max_addrs = min([a for _, a in lim], default=1000)
+        self.ws_pause_s, self.http_heads_s = ws_pause_s, http_heads_s
+        self.limits = {h: (max(1, b), max(1, a)) for h, (b, a) in logs_limits.items()}
+        caps = [self._cap(n.host) for n in logs.nodes] or [(STEP_MAX, 1000)]
+        self.max_blocks = min(STEP_MAX, max(b for b, _ in caps))   # шаг дочитки и окно догона (10 шагов)
+        self.max_addrs = max(a for _, a in caps)                    # для оценок (tools.seed_books)
         self._log = log or (lambda kind, **kw: None)
         self.head: Head | None = None
         self.head_event = asyncio.Event()
@@ -75,9 +110,10 @@ class Feed:
         self._seen: dict[tuple[str, int], int] = {}   # ключ лога → блок (для дедупа и проверки полноты HTTP)
         self._cursor: int | None = None           # последний блок, дочитанный HTTP полностью
         self._reconciling = False                 # одна дочитка за раз (курсор общий)
+        self._ws_rejects: dict[str, int] = {}     # url → отказов WS подряд (пауза растёт)
         self.stats = {"heads": 0, "dup": 0, "gap": 0, "bad_chain": 0, "bad_jump": 0, "clock_alarm": 0,
                       "logs_ws": 0, "logs_http": 0, "http_short": 0, "reconcile_fail": 0, "removed": 0, "gap_skipped": 0,
-                      "first": {}}
+                      "http_heads": 0, "ws_pause": 0, "first": {}}
 
     # ── подписка ───────────────────────────────────────────────────────────────────────────────────
     def on_head(self, cb: Callable[[Head], None]) -> None:
@@ -137,18 +173,20 @@ class Feed:
                 self._log("head_cb_error", err=f"{type(e).__name__}: {e}"[:200])
         self.head_event.set()
         self.head_event.clear()
-        if self.addresses and h.n % self.reconcile_blocks == 0 and not self._reconciling:
+        crossed = cur is None or h.n // self.reconcile_blocks != cur.n // self.reconcile_blocks   # головы по HTTP идут через блок
+        if self.addresses and crossed and not self._reconciling:
             asyncio.get_running_loop().create_task(self.reconcile(h.n))
         return True
 
-    async def _ws_session(self, url: str, sub: list, on_item: Callable[[dict], object], ver: int | None = None) -> None:
-        """Одно WS-соединение: chainId → подписка → поток. Возврат — переподключиться."""
+    async def _ws_session(self, url: str, sub: list, on_item: Callable[[dict], object], ver: int | None = None) -> bool:
+        """Одно WS-соединение: chainId → подписка → поток. Возврат — переподключиться; True — узел отказал (пауза)."""
         src = host(url)
         async with aiohttp.ClientSession() as s:
             async with s.ws_connect(url, heartbeat=20, timeout=aiohttp.ClientWSTimeout(ws_close=5)) as ws:
                 await ws.send_json({"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []})
                 await ws.send_json({"jsonrpc": "2.0", "id": 2, "method": "eth_subscribe", "params": sub})
                 checked = False
+                got = 0
                 async for msg in ws:
                     if msg.type != aiohttp.WSMsgType.TEXT:
                         break
@@ -158,40 +196,70 @@ class Feed:
                         if cid != self.chain_id:
                             self.stats["bad_chain"] += 1
                             self._log("feed_bad_chain", src=src, chain=cid)
-                            return
+                            return True
                         checked = True
                         continue
                     if data.get("id") == 2 and "error" in data:
                         self._log("feed_sub_error", src=src, err=str(data["error"])[:200])
-                        return
+                        return True
                     if not checked or data.get("method") != "eth_subscription":
                         continue
                     if ver is not None and ver != self._addr_ver:
-                        return                     # адреса сменились — переподписка
+                        return False               # адреса сменились — переподписка
+                    got += 1
                     res = on_item(data["params"]["result"])
                     if asyncio.iscoroutine(res):
                         await res
+        return got == 0                            # закрыл, ничего не отдав (drpc 17.12) — тоже отказ
 
     async def _ws_loop(self, url: str, kind: str) -> None:
         backoff = 1.0
         while True:
             t0 = time.monotonic()
+            reject = False
             try:
                 if kind == "heads":
-                    await self._ws_session(url, ["newHeads"], lambda h, u=url: self.accept_head(parse_head(h, host(u))))
+                    reject = await self._ws_session(url, ["newHeads"],
+                                                    lambda h, u=url: self.accept_head(parse_head(h, host(u))))
                 else:
                     if not self.addresses:
                         await asyncio.sleep(1.0)
                         continue
                     ver = self._addr_ver
-                    await self._ws_session(url, ["logs", {"address": self.addresses}],
-                                           lambda lg: self._accept_log(lg, "ws"), ver)
+                    reject = await self._ws_session(url, ["logs", {"address": self.addresses}],
+                                                    lambda lg: self._accept_log(lg, "ws"), ver)
             except asyncio.CancelledError:
                 raise
             except Exception as e:                 # noqa: BLE001 — обрыв: переподключение
+                reject = isinstance(e, aiohttp.WSServerHandshakeError) and e.status in _WS_REJECT
                 self._log("feed_ws_error", src=host(url), stream=kind, err=f"{type(e).__name__}: {e}"[:160])
+            if reject and time.monotonic() - t0 > 30:
+                reject = False                     # сессия жила — обычный обрыв (тихий набор адресов закрыт по простою)
+            if reject:                             # узел отказал — не долбить: частые повторы держат его в 429
+                k = self._ws_rejects[url] = self._ws_rejects.get(url, 0) + 1
+                self.stats["ws_pause"] += 1
+                backoff = 1.0
+                await asyncio.sleep(min(self.ws_pause_s, 10.0 * 6 ** (k - 1)))
+                continue
+            self._ws_rejects.pop(url, None)
             backoff = 1.0 if time.monotonic() - t0 > 30 else min(backoff * 2, 10.0)
             await asyncio.sleep(backoff)
+
+    async def _http_heads_loop(self) -> None:
+        """Запас голов: WS молчит дольше `http_heads_s` — голова по HTTP (пока WS живы — ни одного запроса)."""
+        while True:
+            await asyncio.sleep(self.http_heads_s)
+            if self.head is not None and time.time() - self.head.t_recv < self.http_heads_s:
+                continue
+            try:
+                r = await self.read.get_block("latest")
+                if r.ok:
+                    self.stats["http_heads"] += 1
+                    await self.accept_head(parse_head(r.value, "http:" + (r.node or "?")))
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:                 # noqa: BLE001 — запасной путь не роняет поток
+                self._log("feed_http_head_error", err=f"{type(e).__name__}: {e}"[:160])
 
     # ── логи ───────────────────────────────────────────────────────────────────────────────────────
     def _accept_log(self, lg: dict, via: str) -> bool:
@@ -223,7 +291,7 @@ class Feed:
             self._reconciling = False
 
     async def _reconcile(self, head_n: int) -> None:
-        upto = head_n - 1
+        upto = head_n - HEAD_MARGIN
         frm = upto if self._cursor is None else self._cursor + 1
         if frm > upto or not self.addresses:
             return
@@ -236,23 +304,19 @@ class Feed:
                 except Exception as e:             # noqa: BLE001 — сбой потребителя не стопорит курсор
                     self._log("gap_cb_error", err=f"{type(e).__name__}: {e}"[:200])
             frm = upto - 10 * self.max_blocks
-        addrs = list(self.addresses)
-        parts = [(a0, min(a0 + self.max_blocks - 1, upto), addrs[i:i + self.max_addrs])
-                 for a0 in range(frm, upto + 1, self.max_blocks) for i in range(0, len(addrs), self.max_addrs)]
-        res = await asyncio.gather(*(self.logs.call("eth_getLogs", [{"fromBlock": hex(a), "toBlock": hex(b),
-                                                                      "address": ad}]) for a, b, ad in parts))
-        if not all(r.ok and isinstance(r.value, list) for r in res):
+        res = await self._get_logs(frm, upto, list(self.addresses))
+        if res is None:
             self.stats["reconcile_fail"] += 1
             return
-        got = {log_key(lg) for r in res for lg in r.value}
+        got = {log_key(lg) for part in res for lg in part}
         short = [k for k, b in self._seen.items() if frm <= b <= upto and k not in got]
         if short:
             self.stats["http_short"] += len(short)
             self._log("feed_http_short", frm=frm, upto=upto, missing=len(short))
             return                                  # узел отдал неполно: курсор не двигаем, повтор на следующей
-        for r in res:
-            for lg in sorted(r.value, key=lambda x: (int(x["blockNumber"], 16), int(x["logIndex"], 16))):
-                self._accept_log(lg, "http")
+        for lg in sorted((lg for part in res for lg in part),
+                         key=lambda x: (int(x["blockNumber"], 16), int(x["logIndex"], 16))):
+            self._accept_log(lg, "http")
         self._cursor = upto
         for k in [k for k, b in self._seen.items() if b < upto - 1000]:
             del self._seen[k]
@@ -269,18 +333,63 @@ class Feed:
         ranges = [(a0, min(a0 + self.max_blocks - 1, upto)) for a0 in range(frm, upto + 1, self.max_blocks)]
         done: int | None = None
         for i in range(0, len(ranges), parallel):
-            part = [(a, b, addrs[k:k + self.max_addrs]) for a, b in ranges[i:i + parallel]
-                    for k in range(0, len(addrs), self.max_addrs)]
-            res = await asyncio.gather(*(self.logs.call("eth_getLogs", [{"fromBlock": hex(a), "toBlock": hex(b),
-                                                                          "address": ad, **flt}]) for a, b, ad in part))
-            if not all(r.ok and isinstance(r.value, list) for r in res):
+            batch = ranges[i:i + parallel]
+            res = await self._get_logs(batch[0][0], batch[-1][1], addrs, flt)
+            if res is None:
                 self.stats["reconcile_fail"] += 1
                 return done
-            for lg in sorted((lg for r in res for lg in r.value),
+            for lg in sorted((lg for part in res for lg in part),
                              key=lambda x: (int(x["blockNumber"], 16), int(x["logIndex"], 16))):
                 self._accept_log(lg, "http")
             done = ranges[min(i + parallel, len(ranges)) - 1][1]
         return done
+
+    def _cap(self, h: str) -> tuple[int, int]:
+        return self.limits.get(h, (STEP_MAX, 1000))
+
+    def _split(self, h: str, frm: int, upto: int, addrs: list[str]) -> list[tuple[int, int, list[str]]]:
+        b, a = self._cap(h)
+        return [(x, min(x + b - 1, upto), addrs[k:k + a]) for x in range(frm, upto + 1, b) for k in range(0, len(addrs), a)]
+
+    def _logs_nodes(self, blocks: int, n_addrs: int) -> list:
+        """Узлы пула логов: здоровые первыми, среди них — кому нужно меньше запросов (порядок пула — круговой)."""
+        now = time.monotonic()
+
+        def key(n) -> tuple[bool, int]:
+            b, a = self._cap(n.host)
+            bad = getattr(n, "fail_until", 0.0) > now or rate_limited(getattr(n, "url", ""), now)
+            return bad, -(-blocks // b) * -(-n_addrs // a)
+        return sorted(self.logs.order(), key=key)
+
+    async def _get_logs(self, frm: int, upto: int, addrs: list[str], flt: dict | None = None) -> list[list[dict]] | None:
+        """getLogs [frm, upto] по адресам: куски под потолки узла, который их берёт; несданные — следующему узлу.
+        None — какой-то кусок не сдал ни один узел (курсор не двигать)."""
+        pending = [(frm, upto, addrs)]
+        out: list[list[dict]] = []
+        sem = asyncio.Semaphore(LOGS_PARALLEL)
+
+        dead: set[int] = set()                     # узлы, отказавшие В ЭТОМ проходе (больные с прошлых — пробуем: «сбойны все —
+                                                   # пробуем все», ревью 17.12)
+
+        async def one(n, a: int, b: int, ad: list[str]) -> Res:
+            async with sem:
+                if id(n) in dead:                    # узел уже отказал в этом проходе — остаток сразу дальше
+                    return Res(FAIL, error="узел отказал в этом проходе")
+                r = await self.logs.call("eth_getLogs", [{"fromBlock": hex(a), "toBlock": hex(b), "address": ad,
+                                                          **(flt or {})}], nodes=[n])
+                if not (r.ok and isinstance(r.value, list)):
+                    dead.add(id(n))
+                return r
+        for n in self._logs_nodes(upto - frm + 1, len(addrs)):
+            parts = [p for a, b, ad in pending for p in self._split(n.host, a, b, ad)]
+            res = await asyncio.gather(*(one(n, *p) for p in parts))
+            failed = [p for p, r in zip(parts, res) if not (r.ok and isinstance(r.value, list))]
+            out += [r.value for r in res if r.ok and isinstance(r.value, list)]
+            if not failed:
+                return out
+            n.fail_until = max(getattr(n, "fail_until", 0.0), time.monotonic() + getattr(self.logs, "cooldown_s", 5.0))
+            pending = _merge(failed)                   # и NEG (потолок узла) понижает узел; куски — склеить обратно
+        return None
 
     # ── запуск ─────────────────────────────────────────────────────────────────────────────────────
     async def wait_head(self, timeout: float = 10.0) -> Head:
@@ -293,4 +402,6 @@ class Feed:
         loop = asyncio.get_running_loop()
         out = [loop.create_task(self._ws_loop(u, "heads"), name=f"ws_heads:{host(u)}") for u in self.ws_heads]
         out += [loop.create_task(self._ws_loop(u, "logs"), name=f"ws_logs:{host(u)}") for u in self.ws_logs]
+        if self.http_heads_s > 0:
+            out.append(loop.create_task(self._http_heads_loop(), name="http_heads"))
         return out
