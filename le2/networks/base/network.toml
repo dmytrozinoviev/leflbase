@@ -40,6 +40,9 @@ ws_logs = ["wss://base-rpc.publicnode.com", "wss://rpc-base.blockmachine.io", "w
 sequencer = "https://mainnet-sequencer.base.org"
 # Узлы, которые передают base_sendRawTransactionValidity секвенсеру дословно (проба с прода 10.11, VSF).
 vt_fallback = ["https://mainnet-preconf.base.org", "https://mainnet.base.org", "https://base-rpc.publicnode.com"]
+# Симуляция плана M1 в худшей точке (слой 1, аудит §9.1): eth_simulateV1 — проба с le2-base 17.12: publicnode,
+# mainnet.base.org, drpc, sentio — да (40–120 мс); tenderly — 429; baseazul, nodies — метода нет; blockpi — 404.
+sim = ["https://base-rpc.publicnode.com", "https://mainnet.base.org", "https://base.rpc.sentio.xyz", "https://base.drpc.org"]
 timeout_s = 3.0
 rate_cooldown_s = 30.0
 logs_reconcile_blocks = 5          # дочитка логов HTTP раз в N блоков (≈1 запрос/с): полнота поверх WS
@@ -155,6 +158,8 @@ adv_min_eth = 0.01                 # заранее: маржа ≥ (замен�
 adv_max_blocks = 1500              # заранее: стоим не дольше N блоков (5 мин) — фид молчит, EOA роли не держим вечно
 budget_ms = 100                    # потолок времени расчёта плана M1 в цикле событий (ревью 17.12): мягкий: сбор целей и лучшая по премии цель — всегда, следующие — пока бюджет не вышел; обрезка — `m1_eval.cut` в журнал. Значение — по замеру тени (`m1_eval.ms`)
 lite = ""                          # Lite V3 не развёрнут (деплой — решение владельца); в тени calldata — на нулевой адрес
+sim_limit_mult = 1.5               # слой 3 (аудит §9.3): лимит газа ≥ худший газ симуляции (две точки) × k; владельцу предлагалось ×2 — 1.5, чтобы не резать ставку целей в потолке баланса полосы
+sim_timeout_s = 2.0                # слой 1: потолок всей проверки плана (чтение слотов и тиков + две eth_simulateV1); дольше — план не ставим (медиана transmit → разлок 2.8 с; учения 17.12 — p50 0.35–0.55 с)
 shadow_lanes_eth = [1.4, 1.4, 0.15]   # тень без кошельков m1: балансы полос — старт 3 ETH (решение владельца 16.12, §6.1); полоса занята планом на окно режима
 second_move = 0.06                 # (а) 16.12: рост цены залога вторым фидом рынка за время стояния (макс шаг пролива +5.5% CBETH/ETH); кусок ≥ полное ÷ (1+x) — предикат «раунд второго фида не сменился», фид без раскладки — кусок урезается
 

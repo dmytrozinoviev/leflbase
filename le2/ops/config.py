@@ -40,6 +40,7 @@ class Rpc(_M):
     hot: list[str] = []
     sequencer: str
     vt_fallback: list[str] = []
+    sim: list[str] = []                         # eth_simulateV1 — симуляция плана M1 в худшей точке (слой 1, 17.12)
     timeout_s: float = 3.0
     rate_cooldown_s: float = 30.0
     logs_limits: dict[str, tuple[int, int]] = {}
@@ -57,7 +58,7 @@ class Rpc(_M):
 
     @model_validator(mode="after")
     def _no_banned(self) -> "Rpc":
-        for u in [*self.read, *self.logs, *self.ws_heads, *self.ws_logs, *self.hot, *self.vt_fallback, self.sequencer]:
+        for u in [*self.read, *self.logs, *self.ws_heads, *self.ws_logs, *self.hot, *self.vt_fallback, *self.sim, self.sequencer]:
             if any(b in u for b in ("ankr.com", "alchemy.com")):
                 raise ValueError(f"узел {u.split('//')[-1][:40]}: Ankr и Alchemy запрещены (правило владельца)")
         return self
@@ -178,6 +179,8 @@ class M1(_M):
     second_move: float = 0.06
     budget_ms: float = 100.0                    # потолок расчёта плана в цикле событий (лучшая цель — всегда)
     lite: str = ""                              # адрес Lite V3 (не развёрнут — решение владельца); пусто — в бою M1 молчит
+    sim_limit_mult: float = 1.5                 # слой 3: лимит газа ≥ худший газ симуляции × k
+    sim_timeout_s: float = 2.0                  # слой 1: потолок всей проверки плана (чтение + две симуляции)
     shadow_lanes_eth: list[float] = [1.4, 1.4, 0.15]   # тень без кошельков m1: балансы полос (старт 3 ETH, §6.1)
 
     @field_validator("lite")

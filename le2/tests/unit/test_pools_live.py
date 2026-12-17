@@ -77,11 +77,14 @@ async def test_events_move_state_and_ticks_after_read():
     assert p.tick == -25 and p.bal0 == 700
     ps.apply_log(swap(5, -4, 2 ** 96 + 7, 2 * 10 ** 18, 150, 12))
     assert (p.sqrt_p, p.liq, p.tick, p.bal0, p.bal1) == (2 ** 96 + 7, 2 * 10 ** 18, 150, 705, 896)
+    assert p.gross == {-100: 1, 200: 1}                          # liquidityGross — первое поле ticks(t) (слой 2)
     ps.apply_log(mint(-60, 120, 3, 10, 20, 13, 1))               # цена 150 вне [−60, 120): L не меняется
     assert p.liq == 2 * 10 ** 18 and p.net[-60] == 3 and p.net[120] == -3 and p.ticks == [-100, -60, 120, 200]
+    assert p.gross[-60] == 3 and p.gross[120] == 3               # gross растёт на обоих краях
     assert (p.bal0, p.bal1) == (715, 916)
     ps.apply_log(burn(100, 300, 2, 14))                         # 100 ≤ 150 < 300 — в диапазоне; 300 за окном
     assert p.liq == 2 * 10 ** 18 - 2 and p.net[100] == -2 and 300 not in p.net
+    assert p.gross[100] == 0                                     # burn — gross вниз (не ниже 0)
     ps.apply_log(collect(15, 16, 15))
     assert (p.bal0, p.bal1) == (700, 900)
     assert ps.fresh(POOL, 30) is p and ps.stats["events"] == 5

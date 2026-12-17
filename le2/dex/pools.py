@@ -100,6 +100,7 @@ class PoolState:
     ts: float = 0.0                # когда прочитано состояние
     ticks: list | None = None      # инициализированные тики окна по возрастанию
     net: dict | None = None        # тик → liquidityNet
+    gross: dict | None = None      # тик → liquidityGross (слой 2, 17.12: условие «gross ≥ как сейчас» на тиках зоны)
     lo: int = 0                    # края прочитанного окна
     hi: int = 0
     ticks_ts: float = 0.0
@@ -227,6 +228,7 @@ class Pools:
         tc = [(a, tk) for a, tks in init.items() if a not in bad for tk in tks]
         res = await aggregate(self.read, self.mc, [(a, S_TICKS + abi_encode(["int24"], [tk])) for a, tk in tc], block) if tc else []
         nets: dict[str, dict[int, int]] = {a: {} for a in init if a not in bad}
+        grs: dict[str, dict[int, int]] = {a: {} for a in nets}
         for (a, tk), rd in zip(tc, res):
             if a in bad:
                 continue
@@ -234,6 +236,7 @@ class Pools:
                 bad.add(a)
                 continue
             nets[a][tk] = _signed(rd[32:64])
+            grs[a][tk] = int.from_bytes(rd[:32], "big") & ((1 << 128) - 1)    # liquidityGross — первое поле у всех
         now, n = time.time(), 0
         for a, net in nets.items():
             if a in bad:
@@ -244,7 +247,7 @@ class Pools:
                 self.stats["stale_read"] += 1
                 continue
             old = (dict(p.net), p.lo, p.hi) if live and p.tblk and not p.tdirty and p.net is not None else None
-            p.ticks, p.net, (p.lo, p.hi), p.ticks_ts = sorted(net), net, win[a], now
+            p.ticks, p.net, p.gross, (p.lo, p.hi), p.ticks_ts = sorted(net), net, grs[a], win[a], now
             if live:
                 p.tblk, p.need_ticks, p.tdirty = block, False, False
                 for ev in self.buf.get(a, ()):
@@ -336,6 +339,8 @@ class Pools:
                 if tk not in p.net:
                     bisect.insort(p.ticks, tk)
                 p.net[tk] = p.net.get(tk, 0) + sign * d
+                if p.gross is not None:                 # оба края позиции: gross ± amt
+                    p.gross[tk] = max(0, p.gross.get(tk, 0) + sign * amt)
 
     def _drift(self, p: PoolState, what: str, was, now, block: int) -> None:
         self.stats["drift" if what == "state" else "ticks_drift"] += 1

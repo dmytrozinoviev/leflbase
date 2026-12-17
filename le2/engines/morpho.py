@@ -25,7 +25,9 @@ Lite — нулевой; аудитор наблюдателя сравнива�
 from __future__ import annotations
 
 import asyncio
+import dataclasses
 import fcntl
+import math
 import os
 import time
 
@@ -35,7 +37,9 @@ from dex.gates import GateParams
 from dex.pools import Pools
 from dex.router import Params as RouterParams
 from engines.core import Core
+from chain.gas import need_balance
 from exec.bid import classes
+from exec.preflight import VOWNER, Preflight
 from exec.validity import ValiditySender
 from exec.vpool_probe import VpoolProbe
 from exec.vt_lane import VtLane
@@ -84,6 +88,11 @@ class MorphoEngine(Core):
         self.m1_vbusy: dict[str, tuple[int, int]] = {}  # тень: ключ цели → (блок, до которого занята, № полосы)
         self.l1_wei = 0                                 # L1 fee tx Lite V3 (раз в минуту)
         self._m1_tasks: set[asyncio.Task] = set()
+        # слой 1 (аудит §9.1): каждый план M1 — симуляция в худшей точке до журнала (тень) и постановки (бой)
+        self.sim = rpc.Pool(c.rpc.sim, "sim", c.rpc.timeout_s, spread=True) if c.rpc.sim else None
+        self.pre = (Preflight(self.sim, self.read, c.morpho.address, "" if self.m1_virtual else c.m1.lite,
+                              timeout_s=c.m1.sim_timeout_s) if self.sim else None)   # тень — Lite в симуляции
+        self.m1_inflight: set[str] = set()              # ключи планов на симуляции — не строить их снова
 
     def claim_wallets(self) -> None:
         """Один кошелёк — один процесс-исполнитель: свои адреса → data/<процесс>/WALLETS; чужие файлы — сверка."""
@@ -179,6 +188,7 @@ class MorphoEngine(Core):
                   if not w.leased_by and not w.paused and w.balance > 0 and w.nonce.chain >= 0]   # как `lease`
             bals = sorted((w.balance for w in ws), reverse=True)
             busy = set(self.lane.standing)
+        busy |= self.m1_inflight
         free, bal = len(bals), bals[0] if bals else 0
         return Env(head=h.n, ts=h.ts or self.clock.ts(h.n), base_wei=self.gas.base_wei, tip_floor_wei=self.lane.tip_floor(),
                    balance_wei=bal, l1_fee_wei=self.l1_wei, free=free, bump=c.vt.replace_bump,
@@ -219,18 +229,58 @@ class MorphoEngine(Core):
         if plans or ms >= M1_JOURNAL_MS or self.m1.cut:
             self.j("m1_eval", **tag, plans=len(plans), ms=ms, **({"cut": self.m1.cut} if self.m1.cut else {}))
         for pl in plans:
+            if pl.key in self.m1_inflight:
+                continue
+            self.m1_inflight.add(pl.key)
+            t = asyncio.get_running_loop().create_task(self._m1_place(pl, env))
+            self._m1_tasks.add(t)
+            t.add_done_callback(self._m1_done)
+
+    async def _m1_place(self, pl, env: Env) -> None:
+        """Слой 1: симуляция плана в худшей точке (`exec/preflight`); прошла и окупается — слой 3 (лимит ≥ газ
+        симуляции × k) и в журнал (тень) или в исполнитель (бой). Нет узлов симуляции — бой не ставит (fail-closed)."""
+        try:
+            m = pl.meta
+            if self.pre is None:
+                self.j("m1_sim_fail", key=pl.key, why="нет узлов симуляции ([rpc] sim)")
+                if self.m1_virtual:
+                    self._m1_journal(pl, env)
+                return
+            wl = [w for w in self.fleet.by_role(M1_ROLE) if w.nonce.chain >= 0]
+            frm = VOWNER if self.m1_virtual else (wl[0].address if wl else "")
+            if not frm:
+                self.j("m1_sim_fail", key=pl.key, why="нет кошелька m1")
+                return
+            r = await self.pre.check(pl.preds(env.head), m["worst"], pl.data, frm, m["loan"])
+            tip_r = int(pl.tip_wei * env.bump) + 1                    # после замены — как считались ворота
+            cost = r.gas * (env.base_wei + tip_r) + env.l1_fee_wei + int(self.cfg.m1.min_net_eth * 1e18)
+            value = int(r.profit * m["wpl"])
+            ok = r.ok and value >= cost
+            rec = dict(key=pl.key, klass=m["klass"], mode=m["mode"], round=m["round"], gas=r.gas, gas_worst=r.gas_worst,
+                       gas_cur=r.gas_cur, gas_exp=m["gas_exp"], profit_eth=round(value / 1e18, 6),
+                       cost_eth=round(cost / 1e18, 6), ms=r.ms, node=r.node)
+            if not ok:
+                self.j("m1_sim_fail", **rec, why=r.why or "прибыль в худшей точке не покрывает газ по ставке")
+                return
+            self.j("m1_sim", **rec)
+            # слой 3 (аудит §9.3): худший газ симуляции (две точки) и модели (5 точек допуска) × k
+            limit = max(pl.gas_limit, math.ceil(max(r.gas, m["gas_exp"]) * self.cfg.m1.sim_limit_mult))
+            if limit != pl.gas_limit:
+                pl = dataclasses.replace(pl, gas_limit=limit, min_balance=need_balance(
+                    limit, pl.tip_wei, env.base_wei, env.mult, env.l1_fee_wei, env.reserve_pct, env.bump))
+            pl.meta["sim_gas"] = r.gas
             if self.m1_virtual:
                 self._m1_journal(pl, env)
             else:
-                t = asyncio.get_running_loop().create_task(self.lane.submit(pl))
-                self._m1_tasks.add(t)
-                t.add_done_callback(self._m1_done)
+                await self.lane.submit(pl)
+        finally:
+            self.m1_inflight.discard(pl.key)
 
     def _m1_done(self, t: asyncio.Task) -> None:
         self._m1_tasks.discard(t)
         if not t.cancelled() and t.exception() is not None:
             e = t.exception()
-            self.j("m1_error", where="lane.submit", err=f"{type(e).__name__}: {e}"[:200])
+            self.j("m1_error", where="m1_place (симуляция / lane.submit)", err=f"{type(e).__name__}: {e}"[:200])
 
     def _m1_journal(self, pl, env: Env) -> None:
         m = pl.meta
@@ -253,7 +303,8 @@ class MorphoEngine(Core):
         self.j("m1_plan", key=pl.key, mode=m["mode"], klass=m["klass"], market=m["market"], borrower=m["borrower"],
                agg=m["agg"], round=m["round"], block0=m["block0"], head=env.head, tip_gwei=m["tip_gwei"],
                edge_eth=round(m["edge_wei"] / 1e18, 6), x=m["x"], a_move=m["a_move"], seized=str(m["seized"]),
-               part=m["part"], gas_exp=m["gas_exp"], limit=pl.gas_limit, pools=m["pools"], feed2=m["feed2"])
+               part=m["part"], gas_exp=m["gas_exp"], sim_gas=m.get("sim_gas"), limit=pl.gas_limit, pools=m["pools"],
+               feed2=m["feed2"])
 
     # ── крючки ядра ────────────────────────────────────────────────────────────────────────────────
     async def _x_load_markets(self, block: int, hourly: bool) -> int:
@@ -301,7 +352,7 @@ class MorphoEngine(Core):
     def _x_heartbeat(self) -> dict:
         return {"lane": self.lane.summary(), "vt_send": self.sender.stats, "fleet": self.fleet.summary(),
                 "probe_threshold": self.probe.threshold_wei, "pools": self.pools.summary(self._stream_ok()),
-                "m1": {**self.m1.summary(), "virtual": self.m1_virtual}}
+                "m1": {**self.m1.summary(), "virtual": self.m1_virtual, "sim": self.pre.stats if self.pre else None}}
 
     def _x_heartbeat_line(self, rec: dict) -> str:
         return f", стоят {rec['lane']['standing']}, легло {rec['lane']['landed']}"
@@ -333,7 +384,7 @@ class MorphoEngine(Core):
                 f"{'тень: планы в журнал' if self.m1_virtual else ('lane' if self.cfg.m1.lite else 'выкл: нет Lite V3')}")
 
     def _x_closables(self) -> list:
-        return [self.sender, self.hot]
+        return [self.sender, self.hot] + ([self.sim] if self.sim else [])
 
     async def close(self) -> None:
         await super().close()

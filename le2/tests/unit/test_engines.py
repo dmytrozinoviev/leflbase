@@ -1,5 +1,6 @@
 """Разрезка main.py (3а п.1, 16.12): наблюдатель и движок Morpho на одном ядре; книга движка — рынки с Dual;
 пауза общая для процессов (data/STOP, data/PAUSE)."""
+import asyncio
 import dataclasses
 import fcntl
 import os
@@ -8,6 +9,7 @@ import time
 import pytest
 
 from engines.morpho import MorphoEngine
+from exec.preflight import VOWNER
 from engines.observer import Observer
 from ops import config as cfgmod
 from ops.control import Control
@@ -237,7 +239,17 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
     from chain.feed import Head
     from exec.vt_lane import Plan
     from oracle.aggregators import T_SECONDARY
+    from exec.preflight import SimOut
     eng = MorphoEngine(cfg_at(tmp_path))
+    sims = []
+
+    class Pre:                                                       # симуляция (слой 1) — подставная, без сети
+        stats: dict = {}
+
+        async def check(self, preds, extra, data, frm, loan):
+            sims.append((frm, loan))
+            return SimOut(True, gas=500_000, gas_worst=500_000, gas_cur=450_000, profit=10 ** 18)
+    eng.pre = Pre()
     try:
         assert eng.m1_virtual and "тень: планы в журнал" in eng._x_start_line()
         dual = Feed(proxy=PX_D, agg=AGG_D, kind="dual", layout_ok=True)
@@ -248,7 +260,8 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
         eng.j = lambda k, **kw: rec.append((k, kw)) or {}
         meta = {"mode": "transmit", "klass": "b0", "market": "0x" + "7" * 64, "borrower": MB.ALICE, "agg": AGG_D,
                 "round": 77, "block0": 100, "tip_gwei": 860.0, "edge_wei": 3 * 10 ** 16, "x": 0.05, "a_move": 0.01,
-                "seized": 10 ** 8, "part": 0.5, "gas_exp": 400_000, "pools": [], "feed2": {}}
+                "seized": 10 ** 8, "part": 0.5, "gas_exp": 400_000, "pools": [], "feed2": {}, "worst": {},
+                "loan": MB.LOAN, "wpl": 1.0}
         pl = Plan(key="m1:x:" + MB.ALICE, role="m1", to="0x" + "00" * 20, data=b"", gas_limit=540_000, tip_wei=860,
                   preds=lambda ub: [], meta=meta, min_balance=int(0.5e18))  # не влезает в 0.15 — займёт крупную
 
@@ -259,8 +272,15 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
         eng.m1.advance = lambda agg, env: calls.append(("a", agg)) or []
         ans = log(AGG_D, [T_ANSWER_UPDATED, hex(123), hex(77)], word(0), block=100)
         eng._on_log(ans)
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
         eng._on_log(ans)
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
         c = eng.cfg.m1
+        assert sims and sims[0][0] == VOWNER                                  # тень: симуляция от виртуального владельца
+        assert any(k == "m1_sim" and kw["gas"] == 500_000 for k, kw in rec)
+        assert next(kw for k, kw in rec if k == "m1_plan")["limit"] == 750_000   # слой 3: 500k × 1.5 > 540k
         assert calls[0] == ("t", 77, 3, int(1.4e18), 100)                     # полосы тени: 1.4, 1.4, 0.15
         env = eng.m1_env()                                                    # план занял крупную полосу (min_balance)
         assert (env.free, env.balance_wei, env.busy) == (2, int(1.4e18), {pl.key})
@@ -344,3 +364,47 @@ async def test_each_revert_goes_to_tg_without_window(tmp_path):
     eng.j("feed_gap", frm=1, upto=2)
     eng.j("feed_gap", frm=3, upto=4)
     assert sum("vt_revert" in t for t in sent) == 3 and sum("feed_gap" in t for t in sent) == 1
+
+
+async def test_sim_fail_or_unprofitable_worst_point_blocks_plan(tmp_path):
+    """Слой 1: симуляция в худшей точке откатилась или прибыль не покрывает газ по ставке после замены — плана нет ни в
+    журнале тени, ни у исполнителя; причина — `m1_sim_fail`. Нет узлов симуляции — тоже не ставим."""
+    from chain.feed import Head
+    from exec.preflight import SimOut
+    from exec.vt_lane import Plan
+    eng = MorphoEngine(cfg_at(tmp_path))
+    try:
+        eng.feed.head = Head(n=100, hash="0x", ts=1_797_500_000, ms=0, base_fee=10 ** 7, exact=False, src="t", t_recv=0.0)
+        eng.gas.base_wei = 10 ** 7
+        rec = []
+        eng.j = lambda k, **kw: rec.append((k, kw)) or {}
+        meta = {"mode": "transmit", "klass": "b0", "market": "0x" + "7" * 64, "borrower": MB.ALICE, "agg": AGG_D,
+                "round": 77, "block0": 100, "tip_gwei": 100.0, "edge_wei": 10 ** 17, "x": 0.05, "a_move": 0.0,
+                "seized": 10 ** 8, "part": 1.0, "gas_exp": 400_000, "pools": [], "feed2": {}, "worst": {},
+                "loan": MB.LOAN, "wpl": 1.0}
+        pl = Plan(key="m1:x", role="m1", to="0x" + "00" * 20, data=b"", gas_limit=540_000, tip_wei=100 * 10 ** 9,
+                  preds=lambda ub: [], meta=meta)
+        outs = iter([SimOut(False, "худшая точка — откат: ProfitTooLow", gas=450_000),
+                     SimOut(True, gas=450_000, profit=10 ** 16),                 # 0.01 ETH < 450k × ~120 gwei
+                     SimOut(True, gas=450_000, profit=10 ** 17)])
+
+        class Pre:
+            stats: dict = {}
+
+            async def check(self, *a):
+                return next(outs)
+        eng.pre = Pre()
+        for _ in range(3):
+            await eng._m1_place(pl, eng.m1_env())
+        fails = [kw for k, kw in rec if k == "m1_sim_fail"]
+        assert len(fails) == 2 and "ProfitTooLow" in fails[0]["why"] and "не покрывает" in fails[1]["why"]
+        assert [k for k, _ in rec].count("m1_plan") == 1 and not eng.m1_inflight
+        eng.pre = None
+        await eng._m1_place(pl, eng.m1_env())
+        assert rec[-1][0] == "m1_sim_fail" and "нет узлов" in rec[-1][1]["why"]   # тень: план — в журнал (уже был)
+        eng.m1_virtual = False
+        n = len(rec)
+        await eng._m1_place(pl, eng.m1_env())
+        assert [k for k, _ in rec[n:]] == ["m1_sim_fail"] and not eng.lane.standing     # бой без узлов — не ставим
+    finally:
+        await eng.close()

@@ -32,10 +32,13 @@ from typing import Mapping
 
 from dex.pools import PoolState
 from dex.router import GAS_PER_LEG, SimPool, hop_gas, sqrt_at
+from dex.tickmath import tick_at_sqrt_ratio
 from exec.validity import pred_storage
 
 SQRTP_MASK = (1 << 160) - 1
 LIQ_MASK = (1 << 128) - 1
+STAKED_SLOT = {"slipstreamN": 12, "slipstream": 15, "slipstream2": 15, "slipstream3": 15}   # stakedLiquidity, 113/113 17.12
+TICK_MASK = 0xFFFFFF << 160                          # int24 tick в слоте slot0 сразу за √P (Uniswap, Pancake, SlipStream)
 LIQ_SLOT = {"uniswap": 4, "pancake": 5, "slipstreamN": 13,             # золотые векторы 17.12 (tools/pool_slots.py)
             "slipstream": 16, "slipstream2": 16, "slipstream3": 16}
 MAX_MOVE_ITERS = 14
@@ -201,6 +204,50 @@ def safe_move(legs: list[dict], coll: str, states: Mapping[str, PoolState], floo
     return lo
 
 
+def _thr(st: PoolState, tin: str, move: float) -> int:
+    """Порог √P условия: продаём token0 — √P не ниже √P₀·√(1−x), token1 — не выше √P₀/√(1−x) (округление — в строгую
+    сторону)."""
+    s = math.sqrt(1.0 - move)
+    if tin == st.t0:
+        return min(SQRTP_MASK, math.ceil(st.sqrt_p * s))
+    return min(SQRTP_MASK, math.floor(st.sqrt_p / s))
+
+
+def worst_fields(legs: list[dict], coll: str, states: Mapping[str, PoolState], move: float, mids,
+                 p: GateParams) -> dict | None:
+    """Слой 1 (17.12): худшее состояние пулов, которое пропустят условия ворот, — для симуляции плана. По пулу: √P ровно
+    на пороге условия и согласованно тик и активная L, какими их сделал бы своп до этой цены (точная TickMath, L —
+    целыми по liquidityNet окна). {"fields": [(пул, слот, маска, значение)], "staked": [(пул, слот, пересечённые тики,
+    вниз ли, L на пороге)]} — SlipStream: stakedLiquidity на пороге дочитывает симуляция (`stakedLiquidityNet` тиков; при
+    staked > L своп SlipStream падает — учения 17.12, «LS»). None — порог вне прочитанного окна тиков или площадка без
+    сверенного слота (условие такой tx и так не строится)."""
+    want = _route(legs, coll, states)
+    if not want:
+        return None
+    out, staked = [], []
+    for addr, tin in want.items():
+        st = states[addr]
+        slot, ls = sqrtp_slot(st.venue), liq_slot(st.venue)
+        if slot is None or ls is None or st.ticks is None or st.sqrt_p <= 0:
+            return None
+        thr = _thr(st, tin, p.mid_move if is_mid(st, mids) else move)
+        try:
+            t = tick_at_sqrt_ratio(thr)
+        except ValueError:
+            return None
+        if not st.lo <= t <= st.hi:
+            return None
+        net, down = st.net or {}, t < st.tick
+        crossed = [k for k in st.ticks if (t < k <= st.tick if down else st.tick < k <= t)]   # вниз (t, tick], вверх (tick, t]
+        L = st.liq - sum(net.get(k, 0) for k in crossed) if down else st.liq + sum(net.get(k, 0) for k in crossed)
+        if L < 0 or L > LIQ_MASK:
+            return None
+        out += [(addr, slot, SQRTP_MASK, thr), (addr, slot, TICK_MASK, (t & 0xFFFFFF) << 160), (addr, ls, LIQ_MASK, L)]
+        if st.venue in STAKED_SLOT:
+            staked.append((addr, STAKED_SLOT[st.venue], tuple(crossed), down, L))
+    return {"fields": out, "staked": staked}
+
+
 def pool_preds(legs: list[dict], coll: str, states: Mapping[str, PoolState], move: float, mids,
                p: GateParams) -> list[dict] | None:
     """Условия validity tx на хранилище пулов маршрута. None — условие не построить: нет пула или состояния, пул в обе
@@ -214,11 +261,8 @@ def pool_preds(legs: list[dict], coll: str, states: Mapping[str, PoolState], mov
         slot = sqrtp_slot(st.venue)
         if slot is None or st.sqrt_p <= 0:
             return None
-        s = math.sqrt(1.0 - (p.mid_move if is_mid(st, mids) else move))
-        if tin == st.t0:                            # √P падает: не ниже порога (округление — в строгую сторону)
-            out.append(pred_storage(st.addr, slot, ">=", min(SQRTP_MASK, math.ceil(st.sqrt_p * s)), SQRTP_MASK))
-        else:
-            out.append(pred_storage(st.addr, slot, "<=", min(SQRTP_MASK, math.floor(st.sqrt_p / s)), SQRTP_MASK))
+        thr = _thr(st, tin, p.mid_move if is_mid(st, mids) else move)
+        out.append(pred_storage(st.addr, slot, ">=" if tin == st.t0 else "<=", thr, SQRTP_MASK))
         if p.l_min_frac > 0:
             ls = liq_slot(st.venue)
             if ls is None or st.liq <= 0:

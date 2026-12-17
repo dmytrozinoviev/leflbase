@@ -337,7 +337,8 @@ class MorphoUnlock:
             return self._skip(why)
         tip, x = got
         gp = gates.pool_preds(legs, m.coll, states, x, mids, self.gp)
-        if not gp:
+        worst = gates.worst_fields(legs, m.coll, states, x, mids, self.gp)     # пулы худшей точки — симуляция (слой 1)
+        if not gp or worst is None:
             return self._skip("условия ворот")
         frac = min(1.0, part / q["seized"])                     # для журнала; доли стража — целым (ревью 17.12)
         # страж долей (17.12): ≥ нашего куска и ≥ границы ликвидируемости при нынешнем залоге по цене размера — частичное
@@ -383,7 +384,7 @@ class MorphoUnlock:
                 "tip_gwei": round(tip / GWEI, 3), "market": m.id, "borrower": c.who, "agg": c.feed.agg,
                 "round": c.round, "th": c.th, "seized": seized, "part": round(frac, 4), "gas_exp": gas_exp,
                 "block0": c.block0, "pools": list(states),     # пулы ног — калибровка газа по площадкам (G18)
-                "feed2": pinned}
+                "feed2": pinned, "worst": worst, "loan": m.loan, "wpl": wpl}
         # баланс под ставку с запасом на замену: аренда возьмёт наименьшую полосу не меньше (17.12)
         min_bal = need_balance(limit, tip, env.base_wei, env.mult, env.l1_fee_wei, env.reserve_pct, env.bump)
         return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip, min_balance=min_bal,
