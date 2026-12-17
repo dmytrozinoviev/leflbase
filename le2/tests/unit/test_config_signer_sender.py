@@ -52,6 +52,10 @@ def test_banned_rpc_hosts(tmp_path):
     p.write_text(p.read_text().replace('read = [', 'read = ["https://rpc.ankr.com/base", ', 1))
     with pytest.raises(ValueError, match="Ankr"):
         cfgmod.load("base", root=root)
+    p.write_text(p.read_text().replace('read = ["https://rpc.ankr.com/base", ', 'read = [', 1)
+                 .replace('hot = [', 'hot = ["https://base-mainnet.g.alchemy.com/v2/x", ', 1))
+    with pytest.raises(ValueError, match="Alchemy"):                     # и горячий список (ревью 17.12)
+        cfgmod.load("base", root=root)
 
 
 def test_env_parse_and_keys(tmp_path):

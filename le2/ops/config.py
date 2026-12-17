@@ -37,6 +37,7 @@ class Rpc(_M):
     logs: list[str]
     ws_heads: list[str]
     ws_logs: list[str] = []
+    hot: list[str] = []
     sequencer: str
     vt_fallback: list[str] = []
     timeout_s: float = 3.0
@@ -56,7 +57,7 @@ class Rpc(_M):
 
     @model_validator(mode="after")
     def _no_banned(self) -> "Rpc":
-        for u in [*self.read, *self.logs, *self.ws_heads, *self.ws_logs, *self.vt_fallback, self.sequencer]:
+        for u in [*self.read, *self.logs, *self.ws_heads, *self.ws_logs, *self.hot, *self.vt_fallback, self.sequencer]:
             if any(b in u for b in ("ankr.com", "alchemy.com")):
                 raise ValueError(f"узел {u.split('//')[-1][:40]}: Ankr и Alchemy запрещены (правило владельца)")
         return self
@@ -252,8 +253,9 @@ class Config(_M):
 
     @property
     def hot_urls(self) -> list[str]:
-        """Горячее чтение (решение перед отправкой, квитанция): ключевые первыми."""
-        return [*self.rpc_keyed, *self.rpc.read]
+        """Горячее чтение (решение перед отправкой, квитанция, nonce): ключевые первыми, затем проверенные бесключевые
+        `[rpc] hot` по порядку (узлы без SLA — не сюда; ревью 17.12); нет списка — `read`."""
+        return [*self.rpc_keyed, *(self.rpc.hot or self.rpc.read)]
 
 
 def param_count(cfg: Config) -> int:

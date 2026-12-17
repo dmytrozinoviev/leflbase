@@ -338,3 +338,82 @@ async def test_all_nodes_quarantined_before_pass_are_still_tried():
     finally:
         rpcmod._RATE_UNTIL.pop("https://a", None)
     assert lp.by and f._cursor == 104 and f.stats["logs_http"] == 1
+
+
+async def test_ws_chain_id_error_is_reject_not_foreign_chain():
+    """17.12: drpc WS ответил ошибкой на eth_chainId (лимит) — 42 ложных feed_bad_chain. Ошибка — отказ узла."""
+    import json as _j
+    from unittest.mock import patch
+    import aiohttp
+    logged = []
+    f, _ = feed()
+    f._log = lambda k, **kw: logged.append(k)
+
+    class Msg:
+        def __init__(self, d):
+            self.type, self.data = aiohttp.WSMsgType.TEXT, _j.dumps(d)
+
+    class WS:
+        async def send_json(self, x):
+            pass
+
+        def __aiter__(self):
+            async def gen():
+                yield Msg({"id": 1, "error": {"code": -32005, "message": "rate limit"}})
+            return gen()
+
+    class Ctx:
+        async def __aenter__(self):
+            return WS()
+
+        async def __aexit__(self, *a):
+            return False
+
+    class Sess:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *a):
+            return False
+
+        def ws_connect(self, *a, **kw):
+            return Ctx()
+
+    with patch("chain.feed.aiohttp.ClientSession", Sess):
+        assert await f._ws_session("wss://n/x", ["newHeads"], lambda h: None) is True
+    assert logged == ["feed_sub_error"] and f.stats["bad_chain"] == 0
+
+
+async def test_removed_log_unblocks_cursor_and_phantom_is_dropped():
+    """Ревью 17.12: лог из WS, которого нет в цепи (реорг — removed; ложный узел — фантом), не держит курсор вечно."""
+    f, lp = feed()
+    f.set_addresses([A])
+    f._cursor = 99
+    assert f._accept_log(lg(101, 0), "ws", "bad.node")
+    f._accept_log({**lg(101, 0), "removed": True}, "ws", "bad.node")   # реорг — снят
+    await f.reconcile(106)
+    assert f._cursor == 104 and f.stats["http_short"] == 0
+    seen = []
+    f._log = lambda k, **kw: seen.append((k, kw))
+    assert f._accept_log(lg(106, 1, tx="0x99"), "ws", "bad.node")      # фантом: HTTP его не вернёт никогда
+    for h in (111, 116):
+        await f.reconcile(h)
+        assert f._cursor == 104                                         # две недостачи — курсор стоит
+    await f.reconcile(121)                                              # третья — фантом снят, курсор пошёл
+    assert f._cursor == 119 and f.stats["ws_phantom"] == 1
+    assert ("feed_ws_phantom", {"src": "bad.node", "block": 106, "tx": "0x99", "idx": 1}) in seen
+
+
+async def test_phantom_and_removed_notify_consumers():
+    f, _ = feed()
+    f.set_addresses([A])
+    gaps = []
+    f.on_gap(lambda a, b: gaps.append((a, b)))
+    f._accept_log(lg(101, 0), "ws", "n")
+    f._accept_log({**lg(101, 0), "removed": True}, "ws", "n")
+    f._accept_log({**lg(102, 0), "removed": True}, "ws", "n")      # не видели — нечего перечитывать
+    f._cursor = 99
+    f._accept_log(lg(103, 1, tx="0x77"), "ws", "n")
+    for h in (106, 111, 116):
+        await f.reconcile(h)
+    assert gaps == [(101, 101), (103, 103)]

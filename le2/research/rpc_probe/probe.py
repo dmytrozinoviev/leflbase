@@ -33,6 +33,11 @@ HDR = {"Content-Type": "application/json", "User-Agent": "le2/1"}
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def addrs_extra() -> list[str]:
+    """Адреса сверх пулов (до 160, как у движка): Chainlink-агрегаторы и токены — любые живые; здесь — фиктивные."""
+    return ["0x" + f"{i:040x}" for i in range(1, 40)]
+
+
 def addrs() -> list[str]:
     pools = json.loads((ROOT / "networks/base/pools.json").read_text())
     return [MORPHO] + [p["pool"].lower() for p in pools]
@@ -92,7 +97,7 @@ async def probe_http(s, url, head, A, ref):
     else:
         out["logs129"] = f"✗ {err}"
     caps = []
-    for n in (10, 50, 400):
+    for n in (10, 50, 160, 400):
         aa = (A * 4)[:n]
         v, err, _ = await call(s, url, "eth_getLogs", [{"fromBlock": hex(lo), "toBlock": hex(hi), "address": aa}])
         caps.append(f"{n}:{'ok' if v is not None else '✗'}")
@@ -146,7 +151,25 @@ async def probe_ws(url, A, dur, res):
     res[url] = (heads, logs, err)
 
 
+# 17.12, второй круг: кандидаты из глубокого поиска (`research/rpc_market_2026-12-17/REPORT.md`).
+HTTP2 = ["https://base.rpc.sentio.xyz", "https://rpc-base.blockmachine.io", "https://base-rpc.blockreq.com/v1/rpc/public",
+         "https://rpc.nodeflare.app/base/public", "https://rpc.degenprotocol.io/base", "https://base.api.pocket.network",
+         "https://api.blockvectra.com/v1/base_mainnet/public", "https://base.daybreak-rpc.network", "https://xrpc.cl/base",
+         "https://rpc.driftguard.live/base", "https://rpc.baseazul.dev", "https://api.willow.tech/v1/rpc/8453/public",
+         "https://base-pokt.nodies.app", "https://base.public.blockpi.network/v1/rpc/public", "https://8453.rpc.thirdweb.com",
+         "https://base.blockscout.com/api/eth-rpc"]
+WS2 = ["wss://base.rpc.sentio.xyz", "wss://rpc-base.blockmachine.io", "wss://base-rpc.blockreq.com/v1/rpc/public",
+       "wss://base-rpc.blockreq.com/", "wss://rpc.nodeflare.app/base/ws/public", "wss://base.api.pocket.network",
+       "wss://rpc.degenprotocol.io/base", "wss://api.willow.tech/v1/rpc/8453/public", "wss://base-pokt.nodies.app",
+       "wss://base.public.blockpi.network/v1/ws/public", "wss://base.api.onfinality.io/public-ws",
+       "wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co", "wss://base.drpc.org"]
+
+
 async def main():
+    import sys
+    global HTTP, WS
+    if "--round2" in sys.argv:
+        HTTP, WS = HTTP2, WS2
     A = addrs()
     async with aiohttp.ClientSession(headers=HDR) as s:
         h0, _, _ = await call(s, HTTP[0], "eth_blockNumber", [])
@@ -167,16 +190,17 @@ async def main():
         dur = 20.0
         res: dict = {}
         t0 = head()
-        await asyncio.gather(*(probe_ws(u, A, dur, res) for u in WS))
+        AW = (A + [a for a in addrs_extra()])[:160]                      # 160 адресов — как у движка
+        await asyncio.gather(*(probe_ws(u, AW, dur, res) for u in WS))
         t1 = head()
         allheads = {}
         for heads, _, _ in res.values():
             for n, t in heads.items():
                 allheads[n] = min(allheads.get(n, 1e18), t)
-        v, err, _ = await call(s, HTTP[1], "eth_getLogs", [{"fromBlock": hex(t0 + 2), "toBlock": hex(t1 - 10), "address": A}],
+        v, err, _ = await call(s, "https://base.gateway.tenderly.co", "eth_getLogs", [{"fromBlock": hex(t0 + 2), "toBlock": hex(t1 - 10), "address": A}],
                                timeout=15)
         if v is None:
-            v, err, _ = await call(s, HTTP[2], "eth_getLogs", [{"fromBlock": hex(t0 + 2), "toBlock": hex(t1 - 10),
+            v, err, _ = await call(s, "https://gateway.tenderly.co/public/base", "eth_getLogs", [{"fromBlock": hex(t0 + 2), "toBlock": hex(t1 - 10),
                                                                  "address": A}], timeout=15)
         http = {(x["transactionHash"], x["logIndex"]) for x in (v or [])}
         print(f"\n# WS {dur:.0f} с, блоки {t0 + 2}..{t1 - 10} для полноты логов (HTTP {len(http)} логов{'' if v is not None else ', ✗ ' + str(err)})")

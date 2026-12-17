@@ -112,7 +112,8 @@ def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
     lines.append(f"цикл: lag_ms_max {h.get('lag_ms_max')}, замеров > 200 мс {len(ll)}"
                  f"{f' (p50 {ll[(len(ll) - 1) // 2]}, max {ll[-1]})' if ll else ''}, heartbeat {h.get('heartbeats')}; "
                  f"поток: дыр {(h.get('feed') or {}).get('gap')}, сбоев сверки {(h.get('feed') or {}).get('reconcile_fail')}, "
-                 f"голов по HTTP {(h.get('feed') or {}).get('http_heads', 0)}, пауз WS {(h.get('feed') or {}).get('ws_pause', 0)}")
+                 f"голов по HTTP {(h.get('feed') or {}).get('http_heads', 0)}, пауз WS {(h.get('feed') or {}).get('ws_pause', 0)}, "
+                 f"фантомов WS {(h.get('feed') or {}).get('ws_phantom', 0)}")
     if h.get("lag_where"):
         lines.append("где цикл стоял (G19, выборок по 50 мс: место): " + "; ".join(f"{n}: {w}" for w, n in h["lag_where"])[:600])
     if u:

@@ -16,20 +16,26 @@ gas_oracle = "0x420000000000000000000000000000000000000F"   # GasPriceOracle (L1
 # Правило владельца (02.11): горячее — ключи законны; холодное — только бесключевые, ключевые (из .env) — запас пула
 # (15.12: в круг не входят, идут лишь при сбое всех бесключевых); пробы и стенды ключей не берут (квоты другого проекта).
 # Ankr и платный Alchemy — нигде. Мёртвые на 11.2026: Lava, 1rpc, Nodereal, BlockPI, Thirdweb, Dwellir, Tatum, GetBlock.
-# Раскладка — проба с le2-base 17.12 (`research/rpc_probe/probe.py`, итог — план сессий §4 «RPC 17.12»).
-read = ["https://base-rpc.publicnode.com", "https://base.gateway.tenderly.co", "https://base-public.nodies.app",
-        "https://base-mainnet.public.blastapi.io", "https://mainnet.base.org", "https://base.drpc.org"]
-# getLogs: кусок режется под узел, который его берёт (потолки ниже); первыми — кому нужно меньше запросов. nodies —
-# все адреса, ≤50 блоков, очередь 10/10 без 429; Tenderly — очередь 1/10; publicnode — ≤10 адресов (запас);
-# mainnet.base.org — getLogs всегда 429, preconf — не отдаёт (-32011): не ставим.
-logs = ["https://base-public.nodies.app", "https://base.gateway.tenderly.co", "https://base-mainnet.public.blastapi.io",
-        "https://base.drpc.org", "https://base-rpc.publicnode.com"]
-# Головы: publicnode — первый в 100/100 (17.12); Tenderly — запас (WS отказывал 429 — пауза растёт до `ws_pause_s`);
-# drpc WS закрывает соединение без данных — не ставим; все WS молчат — голова по HTTP (`http_heads_s`).
-ws_heads = ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]
-# Логи по подписке: publicnode — 306/306 за 20 с на 129 адресах, 428 адресов держит (17.12; запись 05.11 «теряет 87%» не
-# подтвердилась); preconf — подписку на логи отвергает (-32611, G14) — снят; Tenderly — второй. Полноту держит дочитка HTTP.
-ws_logs = ["wss://base-rpc.publicnode.com", "wss://base.gateway.tenderly.co"]
+# Раскладка — пробы с le2-base 17.12 (`research/rpc_probe/probe.py [--round2]`, 30-мин стенд `stand.py`; итог — план
+# сессий §4 «RPC 17.12»). Новые узлы (blockmachine, blockpi, baseazul, daybreak, sentio) — операторы без SLA: в горячий
+# пул (`hot`) не идут. blockmachine — не в read (док.: 60 запросов/мин на IP, на IP два процесса; держим для WS и логов).
+hot = ["https://base-rpc.publicnode.com", "https://base.gateway.tenderly.co", "https://mainnet.base.org", "https://base.drpc.org"]
+read = ["https://base-rpc.publicnode.com", "https://base.gateway.tenderly.co",
+        "https://base-public.nodies.app", "https://base.public.blockpi.network/v1/rpc/public", "https://rpc.baseazul.dev",
+        "https://base.rpc.sentio.xyz", "https://base-mainnet.public.blastapi.io", "https://mainnet.base.org", "https://base.drpc.org"]
+# getLogs: кусок режется под узел (потолки ниже), первыми — кому нужно меньше запросов. Стенд 30 мин: 1.11/с на 9 узлов,
+# 429 почти нет. nodeflare — под постоянной нагрузкой отказ 161/164 (не ставим); thirdweb — 429; pocket — ≤10 адресов;
+# mainnet.base.org — getLogs всегда 429, preconf — -32011.
+logs = ["https://base.public.blockpi.network/v1/rpc/public", "https://rpc-base.blockmachine.io", "https://rpc.baseazul.dev",
+        "https://base.daybreak-rpc.network", "https://base.rpc.sentio.xyz", "https://base-public.nodies.app",
+        "https://base.gateway.tenderly.co", "https://base-mainnet.public.blastapi.io", "https://base.drpc.org",
+        "https://base-rpc.publicnode.com"]
+# Головы (стенд 30 мин, 9000/9000, дыр 0): первым blockmachine 70%, publicnode 30%; sentio (+77 мс), drpc (+24 мс, WS рвётся
+# — пауза) — запас. Tenderly WS — 429 с AWS; все WS молчат — голова по HTTP (`http_heads_s`).
+ws_heads = ["wss://base-rpc.publicnode.com", "wss://rpc-base.blockmachine.io", "wss://base.rpc.sentio.xyz", "wss://base.drpc.org"]
+# Логи по подписке (160 адресов: publicnode, blockmachine, sentio, drpc — 363/363; стенд 30 мин — 240/240, дочитке нечего
+# добавить). preconf — отказ подписки (G14), blockreq — публичный WS режет уведомления (≈11%), nodeflare — +91 мс.
+ws_logs = ["wss://base-rpc.publicnode.com", "wss://rpc-base.blockmachine.io", "wss://base.rpc.sentio.xyz"]
 sequencer = "https://mainnet-sequencer.base.org"
 # Узлы, которые передают base_sendRawTransactionValidity секвенсеру дословно (проба с прода 10.11, VSF).
 vt_fallback = ["https://mainnet-preconf.base.org", "https://mainnet.base.org", "https://base-rpc.publicnode.com"]
@@ -46,6 +52,11 @@ http_heads_s = 1.0                 # головы по WS молчат доль�
 "base.gateway.tenderly.co" = [1000, 1000]
 "base-public.nodies.app" = [50, 1000]
 "base.drpc.org" = [100, 1000]             # G15: бесплатно ≤ 100 блоков
+"base.public.blockpi.network" = [5000, 1000]
+"rpc-base.blockmachine.io" = [5000, 1000]        # без архива; док.: 60 запросов/мин на IP (стенд: 0.18/с без 429)
+"rpc.baseazul.dev" = [1000, 1000]
+"base.daybreak-rpc.network" = [1000, 1000]
+"base.rpc.sentio.xyz" = [100, 1000]
 
 [vt]
 window_blocks = 65                 # срок условной tx (секвенсер mainnet: ≤15 с = 75 блоков; запас 10)

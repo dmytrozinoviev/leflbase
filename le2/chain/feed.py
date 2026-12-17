@@ -33,6 +33,8 @@ from chain.rpc import FAIL, Pool, Res, host, rate_limited
 
 STEP_MAX = 1000          # шаг дочитки по блокам — самый широкий узел пула логов, но не больше (тяжёлый запрос — отказ)
 LOGS_PARALLEL = 4        # одновременных getLogs одной дочитки (очередь из 10 Tenderly отдал 1/10 — 429)
+PHANTOM_TRIES = 3        # лог из WS, которого HTTP-дочитка не вернула N раз подряд, — фантом (реорг / ложный узел): снять,
+                         # а не держать курсор до догона в 10 шагов (ревью 17.12: с узлами без SLA вероятнее)
 HEAD_MARGIN = 2          # дочитка до головы − 2: nodies/blastapi отстают на блок (17.12), пустой «успех» по блоку,
                          # которого узел ещё не видел, урок 21 ловит только для логов, пришедших по WS
 _WS_REJECT = {403, 429, 503}
@@ -108,12 +110,14 @@ class Feed:
         self.addresses: list[str] = []           # адреса логов (lower), меняются через set_addresses
         self._addr_ver = 0
         self._seen: dict[tuple[str, int], int] = {}   # ключ лога → блок (для дедупа и проверки полноты HTTP)
+        self._src: dict[tuple[str, int], str] = {}    # ключ лога из WS → узел (виновник фантома)
+        self._short: dict[tuple[str, int], int] = {}  # ключ → недостач подряд в HTTP-дочитке
         self._cursor: int | None = None           # последний блок, дочитанный HTTP полностью
         self._reconciling = False                 # одна дочитка за раз (курсор общий)
         self._ws_rejects: dict[str, int] = {}     # url → отказов WS подряд (пауза растёт)
         self.stats = {"heads": 0, "dup": 0, "gap": 0, "bad_chain": 0, "bad_jump": 0, "clock_alarm": 0,
                       "logs_ws": 0, "logs_http": 0, "http_short": 0, "reconcile_fail": 0, "removed": 0, "gap_skipped": 0,
-                      "http_heads": 0, "ws_pause": 0, "first": {}}
+                      "http_heads": 0, "ws_pause": 0, "ws_phantom": 0, "first": {}}
 
     # ── подписка ───────────────────────────────────────────────────────────────────────────────────
     def on_head(self, cb: Callable[[Head], None]) -> None:
@@ -192,7 +196,10 @@ class Feed:
                         break
                     data = json.loads(msg.data)
                     if data.get("id") == 1:
-                        cid = int(data.get("result") or "0x0", 16)
+                        if "error" in data or not data.get("result"):   # отказ узла (лимит), не чужая цепь (drpc 17.12: 42 ложных)
+                            self._log("feed_sub_error", src=src, err=str(data.get("error"))[:200])
+                            return True
+                        cid = int(data["result"], 16)
                         if cid != self.chain_id:
                             self.stats["bad_chain"] += 1
                             self._log("feed_bad_chain", src=src, chain=cid)
@@ -227,7 +234,7 @@ class Feed:
                         continue
                     ver = self._addr_ver
                     reject = await self._ws_session(url, ["logs", {"address": self.addresses}],
-                                                    lambda lg: self._accept_log(lg, "ws"), ver)
+                                                    lambda lg, u=url: self._accept_log(lg, "ws", host(u)), ver)
             except asyncio.CancelledError:
                 raise
             except Exception as e:                 # noqa: BLE001 — обрыв: переподключение
@@ -262,9 +269,15 @@ class Feed:
                 self._log("feed_http_head_error", err=f"{type(e).__name__}: {e}"[:160])
 
     # ── логи ───────────────────────────────────────────────────────────────────────────────────────
-    def _accept_log(self, lg: dict, via: str) -> bool:
+    def _accept_log(self, lg: dict, via: str, src: str = "") -> bool:
         if lg.get("removed"):
             self.stats["removed"] += 1
+            k = log_key(lg)                        # реорг: лог больше не в цепи — HTTP его не вернёт, курсор не держать
+            b = self._seen.pop(k, None)
+            self._src.pop(k, None)
+            self._short.pop(k, None)
+            if b is not None:                      # уже применён потребителями — пусть перечитают (пулы: invalidate)
+                self._notify_gap(b, b)
             return False
         if lg.get("address", "").lower() not in self.addresses:
             return False
@@ -272,6 +285,8 @@ class Feed:
         if k in self._seen:
             return False
         self._seen[k] = int(lg.get("blockNumber", "0x0"), 16)
+        if src:
+            self._src[k] = src
         self.stats["logs_ws" if via == "ws" else "logs_http"] += 1
         for cb in self._log_cbs:
             try:
@@ -310,16 +325,29 @@ class Feed:
             return
         got = {log_key(lg) for part in res for lg in part}
         short = [k for k, b in self._seen.items() if frm <= b <= upto and k not in got]
-        if short:
-            self.stats["http_short"] += len(short)
-            self._log("feed_http_short", frm=frm, upto=upto, missing=len(short))
+        for k in short:
+            self._short[k] = self._short.get(k, 0) + 1
+        phantom = [k for k in short if self._short[k] >= PHANTOM_TRIES]
+        for k in phantom:                           # N дочиток подряд (круг узлов) не вернули — лога нет в цепи
+            self.stats["ws_phantom"] += 1
+            self._log("feed_ws_phantom", src=self._src.get(k, ""), block=self._seen.get(k), tx=k[0], idx=k[1])
+            b = self._seen.get(k)
+            for d in (self._seen, self._src, self._short):
+                d.pop(k, None)
+            if b is not None:                      # применён потребителями — перечитать (ревью 17.12, 4-й проход)
+                self._notify_gap(b, b)
+        if len(short) > len(phantom):
+            self.stats["http_short"] += len(short) - len(phantom)
+            self._log("feed_http_short", frm=frm, upto=upto, missing=len(short) - len(phantom))
             return                                  # узел отдал неполно: курсор не двигаем, повтор на следующей
         for lg in sorted((lg for part in res for lg in part),
                          key=lambda x: (int(x["blockNumber"], 16), int(x["logIndex"], 16))):
             self._accept_log(lg, "http")
         self._cursor = upto
+        self._short.clear()                         # дочитка сдана — недостач нет
         for k in [k for k, b in self._seen.items() if b < upto - 1000]:
             del self._seen[k]
+            self._src.pop(k, None)
 
     async def backfill(self, frm: int, upto: int, addresses: list[str] | None = None, topics: list | None = None,
                        parallel: int = 4) -> int | None:
@@ -343,6 +371,13 @@ class Feed:
                 self._accept_log(lg, "http")
             done = ranges[min(i + parallel, len(ranges)) - 1][1]
         return done
+
+    def _notify_gap(self, frm: int, upto: int) -> None:
+        for cb in self._gap_cbs:
+            try:
+                cb(frm, upto)
+            except Exception as e:                 # noqa: BLE001 — сбой потребителя не стопорит курсор
+                self._log("gap_cb_error", err=f"{type(e).__name__}: {e}"[:200])
 
     def _cap(self, h: str) -> tuple[int, int]:
         return self.limits.get(h, (STEP_MAX, 1000))
