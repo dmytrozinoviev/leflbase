@@ -175,7 +175,12 @@ class Watchdog:
 
     def take_lag(self) -> float:
         v, self.lag_ms_max = self.lag_ms_max, 0.0
-        return round(v, 1)
+        self.lag_prev = round(v, 1)
+        return self.lag_prev
+
+    def peek_lag(self) -> float:
+        """Максимум задержки цикла: текущий час или прошлый (бот, без сброса)."""
+        return round(max(self.lag_ms_max, getattr(self, "lag_prev", 0.0)), 1)
 
     def start_thread(self) -> None:
         def guard() -> None:

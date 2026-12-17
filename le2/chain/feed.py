@@ -115,6 +115,7 @@ class Feed:
         self._cursor: int | None = None           # последний блок, дочитанный HTTP полностью
         self._reconciling = False                 # одна дочитка за раз (курсор общий)
         self._ws_rejects: dict[str, int] = {}     # url → отказов WS подряд (пауза растёт)
+        self.ws_state: dict[str, list] = {}       # «поток|узел» → [с какого времени, жив, обрывов] — бот /rpc
         self.stats = {"heads": 0, "dup": 0, "gap": 0, "bad_chain": 0, "bad_jump": 0, "clock_alarm": 0,
                       "logs_ws": 0, "logs_http": 0, "http_short": 0, "reconcile_fail": 0, "removed": 0, "gap_skipped": 0,
                       "http_heads": 0, "ws_pause": 0, "ws_phantom": 0, "first": {}}
@@ -224,6 +225,8 @@ class Feed:
         while True:
             t0 = time.monotonic()
             reject = False
+            ws = self.ws_state.setdefault(f"{kind}|{host(url)}", [time.time(), False, 0])
+            ws[0], ws[1] = time.time(), True
             try:
                 if kind == "heads":
                     reject = await self._ws_session(url, ["newHeads"],
@@ -240,6 +243,7 @@ class Feed:
             except Exception as e:                 # noqa: BLE001 — обрыв: переподключение
                 reject = isinstance(e, aiohttp.WSServerHandshakeError) and e.status in _WS_REJECT
                 self._log("feed_ws_error", src=host(url), stream=kind, err=f"{type(e).__name__}: {e}"[:160])
+            ws[0], ws[1], ws[2] = time.time(), False, ws[2] + 1
             if reject and time.monotonic() - t0 > 30:
                 reject = False                     # сессия жила — обычный обрыв (тихий набор адресов закрыт по простою)
             if reject:                             # узел отказал — не долбить: частые повторы держат его в 429

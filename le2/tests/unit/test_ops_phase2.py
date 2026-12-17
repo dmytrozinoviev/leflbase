@@ -26,6 +26,8 @@ def test_snapshot_atomic_roundtrip(tmp_path):
 
 
 async def test_bot_access_confirm_and_errors():
+    """17.12: посторонним — молчание; кнопка «s:» = команда; опасная — кнопкой «подтвердить» того же пользователя;
+    постоянные кнопки внизу — подписи → команды; ошибка команды не роняет бота."""
     calls = []
 
     async def rounds(a):
@@ -35,15 +37,19 @@ async def test_bot_access_confirm_and_errors():
         raise ValueError("x")
     bot = Bot(TG("", ""), {"pause": ("пауза", lambda a: calls.append(a) or "ok", False),
                            "rounds": ("аудит", rounds, False), "kill": ("стоп", lambda a: "killed", True),
-                           "boom": ("", boom, False)}, allowed={7})
-    assert "/pause — пауза" in await bot.handle(1, "/help") and "(подтверждение YES)" in await bot.handle(1, "/start")
-    assert await bot.handle(1, "/pause 5") == "⛔ Нет доступа" and bot.stats["denied"] == 1 and not calls
+                           "boom": ("", boom, False)}, allowed={7, 8}, keys=[[("⏸ Пауза", "pause")]])
+    assert await bot.handle(1, "/pause 5") is None and bot.stats["denied"] == 1 and not calls
+    assert "/pause — пауза" in await bot.handle(7, "/help")
     assert await bot.handle(7, "/pause@le2_bot 5") == "ok" and calls == ["5"]
-    assert await bot.handle(7, "/rounds cbBTC") == "раунды cbBTC" and await bot.handle(7, "привет") is None
-    assert "Неизвестная команда /nope" in await bot.handle(7, "/nope")
-    assert "YES" in await bot.handle(7, "/kill") and await bot.handle(7, "нет") == "Отменено: /kill"
-    await bot.handle(7, "/kill")
-    assert await bot.handle(7, "yes") == "killed"
+    assert await bot.handle(7, "⏸ Пауза") == "ok" and calls == ["5", ""]
+    assert await bot.press(7, "s:rounds cbBTC") == "раунды cbBTC" and await bot.handle(7, "привет") is None
+    assert "Не знаю команды /nope" in await bot.handle(7, "/nope")
+    ask = await bot.handle(7, "/kill")
+    tok = ask.kb[0][0][1].split(":")[1]
+    assert ask.kb[0][0][1].startswith("ok:") and await bot.press(8, f"ok:{tok}") == "Подтверждение устарело — повторите команду"
+    assert await bot.press(7, f"ok:{tok}") == "killed" and await bot.press(7, f"ok:{tok}") is None   # второй тап — молча
+    ask = await bot.handle(7, "/kill")
+    assert await bot.press(7, "no:" + ask.kb[0][0][1].split(":")[1]) == "Отменено: /kill"
     assert "Ошибка /boom: ValueError" in await bot.handle(7, "/boom") and bot.stats["errors"] == 1
     await bot.run()                                             # TG не настроен — молча выходит
 
@@ -135,9 +141,11 @@ async def test_engine_log_dispatch_audits_before_book_applies(tmp_path):
         eng._on_log(log(eng.morpho.morpho, [t, mid, "0x" + "00" * 12 + "99" * 20, "0x" + "00" * 12 + MB.ALICE[2:]],
                         word(1) + word(MB.shares_for(50_000)) + word(10 ** 8) + word(0) + word(0), block=9))
         assert seen == [("morpho", MB.ALICE, True)] and eng.morpho.pos[(mid, MB.ALICE)].shares == 0
-        assert set(eng.commands()) == {"status", "pause", "resume", "book", "rounds"}
-        assert "пауза 5 мин" in eng.commands()["pause"][1]("5") and eng.control.paused() == "пауза из TG"
-        assert "снята" in eng.commands()["resume"][1]("") and "Morpho" in eng.commands()["status"][1]("")
+        cmds = eng.commands()
+        assert {"status", "pause", "resume", "book", "rounds", "profit", "levels", "rpc", "restart"} <= set(cmds)
+        assert cmds["resume"][2] and cmds["restart_engine"][2] and cmds["quar_clear"][2] and not cmds["pause"][2]
+        assert "пауза 5 мин" in cmds["pause"][1]("5") and eng.control.paused() == "пауза из TG"
+        assert "снята" in cmds["resume"][1]("") and "движок" in cmds["status"][1]("")
         assert "ликвидаций нет" in await eng.commands()["rounds"][1]("")
     finally:
         await eng.close()

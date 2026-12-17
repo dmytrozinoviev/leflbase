@@ -29,6 +29,7 @@ from collections import Counter
 from pathlib import Path
 
 from audit import store as audit_store
+from bot.ledger import m1_match
 from ops import config as cfgmod
 from ops.tg import TG, tr_time
 
@@ -74,34 +75,6 @@ def health(recs: list[dict]) -> dict:
         "rpc": {h: dict(c) for h, c in sorted(by_host.items(), key=lambda x: -sum(x[1].values()))},
         "rate429": sum(n for k, n in rpc.items() if k.endswith("|rate")),     # лимит узла (429 / rate limit)
     }
-
-
-def m1_match(plans: list[dict], liqs: list[dict], dual_aggs: set[str], max_blocks: int, adv_max: int) -> dict:
-    """Ликвидации Morpho против планов M1. План к ликвидации — тот же (рынок, заёмщик), поставлен не позже её блока и
-    ещё жив (block0 + окно режима ≥ блока); берётся последний такой. «Впереди» — наша ставка выше ставки победителя
-    (только вне Atlas: Atlas платит аукционом, не ставкой tx)."""
-    dual_aggs = {a.lower() for a in dual_aggs}
-    by: dict[tuple, list[dict]] = {}
-    for pl in plans:
-        by.setdefault((pl.get("market", "").lower(), pl.get("borrower", "").lower()), []).append(pl)
-    rows, n_dual = [], 0
-    for x in liqs:
-        if (x.get("proto") or "morpho") != "morpho":
-            continue
-        dual = (x.get("agg") or "").lower() in dual_aggs
-        n_dual += dual
-        blk = x.get("block") or 0
-        live = [pl for pl in by.get(((x.get("market") or "").lower(), (x.get("borrower") or "").lower()), [])
-                if pl.get("head", pl.get("block0", 0)) <= blk
-                <= pl.get("block0", 0) + (adv_max if pl.get("mode") == "advance" else max_blocks)]
-        pl = max(live, key=lambda q: q.get("head", 0)) if live else None
-        rows.append({"block": blk, "bonus_usd": x.get("bonus_usd") or 0.0, "atlas": bool(x.get("atlas")), "dual": dual,
-                     "klass": x.get("klass"), "win_tip": x.get("tip_gwei"), "plan": pl,
-                     "ahead": bool(pl and not x.get("atlas") and (pl.get("tip_gwei") or 0) > (x.get("tip_gwei") or 0))})
-    with_plan = [r for r in rows if r["plan"]]
-    return {"liqs": len(rows), "dual": n_dual, "with_plan": len(with_plan), "ahead": sum(r["ahead"] for r in rows),
-            "bonus_plan": round(sum(r["bonus_usd"] for r in with_plan)), "bonus_dual": round(sum(
-                r["bonus_usd"] for r in rows if r["dual"])), "rows": sorted(rows, key=lambda r: -r["bonus_usd"])}
 
 
 def m1_lines(recs: list[dict], match: dict | None) -> list[str]:

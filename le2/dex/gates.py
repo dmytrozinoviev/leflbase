@@ -191,8 +191,10 @@ def _l2(sim: dict, states: Mapping[str, PoolState], move: float, mids, p: GatePa
     n = 0
     for addr, (sp, tin, _t0, edge, T) in sim.items():
         st = states[addr]
+        if is_mid(st, mids):                         # магистральные пулы — прежняя модель (строгая глубина + «L ≥
+            continue                                 # доля»), без слоя 2 (реплей 17.12: их зоны съедали допуск и бюджет)
         end = min(sp.tc, edge) if tin == st.t0 else max(sp.tc, edge)
-        r = l2_reach(st, tin, p.mid_move if is_mid(st, mids) else move, p)
+        r = l2_reach(st, tin, move, p)
         slot, ls = sqrtp_slot(st.venue), liq_slot(st.venue)
         if r is None or slot is None or ls is None or not T or T <= 0:
             if r is not None:
@@ -311,7 +313,7 @@ def _route_sim(legs: list[dict], coll: str, states: Mapping[str, PoolState], mov
                 st = states[addr]
                 mv = p.mid_move if is_mid(st, mids) else move
                 edge, T_ = None, 0
-                if p.l2:                             # худшая из точек старта, лучший из кандидатов T (на объёме ноги)
+                if p.l2 and not is_mid(st, mids):    # худшая из точек старта, лучший из кандидатов T (на объёме ноги)
                     sp, best = None, None
                     for T in l2_cands(st, tin, mv, p):
                         cs = _l2_starts(st, tin, mv, p, T)

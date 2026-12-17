@@ -90,11 +90,19 @@ class RpcError(RuntimeError):
 
 _RATE_UNTIL: dict[str, float] = {}        # url → monotonic: до какого момента узел на карантине лимита (все пулы)
 _COUNTS: Counter = Counter()              # (host, пул, метод, исход) → число вызовов
+_TOTAL: dict[tuple, list] = {}            # (host, пул) → [ok, neg, fail, rate, сумма мс, макс мс] с запуска (бот /rpc)
+_DAY: dict[str, Counter] = {}             # сутки UTC → host → вызовов (квоты ключевых узлов: сброс провайдеров 00:00 UTC)
 RATE_COOLDOWN_S = 30.0
 
 
 def rate_limited(url: str, now: float | None = None) -> bool:
     return _RATE_UNTIL.get(url, 0.0) > (time.monotonic() if now is None else now)
+
+
+def totals() -> dict:
+    """Счётчики с запуска процесса по узлам и пулам, вызовы по суткам UTC (последние 2) — для бота."""
+    return {"nodes": {f"{h}|{p}": v for (h, p), v in _TOTAL.items()},
+            "day": {d: dict(c) for d, c in sorted(_DAY.items())[-2:]}}
 
 
 def counts(reset: bool = False) -> dict[tuple, int]:
@@ -125,8 +133,18 @@ class Node:
         if self._session is not None and not self._session.closed:
             await self._session.close()
 
-    def _count(self, method: str, status: str) -> None:
+    def _count(self, method: str, status: str, ms: float = 0.0) -> None:
         _COUNTS[(self.host, self.pool, method, status)] += 1
+        t = _TOTAL.setdefault((self.host, self.pool), [0, 0, 0, 0, 0.0, 0.0])
+        t[{OK: 0, NEG: 1, FAIL: 2}.get(status, 3)] += 1
+        t[4] += ms
+        t[5] = max(t[5], ms)
+        day = time.strftime("%Y-%m-%d", time.gmtime())
+        if day not in _DAY:
+            _DAY[day] = Counter()
+            for d in sorted(_DAY)[:-3]:
+                del _DAY[d]
+        _DAY[day][self.host] += 1
 
     async def call(self, method: str, params: list, timeout: float | None = None) -> Res:
         body = {"jsonrpc": "2.0", "id": next(self._ids), "method": method, "params": params}
@@ -140,11 +158,11 @@ class Node:
                     limited = r.status == 429 or is_rate_limited(text)
                     if limited:
                         _RATE_UNTIL[self.url] = time.monotonic() + RATE_COOLDOWN_S
-                    self._count(method, "rate" if limited else FAIL)     # «rate» — только в счётчике heartbeat
+                    self._count(method, "rate" if limited else FAIL, ms)  # «rate» — только в счётчике heartbeat
                     return Res(FAIL, error=f"HTTP {r.status} {text[:120]}", node=self.host, ms=ms)
             data = json.loads(text)
         except Exception as e:                    # noqa: BLE001 — транспорт / JSON: всегда FAIL
-            self._count(method, FAIL)
+            self._count(method, FAIL, (time.perf_counter() - t0) * 1000)
             return Res(FAIL, error=f"{type(e).__name__}: {str(e)[:120]}", node=self.host,
                        ms=(time.perf_counter() - t0) * 1000)
         if isinstance(data, dict) and "error" in data:
@@ -153,12 +171,12 @@ class Node:
             limited = st == FAIL and is_rate_limited(err)
             if limited:
                 _RATE_UNTIL[self.url] = time.monotonic() + RATE_COOLDOWN_S
-            self._count(method, "rate" if limited else st)
+            self._count(method, "rate" if limited else st, ms)
             return Res(st, value=data["error"], error=err, node=self.host, ms=ms)
         if not isinstance(data, dict) or "result" not in data:
-            self._count(method, FAIL)
+            self._count(method, FAIL, ms)
             return Res(FAIL, error=f"нет result: {str(data)[:120]}", node=self.host, ms=ms)
-        self._count(method, OK)
+        self._count(method, OK, ms)
         return Res(OK, value=data["result"], node=self.host, ms=ms)
 
 

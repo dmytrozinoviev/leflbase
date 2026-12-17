@@ -1,0 +1,11 @@
+{
+ "_doc": "Квоты ключевых узлов для бота /rpc (17.12): match — подстрока хоста; day / month — лимит вызовов провайдера (сутки — с 00:00 UTC), null — не знаем. Данные — из .claude/RPC_MAP.md (02.11: потолки v1 cs#*=90000/сут, inf#*=25000/сут, Chainstack free ≈3M RU/мес). Сверить при включении ключей (сейчас выключены до боя, решение владельца).",
+ "providers": [
+  {"match": "chainstack.com", "name": "Chainstack", "day": 90000, "month": 3000000},
+  {"match": "infura.io", "name": "Infura", "day": 25000, "month": null},
+  {"match": "drpc.org", "name": "dRPC", "day": null, "month": null},
+  {"match": "tenderly.co", "name": "Tenderly", "day": null, "month": null},
+  {"match": "quiknode.pro", "name": "QuickNode", "day": null, "month": null},
+  {"match": "blastapi.io", "name": "Blast", "day": null, "month": null}
+ ]
+}

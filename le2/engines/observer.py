@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import asyncio
-import time
 
 from audit import store as audit_store
 from audit.round_auditor import RoundAuditor
@@ -16,6 +15,8 @@ from exec.wallet_fleet import WalletFleet
 from ops import config as cfgmod
 from ops import snapshot
 from ops.tg_bot import Bot
+from bot import pushes as bot_pushes
+from bot import screens as bot_screens
 from protocols.moonwell.book import MoonwellBook
 
 
@@ -35,8 +36,11 @@ class Observer(Core):
         self.auditor = RoundAuditor(read=self.read, store=self.store, feeds=self.feeds, morpho=self.morpho,
                                     moonwell=self.moonwell, moonwell_targets=self.mw_accounts, clock=self.clock,
                                     atlas=c.audit.atlas, window_blocks=c.audit.window_blocks, journal=self.j, ours=ours)
-        self.bot = Bot(self.tg, self.commands(), set(c.tg_users) or ({int(c.tg_chat)} if c.tg_chat.lstrip("-").isdigit()
-                                                                     else set()), log=self.j)
+        self.botx = bot_screens.Ctx(self)
+        users = set(c.tg_users) | ({int(c.tg_chat)} if c.tg_chat.lstrip("-").isdigit() else set())
+        self.bot = Bot(self.tg, self.commands(), users, log=self.j, menu=bot_screens.MENU, keys=bot_screens.KEYS,
+                       announce=bot_screens.ANNOUNCE)
+        self.listeners.append(bot_pushes.Boards(self.botx).on_rec)
 
     def _on_head(self, h: Head) -> None:
         super()._on_head(h)
@@ -107,7 +111,8 @@ class Observer(Core):
         return {"moonwell": self.moonwell.summary(), "audit": self.auditor.summary()}
 
     def _x_tasks(self, loop: asyncio.AbstractEventLoop) -> list:
-        return [loop.create_task(self.bot.run(), name="tg_bot")]
+        return [loop.create_task(self.bot.run(), name="tg_bot"),
+                loop.create_task(bot_pushes.digest_loop(self.botx), name="tg_digest")]
 
     def _x_start_line(self) -> str:
         return ", наблюдатель (tx не шлёт)"
@@ -117,38 +122,11 @@ class Observer(Core):
 
     # ── TG-команды (только у наблюдателя: второй процесс с тем же токеном получил бы 409) ───────────────
     def commands(self) -> dict:
-        """{команда: (описание, функция(args) → текст, опасная)} — порядок = меню TG."""
+        """{команда: (описание, функция(args) → текст | Screen, с подтверждением)} — экраны бота (`bot/screens.py`)."""
         day = lambda: (self.feed.head.n if self.feed.head else 0) - self.clock.blocks(86400)   # noqa: E731
-
-        def status(_a: str) -> str:
-            h = self.feed.head
-            return (f"⚙️ {self.cfg.tag} [{self.cfg.mode}]{'  ⏸ ' + p if (p := self.control.paused()) else ''}\n"
-                    f"наблюдатель: аптайм {(time.time() - self.t_start) / 3600:.1f} ч, голова {h.n if h else '—'}\n"
-                    f"Morpho: рынков {len(self.morpho.markets)}, позиций {len(self.morpho.pos)}, блок {self.morpho.block}\n"
-                    f"Moonwell: рынков {len(self.moonwell.markets)}, заёмщиков {len(self.moonwell.accounts)}"
-                    f"{'' if self.mw_accounts else ' (счета выкл до сессии 11)'}\n"
-                    f"аудит: {self.auditor.summary()}\nошибок книг {self.book_errors} — /book, раунды — /rounds\n"
-                    f"кошельки и стоящие tx — у движка Morpho (журнал data/morpho/journal)")
-
-        def pause(a: str) -> str:
-            mins = float(a) if a.replace(".", "", 1).isdigit() else 60.0
-            self.control.pause(mins, "пауза из TG")
-            self.j("pause", minutes=mins)
-            return (f"⏸ пауза {mins:g} мин для всех процессов (data/PAUSE): новых постановок нет, стоящие tx истекут "
-                    f"сами за ≤15 с. Снять — /resume")
-
-        def resume(_a: str) -> str:
-            self.control.resume()
-            self.j("resume")
-            return "▶️ пауза снята" + (f" (но лежит {p})" if (p := self.control.paused()) else "")
-
-        def book(_a: str) -> str:
-            return f"📒 Morpho {self.morpho.summary()}\nMoonwell {self.moonwell.summary()}\nфиды {self.feeds.summary()}"
 
         async def rounds(_a: str) -> str:
             cov = await audit_store.coverage(self.store, day())
             return f"🧾 покрытие за сутки: {cov or 'ликвидаций нет'}\n" + await audit_store.report(self.store, day())
 
-        return {"status": ("состояние движка", status, False), "pause": ("пауза [минут, по умолчанию 60]", pause, False),
-                "resume": ("снять паузу", resume, False), "book": ("книги и фиды", book, False),
-                "rounds": ("аудит раундов за сутки", rounds, False)}
+        return {**bot_screens.commands(self.botx), "rounds": ("аудит раундов за сутки (текстом)", rounds, False)}

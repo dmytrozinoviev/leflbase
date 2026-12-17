@@ -354,7 +354,8 @@ class RoundAuditor:
         elif rec is not None and not row["in_targets"]:
             self.stats["missed_targets"] += 1
         await self.store.put_liq(row)
-        self._j("audit_liq", **{k: row.get(k) for k in ("proto", "pair", "borrower", "block", "tx_idx", "contract",
+        self._j("audit_liq", **{k: row.get(k) for k in ("proto", "pair", "market", "agg", "tx", "sender", "repaid_usd",
+                                                          "borrower", "block", "tx_idx", "contract",
                                                           "atlas", "d_blocks", "tip_gwei", "gas_used", "bonus_usd",
                                                           "gain_usd", "in_book", "in_targets", "round_id", "klass",
                                                           "d_unlock", "taker")})

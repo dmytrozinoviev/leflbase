@@ -358,12 +358,13 @@ async def test_each_revert_goes_to_tg_without_window(tmp_path):
     """Ревью 17.12: каждый откат (`vt_revert`) — в TG; прочие тревоги одного вида — не чаще раза в 5 мин."""
     eng = MorphoEngine(cfg_at(tmp_path))
     sent: list[str] = []
-    eng.tg.send = lambda text: sent.append(text)
+    eng.tg.send = lambda text, level="g": sent.append((level, text))
     for _ in range(3):
         eng.j("vt_revert", key="m1:x", cost_eth=0.4)
     eng.j("feed_gap", frm=1, upto=2)
     eng.j("feed_gap", frm=3, upto=4)
-    assert sum("vt_revert" in t for t in sent) == 3 and sum("feed_gap" in t for t in sent) == 1
+    assert sum("Откат выстрела" in t for _l, t in sent) == 3 and sum("Дыра в логах" in t for _l, t in sent) == 1
+    assert {lv for lv, t in sent if "Откат" in t} == {"r"} and all("Что сделать" in t for _l, t in sent)
 
 
 async def test_sim_fail_or_unprofitable_worst_point_blocks_plan(tmp_path):

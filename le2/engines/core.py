@@ -21,40 +21,12 @@ from ops import config as cfgmod
 from ops import snapshot
 from ops.control import Control, Watchdog
 from ops.journal import Journal
+from bot import alerts as A
 from ops.tg import TG, tr_time
 from oracle.aggregators import Feeds
 from protocols.morpho import census
 from protocols.morpho.book import MorphoBook
 
-# События журнала, которые уходят в TG — с тем, что делать (правило владельца: пуш без действия не нужен).
-ALERTS = {
-    "vt_revert": "выстрел откатился, газ по ставке заплачен. oog=true — газ пула выше модели (GasHop, поправка пула); "
-                 "иначе ProfitTooLow/healthy — /pause до разбора квитанции (cast run <hash>)",
-    "m1_quarantine": "откат M1: причина в карантине (пулы маршрута — вон из маршрутов, рынок — не ставится) до разбора. "
-                     "Разобрать квитанцию (cast run <hash>); снять — удалить data/morpho/QUARANTINE.json (движок "
-                     "перечитает за минуту)",
-    "m1_not_operator": "кошелёк m1 не оператор Lite V3 — полоса снята (иначе откат NotOperator с газом): setOperator с "
-                       "owner — полоса вернётся сама (проверка раз в минуту)",
-    "m1_operator_unread": "оператор Lite V3 у кошелька m1 не прочитан на старте — полоса снята до чтения (повтор раз в "
-                          "минуту, вернётся сама); если держится — проверить узлы hot",
-    "m1_pause": "второй откат M1 за сутки — пауза (data/PAUSE): новых постановок нет. Разобрать оба отката; снять — /resume",
-    "vt_foreign_nonce": "кошелёк снят с работы: nonce съела чужая tx. Проверить, кто слал с ключа; вернуть — рестарт",
-    "vt_settle_stuck": "счётчик nonce на блоке ub не читается 10 с: проверить узлы горячего пула (heartbeat rpc)",
-    "feed_bad_chain": "WS-узел отдаёт чужую цепь: убрать его из ws_heads/ws_logs в network.toml",
-    "clock_alarm": "ритм блоков Base не 200 мс: хардфорк? сверить base_time с цепью до любых выстрелов",
-    "vt_tick_error": "исключение в исполнителе: смотреть журнал, стоящие tx истекут сами",
-    "task_died": "задача процесса упала, процесс выходит: systemd перезапустит; смотреть journalctl",
-    "audit_missed": "на цепи ликвидирован заёмщик, которого не было в книге: смотреть /book (посев, дочитка, drift)",
-    "book_stale": "книги не обновляются: смотреть heartbeat rpc (холодный пул) и book_error в журнале",
-    "book_gap": "снимок книг старше предела дочитки: Morpho сразу досеяна из census (census_error в журнале — "
-                "рестарт процесса); Moonwell (наблюдатель) — `python -m tools.seed_books`, затем рестарт le2-base",
-    "feed_layout_bad": "раскладка слотов агрегатора не совпала с цепью: условные tx по этому фиду ставить нельзя",
-    "feed_gap": "дыра в логах: новые заёмщики за это время могли не попасть в книгу — ждать сверку census (сутки) или "
-                "рестарт процесса с удалённым его снимком (data/book.json.gz — наблюдатель, data/morpho/ — движок): "
-                "старт без снимка сеет Morpho из census",
-}
-ALERT_EACH = {"vt_revert", "m1_quarantine", "m1_pause"}               # каждый откат — в TG (деньги; ревью 17.12), без окна 5 мин
-ALERT_EVERY_S = 300.0                   # одна и та же тревога — не чаще раза в 5 мин
 
 
 class Core:
@@ -64,8 +36,10 @@ class Core:
         rpc.RATE_COOLDOWN_S = c.rpc.rate_cooldown_s
         self.data = c.data_dir / sub if sub else c.data_dir
         self.journal = Journal(self.data / "journal", echo=echo)
-        self.tg = TG(c.tg_token, c.tg_chat, prefix="".join(f"[{x}] " for x in (c.server, c.tag, sub) if x))
+        self.tg = TG(c.tg_token, c.tg_chat, prefix="".join(f"[{x}] " for x in (c.server, sub) if x),
+                     users=c.tg_users, mute_file=c.data_dir / "MUTE")
         self._alert_at: dict[str, float] = {}
+        self.listeners: list = []                       # бот: пуши по записям журнала (доски раундов, 💰)
         self.read = rpc.Pool(c.read_urls, "read", c.rpc.timeout_s, spread=True, reserve=c.rpc_keyed)
         self.logs = rpc.Pool(c.rpc.logs, "logs", c.rpc.timeout_s, spread=True)
         self.clock = BaseClock(c.chain.denim_block, c.chain.denim_block, c.chain.denim_ms, c.chain.block_ms)
@@ -89,11 +63,15 @@ class Core:
     def j(self, kind: str, /, **fields) -> dict:
         """Запись в журнал; тревожные события — ещё и в TG (не чаще ALERT_EVERY_S на вид)."""
         rec = self.journal.write(kind, **fields)
-        todo = ALERTS.get(kind)
-        if todo and (kind in ALERT_EACH or time.time() - self._alert_at.get(kind, 0.0) >= ALERT_EVERY_S):
+        if kind in A.ALERTS and (kind in A.ALERT_EACH or time.time() - self._alert_at.get(kind, 0.0) >= A.ALERT_EVERY_S):
             self._alert_at[kind] = time.time()
-            brief = ", ".join(f"{k}={v}" for k, v in fields.items() if k not in ("hashes",))[:300]
-            self.tg.send(f"⚠️ {tr_time()} {kind}: {brief}\nЧто делать: {todo}")
+            level, text = A.render(kind, fields, tr_time())
+            self.tg.send(text, level=level)
+        for cb in self.listeners:
+            try:
+                cb(rec)
+            except Exception as e:                      # noqa: BLE001 — пуши бота не роняют журнал
+                self.journal.write("listener_error", kind=kind, err=f"{type(e).__name__}: {e}"[:200])
         return rec
 
     # ── крючки подкласса ───────────────────────────────────────────────────────────────────────────
@@ -118,7 +96,6 @@ class Core:
     def _x_snapshot(self) -> tuple[list[int], dict]: return [], {}
     def _x_summary(self) -> dict: return {}
     def _x_heartbeat(self) -> dict: return {}
-    def _x_heartbeat_line(self, rec: dict) -> str: return ""
     async def _x_minute(self) -> None: ...
     async def _x_preflight(self, out: dict) -> None: ...
     def _x_tasks(self, loop: asyncio.AbstractEventLoop) -> list: return []
@@ -238,19 +215,15 @@ class Core:
 
     # ── служебные циклы ────────────────────────────────────────────────────────────────────────────
     async def heartbeat_loop(self) -> None:
-        last_tg = time.time()
+        """Раз в `heartbeat_s` — запись в журнал. В TG не идёт (17.12: сводка за сутки у бота, `bot.pushes`)."""
         while True:
             await asyncio.sleep(self.cfg.ops.heartbeat_s)
-            rec = self.j("heartbeat", uptime_h=round((time.time() - self.t_start) / 3600, 2),
-                         head=self.feed.head.n if self.feed.head else None, feed=dict(self.feed.stats),
-                         lag_ms_max=self.watchdog.take_lag(),
-                         rpc={"|".join(k): v for k, v in rpc.counts(reset=True).items()},
-                         paused=self.control.paused(), morpho=self.morpho.summary(), feeds=self.feeds.summary(),
-                         book_errors=self.book_errors, **self._x_heartbeat())
-            if time.time() - last_tg >= self.cfg.ops.tg_heartbeat_h * 3600:
-                last_tg = time.time()
-                self.tg.send(f"💓 {tr_time()} голова {rec['head']}{self._x_heartbeat_line(rec)}, "
-                             f"пауза: {rec['paused'] or 'нет'}")
+            self.j("heartbeat", uptime_h=round((time.time() - self.t_start) / 3600, 2),
+                   head=self.feed.head.n if self.feed.head else None, feed=dict(self.feed.stats),
+                   lag_ms_max=self.watchdog.take_lag(),
+                   rpc={"|".join(k): v for k, v in rpc.counts(reset=True).items()},
+                   paused=self.control.paused(), morpho=self.morpho.summary(), feeds=self.feeds.summary(),
+                   book_errors=self.book_errors, **self._x_heartbeat())
 
     async def refresh_loop(self) -> None:
         """Раз в минуту: крючок процесса (балансы флота); якорь времени по HTTP-заголовку (если WS не даёт timestampMs)."""
@@ -297,12 +270,15 @@ class Core:
         tasks = [*self.feed.tasks(), pulse, loop.create_task(self.heartbeat_loop(), name="heartbeat"),
                  loop.create_task(self.refresh_loop(), name="refresh"), loop.create_task(self.tg.run(), name="tg"),
                  loop.create_task(self.books_loop(), name="books"), *self._x_tasks(loop)]
-        self.tg.send(f"🟢 старт {tr_time()} режим {self.cfg.mode}, голова {pre['head']}{self._x_start_line()}")
+        self.tg.send(f"🟢 Запущен {tr_time()}: режим {'🔴 бой' if self.cfg.mode == 'live' else '👻 тень'}, голова "
+                     f"{pre['head']}{self._x_start_line()}\n👉 Что сделать: ничего, если рестарт ожидаемый; нет — /errors",
+                     level="r")
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
         for t in done:
             if t.exception():
                 self.j("task_died", task=t.get_name(), err=repr(t.exception())[:300])
-                await self.tg.send_now(f"🛑 задача {t.get_name()} упала: {t.exception()!r}"[:400])
+                await self.tg.send_now(f"🛑 Процесс выходит: упала задача {t.get_name()}: {t.exception()!r}"[:300]
+                                       + "\n👉 Что сделать: systemd поднимет через 10 с; повторяется — journalctl")
                 raise SystemExit(3)
 
     async def smoke(self) -> dict:

@@ -34,6 +34,9 @@ import time
 
 from eth_utils import keccak
 
+from bot import pushes as bot_pushes
+from bot import state as bot_state
+from bot.zone import Zone
 from chain import rpc
 from chain.feed import Head
 from dex import gates
@@ -55,6 +58,7 @@ from strategies.morpho_unlock import ROLE as M1_ROLE, Env, MorphoUnlock
 
 SUB = "morpho"
 WETH = "0x4200000000000000000000000000000000000006"         # предразвёрнутый WETH OP Stack (Base)
+USDC = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"         # USDC Base: цена ETH в $ по пулам (бот: зона, 💰)
 SHADOW_LITE = "0x" + "00" * 20                          # тень без Lite V3: calldata никуда не уходит
 L1_FEE_TX_BYTES = 700                                   # размер tx Lite V3 с маршрутом — для L1 fee в Env
 PREEMPT_AGE = 10                                        # вытеснение: хвост старше N блоков с закрытыми воротами (§9.5)
@@ -109,6 +113,10 @@ class MorphoEngine(Core):
         self._quar_mtime = None
         self._quar_load()
         self.lane.on_revert = self._m1_revert
+        # бот (17.12): снимок для экранов наблюдателя, 💰 по квитанции, зона 🌡 — tx не шлют, ставки не трогают
+        self.zone = Zone(self, c.tg.zone_min_usd)
+        self.lane.receipt_extra = lambda p, rc: bot_pushes.gain(self, p, rc)
+        self.listeners.append(lambda rec: bot_pushes.engine_rec(self, rec))
 
     def claim_wallets(self) -> None:
         """Один кошелёк — один процесс-исполнитель: свои адреса → data/<процесс>/WALLETS; чужие файлы — сверка."""
@@ -191,6 +199,11 @@ class MorphoEngine(Core):
         p = max(ps, key=lambda x: x.liq)
         px = (p.sqrt_p / 2 ** 96) ** 2                  # token1 за token0 в сырых единицах
         return 1.0 / px if p.t0 == weth else px
+
+    def eth_usd(self) -> float | None:
+        """$ за 1 ETH по пулам WETH/USDC (бот: зона, 💰); None — пул не прочитан."""
+        w = self.wei_per(USDC)
+        return 1e18 / (w * 1e6) if w else None
 
     def m1_env(self) -> Env | None:
         h = self.feed.head
@@ -531,9 +544,6 @@ class MorphoEngine(Core):
                 "probe_threshold": self.probe.threshold_wei, "pools": self.pools.summary(self._stream_ok()),
                 "m1": {**self.m1.summary(), "virtual": self.m1_virtual, "sim": self.pre.stats if self.pre else None}}
 
-    def _x_heartbeat_line(self, rec: dict) -> str:
-        return f", стоят {rec['lane']['standing']}, легло {rec['lane']['landed']}"
-
     async def _m1_operators(self, first: bool = False) -> None:
         """R8 / ревью п.7: выстрел — от любой полосы m1, оператор Lite V3 — у каждой. Нет — полоса снята (откат
         NotOperator с газом); не прочитали — на старте снята до чтения (fail-closed), повтор раз в минуту (ревью п.13)."""
@@ -579,7 +589,9 @@ class MorphoEngine(Core):
             out["sign_p50_ms"] = round(next(iter(self.fleet.wallets.values())).signer.bench(100), 3)
 
     def _x_tasks(self, loop: asyncio.AbstractEventLoop) -> list:
-        return [loop.create_task(self.probe.run(), name="vpool_probe")] if self.cfg.probe.enabled else []
+        out = [loop.create_task(bot_state.engine_loop(self, self.data / "state.json", self.data / "RESTART"),
+                                name="bot_state")]
+        return out + ([loop.create_task(self.probe.run(), name="vpool_probe")] if self.cfg.probe.enabled else [])
 
     def _x_start_line(self) -> str:
         return (f", движок Morpho (рынки с Dual), кошельков {len(self.fleet)}, M1 "

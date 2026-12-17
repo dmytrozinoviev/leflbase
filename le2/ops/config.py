@@ -98,7 +98,6 @@ class Probe(_M):
 class Ops(_M):
     watchdog_stall_s: float = 30.0
     heartbeat_s: float = 3600.0
-    tg_heartbeat_h: float = 24.0
 
 
 class Morpho(_M):
@@ -216,6 +215,10 @@ class M1(_M):
         return v
 
 
+class Tg(_M):
+    zone_min_usd: float = 50.0                  # пуш 🌡 «зона»: премия в периметре, которую откроет следующий раунд (17.12)
+
+
 class Flag(_M):
     on: bool
     remove_by: dt.date
@@ -237,6 +240,7 @@ class Config(_M):
     gate: Gate = Gate()
     bid: Bid = Bid()
     m1: M1 = M1()
+    tg: Tg = Tg()
     flags: dict[str, Flag] = {}
     # из .env
     mode: str = "shadow"
@@ -287,7 +291,7 @@ def param_count(cfg: Config) -> int:
     данные, не параметры (флаги считаются отдельно правилом даты удаления)."""
     n = 0
     for sec in (cfg.chain, cfg.rpc, cfg.vt, cfg.probe, cfg.ops, cfg.morpho, cfg.moonwell, cfg.books, cfg.dex, cfg.audit,
-                cfg.gate, cfg.bid, cfg.m1):
+                cfg.gate, cfg.bid, cfg.m1, cfg.tg):
         for name, v in sec:
             if isinstance(v, (int, float, bool)) or (isinstance(v, str) and name not in ("name", "sequencer")):
                 n += 1

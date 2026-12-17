@@ -119,6 +119,7 @@ class VtLane:
         self.live_tip_floor = live_tip_floor
         self.standing: dict[str, Standing] = {}
         self.on_revert: Callable[[Plan, dict], None] | None = None   # слой 4 (движок): откат с причиной → карантин/пауза
+        self.receipt_extra: Callable[[Plan, dict], dict] | None = None   # бот (17.12): поля из квитанции в vt_landed (прибыль)
         self._busy = False
         self._tasks: set[asyncio.Task] = set()
         self.stats = {"placed": 0, "rolled": 0, "landed": 0, "expired": 0, "replaced": 0, "send_err": 0,
@@ -486,7 +487,13 @@ class VtLane:
         price = int(rc.get("effectiveGasPrice") or "0x0", 16)
         l1 = int(rc.get("l1Fee") or "0x0", 16)
         self.stats["landed"] += 1
-        rec = self.j("vt_landed", key=p.key, wallet=w.name, nonce=st.nonce, hash=rc["transactionHash"],
+        extra: dict = {}
+        if self.receipt_extra is not None:
+            try:
+                extra = self.receipt_extra(p, rc) or {}
+            except Exception as e:                     # noqa: BLE001 — учёт прибыли не роняет исполнителя
+                extra = {"extra_err": f"{type(e).__name__}: {e}"[:120]}
+        rec = self.j("vt_landed", **extra, key=p.key, wallet=w.name, nonce=st.nonce, hash=rc["transactionHash"],
                block=int(rc["blockNumber"], 16), idx=int(rc["transactionIndex"], 16), status=int(rc["status"], 16),
                gas_used=gas_used, price=price, l1=l1, cost_wei=gas_used * price + l1, tip=st.tip, rolls=st.rolls,
                meta=p.meta)
