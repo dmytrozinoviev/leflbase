@@ -176,6 +176,7 @@ class M1(_M):
     adv_min_eth: float = 0.01
     adv_max_blocks: int = 1500
     second_move: float = 0.06
+    budget_ms: float = 100.0                    # потолок расчёта плана в цикле событий (лучшая цель — всегда)
     lite: str = ""                              # адрес Lite V3 (не развёрнут — решение владельца); пусто — в бою M1 молчит
     shadow_lanes_eth: list[float] = [1.4, 1.4, 0.15]   # тень без кошельков m1: балансы полос (старт 3 ETH, §6.1)
 

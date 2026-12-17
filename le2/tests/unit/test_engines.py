@@ -289,3 +289,37 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
         assert "m1" in eng._x_heartbeat() and eng._x_heartbeat()["m1"]["virtual"] is False
     finally:
         await eng.close()
+
+
+async def test_engine_m1_again_on_head_with_budget(tmp_path):
+    """17.12: севшие цели (`again_q`) движок ставит снова на каждой голове (раньше очередь не забирал никто); расчёт —
+    с потолком `[m1] budget_ms` (deadline в Env), обрезка — `cut` в `m1_eval`; пусто/пауза/бой без Lite — не зовёт."""
+    from chain.feed import Head
+    eng = MorphoEngine(cfg_at(tmp_path))
+    try:
+        eng.feed.head = Head(n=100, hash="0x", ts=1_797_500_000, ms=0, base_fee=10 ** 7, exact=False, src="t", t_recv=0.0)
+        eng.gas.base_wei = 10 ** 7
+        rec, seen = [], []
+        eng.j = lambda k, **kw: rec.append((k, kw)) or {}
+
+        def again(env):
+            seen.append(env.deadline)
+            eng.m1.cut = "планы"
+            return []
+        eng.m1.again = again
+        eng.m1_again()
+        assert seen == []                                               # очередь пуста — не зовём
+        eng.m1.again_q["k"] = object()
+        t0 = time.perf_counter()
+        eng._on_head(eng.feed.head)
+        assert len(seen) == 1 and t0 < seen[0] <= time.perf_counter() + eng.cfg.m1.budget_ms / 1000
+        ev = [kw for k, kw in rec if k == "m1_eval"]
+        assert ev and ev[-1]["kind"] == "again" and ev[-1]["cut"] == "планы"
+        eng.control.paused = lambda: "STOP"
+        eng.m1_again()
+        eng.control.paused = lambda: ""
+        eng.m1_virtual = False                                          # бой без Lite V3
+        eng.m1_again()
+        assert len(seen) == 1
+    finally:
+        await eng.close()

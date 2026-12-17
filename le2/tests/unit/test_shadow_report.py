@@ -52,3 +52,22 @@ def test_m1_match_plan_before_liq_ahead_and_windows():
     assert (m["liqs"], m["dual"], m["with_plan"], m["ahead"], m["bonus_plan"]) == (4, 3, 2, 1, 1400)
     txt = "\n".join(m1_lines(plans + [{"k": "m1_error"}], m))
     assert "планов 3" in txt and "ошибок 1" in txt and "✅ впереди" in txt and "плана не было" in txt and "не Dual" in txt
+
+
+def test_engine_lines_and_extra_before_rounds():
+    """17.12: здоровье движка в отчёте тени (цикл, поток, 429, пулы, книга, расчёты M1 и обрезки бюджета); строки M1 и
+    движка стоят до раундов — обрезка под TG режет раунды, а не их."""
+    from tools.shadow_report import engine_lines, health, render
+    recs = [{"k": "heartbeat", "t": 1.0, "lag_ms_max": 120, "feed": {"gap": 0, "http_heads": 2},
+             "rpc": {"node|logs|getLogs|rate": 3, "node|read|call|ok": 10},
+             "morpho": {"markets": 76, "positions": 58022, "drift": 0},
+             "pools": {"tracked": 116, "live": 110, "stream_ok": True},
+             "m1": {"why": {"условия ворот": 5, "кусок 0": 1}}},
+            {"k": "m1_eval", "ms": 30.0}, {"k": "m1_eval", "ms": 140.0, "cut": "планы"},
+            {"k": "loop_lag", "ms": 240, "where": "chain/rpc.py:135 call ×1 < ssl:write"}, {"k": "pool_drift"}]
+    txt = "\n".join(engine_lines(recs, {"state": "active", "restarts": "0", "cpu_pct": 3.0, "mem_mb": 180}))
+    for s in ("рестартов 0", "429 всего 3", "рынков 76", "живых 110 из 116", "pool_drift 1", "max 140.0 мс",
+              "обрезок бюджета 1", "условия ворот 5", "chain/rpc.py:135"):
+        assert s in txt, s
+    out = render(0.0, {}, "R" * 5000, health([]), {}, ["M1 тень: x", "движок: y"])
+    assert "M1 тень: x" in out[:4000] and "движок: y" in out[:4000] and out.index("движок: y") < out.index("раунды")

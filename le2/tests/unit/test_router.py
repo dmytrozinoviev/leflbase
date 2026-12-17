@@ -60,7 +60,7 @@ def test_plan_splits_and_capacity_is_shared_across_plans():
     a = one.plan(COLL, USDC, amount, repaid_per_coll=0.90)
     assert a["seized"] == amount and len(a["legs"]) == 2 and a["legs"][-1]["bps"] == 0
     assert sum(l["amount"] for l in a["legs"]) == amount and 0 < a["legs"][0]["bps"] < 10_000
-    assert a["legs"][0]["hops"] == [(P1, USDC)] and a["gas"] == (20_000 + 101_000) + (20_000 + 306_000)   # G18: uniswap / прочие
+    assert a["legs"][0]["hops"] == [(P1, USDC)] and a["gas"] == (20_000 + 101_000) + (20_000 + 203_000)   # G18: uniswap; GasHop 17.12: slipstream
     b = one.plan(COLL, USDC, amount, repaid_per_coll=0.90)        # вторая цель того же раунда — пулы уже сдвинуты
     assert 0 < b["out"] < a["out"]
     fresh = Book(ps, params).plan(COLL, USDC, amount, repaid_per_coll=0.90)

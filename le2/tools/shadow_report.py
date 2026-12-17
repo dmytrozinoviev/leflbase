@@ -8,7 +8,9 @@
 - процесс: CPU (среднее за окно по `CPUUsageNSec` юнита) и память — если юнит systemd задан;
 - M1 в тени (сессия 6 ч.1, 17.12): планы движка `le2-morpho` (журнал data/morpho, `m1_plan`) против ликвидаций аудитора
   по (рынок, заёмщик): стоял ли план до блока ликвидации (окно — `[m1] max_blocks` по transmit, `adv_max_blocks` заранее),
-  класс, наша ставка против ставки победителя (вне Atlas). Нет журнала движка — раздела нет.
+  класс, наша ставка против ставки победителя (вне Atlas). Нет журнала движка — раздела нет;
+- здоровье движка (17.12): цикл и `loop_lag`, поток, 429 по узлам, тревоги, пулы (живых / ведомых, `pool_drift`), книга
+  движка, расчёты M1 (p50/max мс, обрезки бюджета `cut`, причины пропуска целей).
 
     python -m tools.shadow_report --since <unix> --from-block <N>          отчёт и пуш
     python -m tools.shadow_report --since <unix> --from-block <N> --dry    только печать
@@ -123,6 +125,32 @@ def m1_lines(recs: list[dict], match: dict | None) -> list[str]:
     return out
 
 
+def engine_lines(recs: list[dict], u: dict) -> list[str]:
+    """Здоровье движка le2-morpho по его журналу (heartbeat — раз в час; счётчики пулов и M1 — с последнего старта)."""
+    h = health(recs)
+    hb = [r for r in recs if r.get("k") == "heartbeat"]
+    last = hb[-1] if hb else {}
+    f, m, pl, m1 = h.get("feed") or {}, h.get("morpho") or {}, last.get("pools") or {}, last.get("m1") or {}
+    ev = sorted(r.get("ms") or 0 for r in recs if r.get("k") == "m1_eval")
+    cut = Counter(r.get("cut") for r in recs if r.get("k") == "m1_eval" and r.get("cut"))
+    ll = h.get("loop_lag") or []
+    why = sorted((m1.get("why") or {}).items(), key=lambda kv: -kv[1])[:4]
+    out = [f"движок: {u.get('state', '?')}, рестартов {u.get('restarts', '?')}, CPU {u.get('cpu_pct', '?')}%, "
+           f"память {u.get('mem_mb', '?')} МБ; heartbeat {h['heartbeats']}, lag_ms_max {h.get('lag_ms_max')}, "
+           f"замеров > 200 мс {len(ll)}{f' (max {ll[-1]})' if ll else ''}",
+           f"движок поток: дыр {f.get('gap')}, голов по HTTP {f.get('http_heads', 0)}, пауз WS {f.get('ws_pause', 0)}, "
+           f"фантомов {f.get('ws_phantom', 0)}; 429 всего {h.get('rate429')}; тревоги {h.get('alerts') or 'нет'}",
+           f"движок книга: рынков {m.get('markets')}, позиций {m.get('positions')}, drift {m.get('drift')}; пулы: живых "
+           f"{pl.get('live')} из {pl.get('tracked')}, поток {'ок' if pl.get('stream_ok') else 'нет'}, "
+           f"pool_drift {sum(r.get('k') == 'pool_drift' for r in recs)}",
+           f"M1 расчёт: {len(ev)} в журнале (p50 {ev[(len(ev) - 1) // 2] if ev else 0}, max {ev[-1] if ev else 0} мс), "
+           f"обрезок бюджета {sum(cut.values())}{f' {dict(cut)}' if cut else ''}; пропуски целей: "
+           + (", ".join(f"{w} {n}" for w, n in why) or "—")]
+    if h.get("lag_where"):
+        out.append("движок, где цикл стоял: " + "; ".join(f"{n}: {w}" for w, n in h["lag_where"])[:400])
+    return out
+
+
 def unit_stats(unit: str) -> dict:
     try:
         out = subprocess.run(["systemctl", "show", unit, "-p", "CPUUsageNSec", "-p", "MemoryCurrent",
@@ -145,7 +173,7 @@ def unit_stats(unit: str) -> dict:
     return res
 
 
-def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
+def render(since: float, cov: dict, rounds: str, h: dict, u: dict, extra: list[str] = ()) -> str:
     hours = (time.time() - since) / 3600
     lines = [f"🌗 Тень le2 — итог за {hours:.1f} ч ({tr_time(since)} → {tr_time()})"]
     if cov:
@@ -178,6 +206,7 @@ def render(since: float, cov: dict, rounds: str, h: dict, u: dict) -> str:
     lines.append("Что сделать: покрытие Morpho < 100% или drift ≠ 0 — смотреть /book и журнал; lag_ms_max > 200 или "
                  "CPU > 60% — тип сервера (§9.1); иначе — сессия 1 закрыта, дальше сессия 2. "
                  "Счётчики книг и потока — с последнего старта процесса.")
+    lines += list(extra)                                # M1 и движок — до раундов: обрезка под TG режет раунды, не их
     head = "\n".join(lines)
     return head + "\nраунды с ликвидациями:\n" + (rounds if len(rounds) <= 3900 - len(head) else rounds[:max(0, 3880 - len(head))] + " …")
 
@@ -204,7 +233,7 @@ async def run(a: argparse.Namespace) -> int:
     finally:
         await st.close()
     h = health(journal_records(cfg.data_dir / "journal", a.since))
-    txt = render(a.since, cov, rounds, h, unit_stats(a.unit))
+    extra: list[str] = []
     ej = cfg.data_dir / "morpho" / "journal"
     if ej.exists():
         erecs = journal_records(ej, a.since)
@@ -219,9 +248,8 @@ async def run(a: argparse.Namespace) -> int:
             match = m1_match([r for r in erecs if r.get("k") == "m1_plan"], liqs, dual, cfg.m1.max_blocks,
                              cfg.m1.adv_max_blocks)
         eu = unit_stats("le2-morpho") if a.unit else {}
-        extra = m1_lines(erecs, match) + ([f"движок: {eu.get('state')}, рестартов {eu.get('restarts')}, CPU "
-                                           f"{eu.get('cpu_pct')}%, память {eu.get('mem_mb')} МБ"] if eu else [])
-        txt = txt + "\n" + "\n".join(extra)
+        extra = m1_lines(erecs, match) + engine_lines(erecs, eu)
+    txt = render(a.since, cov, rounds, h, unit_stats(a.unit), extra)
     out = cfg.data_dir / "runs" / f"shadow_report_{time.strftime('%Y%m%d_%H%M', time.gmtime())}.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(txt + "\n\n" + json.dumps(h, ensure_ascii=False, indent=1) + "\n")

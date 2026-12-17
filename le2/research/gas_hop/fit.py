@@ -5,7 +5,7 @@
 import sys
 from collections import defaultdict
 
-ROUTER = {"uniswap": (101_000, 24_000), "pancake": (325_000, 32_000)}      # dex/router.py на 17.12 (до этой калибровки)
+ROUTER = {"uniswap": (101_000, 24_000), "pancake": (325_000, 32_000)}      # ⚠ модель ДО калибровки 17.12 (сравнение «было»); действующая — dex/router.py GAS_HOP
 DEFAULT = (306_000, 63_000)
 
 

@@ -8,8 +8,10 @@ M1 (сессия 6 ч.1, 17.12): AnswerUpdated агрегатора Dual → `Mo
 шлёт). Нет (тень до решений владельца: Lite V3, капитал) — план только в журнал `m1_plan`: виртуальные полосы
 `[m1] shadow_lanes_eth` (балансы; полоса занята планом на окно режима, цель с живым планом не переставляется), адрес
 Lite — нулевой; аудитор наблюдателя сравнивает с победителями (`tools.shadow_report`).
-Расчёт плана синхронный (роутер, ворота) — время в `m1_eval.ms`, остановки цикла ловит сторож G19; ⚠ до боя — потолок
-времени или вынос расчёта (ревью 17.12). Раунд старше головы на `[m1] max_blocks` (дочитка после дыры WS) не считается.
+Расчёт плана синхронный (роутер, ворота) — время в `m1_eval.ms`, остановки цикла ловит сторож G19; потолок —
+`[m1] budget_ms` (17.12) — мягкий, на число целей: сбор целей и лучшая по премии цель считаются всегда (бронь Atlas
+— по всем целям раунда), следующие — пока бюджет не вышел; обрезка — `m1_eval.cut`. Худший случай (крупный первый
+рынок, тяжёлый роутер лучшей цели) не ограничен — смотреть `m1_eval.ms` в тени. Раунд старше головы на `[m1] max_blocks` (дочитка после дыры WS) не считается.
 
 Состав книги: рынок отсекается, когда все его фиды распознаны (`Feeds.resolve`) и Dual среди них нет. Рынок держат:
 фид, который реестр ещё не распознал (сбой RPC при классификации), и фид, бывший Dual хоть раз за жизнь процесса
@@ -133,6 +135,7 @@ class MorphoEngine(Core):
     def _on_head(self, h: Head) -> None:
         super()._on_head(h)
         self.lane.on_head(h.n)
+        self.m1_again()
 
     def _on_log(self, lg: dict) -> None:
         a = lg.get("address", "").lower()
@@ -190,18 +193,29 @@ class MorphoEngine(Core):
         h = self.feed.head
         if h is not None and r.block and h.n - r.block > self.cfg.m1.max_blocks:
             return                                      # старый раунд из дочитки — план на него не нужен
+        self._m1_run(lambda env: self.m1.on_transmit(r, env) if r.kind == "round" else self.m1.advance(r.agg, env),
+                     agg=r.agg, round=r.round_id, kind=r.kind)
+
+    def m1_again(self) -> None:
+        """Севшие цели (`again_q`: посадка, долей у цели ещё хватает) — поставить снова на тот же раунд (17.12: раньше
+        очередь копилась, а движок её не забирал — перестановка ждала следующего раунда)."""
+        if self.m1.again_q and not self.control.paused() and (self.m1_virtual or self.cfg.m1.lite):
+            self._m1_run(self.m1.again, kind="again")
+
+    def _m1_run(self, fn, **tag) -> None:
         t0 = time.perf_counter()
         try:
             env = self.m1_env()
             if env is None:
                 return
-            plans = self.m1.on_transmit(r, env) if r.kind == "round" else self.m1.advance(r.agg, env)
+            env.deadline = t0 + self.cfg.m1.budget_ms / 1000     # потолок расчёта в цикле (ревью 17.12)
+            plans = fn(env)
         except Exception as e:                          # noqa: BLE001 — стратегия не роняет движок
-            self.j("m1_error", agg=r.agg, round=r.round_id, kind=r.kind, err=f"{type(e).__name__}: {e}"[:200])
+            self.j("m1_error", **tag, err=f"{type(e).__name__}: {e}"[:200])
             return
         ms = round((time.perf_counter() - t0) * 1000, 1)
-        if plans or ms >= M1_JOURNAL_MS:
-            self.j("m1_eval", agg=r.agg, round=r.round_id, kind=r.kind, plans=len(plans), ms=ms)
+        if plans or ms >= M1_JOURNAL_MS or self.m1.cut:
+            self.j("m1_eval", **tag, plans=len(plans), ms=ms, **({"cut": self.m1.cut} if self.m1.cut else {}))
         for pl in plans:
             if self.m1_virtual:
                 self._m1_journal(pl, env)

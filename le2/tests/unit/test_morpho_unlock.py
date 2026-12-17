@@ -183,10 +183,13 @@ async def test_again_after_landing():
     p = s.on_transmit(rnd(58_000 * 10 ** 8, block=900), env())[0]
     p.on_done("expired", {})
     assert s.again(env()) == []
-    p.on_done("landed", {})
+    p.on_done("landed", {"status": 0})                                       # откат (GL) — тот же план снова не ставим
+    assert not s.again_q
+    p.on_done("landed", {"status": 1})
     assert len(s.again(env(head=1000))) == 1 and not s.again_q
-    p.on_done("landed", {})
-    assert s.again(env(head=900 + 151)) == []                               # окно раунда прошло
+    p.on_done("landed", {"status": 1})
+    assert s.again(env(head=1000, free=0)) == [] and s.again_q               # полос нет — цель ждёт в очереди
+    assert s.again(env(head=900 + 151)) == [] and not s.again_q              # окно раунда прошло
 
 
 def test_threshold_sign_and_tip_search_and_helpers():
@@ -271,7 +274,7 @@ async def test_lane_drops_second_rearm_above_max_tip_and_again_uses_pinned_round
     lane.on_round(AGG, R + 2, 56_000 * 10 ** 8)                                # вторая замена в том же окне
     await _settle(lane)
     assert st.dropped and len(lane.sender.sent) == 2 and any(r["k"] == "vt_drop" for r in j)
-    st.plan.on_done("landed", {})
+    st.plan.on_done("landed", {"status": 1})
     again = s.again(env())
     assert len(again) == 1 and again[0].round == (AGG, R + 1)                  # стояла на R+1 с порогом answer
     assert [pv(x)[3] for x in again[0].preds(0)][2] == (R + 1) << A.SECONDARY_BIT
@@ -407,3 +410,20 @@ async def test_stale_answer_of_unlogged_feed_does_not_override_tick():
         assert "заранее: второй фид после тика" not in s.why
         s.advance(AGG, env())
         assert "заранее: второй фид после тика" not in s.why
+
+
+async def test_budget_cuts_after_best_target():
+    """[m1] budget_ms (17.12): бюджет вышел — лучшая по премии цель всё равно считается, остальные нет; сбор целей не
+    режется (бронь Atlas b0 — по всем целям раунда, ревью); `cut` и счётчик `budget`; новый расчёт сбрасывает `cut`,
+    в т.ч. ранний выход on_transmit."""
+    _b, _f, s = await setup()
+    r = rnd(34_000 * 10 ** 8)                                               # обе цели ликвидируемы
+    assert len(s.on_transmit(r, env())) == 2 and s.cut == "" and s.stats["budget"] == 0
+    one = s.on_transmit(r, env(deadline=0.0))                               # бюджет вышел до начала
+    assert [p.meta["borrower"] for p in one] == [ALICE] and s.cut == "планы" and s.stats["budget"] == 1
+    assert len(s.on_transmit(r, env())) == 2 and s.cut == ""
+    s.cut = "планы"
+    s.on_transmit(Round("0x" + "00" * 20, R, 1, 0, 900, "0x", 3), env())         # чужой агрегатор — ранний выход
+    assert s.cut == ""
+    _b2, _f2, s2 = await setup(p=M1Params(adv_band=0.5))
+    assert len(s2.advance(AGG, env(deadline=0.0))) == 1 and s2.cut == "планы"   # заранее: сбор полный, считается лучшая

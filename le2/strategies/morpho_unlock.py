@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import dataclasses
 import math
+import time
 from dataclasses import dataclass, field
 from typing import Callable
 
@@ -75,6 +76,7 @@ class Env:
     mult: float                                # `[vt] basefee_mult`
     reserve_pct: float                         # `[vt] reserve_pct`
     busy: set = field(default_factory=set)     # ключи уже стоящих планов (`VtLane.standing`)
+    deadline: float = math.inf                 # time.perf_counter(), после которого расчёт обрезается (`[m1] budget_ms`)
 
 
 @dataclass
@@ -128,17 +130,28 @@ class MorphoUnlock:
         self.book, self.feeds, self.pools, self.lite = book, feeds, pools, lite.lower()
         self.p, self.gp, self.rp, self.cls, self.wei_per, self.role = p, gate, router, classes, wei_per, role
         self.again_q: dict[str, Cand] = {}         # севшие цели — поставить снова
-        self.stats = {"plans": 0, "b0": 0, "tail": 0, "advance": 0, "cut2": 0}
+        self.stats = {"plans": 0, "b0": 0, "tail": 0, "advance": 0, "cut2": 0, "budget": 0}
         self.why: dict[str, int] = {}
+        self.cut = ""                              # где последний расчёт обрезан по бюджету ("" — не обрезан)
+
+    def _over(self, env: Env, where: str) -> bool:
+        """Бюджет расчёта вышел: отметить место (первое) и прекратить сбор/расчёт. Время — perf_counter."""
+        if time.perf_counter() < env.deadline:
+            return False
+        if not self.cut:
+            self.cut = where
+            self.stats["budget"] += 1
+        return True
 
     # ── входы ядра ──────────────────────────────────────────────────────────────────────────────────
     def on_transmit(self, r: Round, env: Env) -> list[Plan]:
         """AnswerUpdated агрегатора Dual (R ещё не разлочен): цели под новым ответом; условие — разлок R."""
+        self.cut = ""
         fs = [f for f in self.feeds.by_agg.get(r.agg, []) if f.kind == "dual" and f.slots]
         if not fs or r.kind != "round":
             return []
         by_proxy = {f.proxy: f for f in fs}
-        cands = []
+        cands = []                                      # сбор целей не режем: бронь Atlas b0 — по всем целям раунда
         for mid in {mid for f in fs for mid in self.book.by_proxy.get(f.proxy, ())}:
             m = self.book.markets[mid]
             f = next((by_proxy[px] for px, _e in m.feeds if px in by_proxy), None)
@@ -171,6 +184,7 @@ class MorphoUnlock:
     def advance(self, agg: str, env: Env) -> list[Plan]:
         """Заранее на answer(R+1): позиции фидов Dual агрегатора, которым до границы ≤ adv_band."""
         cands = []
+        self.cut = ""
         for f in self.feeds.by_agg.get(agg, []):
             if f.kind != "dual" or not f.slots or f.round <= 0:      # раунд ещё не видели (рестарт) — не гадаем
                 continue
@@ -190,9 +204,16 @@ class MorphoUnlock:
 
     def again(self, env: Env) -> list[Plan]:
         """Севшие цели — снова: страж под новый кусок, ворота по свежим пулам, раунд — на котором план стоял к посадке."""
+        self.cut = ""
         cs = [c for c in self.again_q.values() if env.head - c.block0 <= self._max_age(c)]
         self.again_q.clear()
-        return self._plans(cs, env)
+        out = self._plans(cs, env)
+        if self.cut or env.free <= 0 or not self.lite:  # не считали (бюджет, нет полос, нет Lite) — вернуть в очередь
+            done = {pl.key for pl in out}
+            for c in cs:
+                if self.key(c) not in done and self.key(c) not in env.busy:
+                    self.again_q.setdefault(self.key(c), c)
+        return out
 
     # ── отбор и план ────────────────────────────────────────────────────────────────────────────────
     def _near(self, m: Market, ts: int) -> list[tuple[str, int]]:
@@ -236,9 +257,9 @@ class MorphoUnlock:
                     b0.consume(coll, loan, int(amt * k))
         atlas_move = {a: price_move(s.sp0, s.sp) for a, s in b0.sim.items()}
         out: list[Plan] = []
-        for c, pos, q in quotes[:env.free * 3]:
-            if len(out) >= env.free:
-                break
+        for i, (c, pos, q) in enumerate(quotes[:env.free * 3]):
+            if len(out) >= env.free or (i and self._over(env, "планы")):
+                break                                   # бюджет: лучшая по премии цель считается всегда
             pl = self._one(c, pos, q, (b0, tail), atlas_move, env)
             if pl is not None:
                 out.append(pl)
@@ -320,8 +341,8 @@ class MorphoUnlock:
             return (ps is not None and ps.shares >= need_shares and head - c.block0 <= self._max_age(c)
                     and not self._moved(pinned))
 
-        def done(outcome: str, _rec: dict) -> None:
-            if outcome == "landed":
+        def done(outcome: str, rec: dict) -> None:
+            if outcome == "landed" and rec.get("status") == 1:     # откат (GL, проигрыш) — не ставить снова тем же планом
                 self.again_q[key] = pin["cur"]
 
         def rearmed(_rid: int, ok: bool) -> None:
