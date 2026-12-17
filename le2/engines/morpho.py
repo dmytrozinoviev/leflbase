@@ -81,7 +81,7 @@ class MorphoEngine(Core):
                                gate=GateParams(**c.gate.model_dump()), router=RouterParams(mids=tuple(c.dex.mids)),
                                classes=classes(c.bid), wei_per=self.wei_per)
         self.m1_seen: dict[str, tuple] = {}             # тень: ключ цели → (раунд, режим, класс) последнего в журнале
-        self.m1_vbusy: dict[str, int] = {}              # тень: ключ цели → блок, до которого занята виртуальная полоса
+        self.m1_vbusy: dict[str, tuple[int, int]] = {}  # тень: ключ цели → (блок, до которого занята, № полосы)
         self.l1_wei = 0                                 # L1 fee tx Lite V3 (раз в минуту)
         self._m1_tasks: set[asyncio.Task] = set()
 
@@ -169,18 +169,20 @@ class MorphoEngine(Core):
             return None
         c = self.cfg
         if self.m1_virtual:
-            for k in [k for k, ub in self.m1_vbusy.items() if ub < h.n]:
+            for k in [k for k, (ub, _i) in self.m1_vbusy.items() if ub < h.n]:
                 del self.m1_vbusy[k]
-            lanes = sorted(c.m1.shadow_lanes_eth, reverse=True)[len(self.m1_vbusy):]
-            free, bal = len(lanes), int(lanes[0] * 1e18) if lanes else 0
+            taken = {i for _ub, i in self.m1_vbusy.values()}
+            bals = sorted((int(x * 1e18) for i, x in enumerate(c.m1.shadow_lanes_eth) if i not in taken), reverse=True)
             busy: set = set(self.m1_vbusy)
         else:
-            ws = [w for w in self.fleet.by_role(M1_ROLE) if not w.leased_by and not w.paused and w.balance > 0]
-            free, bal = len(ws), max((w.balance for w in ws), default=0)
+            ws = [w for w in self.fleet.by_role(M1_ROLE)
+                  if not w.leased_by and not w.paused and w.balance > 0 and w.nonce.chain >= 0]   # как `lease`
+            bals = sorted((w.balance for w in ws), reverse=True)
             busy = set(self.lane.standing)
+        free, bal = len(bals), bals[0] if bals else 0
         return Env(head=h.n, ts=h.ts or self.clock.ts(h.n), base_wei=self.gas.base_wei, tip_floor_wei=self.lane.tip_floor(),
                    balance_wei=bal, l1_fee_wei=self.l1_wei, free=free, bump=c.vt.replace_bump,
-                   mult=c.vt.basefee_mult, reserve_pct=c.vt.reserve_pct, busy=busy)
+                   mult=c.vt.basefee_mult, reserve_pct=c.vt.reserve_pct, busy=busy, balances=bals)
 
     def m1_on_round(self, r: Round) -> None:
         """AnswerUpdated Dual → план на разлок R; разлок → заранее на answer(R+1). Ошибка стратегии цикл не роняет."""
@@ -232,8 +234,15 @@ class MorphoEngine(Core):
 
     def _m1_journal(self, pl, env: Env) -> None:
         m = pl.meta
-        self.m1_vbusy[pl.key] = m["block0"] + (self.cfg.m1.adv_max_blocks if m["mode"] == "advance"
-                                               else self.cfg.m1.max_blocks)
+        # виртуальная аренда — как `WalletFleet.lease`: наименьшая свободная полоса ≥ min_balance (ревью 17.12)
+        taken = {i for _ub, i in self.m1_vbusy.values()}
+        free = [(x, i) for i, x in enumerate(self.cfg.m1.shadow_lanes_eth)
+                if i not in taken and x * 1e18 >= pl.min_balance]
+        if not free:
+            self.j("m1_vskip", key=pl.key, why="нет виртуальной полосы под min_balance", min_eth=pl.min_balance / 1e18)
+            return
+        self.m1_vbusy[pl.key] = (m["block0"] + (self.cfg.m1.adv_max_blocks if m["mode"] == "advance"
+                                                else self.cfg.m1.max_blocks), min(free)[1])
         sig = (m["round"], m["mode"], m["klass"])
         if self.m1_seen.get(pl.key) == sig:
             return                                      # та же цель на тот же раунд тем же классом уже в журнале

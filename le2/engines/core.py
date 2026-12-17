@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import asyncio
+import gc
 import time
 
 from chain import rpc
@@ -27,6 +28,8 @@ from protocols.morpho.book import MorphoBook
 
 # События журнала, которые уходят в TG — с тем, что делать (правило владельца: пуш без действия не нужен).
 ALERTS = {
+    "vt_revert": "выстрел откатился, газ по ставке заплачен. oog=true — газ пула выше модели (GasHop, поправка пула); "
+                 "иначе ProfitTooLow/healthy — /pause до разбора квитанции (cast run <hash>)",
     "vt_foreign_nonce": "кошелёк снят с работы: nonce съела чужая tx. Проверить, кто слал с ключа; вернуть — рестарт",
     "vt_settle_stuck": "счётчик nonce на блоке ub не читается 10 с: проверить узлы горячего пула (heartbeat rpc)",
     "feed_bad_chain": "WS-узел отдаёт чужую цепь: убрать его из ws_heads/ws_logs в network.toml",
@@ -42,6 +45,7 @@ ALERTS = {
                 "рестарт процесса с удалённым его снимком (data/book.json.gz — наблюдатель, data/morpho/ — движок): "
                 "старт без снимка сеет Morpho из census",
 }
+ALERT_EACH = {"vt_revert"}               # каждый откат — в TG (деньги; ревью 17.12), без окна 5 мин
 ALERT_EVERY_S = 300.0                   # одна и та же тревога — не чаще раза в 5 мин
 
 
@@ -78,7 +82,7 @@ class Core:
         """Запись в журнал; тревожные события — ещё и в TG (не чаще ALERT_EVERY_S на вид)."""
         rec = self.journal.write(kind, **fields)
         todo = ALERTS.get(kind)
-        if todo and time.time() - self._alert_at.get(kind, 0.0) >= ALERT_EVERY_S:
+        if todo and (kind in ALERT_EACH or time.time() - self._alert_at.get(kind, 0.0) >= ALERT_EVERY_S):
             self._alert_at[kind] = time.time()
             brief = ", ".join(f"{k}={v}" for k, v in fields.items() if k not in ("hashes",))[:300]
             self.tg.send(f"⚠️ {tr_time()} {kind}: {brief}\nЧто делать: {todo}")
@@ -279,6 +283,9 @@ class Core:
         loop = asyncio.get_running_loop()
         pulse = loop.create_task(self.watchdog.pulse(), name="pulse")     # сторож жив и во время посева книг
         self.j("books", **await self.books_start())
+        gc.collect()
+        gc.freeze()                                     # книга после посева — в постоянное поколение: полная сборка
+        #                                                 не обходит 58k позиций (17.12: остановки цикла ≈240 мс — gc?)
         tasks = [*self.feed.tasks(), pulse, loop.create_task(self.heartbeat_loop(), name="heartbeat"),
                  loop.create_task(self.refresh_loop(), name="refresh"), loop.create_task(self.tg.run(), name="tg"),
                  loop.create_task(self.books_loop(), name="books"), *self._x_tasks(loop)]

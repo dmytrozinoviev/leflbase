@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from dex.pools import PoolState
-from dex.router import SimPool, sqrt_at
+from dex.router import GAS_PER_LEG, SimPool, hop_gas, sqrt_at
 from exec.validity import pred_storage
 
 SQRTP_MASK = (1 << 160) - 1
@@ -138,6 +138,47 @@ def route_out_at(legs: list[dict], coll: str, states: Mapping[str, PoolState], m
             a, tin = out, tout
         total += a
     return total
+
+
+def route_ticks(legs: list[dict], coll: str, states: Mapping[str, PoolState], move: float, mids,
+                p: GateParams) -> dict[str, int] | None:
+    """Инициализированные тики, которые пересекут НАШИ ноги, если цены пулов залога сдвинуты против нас на move (как в
+    `route_out_at`): {пул: тиков}. Газ выстрела, впущенного воротами на сдвиге до x, считается здесь, а не только на
+    текущей цене (17.12: лимит по текущей цене — откат по газу, если в сдвинутой области тики гуще). None — не исполнимо."""
+    want = _route(legs, coll, states)
+    if want is None:
+        return None
+    sim: dict[str, SimPool] = {}
+    start: dict[str, int] = {}
+    for leg in legs:
+        a, tin = float(leg["amount"]), coll
+        for addr, tout in leg["hops"]:
+            sp = sim.get(addr)
+            if sp is None:
+                st = states[addr]
+                sp = _shifted(st, tin, p.mid_move if is_mid(st, mids) else move, 0.0)
+                if sp is None:
+                    return None
+                sim[addr], start[addr] = sp, sp.tc
+            out, s2 = sp.step(tin, a)
+            if out <= 0:
+                return None
+            sp.apply(tin, out, s2)
+            a, tin = out, tout
+    return {a: abs(bisect_right(sp.tk, sp.tc) - bisect_right(sp.tk, start[a])) for a, sp in sim.items()}
+
+
+def legs_gas(legs: list[dict], coll: str, states: Mapping[str, PoolState], moves, mids, p: GateParams) -> int:
+    """Газ ног (без обвязки контракта) — худший по точкам сдвига `moves` цен пулов залога против нас (`route_ticks`);
+    точка, где ноги не исполнимы (за окном), пропускается. 0 — нигде не исполнимо."""
+    worst = 0
+    for mv in moves:
+        ticks = route_ticks(legs, coll, states, mv, mids, p)
+        if ticks is not None:
+            g = (sum(GAS_PER_LEG + sum(hop_gas(states[a].venue)[0] for a in leg["pools"]) for leg in legs)
+                 + sum(n * hop_gas(states[a].venue)[1] for a, n in ticks.items()))
+            worst = max(worst, g)
+    return worst
 
 
 def safe_move(legs: list[dict], coll: str, states: Mapping[str, PoolState], floor_out: float, mids,

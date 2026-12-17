@@ -427,3 +427,99 @@ async def test_budget_cuts_after_best_target():
     assert s.cut == ""
     _b2, _f2, s2 = await setup(p=M1Params(adv_band=0.5))
     assert len(s2.advance(AGG, env(deadline=0.0))) == 1 and s2.cut == "планы"   # заранее: сбор полный, считается лучшая
+
+
+def test_min_liq_shares_is_exact_boundary():
+    """17.12: наименьшее число долей, при котором позиция ликвидируема (borrowed > maxBorrow) — точная граница."""
+    tba, tbs, coll, lltv = 10 ** 12 + 7, 10 ** 18 - 3, 10 ** 8, 86 * 10 ** 16
+    for price in (58_000 * 10 ** 34, 34_123 * 10 ** 34 + 11):
+        s = M.min_liq_shares(coll, tba, tbs, price, lltv)
+        assert not M.healthy(coll, s, tba, tbs, price, lltv) and M.healthy(coll, s - 1, tba, tbs, price, lltv)
+
+
+async def test_guard_blocks_repay_that_makes_target_healthy():
+    """17.12 (ревью перед боем): страж долей — не только «≥ нашего куска»: заёмщик погасил часть долга (или пред-ликвидация
+    / чужой кусок), позиция по цене размера здорова — условие ложно и tx не ляжет (иначе откат в Morpho, газ платим)."""
+    for liq, answer in ((10 ** 12, 58_000), (3 * 10 ** 10, 44_917)):
+        b, _f, s = await setup(liq=liq, p=M1Params(consume=0.0))
+        p = s.on_transmit(rnd(answer * 10 ** 8), env())[0]
+        m, price = b.markets[MID], answer * 10 ** 34
+        guard = pv(p.preds(1065)[2])[3]
+        tba, tbs = m.tba_at(0), m.tbs
+        liq_min = M.min_liq_shares(10 ** 8, tba, tbs, price, m.lltv)
+        assert abs(guard - max(int(shares_for(50_000) * p.meta["part"]), liq_min)) <= 1     # цена размера ±округление
+        assert not M.healthy(10 ** 8, guard, tba, tbs, price, m.lltv)                    # на страже — ликвидируема
+    assert p.meta["part"] < 1 and abs(guard - liq_min) <= 1           # тонкий пул: кусок мал, держит граница здоровья
+    assert M.healthy(10 ** 8, guard - 2, tba, tbs, price, m.lltv)                        # погасил ниже — здорова
+
+
+async def test_gas_limit_covers_ticks_at_gate_shift():
+    """17.12: ворота пускают tx на сдвиге цены до x — газ считается и там. Густые тики ниже текущей цены (в зоне допуска)
+    при плане без пересечений: лимит растёт на газ их пересечения, иначе на сдвиге — откат по газу."""
+    b, f, s0 = await setup(p=M1Params(consume=0.0))
+    base = s0.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    dense = {t: 0 for t in range(TICK - 1200, TICK - 300, 10)}               # ≈90 «тиков» на 3–11% ниже цены
+    ps = pools(pool(P1, COLL, LOAN, 10 ** 12, tick=TICK, ticks=dense, lo=TICK - 4000, hi=TICK + 4000))
+    s = MorphoUnlock(b, s0.feeds, ps, lite=LITE, p=M1Params(consume=0.0), gate=GateParams(),
+                     router=RouterParams(mids=(), max_age_s=1e9), classes=CLS, wei_per=lambda t: WEI_PER_USDC_RAW)
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.meta["x"] > 0.03                                                 # зона тиков — внутри допуска
+    assert p.meta["gas_exp"] >= base.meta["gas_exp"] + 3 * 24_000             # свои пересечения на сдвиге — в газе
+    assert p.gas_limit == int(p.meta["gas_exp"] * 1.35)
+
+
+async def test_lanes_ranked_by_balance():
+    """17.12 (M1-1): i-я цель раунда (по премии) считает ставку по i-й по балансу свободной полосе, план несёт нужный
+    баланс — аренда берёт наименьшую подходящую. Раньше все планы считались по наибольшей полосе → третья цель на
+    полосе 0.15 ETH падала в vt_no_funds."""
+    _b, _f, s = await setup()
+    r = rnd(34_000 * 10 ** 8)
+    big, small = 10 ** 18, 3 * 10 ** 15
+    plans = s.on_transmit(r, env(free=2, balance_wei=big, balances=[big, small]))
+    by = {p.meta["borrower"]: p for p in plans}
+    assert by[ALICE].min_balance <= big                                     # крупнейшая цель — крупная полоса
+    assert BOB not in by or by[BOB].min_balance <= small                    # вторая — в пределах малой полосы или нет
+    mid = 5 * 10 ** 16
+    two = {p.meta["borrower"]: p for p in s.on_transmit(r, env(free=2, balance_wei=big, balances=[big, mid]))}
+    assert BOB in two and two[BOB].min_balance <= mid < two[ALICE].min_balance   # вторая цель — под малую полосу
+    same = s.on_transmit(r, env(free=2, balance_wei=big, balances=[big, big]))
+    assert len(same) == 2 and all(p.min_balance <= big for p in same)
+
+
+async def test_fleet_lease_best_fit_with_min_balance():
+    from exec.wallet_fleet import WalletFleet
+    from tests.unit.fakes import KEY
+    from eth_account import Account
+    k2, k3 = Account.create().key.hex(), Account.create().key.hex()
+    f = WalletFleet({"a": KEY, "b": k2, "c": k3}, {"a": "m1", "b": "m1", "c": "m1"}, 8453)
+    for n, bal in (("a", 14 * 10 ** 17), ("b", 14 * 10 ** 17), ("c", 15 * 10 ** 16)):
+        f.wallets[n].balance, f.wallets[n].nonce.chain = bal, 0
+    w = await f.lease("m1", "x", 10 ** 17)
+    assert w.name == "c"                                                    # наименьшая подходящая — малая полоса
+    assert (await f.lease("m1", "y", 10 ** 18)).balance == 14 * 10 ** 17
+    assert (await f.lease("m1", "z", 10 ** 18)).balance == 14 * 10 ** 17
+    assert await f.lease("m1", "w", 10 ** 15) is None                       # все заняты
+
+
+async def test_full_take_guard_is_exact_shares_above_2_53():
+    """Ревью 17.12: цель целиком (part = seized) — страж ровно pos.shares; float давал > shares в ≈50% случаев при
+    долях ≥ 2^53 → страж ложен на цепи, цель молча пропускалась."""
+    sh = 50_000_000_000_000_017 * 1000 + 7                                  # ≈5e19, не кратно степени двойки
+    _b, _f, s = await setup(pos={ALICE: (sh, 10 ** 8)}, p=M1Params(consume=0.0))
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.meta["part"] == 1.0 and pv(p.preds(1065)[2])[3] == sh
+
+
+async def test_gas_at_shift_fails_b0_falls_to_tail():
+    """Ревью 17.12: газ на сдвиге не держит b0 (густые тики по всей зоне допуска) — пробуем хвост, а не снимаем цель;
+    лимит плана — по газу на сдвиге."""
+    b, f, s0 = await setup(liq=2 * 10 ** 11, p=M1Params(consume=0.6))
+    first = s0.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert first.meta["klass"] == "b0"
+    dense = {t: 0 for t in range(TICK - int(first.meta["x"] * 10_000), TICK - 50, 2)}
+    ps = pools(pool(P1, COLL, LOAN, 2 * 10 ** 11, tick=TICK, ticks=dense, lo=TICK - 4000, hi=TICK + 4000))
+    s = MorphoUnlock(b, s0.feeds, ps, lite=LITE, p=M1Params(consume=0.6), gate=GateParams(),
+                     router=RouterParams(mids=(), max_age_s=1e9), classes=CLS, wei_per=lambda t: WEI_PER_USDC_RAW)
+    p = s.on_transmit(rnd(58_000 * 10 ** 8), env())[0]
+    assert p.meta["klass"] == "tail" and p.meta["gas_exp"] > 10 * first.meta["gas_exp"]
+    assert p.gas_limit == int(p.meta["gas_exp"] * 1.35)

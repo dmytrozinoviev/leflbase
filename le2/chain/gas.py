@@ -5,6 +5,7 @@ insufficient funds). L1 fee берём сверху: `getL1FeeUpperBound(раз�
 """
 from __future__ import annotations
 
+import math
 import time
 
 from chain.codec import make_call_encoder
@@ -52,9 +53,20 @@ def fits(balance_wei: int, gas_limit: int, max_fee: int, l1_fee: int, reserve_pc
     return gas_limit * max_fee + l1_fee <= usable
 
 
+FEE_SLACK_WEI = 1_000              # запас maxFee на газ: замена = max(base·k + tip·bump + 1, maxFee·bump + 1), а maxFee
+#                                   несёт +номер переката (G12) — без запаса замена в потолке баланса падала в no_funds (ревью 17.12)
+
+
 def max_tip_wei(balance_wei: int, gas_limit: int, base_wei: int, mult: float, l1_fee: int,
                 reserve_pct: float, headroom: float = 1.0) -> int:
     """Наибольший tip, при котором tx (и её замена ×headroom) проходит проверку баланса. 0 — не помещается."""
     usable = balance_wei * (1 - reserve_pct / 100) - l1_fee
-    per_gas = usable / gas_limit / headroom - base_wei * mult
+    per_gas = (usable / gas_limit - FEE_SLACK_WEI) / headroom - base_wei * mult
     return max(0, int(per_gas))
+
+
+def need_balance(gas_limit: int, tip_wei: int, base_wei: int, mult: float, l1_fee: int, reserve_pct: float,
+                 headroom: float = 1.0) -> int:
+    """Баланс EOA, при котором tx (и её замена ×headroom, как `max_tip_wei` и замена в `vt_lane`) проходит `fits`."""
+    return math.ceil((gas_limit * (headroom * (base_wei * mult + tip_wei) + FEE_SLACK_WEI) + l1_fee)
+                     / (1 - reserve_pct / 100))

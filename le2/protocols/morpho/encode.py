@@ -62,8 +62,10 @@ def position_slot(market_id: str, borrower: str) -> int:
 
 
 def guard_predicate(morpho: str, market_id: str, borrower: str, shares: int, frac: float = 0.5) -> dict:
-    """У цели осталось ≥ frac её долей долга (не взята Atlas или конкурентом раньше нас в том же блоке)."""
-    return pred_storage(morpho, position_slot(market_id, borrower), ">=", max(1, int(shares * frac)), LOW128)
+    """У цели осталось ≥ frac её долей долга (не взята Atlas или конкурентом раньше нас в том же блоке). frac ≥ 1 — порог
+    `shares` ровно, без float (17.12: доли ≥ 2^53 — float терял младшие разряды точной границы)."""
+    v = int(shares) if frac >= 1.0 else int(shares * frac)
+    return pred_storage(morpho, position_slot(market_id, borrower), ">=", max(1, v), LOW128)
 
 
 def collateral_predicate(morpho: str, market_id: str, borrower: str, collateral: int) -> dict:

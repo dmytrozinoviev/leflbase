@@ -67,6 +67,7 @@ class Plan:
     #                                                (раунд, answer) → новые preds(ub) | KEEP | None (снять)
     on_rearm: Callable[[int, bool], None] | None = None  # (раунд, встала ли замена) — стратегия фиксирует раунд
     max_tip: int = 0                               # потолок tip замены на новом раунде (под него считались ворота); 0 — нет
+    min_balance: int = 0                           # баланс EOA, под который считалась ставка (аренда — наименьший ≥ него)
 
 
 @dataclass
@@ -124,7 +125,7 @@ class VtLane:
         if why:
             self.j("vt_skip", key=plan.key, why=f"пауза: {why}")
             return None
-        w = await self.fleet.lease(plan.role, plan.key)
+        w = await self.fleet.lease(plan.role, plan.key, plan.min_balance)
         if w is None:
             self.stats["no_wallet"] += 1
             self.j("vt_skip", key=plan.key, why=f"нет свободного кошелька роли {plan.role}")
@@ -385,6 +386,9 @@ class VtLane:
                gas_used=gas_used, price=price, l1=l1, cost_wei=gas_used * price + l1, tip=st.tip, rolls=st.rolls,
                meta=p.meta)
         w.balance -= gas_used * price + l1
+        if rec.get("status") == 0:                     # откат: газ по ставке заплачен — тревога в TG (ядро, 17.12)
+            self.j("vt_revert", key=p.key, wallet=w.name, hash=rc["transactionHash"], cost_eth=round(
+                (gas_used * price + l1) / 1e18, 5), gas_used=gas_used, limit=p.gas_limit, oog=gas_used >= p.gas_limit * 0.98)
         await self._release(st)
         self._done(p, "landed", rec)
 

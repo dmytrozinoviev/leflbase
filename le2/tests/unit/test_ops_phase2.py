@@ -219,3 +219,27 @@ def test_where_counts_samples_per_place_and_caps_places():
     where = {"a.py:1 f": [2, ""], "b.py:2 g": [5, "json:dumps"]}
     assert C._fmt(where) == "b.py:2 g ×5 < json:dumps | a.py:1 f ×2"
     assert C._fmt({}) == "?"
+
+
+async def test_watchdog_names_long_gc_in_slow_loop():
+    """17.12: полная сборка мусора держит GIL — сторож снимает одну выборку в случайном месте. Длительная сборка (≥ 20 мс)
+    за время пульса попадает в место остановки первой; короткие — нет."""
+    import asyncio
+    import gc
+    import time as _t
+    from ops.control import Watchdog
+    got: list[tuple[float, str]] = []
+    wd = Watchdog(30.0, on_slow=lambda ms, where: got.append((ms, where)))
+    try:
+        task = asyncio.create_task(wd.pulse(period=0.01))
+        await asyncio.sleep(0.03)
+        wd._gc("start", {"generation": 2})
+        _t.sleep(0.25)                               # «сборка» в цикле событий
+        wd._gc("stop", {"generation": 2})
+        wd._gc("start", {"generation": 0})
+        wd._gc("stop", {"generation": 0})            # мгновенная — не в счёт
+        await asyncio.sleep(0.05)
+        task.cancel()
+    finally:
+        gc.callbacks.remove(wd._gc)
+    assert len(got) == 1 and got[0][1].startswith("gc gen2 2") and "gen0" not in got[0][1]

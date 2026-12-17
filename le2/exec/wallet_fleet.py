@@ -48,13 +48,14 @@ class WalletFleet:
         return [w for w in self.wallets.values() if w.role == role]
 
     async def lease(self, role: str, key: str, min_balance: int = 0) -> Wallet | None:
-        """Свободный кошелёк роли с наибольшим балансом ≥ min_balance; None — свободных нет."""
+        """Свободный кошелёк роли с балансом ≥ min_balance: при min_balance > 0 — наименьший подходящий (17.12: крупные
+        полосы остаются крупным целям раунда), иначе — с наибольшим балансом; None — подходящих нет."""
         async with self._lock:
             free = [w for w in self.by_role(role)
                     if not w.leased_by and not w.paused and w.nonce.chain >= 0 and w.balance >= min_balance]
             if not free:
                 return None
-            w = max(free, key=lambda x: x.balance)
+            w = min(free, key=lambda x: x.balance) if min_balance > 0 else max(free, key=lambda x: x.balance)
             w.leased_by = key
             return w
 

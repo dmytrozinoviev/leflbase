@@ -1,5 +1,6 @@
 """Разрезка main.py (3а п.1, 16.12): наблюдатель и движок Morpho на одном ядре; книга движка — рынки с Dual;
 пауза общая для процессов (data/STOP, data/PAUSE)."""
+import dataclasses
 import fcntl
 import os
 import time
@@ -249,7 +250,7 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
                 "round": 77, "block0": 100, "tip_gwei": 860.0, "edge_wei": 3 * 10 ** 16, "x": 0.05, "a_move": 0.01,
                 "seized": 10 ** 8, "part": 0.5, "gas_exp": 400_000, "pools": [], "feed2": {}}
         pl = Plan(key="m1:x:" + MB.ALICE, role="m1", to="0x" + "00" * 20, data=b"", gas_limit=540_000, tip_wei=860,
-                  preds=lambda ub: [], meta=meta)
+                  preds=lambda ub: [], meta=meta, min_balance=int(0.5e18))  # не влезает в 0.15 — займёт крупную
 
         def on_transmit(r, env):
             calls.append(("t", r.round_id, env.free, env.balance_wei, env.head))
@@ -261,10 +262,18 @@ async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path
         eng._on_log(ans)
         c = eng.cfg.m1
         assert calls[0] == ("t", 77, 3, int(1.4e18), 100)                     # полосы тени: 1.4, 1.4, 0.15
-        env = eng.m1_env()                                                    # план занял крупную полосу
+        env = eng.m1_env()                                                    # план занял крупную полосу (min_balance)
         assert (env.free, env.balance_wei, env.busy) == (2, int(1.4e18), {pl.key})
         plans = [kw for k, kw in rec if k == "m1_plan"]
         assert len(plans) == 1 and plans[0]["klass"] == "b0" and plans[0]["tip_gwei"] == 860.0
+        assert eng.m1_vbusy[pl.key][1] in (0, 1)                             # виртуальная аренда: наименьшая ≥ 0.5 ETH
+        small = dataclasses.replace(pl, key="m1:y:" + MB.ALICE, min_balance=int(0.1e18))
+        eng._m1_journal(small, env)
+        assert eng.m1_vbusy[small.key][1] == 2                                # мелкий план — в полосу 0.15, как lease
+        huge = dataclasses.replace(pl, key="m1:z:" + MB.ALICE, min_balance=int(2e18))
+        eng._m1_journal(huge, env)
+        assert huge.key not in eng.m1_vbusy and rec[-1][0] == "m1_vskip"     # больше любой свободной — не встаёт
+        del eng.m1_vbusy[small.key]
         assert any(k == "m1_eval" and kw["plans"] == 1 for k, kw in rec)
         eng.feed.head = Head(n=400, hash="0x", ts=1_797_500_080, ms=0, base_fee=10 ** 7, exact=False, src="t",
                              t_recv=0.0)                              # окно плана (100 + 150) прошло — полоса свободна
@@ -323,3 +332,15 @@ async def test_engine_m1_again_on_head_with_budget(tmp_path):
         assert len(seen) == 1
     finally:
         await eng.close()
+
+
+async def test_each_revert_goes_to_tg_without_window(tmp_path):
+    """Ревью 17.12: каждый откат (`vt_revert`) — в TG; прочие тревоги одного вида — не чаще раза в 5 мин."""
+    eng = MorphoEngine(cfg_at(tmp_path))
+    sent: list[str] = []
+    eng.tg.send = lambda text: sent.append(text)
+    for _ in range(3):
+        eng.j("vt_revert", key="m1:x", cost_eth=0.4)
+    eng.j("feed_gap", frm=1, upto=2)
+    eng.j("feed_gap", frm=3, upto=4)
+    assert sum("vt_revert" in t for t in sent) == 3 and sum("feed_gap" in t for t in sent) == 1

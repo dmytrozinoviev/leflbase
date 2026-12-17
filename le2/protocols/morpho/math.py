@@ -78,6 +78,14 @@ def hf(collateral: int, shares: int, tba: int, tbs: int, price: int, lltv: int) 
     return max_borrow(collateral, price, lltv) / b if b else float("inf")
 
 
+def min_liq_shares(collateral: int, tba: int, tbs: int, price: int, lltv: int) -> int:
+    """Наименьшее число долей долга, при котором позиция с залогом `collateral` ликвидируема по цене `price`
+    (borrowed > maxBorrow). Страж M1 (17.12): долей у цели ≥ этого при залоге ≤ нашего — позиция ликвидируема и после
+    частичного погашения, пред-ликвидации или чужого куска (проценты долг только растят — в безопасную сторону)."""
+    mb = max_borrow(collateral, price, lltv)
+    return mb * (tbs + VIRTUAL_SHARES) // (tba + VIRTUAL_ASSETS) + 1
+
+
 def liq_price(collateral: int, shares: int, tba: int, tbs: int, lltv: int) -> int:
     """Цена оракула, на которой позиция заведомо здорова, а чуть ниже — уже нет (верхняя оценка границы с точностью
     до округлений; служит ключом сортировки, вердикт — `healthy`). 0 — долга нет; без залога — «бесконечность»."""

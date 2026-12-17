@@ -15,7 +15,9 @@ pragma solidity 0.8.28;
  * Только с сервера (бесключевой узел, малыми дозами); на цепь ничего не шлём:
  *   FOUNDRY_PROFILE=fork FORK_URL=… GASHOP_POOLS=../research/gas_hop/pools.json \
  *     forge test --match-path test/GasHop.fork.t.sol --isolate -vv
- * Вывод — строки `GASHOP venue pool dir frac gas ticks` → `research/gas_hop/fit.py`. Без FORK_URL тест ничего не делает.
+ * Вывод — строки `GASHOP venue pool dir frac gas ticks t0 t1 spacing` → `research/gas_hop/fit.py` (17.12 вечер: t0/t1/spacing —
+ * сдвиг цены и число слов битовой карты, которые прошёл своп: газ растёт с объёмом при тех же тиках). Без FORK_URL тест
+ * ничего не делает.
  */
 
 interface VmG {
@@ -79,7 +81,7 @@ contract SwapProbe {
 
 contract GasHopFork {
     VmG constant vm = VmG(address(uint160(uint256(keccak256("hevm cheat code")))));
-    uint256[5] FRACS_BP = [uint256(5), 50, 300, 1000, 2500];     // доля баланса входного токена пула, б.п.
+    uint256[6] FRACS_BP = [uint256(5), 20, 50, 100, 300, 1000];  // доля баланса входного токена пула, б.п.
 
     function _tick(address p) internal view returns (int24 t) {
         (bool ok, bytes memory r) = p.staticcall(abi.encodeWithSignature("slot0()"));
@@ -140,7 +142,9 @@ contract GasHopFork {
                         int24 t1 = _tick(p);
                         uint256 n = _crossed(p, t0, t1);
                         glog.log(string.concat("GASHOP ", venues[i], " ", vm.toString(p), " ", vm.toString(dir), " ",
-                                               vm.toString(FRACS_BP[k]), " ", vm.toString(used), " ", vm.toString(n)));
+                                               vm.toString(FRACS_BP[k]), " ", vm.toString(used), " ", vm.toString(n), " ",
+                                               vm.toString(int256(t0)), " ", vm.toString(int256(t1)), " ",
+                                               vm.toString(int256(IPoolG(p).tickSpacing()))));
                     } catch {
                         glog.log(string.concat("GASHOP_FAIL ", venues[i], " ", vm.toString(p), " ", vm.toString(dir), " ",
                                                vm.toString(FRACS_BP[k])));

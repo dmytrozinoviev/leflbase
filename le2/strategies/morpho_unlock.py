@@ -38,11 +38,13 @@ cutoff без разлока — M3 (сессия 7). Стратегия не ш
 from __future__ import annotations
 
 import dataclasses
+import functools
 import math
 import time
 from dataclasses import dataclass, field
 from typing import Callable
 
+from chain.gas import need_balance
 from dex import gates
 from dex.gates import GateParams
 from dex.pools import Pools
@@ -77,6 +79,7 @@ class Env:
     reserve_pct: float                         # `[vt] reserve_pct`
     busy: set = field(default_factory=set)     # ключи уже стоящих планов (`VtLane.standing`)
     deadline: float = math.inf                 # time.perf_counter(), после которого расчёт обрезается (`[m1] budget_ms`)
+    balances: list = field(default_factory=list)   # балансы свободных EOA роли по убыванию (17.12: i-я цель — i-я полоса)
 
 
 @dataclass
@@ -260,7 +263,9 @@ class MorphoUnlock:
         for i, (c, pos, q) in enumerate(quotes[:env.free * 3]):
             if len(out) >= env.free or (i and self._over(env, "планы")):
                 break                                   # бюджет: лучшая по премии цель считается всегда
-            pl = self._one(c, pos, q, (b0, tail), atlas_move, env)
+            k = len(out)                                # i-я поставленная цель (по убыванию премии) — i-я по балансу полоса
+            lane_env = dataclasses.replace(env, balance_wei=env.balances[k]) if k < len(env.balances) else env
+            pl = self._one(c, pos, q, (b0, tail), atlas_move, lane_env)
             if pl is not None:
                 out.append(pl)
         out.sort(key=lambda pl: -pl.meta["edge_wei"])
@@ -311,6 +316,21 @@ class MorphoUnlock:
             need = a_move + self.p.min_move if klass == "b0" else self.p.min_move
             got = self._tip_for(tol, max(1, env.tip_floor_wei), b.tip_wei, need) if b.tip_wei > 0 else None
             why = "ставка или ворота"
+            if got is None:
+                continue
+            # газ на сдвиге допуска (17.12): ворота пускают tx и при цене пулов, сдвинутой против нас до x, — свой своп
+            # идёт из другой точки и пересекает другие тики; лимит — по худшей из точек 0..x, ставка и допуск — заново;
+            # не держит — следующий класс (хвост: допуск от min_move)
+            gas_w = gates.legs_gas(legs, m.coll, states, [got[1] * k / 4 for k in (1, 2, 3, 4)], mids, self.gp)
+            if self.p.gas_base + gas_w > gas_exp:
+                gas_exp = self.p.gas_base + gas_w
+                limit = int(gas_exp * self.p.limit_mult)
+                tol = functools.partial(tol, limit=limit)
+                b = bid(edge_wei, limit, self.cls[klass], floor_wei=env.tip_floor_wei, balance_wei=env.balance_wei,
+                        base_wei=env.base_wei, l1_fee_wei=env.l1_fee_wei, basefee_mult=env.mult,
+                        reserve_pct=env.reserve_pct, headroom=env.bump, gas_spend=gas_exp)
+                got = self._tip_for(tol, max(1, env.tip_floor_wei), b.tip_wei, need) if b.tip_wei > 0 else None
+                why = "газ на сдвиге допуска"
             if got is not None:
                 break
         else:
@@ -319,8 +339,14 @@ class MorphoUnlock:
         gp = gates.pool_preds(legs, m.coll, states, x, mids, self.gp)
         if not gp:
             return self._skip("условия ворот")
-        frac = min(1.0, part / q["seized"])
-        need_shares = max(1, int(pos.shares * frac))
+        frac = min(1.0, part / q["seized"])                     # для журнала; доли стража — целым (ревью 17.12)
+        # страж долей (17.12): ≥ нашего куска и ≥ границы ликвидируемости при нынешнем залоге по цене размера — частичное
+        # погашение, пред-ликвидация Morpho или чужой кусок, после которых позиция здорова, не пускают tx (откат в Morpho
+        # «healthy position» — газ по ставке платим); долей ≥ границы при залоге ≤ нашего — позиция ликвидируема
+        liq_min = M.min_liq_shares(pos.coll, m.tba_at(env.ts), m.tbs, c.price, m.lltv)
+        if liq_min > pos.shares:
+            return self._skip("не ликвидируема по цене размера")
+        need_shares = max(1, pos.shares if part >= q["seized"] else pos.shares * part // q["seized"], liq_min)
         # размер от ядра (16.12): seizedAssets ≤ кусок роутера и ≤ (полное, залог) × (1 − 0.2%) — объём в ногах не больше
         # смоделированного (ревью п.5), долей Morpho спишет не больше frac × долей при любой цене исполнения ≤ цены размера
         seized = M.shot_seized(q["seized"], part, pos.coll)
@@ -328,7 +354,7 @@ class MorphoUnlock:
             return self._skip("кусок 0")
         # страж: долей ≥ нашего куска, залог не вырос (довнесли — позиция могла стать здоровой, ревью п.3) и не меньше
         # изъятия (цель частично взяли раньше нас — Morpho откатился бы, а газ платится)
-        guard = [guard_predicate(self.book.morpho, m.id, c.who, pos.shares, frac),
+        guard = [guard_predicate(self.book.morpho, m.id, c.who, need_shares, 1.0),
                  collateral_predicate(self.book.morpho, m.id, c.who, pos.coll),
                  collateral_min_predicate(self.book.morpho, m.id, c.who, seized)] + feed2
         data = encode_lite_v3(m.params(), c.who, seized, 0, route_legs(legs))
@@ -358,7 +384,9 @@ class MorphoUnlock:
                 "round": c.round, "th": c.th, "seized": seized, "part": round(frac, 4), "gas_exp": gas_exp,
                 "block0": c.block0, "pools": list(states),     # пулы ног — калибровка газа по площадкам (G18)
                 "feed2": pinned}
-        return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip,
+        # баланс под ставку с запасом на замену: аренда возьмёт наименьшую полосу не меньше (17.12)
+        min_bal = need_balance(limit, tip, env.base_wei, env.mult, env.l1_fee_wei, env.reserve_pct, env.bump)
+        return Plan(key=key, role=self.role, to=self.lite, data=data, gas_limit=limit, tip_wei=tip, min_balance=min_bal,
                     preds=lambda _ub: base, keep=alive, meta=meta, on_done=done,
                     round=(c.feed.agg, c.round if c.answer_pred else c.round + 1),
                     on_round=self._on_round(pin, guard + gp, pinned), on_rearm=rearmed, max_tip=int(tip * env.bump) + 1)

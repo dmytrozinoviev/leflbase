@@ -371,3 +371,38 @@ async def test_rearm_after_window_only_updates_plan():
     pool.at[st.ub] = 7
     await lane.tick(st.ub + 3)                                 # перекат ставит новый план с базовым tip
     assert st.rolls == 1 and st.tip == tip0 and lane.sender.sent[-1][1] != []
+
+
+async def test_reverted_landing_raises_vt_revert():
+    """17.12: посадка со статусом 0 (газ по ставке заплачен) — событие vt_revert (тревога в TG); oog — газ у лимита."""
+    lane, pool, fleet, w, j = make()
+    st = await lane.submit(plan())
+    pool.latest = 8
+    lim = st.plan.gas_limit
+    pool.receipts[st.hashes[0]] = receipt(st.hashes[0], st.placed_block + 2, status=0, gas=lim)
+    await lane.tick(st.placed_block + 10)
+    rev = [r for r in j if r["k"] == "vt_revert"]
+    assert lane.stats["landed"] == 1 and len(rev) == 1 and rev[0]["oog"] is True and rev[0]["limit"] == lim
+    lane2, pool2, _f, _w, j2 = make()
+    st2 = await lane2.submit(plan())
+    pool2.latest = 8
+    pool2.receipts[st2.hashes[0]] = receipt(st2.hashes[0], st2.placed_block + 2)
+    await lane2.tick(st2.placed_block + 10)
+    assert not [r for r in j2 if r["k"] == "vt_revert"]                     # удачная посадка — без тревоги
+
+
+
+async def test_replace_fits_at_balance_ceiling():
+    """Ревью 17.12: ставка в потолке баланса (`max_tip_wei`) и баланс ровно `need_balance` — замена тем же nonce
+    (tip ×1.2 + 1, maxFee ×1.2 + 1, после перекатов) проходит проверку баланса настоящим путём `replace`."""
+    from chain.gas import max_tip_wei, need_balance
+    for bal, lim in ((14 * 10 ** 17, 1_300_000), (15 * 10 ** 16, 700_000)):
+        lane, pool, fleet, w, j = make()
+        base, l1 = lane.gas.base_wei, lane.gas._l1
+        tip = max_tip_wei(bal, lim, base, 4.0, l1, 5.0, 1.2)
+        w.balance = need_balance(lim, tip, base, 4.0, l1, 5.0, 1.2)
+        assert w.balance <= bal
+        st = await lane.submit(plan(gas_limit=lim, tip_wei=tip))
+        assert st is not None
+        st.rolls = 3                                                    # maxFee несёт номер переката (G12)
+        assert await lane.replace("t1") is True, [r for r in j if r["k"] == "vt_no_funds"]

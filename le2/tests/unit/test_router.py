@@ -111,3 +111,18 @@ def test_two_hop_through_mid_and_stale_pool_is_skipped():
     assert Book(ps, Params(mids=(WETH,), max_hops=1, max_age_s=30)).plan(COLL, USDC, 10 ** 15, 0.9)["seized"] == 0
     lo, hi = bk.sim[P1].price_band(0.02)
     assert lo < bk.sim[P1].sp * Q96 < hi and math.isclose((lo / hi) ** 2, 0.98 ** 2, rel_tol=1e-6)
+
+
+
+def test_route_ticks_counts_our_crossings_from_shifted_price():
+    """17.12: тики, которые пересекут наши ноги из цены, сдвинутой против нас (газ на сдвиге допуска ворот)."""
+    from dex.gates import GateParams, legs_gas, route_ticks
+    ticks = {t: 0 for t in range(-2000, -400, 20)}                         # густо на 4–20% ниже цены
+    st = pool(P1, COLL, USDC, 10 ** 15, tick=0, ticks=ticks)
+    legs = [{"amount": 10 ** 13, "hops": [(P1, USDC)], "pools": [P1]}]
+    at0 = route_ticks(legs, COLL, {P1: st}, 0.0, (), GateParams())
+    at10 = route_ticks(legs, COLL, {P1: st}, 0.10, (), GateParams())
+    assert at0 is not None and at10 is not None and at10[P1] > at0[P1]
+    assert legs_gas(legs, COLL, {P1: st}, [0.0, 0.10], (), GateParams()) > legs_gas(legs, COLL, {P1: st}, [0.0], (),
+                                                                                    GateParams())
+    assert route_ticks(legs, COLL, {P1: st}, 0.99, (), GateParams()) is None   # за окном — не исполнимо

@@ -11,6 +11,7 @@ G19: тот же поток, пока пульс цикла просрочен, 
 from __future__ import annotations
 
 import asyncio
+import gc
 import os
 import sys
 import threading
@@ -73,6 +74,8 @@ SLOW_MS = 200.0           # цель задержки цикла (G19): заме
 SLOW_EVERY_S = 5.0        # не чаще раза в 5 с (ревью 16.12: при затяжной перегрузке — тысячи строк в час)
 SAMPLE_MS = 150.0         # пульс просрочен дольше — снять стек цикла (G19: где синхронная работа)
 WHERE_MAX = 3             # разных мест за одну остановку (выборки сверх — в счётчик своего места)
+GC_MS = 20.0              # сборка мусора дольше — в место остановки (17.12: остановки ≈240 мс раз в 5–8 мин в случайном
+                          # месте стека с одной выборкой — похоже на полную сборку gen2 по книге 58k позиций, GIL занят)
 _ROOT = str(Path(__file__).resolve().parents[1]) + os.sep
 _SELF = str(Path(__file__).resolve())
 
@@ -118,13 +121,16 @@ class Watchdog:
         self.due = float("inf")                       # когда пульс должен проснуться (пишет цикл, читает поток)
         self.loop_tid: int | None = None
         self.where: dict[str, list] = {}              # {место: [выборок, библиотека]} с прошлого пульса (поток)
+        self.gc_t0 = 0.0
+        self.gc_ms: dict[int, float] = {}             # поколение → мс сборок дольше GC_MS с прошлого пульса
+        gc.callbacks.append(self._gc)
 
     async def pulse(self, period: float = 0.5) -> None:
         """Задача в цикле событий: отметка жизни и замер задержки цикла."""
         self.loop_tid = threading.get_ident()
         while True:
             t0 = time.monotonic()
-            self.where = {}
+            self.where, self.gc_ms = {}, {}
             self.due = t0 + period
             await asyncio.sleep(period)
             self.due = float("inf")
@@ -133,7 +139,19 @@ class Watchdog:
             self.beat = time.monotonic()
             if lag > SLOW_MS and self.beat - self.slow_at >= SLOW_EVERY_S:
                 self.slow_at = self.beat
-                self.on_slow(lag, _fmt(self.where))
+                gcs = " | ".join(f"gc gen{g} {ms:.0f} мс" for g, ms in sorted(self.gc_ms.items(), reverse=True))
+                self.on_slow(lag, " | ".join(x for x in (gcs, _fmt(self.where)) if x and x != "?") or "?")
+
+    def _gc(self, phase: str, info: dict) -> None:
+        """gc.callbacks: длительность сборки по поколениям (идёт в том потоке, где сработала сборка)."""
+        if phase == "start":
+            self.gc_t0 = time.perf_counter()
+        elif self.gc_t0:
+            ms = (time.perf_counter() - self.gc_t0) * 1000
+            self.gc_t0 = 0.0
+            if ms >= GC_MS:
+                g = int(info.get("generation", -1))
+                self.gc_ms[g] = self.gc_ms.get(g, 0.0) + ms
 
     def sample(self) -> None:
         """Из потока: пульс просрочен > SAMPLE_MS — запомнить, где сейчас главный поток. Если он ждёт в селекторе,
