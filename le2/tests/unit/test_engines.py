@@ -227,3 +227,65 @@ async def test_engine_tracks_route_pools_and_feeds_them_from_logs(tmp_path):
         assert eng._x_no_backfill() == {PL.POOL}
     finally:
         await eng.close()
+
+
+async def test_engine_m1_shadow_journals_plans_once_and_survives_errors(tmp_path):
+    """Сессия 6 ч.1 (17.12): без кошельков роли m1 в shadow — план M1 только в журнал `m1_plan` (полосы и баланс тени),
+    тот же раунд и класс второй раз не пишется; разлок → заранее; ошибка стратегии — `m1_error`, цикл жив; пауза — тишина;
+    бой без Lite V3 — M1 молчит."""
+    from chain.feed import Head
+    from exec.vt_lane import Plan
+    from oracle.aggregators import T_SECONDARY
+    eng = MorphoEngine(cfg_at(tmp_path))
+    try:
+        assert eng.m1_virtual and "тень: планы в журнал" in eng._x_start_line()
+        dual = Feed(proxy=PX_D, agg=AGG_D, kind="dual", layout_ok=True)
+        eng.feeds.by_proxy[PX_D], eng.feeds.by_agg[AGG_D] = dual, [dual]
+        eng.feed.head = Head(n=100, hash="0x", ts=1_797_500_000, ms=0, base_fee=10 ** 7, exact=False, src="t", t_recv=0.0)
+        eng.gas.base_wei = 10 ** 7
+        rec, calls = [], []
+        eng.j = lambda k, **kw: rec.append((k, kw)) or {}
+        meta = {"mode": "transmit", "klass": "b0", "market": "0x" + "7" * 64, "borrower": MB.ALICE, "agg": AGG_D,
+                "round": 77, "block0": 100, "tip_gwei": 860.0, "edge_wei": 3 * 10 ** 16, "x": 0.05, "a_move": 0.01,
+                "seized": 10 ** 8, "part": 0.5, "gas_exp": 400_000, "pools": [], "feed2": {}}
+        pl = Plan(key="m1:x:" + MB.ALICE, role="m1", to="0x" + "00" * 20, data=b"", gas_limit=540_000, tip_wei=860,
+                  preds=lambda ub: [], meta=meta)
+
+        def on_transmit(r, env):
+            calls.append(("t", r.round_id, env.free, env.balance_wei, env.head))
+            return [pl]
+        eng.m1.on_transmit = on_transmit
+        eng.m1.advance = lambda agg, env: calls.append(("a", agg)) or []
+        ans = log(AGG_D, [T_ANSWER_UPDATED, hex(123), hex(77)], word(0), block=100)
+        eng._on_log(ans)
+        eng._on_log(ans)
+        c = eng.cfg.m1
+        assert calls[0] == ("t", 77, 3, int(1.4e18), 100)                     # полосы тени: 1.4, 1.4, 0.15
+        env = eng.m1_env()                                                    # план занял крупную полосу
+        assert (env.free, env.balance_wei, env.busy) == (2, int(1.4e18), {pl.key})
+        plans = [kw for k, kw in rec if k == "m1_plan"]
+        assert len(plans) == 1 and plans[0]["klass"] == "b0" and plans[0]["tip_gwei"] == 860.0
+        assert any(k == "m1_eval" and kw["plans"] == 1 for k, kw in rec)
+        eng.feed.head = Head(n=400, hash="0x", ts=1_797_500_080, ms=0, base_fee=10 ** 7, exact=False, src="t",
+                             t_recv=0.0)                              # окно плана (100 + 150) прошло — полоса свободна
+        assert eng.m1_env().free == 3 and not eng.m1_vbusy
+        n0 = len(calls)
+        eng._on_log(log(AGG_D, [T_ANSWER_UPDATED, hex(1), hex(70)], word(0), block=200))   # раунд старше головы на > 150
+        assert len(calls) == n0
+        eng._on_log(log(AGG_D, [T_SECONDARY, hex(77)], "0x", block=390))
+        assert calls[-1] == ("a", AGG_D)
+        eng.m1.on_transmit = lambda r, env: 1 / 0
+        eng._on_log(log(AGG_D, [T_ANSWER_UPDATED, hex(124), hex(78)], word(0), block=302))
+        assert rec[-1][0] == "m1_error" and "ZeroDivisionError" in rec[-1][1]["err"]
+        n = len(calls)
+        eng.control.paused = lambda: "STOP"
+        eng._on_log(log(AGG_D, [T_ANSWER_UPDATED, hex(125), hex(79)], word(0), block=303))
+        assert len(calls) == n
+        eng.control.paused = lambda: ""
+        eng.m1_virtual = False                                        # бой: кошельков m1 нет и Lite V3 не задан
+        eng.m1.on_transmit = on_transmit
+        eng._on_log(log(AGG_D, [T_ANSWER_UPDATED, hex(126), hex(80)], word(0), block=304))
+        assert len(calls) == n
+        assert "m1" in eng._x_heartbeat() and eng._x_heartbeat()["m1"]["virtual"] is False
+    finally:
+        await eng.close()

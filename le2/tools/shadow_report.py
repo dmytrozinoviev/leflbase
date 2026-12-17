@@ -5,7 +5,10 @@
   (`audit.sqlite`); раунды с ликвидациями — коротко;
 - здоровье: `lag_ms_max` цикла (максимум по heartbeat), ошибки книг, `drift`, тревоги по видам, дыры потока;
 - RPC: вызовы и сбои по узлам (из heartbeat `rpc`), 429 отдельно;
-- процесс: CPU (среднее за окно по `CPUUsageNSec` юнита) и память — если юнит systemd задан.
+- процесс: CPU (среднее за окно по `CPUUsageNSec` юнита) и память — если юнит systemd задан;
+- M1 в тени (сессия 6 ч.1, 17.12): планы движка `le2-morpho` (журнал data/morpho, `m1_plan`) против ликвидаций аудитора
+  по (рынок, заёмщик): стоял ли план до блока ликвидации (окно — `[m1] max_blocks` по transmit, `adv_max_blocks` заранее),
+  класс, наша ставка против ставки победителя (вне Atlas). Нет журнала движка — раздела нет.
 
     python -m tools.shadow_report --since <unix> --from-block <N>          отчёт и пуш
     python -m tools.shadow_report --since <unix> --from-block <N> --dry    только печать
@@ -69,6 +72,55 @@ def health(recs: list[dict]) -> dict:
         "rpc": {h: dict(c) for h, c in sorted(by_host.items(), key=lambda x: -sum(x[1].values()))},
         "rate429": sum(n for k, n in rpc.items() if k.endswith("|rate")),     # лимит узла (429 / rate limit)
     }
+
+
+def m1_match(plans: list[dict], liqs: list[dict], dual_aggs: set[str], max_blocks: int, adv_max: int) -> dict:
+    """Ликвидации Morpho против планов M1. План к ликвидации — тот же (рынок, заёмщик), поставлен не позже её блока и
+    ещё жив (block0 + окно режима ≥ блока); берётся последний такой. «Впереди» — наша ставка выше ставки победителя
+    (только вне Atlas: Atlas платит аукционом, не ставкой tx)."""
+    dual_aggs = {a.lower() for a in dual_aggs}
+    by: dict[tuple, list[dict]] = {}
+    for pl in plans:
+        by.setdefault((pl.get("market", "").lower(), pl.get("borrower", "").lower()), []).append(pl)
+    rows, n_dual = [], 0
+    for x in liqs:
+        if (x.get("proto") or "morpho") != "morpho":
+            continue
+        dual = (x.get("agg") or "").lower() in dual_aggs
+        n_dual += dual
+        blk = x.get("block") or 0
+        live = [pl for pl in by.get(((x.get("market") or "").lower(), (x.get("borrower") or "").lower()), [])
+                if pl.get("head", pl.get("block0", 0)) <= blk
+                <= pl.get("block0", 0) + (adv_max if pl.get("mode") == "advance" else max_blocks)]
+        pl = max(live, key=lambda q: q.get("head", 0)) if live else None
+        rows.append({"block": blk, "bonus_usd": x.get("bonus_usd") or 0.0, "atlas": bool(x.get("atlas")), "dual": dual,
+                     "klass": x.get("klass"), "win_tip": x.get("tip_gwei"), "plan": pl,
+                     "ahead": bool(pl and not x.get("atlas") and (pl.get("tip_gwei") or 0) > (x.get("tip_gwei") or 0))})
+    with_plan = [r for r in rows if r["plan"]]
+    return {"liqs": len(rows), "dual": n_dual, "with_plan": len(with_plan), "ahead": sum(r["ahead"] for r in rows),
+            "bonus_plan": round(sum(r["bonus_usd"] for r in with_plan)), "bonus_dual": round(sum(
+                r["bonus_usd"] for r in rows if r["dual"])), "rows": sorted(rows, key=lambda r: -r["bonus_usd"])}
+
+
+def m1_lines(recs: list[dict], match: dict | None) -> list[str]:
+    plans = [r for r in recs if r.get("k") == "m1_plan"]
+    ev = [r for r in recs if r.get("k") == "m1_eval"]
+    errs = sum(r.get("k") == "m1_error" for r in recs)
+    kl = Counter(f"{r.get('mode')}/{r.get('klass')}" for r in plans)
+    out = [f"M1 тень: планов {len(plans)} ({dict(kl) or '—'}), маржа по модели {sum(r.get('edge_eth') or 0 for r in plans):.3f} ETH, "
+           f"расчётов {len(ev)} (max {max((r.get('ms') or 0 for r in ev), default=0)} мс), ошибок {errs}"]
+    if match is not None:
+        out.append(f"M1 против цепи: ликвидаций Morpho {match['liqs']}, из них Dual {match['dual']} "
+                   f"(${match['bonus_dual']:,}), план стоял у {match['with_plan']} (${match['bonus_plan']:,}), "
+                   f"впереди по ставке (вне Atlas) {match['ahead']}")
+        for r in match["rows"][:5]:
+            pl = r["plan"]
+            who = "Atlas" if r["atlas"] else f"tip {r['win_tip'] or 0:,.1f}"
+            out.append(f"   блок {r['block']} ${r['bonus_usd']:,.0f} {who} "
+                       f"класс {r['klass'] or '?'}" + (f" — наш {pl.get('mode')}/{pl.get('klass')} tip {pl.get('tip_gwei')} "
+                                                       f"x {pl.get('x')}" + (" ✅ впереди" if r["ahead"] else "")
+                                                       if pl else (" — плана не было" if r["dual"] else " — не Dual")))
+    return out
 
 
 def unit_stats(unit: str) -> dict:
@@ -153,6 +205,23 @@ async def run(a: argparse.Namespace) -> int:
         await st.close()
     h = health(journal_records(cfg.data_dir / "journal", a.since))
     txt = render(a.since, cov, rounds, h, unit_stats(a.unit))
+    ej = cfg.data_dir / "morpho" / "journal"
+    if ej.exists():
+        erecs = journal_records(ej, a.since)
+        match = None
+        if from_block:
+            st = audit_store.Store(cfg.data_dir / "audit.sqlite")
+            try:
+                liqs = await st.query("SELECT * FROM liqs WHERE block >= ?", (from_block,))
+                dual = {r["agg"] for r in await st.query("SELECT DISTINCT agg FROM rounds WHERE kind = 'dual'")}
+            finally:
+                await st.close()
+            match = m1_match([r for r in erecs if r.get("k") == "m1_plan"], liqs, dual, cfg.m1.max_blocks,
+                             cfg.m1.adv_max_blocks)
+        eu = unit_stats("le2-morpho") if a.unit else {}
+        extra = m1_lines(erecs, match) + ([f"движок: {eu.get('state')}, рестартов {eu.get('restarts')}, CPU "
+                                           f"{eu.get('cpu_pct')}%, память {eu.get('mem_mb')} МБ"] if eu else [])
+        txt = txt + "\n" + "\n".join(extra)
     out = cfg.data_dir / "runs" / f"shadow_report_{time.strftime('%Y%m%d_%H%M', time.gmtime())}.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(txt + "\n\n" + json.dumps(h, ensure_ascii=False, indent=1) + "\n")

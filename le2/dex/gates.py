@@ -17,10 +17,11 @@
   тики только убирает, диапазон шире), за его край не продаём (выход 0, как за окном). Это верно без чужого mint в том
   же блоке. 0 — условия L нет, модель как в v1 (вывод ликвидности не прикрыт).
 - Пул без прочитанного окна тиков (`ticks is None`) — выход 0 (fail-closed, как `Pools.fresh`).
-- Слот √P: Uniswap V3 и PancakeSwap V3 — 0, все Aerodrome SlipStream — 6 (v1 10.11, все 128 пулов роутера). Слот L:
-  Uniswap V3 — 4 (раскладка UniswapV3Pool); Pancake (slot0 шире 256 бит) и SlipStream — не сверены: золотые векторы
-  `eth_getStorageAt` против `liquidity()` (`tools/pool_slots.py`, с сервера); до них при `l_min_frac` > 0 маршрут через
-  эти площадки не ставится (fail-closed — это большинство маршрутов Base, включать долю только после векторов).
+- Слот √P: Uniswap V3 и PancakeSwap V3 — 0, все Aerodrome SlipStream — 6 (v1 10.11, 128 пулов роутера; +72 пула 17.12 — те же фабрики). Слот L
+  (младшие 128 бит; золотые векторы 17.12 с le2-base, блок 71 577 9xx, `eth_getStorageAt` против `liquidity()` на
+  каждом пуле площадки, расхождений 0): Uniswap V3 — 4 (64 пула), Pancake — 5 (23), SlipStream новой фабрики
+  (`slipstreamN`) — 13, старые `slipstream` / `slipstream3` / `slipstream2` — 16 (44 / 19 / 6). Площадка вне таблицы при
+  `l_min_frac` > 0 не ставится (fail-closed).
 """
 from __future__ import annotations
 
@@ -35,7 +36,8 @@ from exec.validity import pred_storage
 
 SQRTP_MASK = (1 << 160) - 1
 LIQ_MASK = (1 << 128) - 1
-LIQ_SLOT = {"uniswap": 4}                   # прочие площадки — после золотых векторов (tools/pool_slots.py)
+LIQ_SLOT = {"uniswap": 4, "pancake": 5, "slipstreamN": 13,             # золотые векторы 17.12 (tools/pool_slots.py)
+            "slipstream": 16, "slipstream2": 16, "slipstream3": 16}
 MAX_MOVE_ITERS = 14
 
 
@@ -58,7 +60,7 @@ def sqrtp_slot(venue: str) -> int | None:
 
 
 def liq_slot(venue: str) -> int | None:
-    return LIQ_SLOT.get((venue or "").lower())
+    return LIQ_SLOT.get(venue or "")                 # имя площадки как в pools.json (slipstreamN — с заглавной)
 
 
 def is_mid(st: PoolState, mids) -> bool:

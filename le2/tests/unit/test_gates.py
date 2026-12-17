@@ -30,7 +30,9 @@ def test_slots_by_venue():
     assert gates.sqrtp_slot("uniswap") == 0 and gates.sqrtp_slot("pancake") == 0
     assert all(gates.sqrtp_slot(v) == 6 for v in ("slipstream", "slipstreamN", "slipstream2", "slipstream3"))
     assert gates.sqrtp_slot("aerodrome_v2") is None
-    assert gates.liq_slot("uniswap") == 4 and gates.liq_slot("pancake") is None and gates.liq_slot("slipstream") is None
+    assert gates.liq_slot("uniswap") == 4 and gates.liq_slot("pancake") == 5 and gates.liq_slot("slipstreamN") == 13
+    assert gates.liq_slot("slipstream") == gates.liq_slot("slipstream2") == gates.liq_slot("slipstream3") == 16
+    assert gates.liq_slot("curve") is None and gates.liq_slot("") is None       # неизвестная площадка — fail-closed
 
 
 def test_preds_direction_mask_and_v1_formula():
@@ -73,8 +75,10 @@ def test_mid_pool_gets_mid_tolerance_and_depth_pred():
     (ls, lop, lv, lm) = pv(pr[1])
     assert (ls, lop, lm) == (4, ">=", LIQ_MASK) and lv == math.ceil(10 ** 18 * 0.7)
     ss = pool(P3, COLL, USDC, 10 ** 18, venue="slipstream")
-    assert gates.pool_preds(legs1(P3, 10), COLL, states(ss), 0.05, MIDS, p) is None   # слот L SlipStream не сверен
-    assert gates.pool_preds(legs1(P3, 10), COLL, states(ss), 0.05, MIDS, GateParams()) is not None
+    pss = gates.pool_preds(legs1(P3, 10), COLL, states(ss), 0.05, MIDS, p)        # 17.12: слот L SlipStream сверен — 16
+    assert pss is not None and pv(pss[0])[0] == 6 and pv(pss[1])[0] == 16
+    uv = pool(P3, COLL, USDC, 10 ** 18, venue="curve")
+    assert gates.pool_preds(legs1(P3, 10), COLL, states(uv), 0.05, MIDS, p) is None   # площадка без слота — не ставим
 
 
 def test_shift_crosses_ticks_and_out_falls_with_move():

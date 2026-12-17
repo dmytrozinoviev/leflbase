@@ -30,10 +30,11 @@ logs = ["https://base.public.blockpi.network/v1/rpc/public", "https://rpc-base.b
         "https://base.daybreak-rpc.network", "https://base.rpc.sentio.xyz", "https://base-public.nodies.app",
         "https://base.gateway.tenderly.co", "https://base-mainnet.public.blastapi.io", "https://base.drpc.org",
         "https://base-rpc.publicnode.com"]
-# Головы (стенд 30 мин, 9000/9000, дыр 0): первым blockmachine 70%, publicnode 30%; sentio (+77 мс), drpc (+24 мс, WS рвётся
-# — пауза) — запас. Tenderly WS — 429 с AWS; все WS молчат — голова по HTTP (`http_heads_s`).
-ws_heads = ["wss://base-rpc.publicnode.com", "wss://rpc-base.blockmachine.io", "wss://base.rpc.sentio.xyz", "wss://base.drpc.org"]
-# Логи по подписке (160 адресов: publicnode, blockmachine, sentio, drpc — 363/363; стенд 30 мин — 240/240, дочитке нечего
+# Головы (стенд 30 мин, 9000/9000, дыр 0): первым blockmachine 70%, publicnode 30%; sentio (+77 мс) — запас. drpc снят
+# 17.12 11:15 (живой наблюдатель, 1 ч: 86 отказов «Public endpoint rate limit», первым 7 голов из 18k, жёг общий с HTTP
+# лимит). Tenderly WS — 429 с AWS; все WS молчат — голова по HTTP (`http_heads_s`).
+ws_heads = ["wss://base-rpc.publicnode.com", "wss://rpc-base.blockmachine.io", "wss://base.rpc.sentio.xyz"]
+# Логи по подписке (160 адресов: publicnode, blockmachine, sentio — 363/363, drpc тоже, но снят с WS 17.12; стенд 30 мин — 240/240, дочитке нечего
 # добавить). preconf — отказ подписки (G14), blockreq — публичный WS режет уведомления (≈11%), nodeflare — +91 мс.
 ws_logs = ["wss://base-rpc.publicnode.com", "wss://rpc-base.blockmachine.io", "wss://base.rpc.sentio.xyz"]
 sequencer = "https://mainnet-sequencer.base.org"
@@ -138,7 +139,8 @@ tail_share = 0.6                   # хвост +1..10 блоков
 tail_cap_gwei = 180.0              # p50 по деньгам 176
 
 [m1]
-# M1 «Morpho за разлоком» (strategies/morpho_unlock.py, сессия 5; в main.py не подключена). consume — по сессии 2 (16.12);
+# M1 «Morpho за разлоком» (strategies/morpho_unlock.py, сессия 5; подключена к движку le2-morpho 17.12 — тень: без
+# кошельков роли m1 планы только в журнал `m1_plan`, tx нет). consume — по сессии 2 (16.12);
 # gas_base — по G18 (16.12: модель ног по площадкам в dex/router.py, Lite V3 «размер от ядра»); limit_mult — после повтора реплея с лимитом ×1.
 consume = 0.22                     # доля изъятого залога раунда, которую Atlas продаёт в b0 раньше нас — для залога без своей доли (сессия 2, 16.12: 22% по деньгам)
 # по залогу (решение владельца 16.12, CHECKS §1): cbBTC 21%, WETH 39%, cbXRP 20% по деньгам пролива 03–06.12
@@ -151,6 +153,8 @@ min_net_eth = 0.0005               # запас к порогу выхода в�
 adv_band = 0.02                    # заранее на answer(R+1): позиции, которым до границы ≤ 2% цены
 adv_min_eth = 0.01                 # заранее: маржа ≥ (замены ×1.2 на каждый новый раунд должны окупаться)
 adv_max_blocks = 1500              # заранее: стоим не дольше N блоков (5 мин) — фид молчит, EOA роли не держим вечно
+lite = ""                          # Lite V3 не развёрнут (деплой — решение владельца); в тени calldata — на нулевой адрес
+shadow_lanes_eth = [1.4, 1.4, 0.15]   # тень без кошельков m1: балансы полос — старт 3 ETH (решение владельца 16.12, §6.1); полоса занята планом на окно режима
 second_move = 0.06                 # (а) 16.12: рост цены залога вторым фидом рынка за время стояния (макс шаг пролива +5.5% CBETH/ETH); кусок ≥ полное ÷ (1+x) — предикат «раунд второго фида не сменился», фид без раскладки — кусок урезается
 
 # Флаги: имя = { on = bool, remove_by = "ГГГГ-ММ-ДД", why = "…" }. Просроченный флаг — конфиг не грузится.

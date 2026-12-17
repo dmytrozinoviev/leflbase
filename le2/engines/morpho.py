@@ -1,7 +1,15 @@
 """Движок Morpho E1 (план сессий §3, разрезка 3а 16.12): горячий процесс — книга Morpho только по рынкам с фидом Dual
 (решение владельца 16.12: аудит и покрытие — у наблюдателя), их фиды (Dual и вторые множители цены для (а)), пулы
 маршрутов, флот EOA, исполнитель стоящих validity tx, проба порога пула. Данные — data/morpho/ (журнал, снимок);
-пауза — общие data/STOP и data/PAUSE. Поставщики плана (M1) подключаются к `lane` — сессия 6.
+пауза — общие data/STOP и data/PAUSE.
+
+M1 (сессия 6 ч.1, 17.12): AnswerUpdated агрегатора Dual → `MorphoUnlock.on_transmit` (план на разлок R), разлок →
+`advance` (заранее на answer(R+1)). Есть кошельки роли m1 — планы уходят в `lane` (в shadow lane подписывает и не
+шлёт). Нет (тень до решений владельца: Lite V3, капитал) — план только в журнал `m1_plan`: виртуальные полосы
+`[m1] shadow_lanes_eth` (балансы; полоса занята планом на окно режима, цель с живым планом не переставляется), адрес
+Lite — нулевой; аудитор наблюдателя сравнивает с победителями (`tools.shadow_report`).
+Расчёт плана синхронный (роутер, ворота) — время в `m1_eval.ms`, остановки цикла ловит сторож G19; ⚠ до боя — потолок
+времени или вынос расчёта (ревью 17.12). Раунд старше головы на `[m1] max_blocks` (дочитка после дыры WS) не считается.
 
 Состав книги: рынок отсекается, когда все его фиды распознаны (`Feeds.resolve`) и Dual среди них нет. Рынок держат:
 фид, который реестр ещё не распознал (сбой RPC при классификации), и фид, бывший Dual хоть раз за жизнь процесса
@@ -17,19 +25,29 @@ from __future__ import annotations
 import asyncio
 import fcntl
 import os
+import time
 
 from chain import rpc
 from chain.feed import Head
+from dex.gates import GateParams
 from dex.pools import Pools
+from dex.router import Params as RouterParams
 from engines.core import Core
+from exec.bid import classes
 from exec.validity import ValiditySender
 from exec.vpool_probe import VpoolProbe
 from exec.vt_lane import VtLane
 from exec.wallet_fleet import WalletFleet
 from ops import config as cfgmod
+from oracle.aggregators import Round
 from protocols.morpho.book import Market
+from strategies.morpho_unlock import ROLE as M1_ROLE, Env, MorphoUnlock
 
 SUB = "morpho"
+WETH = "0x4200000000000000000000000000000000000006"         # предразвёрнутый WETH OP Stack (Base)
+SHADOW_LITE = "0x" + "00" * 20                          # тень без Lite V3: calldata никуда не уходит
+L1_FEE_TX_BYTES = 700                                   # размер tx Lite V3 с маршрутом — для L1 fee в Env
+M1_JOURNAL_MS = 50                                      # m1_eval в журнал — если есть планы или расчёт дольше
 
 
 class MorphoEngine(Core):
@@ -56,6 +74,14 @@ class MorphoEngine(Core):
         self.t_dex = 0.0
         self.was_dual: set[str] = set()                 # прокси, бывшие Dual: рынок с ними не отсекается
         self._lock: int | None = None
+        self.m1_virtual = c.mode != "live" and not self.fleet.by_role(M1_ROLE)
+        self.m1 = MorphoUnlock(self.morpho, self.feeds, self.pools, lite=c.m1.lite or SHADOW_LITE, p=c.m1,
+                               gate=GateParams(**c.gate.model_dump()), router=RouterParams(mids=tuple(c.dex.mids)),
+                               classes=classes(c.bid), wei_per=self.wei_per)
+        self.m1_seen: dict[str, tuple] = {}             # тень: ключ цели → (раунд, режим, класс) последнего в журнале
+        self.m1_vbusy: dict[str, int] = {}              # тень: ключ цели → блок, до которого занята виртуальная полоса
+        self.l1_wei = 0                                 # L1 fee tx Lite V3 (раз в минуту)
+        self._m1_tasks: set[asyncio.Task] = set()
 
     def claim_wallets(self) -> None:
         """Один кошелёк — один процесс-исполнитель: свои адреса → data/<процесс>/WALLETS; чужие файлы — сверка."""
@@ -114,10 +140,97 @@ class MorphoEngine(Core):
             r = self.feeds.on_log(lg)
             if r is not None and r.kind == "round":
                 self.lane.on_round(r.agg, r.round_id, r.answer)         # G11: планы на answer(R+1)
+            if r is not None:
+                self.m1_on_round(r)
         elif a == self.morpho.morpho:
             self.morpho.apply_log(lg)
         elif a in self.pools.tracked:
             self.pools.apply_log(lg)
+
+    # ── M1 ─────────────────────────────────────────────────────────────────────────────────────────
+    def wei_per(self, tok: str) -> float | None:
+        """wei ETH за сырую единицу токена: самый глубокий прочитанный пул (токен, WETH). None — цены нет."""
+        weth, tok = WETH, tok.lower()
+        if tok == weth:
+            return 1.0
+        ps = [p for p in self.pools.for_pair(tok, weth) if p.sqrt_p and p.liq]
+        if not ps:
+            return None
+        p = max(ps, key=lambda x: x.liq)
+        px = (p.sqrt_p / 2 ** 96) ** 2                  # token1 за token0 в сырых единицах
+        return 1.0 / px if p.t0 == weth else px
+
+    def m1_env(self) -> Env | None:
+        h = self.feed.head
+        if h is None or self.gas.base_wei <= 0:
+            return None
+        c = self.cfg
+        if self.m1_virtual:
+            for k in [k for k, ub in self.m1_vbusy.items() if ub < h.n]:
+                del self.m1_vbusy[k]
+            lanes = sorted(c.m1.shadow_lanes_eth, reverse=True)[len(self.m1_vbusy):]
+            free, bal = len(lanes), int(lanes[0] * 1e18) if lanes else 0
+            busy: set = set(self.m1_vbusy)
+        else:
+            ws = [w for w in self.fleet.by_role(M1_ROLE) if not w.leased_by and not w.paused and w.balance > 0]
+            free, bal = len(ws), max((w.balance for w in ws), default=0)
+            busy = set(self.lane.standing)
+        return Env(head=h.n, ts=h.ts or self.clock.ts(h.n), base_wei=self.gas.base_wei, tip_floor_wei=self.lane.tip_floor(),
+                   balance_wei=bal, l1_fee_wei=self.l1_wei, free=free, bump=c.vt.replace_bump,
+                   mult=c.vt.basefee_mult, reserve_pct=c.vt.reserve_pct, busy=busy)
+
+    def m1_on_round(self, r: Round) -> None:
+        """AnswerUpdated Dual → план на разлок R; разлок → заранее на answer(R+1). Ошибка стратегии цикл не роняет."""
+        if self.control.paused():
+            return
+        if not any(f.kind == "dual" for f in self.feeds.by_agg.get(r.agg, [])):
+            return
+        if not self.m1_virtual and not self.cfg.m1.lite:
+            return                                      # бой без Lite V3 — не ставим
+        h = self.feed.head
+        if h is not None and r.block and h.n - r.block > self.cfg.m1.max_blocks:
+            return                                      # старый раунд из дочитки — план на него не нужен
+        t0 = time.perf_counter()
+        try:
+            env = self.m1_env()
+            if env is None:
+                return
+            plans = self.m1.on_transmit(r, env) if r.kind == "round" else self.m1.advance(r.agg, env)
+        except Exception as e:                          # noqa: BLE001 — стратегия не роняет движок
+            self.j("m1_error", agg=r.agg, round=r.round_id, kind=r.kind, err=f"{type(e).__name__}: {e}"[:200])
+            return
+        ms = round((time.perf_counter() - t0) * 1000, 1)
+        if plans or ms >= M1_JOURNAL_MS:
+            self.j("m1_eval", agg=r.agg, round=r.round_id, kind=r.kind, plans=len(plans), ms=ms)
+        for pl in plans:
+            if self.m1_virtual:
+                self._m1_journal(pl, env)
+            else:
+                t = asyncio.get_running_loop().create_task(self.lane.submit(pl))
+                self._m1_tasks.add(t)
+                t.add_done_callback(self._m1_done)
+
+    def _m1_done(self, t: asyncio.Task) -> None:
+        self._m1_tasks.discard(t)
+        if not t.cancelled() and t.exception() is not None:
+            e = t.exception()
+            self.j("m1_error", where="lane.submit", err=f"{type(e).__name__}: {e}"[:200])
+
+    def _m1_journal(self, pl, env: Env) -> None:
+        m = pl.meta
+        self.m1_vbusy[pl.key] = m["block0"] + (self.cfg.m1.adv_max_blocks if m["mode"] == "advance"
+                                               else self.cfg.m1.max_blocks)
+        sig = (m["round"], m["mode"], m["klass"])
+        if self.m1_seen.get(pl.key) == sig:
+            return                                      # та же цель на тот же раунд тем же классом уже в журнале
+        self.m1_seen[pl.key] = sig
+        if len(self.m1_seen) > 20_000:                  # память: старые ключи
+            for k in list(self.m1_seen)[:10_000]:
+                del self.m1_seen[k]
+        self.j("m1_plan", key=pl.key, mode=m["mode"], klass=m["klass"], market=m["market"], borrower=m["borrower"],
+               agg=m["agg"], round=m["round"], block0=m["block0"], head=env.head, tip_gwei=m["tip_gwei"],
+               edge_eth=round(m["edge_wei"] / 1e18, 6), x=m["x"], a_move=m["a_move"], seized=str(m["seized"]),
+               part=m["part"], gas_exp=m["gas_exp"], limit=pl.gas_limit, pools=m["pools"], feed2=m["feed2"])
 
     # ── крючки ядра ────────────────────────────────────────────────────────────────────────────────
     async def _x_load_markets(self, block: int, hourly: bool) -> int:
@@ -164,19 +277,26 @@ class MorphoEngine(Core):
 
     def _x_heartbeat(self) -> dict:
         return {"lane": self.lane.summary(), "vt_send": self.sender.stats, "fleet": self.fleet.summary(),
-                "probe_threshold": self.probe.threshold_wei, "pools": self.pools.summary(self._stream_ok())}
+                "probe_threshold": self.probe.threshold_wei, "pools": self.pools.summary(self._stream_ok()),
+                "m1": {**self.m1.summary(), "virtual": self.m1_virtual}}
 
     def _x_heartbeat_line(self, rec: dict) -> str:
         return f", стоят {rec['lane']['standing']}, легло {rec['lane']['landed']}"
 
     async def _x_minute(self) -> None:
         await self.fleet.refresh(self.hot)
+        fee = await self.gas.l1_fee(L1_FEE_TX_BYTES)
+        if fee is not None:
+            self.l1_wei = fee
 
     def _x_pools(self) -> list:
         return [self.hot]
 
     async def _x_preflight(self, out: dict) -> None:
         self.claim_wallets()
+        fee = await self.gas.l1_fee(L1_FEE_TX_BYTES)
+        if fee is not None:
+            self.l1_wei = fee
         errs = await self.fleet.refresh(self.hot)
         out.update(wallets=self.fleet.summary(), wallet_errors=errs)
         if self.fleet.wallets:
@@ -186,7 +306,8 @@ class MorphoEngine(Core):
         return [loop.create_task(self.probe.run(), name="vpool_probe")] if self.cfg.probe.enabled else []
 
     def _x_start_line(self) -> str:
-        return f", движок Morpho (рынки с Dual), кошельков {len(self.fleet)}"
+        return (f", движок Morpho (рынки с Dual), кошельков {len(self.fleet)}, M1 "
+                f"{'тень: планы в журнал' if self.m1_virtual else ('lane' if self.cfg.m1.lite else 'выкл: нет Lite V3')}")
 
     def _x_closables(self) -> list:
         return [self.sender, self.hot]

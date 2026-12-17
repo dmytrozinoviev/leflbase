@@ -25,3 +25,30 @@ def test_health_and_render(tmp_path):
     assert "в книге 4 (100%)" in txt and "CPU 12.5%" in txt and "Что сделать" in txt
     assert h["loop_lag"] == [230, 760] and "замеров > 200 мс 2 (p50 230, max 760)" in txt
     assert "где цикл стоял" in txt and "6: chain/codec.py:28 enc; 1: main.py:240 books_loop" in txt
+
+
+def test_m1_match_plan_before_liq_ahead_and_windows():
+    """Сессия 6 ч.1: план M1 к ликвидации — тот же (рынок, заёмщик), поставлен не позже её блока и ещё жив по окну
+    режима; «впереди» — только вне Atlas и при ставке выше победителя."""
+    from tools.shadow_report import m1_lines, m1_match
+    MK, A, B, C = "0x" + "11" * 32, "0x" + "aa" * 20, "0x" + "bb" * 20, "0x" + "cc" * 20
+    D = "0x" + "d0" * 20
+    plans = [{"k": "m1_plan", "market": MK, "borrower": A, "mode": "transmit", "klass": "tail", "block0": 100,
+              "head": 100, "tip_gwei": 200.0, "x": 0.05, "edge_eth": 0.01},
+             {"k": "m1_plan", "market": MK, "borrower": B, "mode": "transmit", "klass": "b0", "block0": 100, "head": 100,
+              "tip_gwei": 900.0, "x": 0.07, "edge_eth": 0.02},
+             {"k": "m1_plan", "market": MK, "borrower": C, "mode": "advance", "klass": "b0", "block0": 10, "head": 10,
+              "tip_gwei": 50.0, "x": 0.03, "edge_eth": 0.0}]
+    liqs = [{"proto": "morpho", "market": MK, "borrower": A, "block": 140, "tip_gwei": 180.0, "atlas": 0, "agg": D,
+             "bonus_usd": 500.0, "klass": "tail"},                                    # план жив, ставка выше — впереди
+            {"proto": "morpho", "market": MK, "borrower": B, "block": 101, "tip_gwei": 0.0, "atlas": 1, "agg": D,
+             "bonus_usd": 900.0, "klass": "b0"},                                      # Atlas — не «впереди»
+            {"proto": "morpho", "market": MK, "borrower": A, "block": 99, "tip_gwei": 1.0, "atlas": 0, "agg": D,
+             "bonus_usd": 10.0, "klass": "b0"},                                       # до плана — плана нет
+            {"proto": "morpho", "market": MK, "borrower": C, "block": 1600, "tip_gwei": 1.0, "atlas": 0, "agg": "0xee",
+             "bonus_usd": 5.0, "klass": "tail"},                                      # заранее: 10 + 1500 < 1600
+            {"proto": "moonwell", "market": MK, "borrower": A, "block": 140, "agg": D}]
+    m = m1_match(plans, liqs, {D}, 150, 1500)
+    assert (m["liqs"], m["dual"], m["with_plan"], m["ahead"], m["bonus_plan"]) == (4, 3, 2, 1, 1400)
+    txt = "\n".join(m1_lines(plans + [{"k": "m1_error"}], m))
+    assert "планов 3" in txt and "ошибок 1" in txt and "✅ впереди" in txt and "плана не было" in txt and "не Dual" in txt

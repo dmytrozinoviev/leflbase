@@ -5,7 +5,8 @@
 площадкам: найденные слоты и согласие (все пулы площадки — один слот). Только чтение; запуск — с сервера, бесключевые
 узлы, ≈ 17 запросов на пул, малыми дозами:
     python -m tools.pool_slots [--block N] [--venue pancake] [--max 8]
-Сверено в v1 10.11: √P — Uniswap/Pancake 0, SlipStream 6 (128 пулов). L: Uniswap 4 (раскладка); Pancake, SlipStream — этим.
+Сверено в v1 10.11: √P — Uniswap/Pancake 0, SlipStream 6 (128 пулов). L (17.12, все пулы площадок, с le2-base): Uniswap 4,
+Pancake 5, slipstreamN 13, slipstream / slipstream2 / slipstream3 — 16 (`dex/gates.py` LIQ_SLOT).
 """
 from __future__ import annotations
 
@@ -18,7 +19,7 @@ from chain.rpc import Pool
 from dex.pools import S_LIQ, S_SLOT0
 from ops import config
 
-MAX_SLOT = 16
+MAX_SLOT = 24                 # 17.12: у старых SlipStream L в слоте 16 — прежний предел 16 (0..15) его не видел
 PAUSE_S = 0.3
 
 

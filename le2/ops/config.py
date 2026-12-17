@@ -176,6 +176,15 @@ class M1(_M):
     adv_min_eth: float = 0.01
     adv_max_blocks: int = 1500
     second_move: float = 0.06
+    lite: str = ""                              # адрес Lite V3 (не развёрнут — решение владельца); пусто — в бою M1 молчит
+    shadow_lanes_eth: list[float] = [1.4, 1.4, 0.15]   # тень без кошельков m1: балансы полос (старт 3 ETH, §6.1)
+
+    @field_validator("lite")
+    @classmethod
+    def _addr(cls, v: str) -> str:
+        if v and not (len(v) == 42 and v[:2] == "0x" and all(c in "0123456789abcdefABCDEF" for c in v[2:])):
+            raise ValueError("[m1] lite — адрес 0x + 40 hex или пусто")
+        return v.lower()
 
     @field_validator("consume_by")
     @classmethod
