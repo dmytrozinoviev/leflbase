@@ -135,9 +135,13 @@ async def digest_loop(c) -> None:
     t_rate = 0.0
     await c.etail.prime()                               # журналы целиком — в потоке, до первых экранов и досок
     await c.otail.prime()
+    from chain import rpc
+    day_file = c.cfg.data_dir / "rpc_day.json"
+    rpc.day_load(day_file)
     while True:
         await asyncio.sleep(60)
         try:
+            rpc.day_save(day_file)
             if time.time() - t_rate > 3600:
                 c.rates.put(c.px())
                 t_rate = time.time()

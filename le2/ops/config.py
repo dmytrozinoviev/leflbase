@@ -335,6 +335,21 @@ def load_env(path: Path | None) -> dict[str, str]:
     return env
 
 
+def _keyed(raw: str) -> list[str]:
+    """LE2_RPC_KEYED: «имя=URL» или просто URL через запятую. Имя (как в арб-движке: infura-a, lb-chainstack-1) — для
+    учёта суточной квоты ключа в боте (`rpc.KEY_NAMES`); в URL ключ, имя — нет. Без имени — «хост#номер»."""
+    from chain import rpc
+    out = []
+    for i, x in enumerate(y.strip() for y in raw.split(",")):
+        if not x:
+            continue
+        name, sep, url = x.partition("=") if "=" in x.split("//", 1)[0] else ("", "", x)
+        url = url.strip() if sep else x
+        out.append(url)
+        rpc.KEY_NAMES[url] = name.strip() or f"{rpc.host(url)}#{i + 1}"
+    return out
+
+
 def load(network: str = "base", env_path: Path | str | None = None, root: Path = ROOT, keyed: bool = False) -> Config:
     """keyed=True — только движок (main.py): пробы, стенды и инструменты ключевые узлы не берут (квоты; владелец 15.12)."""
     with open(root / "networks" / network / "network.toml", "rb") as f:
@@ -350,7 +365,7 @@ def load(network: str = "base", env_path: Path | str | None = None, root: Path =
         **t,
         mode=env.get("LE2_MODE", "shadow").strip().lower(),
         keys=keys,
-        rpc_keyed=[u.strip() for u in env.get("LE2_RPC_KEYED", "").split(",") if u.strip()] if keyed else [],
+        rpc_keyed=_keyed(env.get("LE2_RPC_KEYED", "")) if keyed else [],
         tg_token=env.get("LE2_TG_TOKEN", ""),
         tg_chat=env.get("LE2_TG_CHAT", ""),
         tg_users=[int(x) for x in env.get("LE2_TG_USERS", "").replace(" ", "").split(",") if x.lstrip("-").isdigit()],

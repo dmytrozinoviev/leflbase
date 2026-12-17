@@ -7,6 +7,7 @@
 залога и газа. Ликвидации рынка — аудитор раундов (`audit.sqlite`); время блока — по ритму Base (200 мс)."""
 from __future__ import annotations
 
+import asyncio
 import time
 from bisect import bisect_left
 from collections import Counter
@@ -45,20 +46,27 @@ def group_feeds(c, grp: str) -> list[str]:
     return out
 
 
-def shift(c, moves: list[tuple[list[str], float]], ts: int | None = None) -> list[dict]:
-    """Цели при сдвиге фидов: [(прокси, доля)] → новые ликвидируемые (без уже ликвидируемых сейчас), с $ и периметром."""
+def shift(c, moves: list[tuple[list[str], float]], ts: int | None = None, cache: dict | None = None) -> list[dict]:
+    """Цели при сдвиге фидов: [(прокси, доля)] → новые ликвидируемые (без уже ликвидируемых сейчас), с $ и периметром.
+    cache — «ликвидируемые сейчас» по набору фидов на один экран (иначе считаются на каждом шаге заново)."""
     o, ts = c.o, ts or int(time.time())
     ans = {p: int(o.feeds.by_proxy[p].answer * (1 + d)) for ps, d in moves for p in ps}
-    base = {(t["market"], t["borrower"]) for t in o.morpho.round_targets({p: o.feeds.by_proxy[p].answer for p in ans}, ts)}
+    key = frozenset(ans)
+    base = cache.get(key) if cache is not None else None
+    if base is None:
+        base = {(t["market"], t["borrower"])
+                for t in o.morpho.round_targets({p: o.feeds.by_proxy[p].answer for p in ans}, ts)}
+        if cache is not None:
+            cache[key] = base
     per = c.perimeter()
     out = []
     for t in o.morpho.round_targets(ans, ts):
         if (t["market"], t["borrower"]) in base:
             continue
         m = o.morpho.markets[t["market"]]
-        u = o.auditor.usd(m.loan)
-        if u is None:
+        if c.junk(m):
             continue
+        u = c.loan_usd(m.loan)
         out.append({**t, "usd": t["bonus"] * u, "debt_usd": t["repaid_assets"] * u, "ours": t["market"] in per})
     return out
 
@@ -73,7 +81,7 @@ def _feed_list(c) -> list[tuple[str, str, float]]:
         debt = 0.0
         for mid in mids:
             m = o.morpho.markets.get(mid)
-            u = o.auditor.usd(m.loan) if m else None
+            u = c.loan_usd(m.loan) if m and not c.junk(m) else None
             debt += m.tba * u if m and u else 0.0
         rows.append((p, f.desc or short(p), debt))
     best: dict[str, tuple] = {}
@@ -83,7 +91,7 @@ def _feed_list(c) -> list[tuple[str, str, float]]:
     return sorted(best.values(), key=lambda x: -x[2])
 
 
-def levels(c, a: str = "") -> Screen:
+async def levels(c, a: str = "") -> Screen:
     fl = _feed_list(c)
     if not fl:
         return Screen("🗺 книга ещё не готова (нет фидов)")
@@ -94,9 +102,10 @@ def levels(c, a: str = "") -> Screen:
                fl[0])
     p, desc, _d = sel
     f = c.o.feeds.by_proxy[p]
-    rows, prev = [], None
+    rows, prev, cache = [], None, {}
     for d in STEPS:
-        ts = shift(c, [([p], d if up else -d)])
+        await asyncio.sleep(0)                          # шаг ≈ 50 мс на большом фиде — цикл не стоит секунду подряд
+        ts = shift(c, [([p], d if up else -d)], cache=cache)
         n, usd_ = len(ts), sum(t["usd"] for t in ts)
         debt = sum(t["debt_usd"] for t in ts)
         ours = sum(t["usd"] for t in ts if t["ours"])
@@ -123,10 +132,14 @@ def levels(c, a: str = "") -> Screen:
 
 
 def _k(x: float) -> str:
+    if abs(x) < 0.5:
+        return "0"
+    if x < 0:
+        return "−" + _k(-x)
     return f"{x / 1e6:.1f}M" if x >= 1e6 else (f"{x / 1e3:.1f}k" if x >= 1e3 else f"{x:.0f}")
 
 
-def stress(c, a: str = "") -> Screen:
+async def stress(c, a: str = "") -> Screen:
     w = a.replace("−", "-").split()
     scen = SCEN
     if len(w) == 2:
@@ -139,13 +152,14 @@ def stress(c, a: str = "") -> Screen:
         scen = [(f"{w[0].upper()} {d * 100:+g}%", [(w[0].lower(), d)])]
     s = c.st() or {}
     lanes = len(c.wallets_m1()) or len(s.get("shadow_lanes_eth") or [])
-    rows = []
+    rows, cache = [], {}
     for name, mv in scen:
+        await asyncio.sleep(0)
         moves = [(group_feeds(c, g), d) for g, d in mv]
         if not any(ps for ps, _d in moves):
             rows.append([name, "нет фида", "", "", ""])
             continue
-        ts = shift(c, moves)
+        ts = shift(c, moves, cache=cache)
         ours = sorted((t["usd"] for t in ts if t["ours"]), reverse=True)
         rows.append([name, len(ts), _k(sum(t["usd"] for t in ts)), _k(sum(ours)), _k(sum(ours[:lanes]))])
     txt = ("⚡ <b>Что будет при сдвиге цены</b>\nновые ликвидируемые позиции и премия, $\n"
@@ -161,13 +175,14 @@ def stress(c, a: str = "") -> Screen:
 def _near_rows(c, max_dist: float = 0.05) -> tuple[list[dict], dict]:
     o, now = c.o, int(time.time())
     per = c.perimeter()
-    rows, stuck = [], {"n": 0, "usd": 0.0}
+    rows, stuck = [], {"n": 0, "usd": 0.0, "unpriced": 0}
     for m in o.morpho.markets.values():
         if not m.price or not m.order:
             continue
-        u = o.auditor.usd(m.loan)
-        if u is None:
+        if c.junk(m):
+            stuck["unpriced"] += 1                      # спам или «зомби» (ставка ≥ 100%) — не показываем
             continue
+        u = c.loan_usd(m.loan)
         lo = bisect_left(m.order, (int(m.price * (1 - max_dist)), ""))
         for thr, who in m.order[lo:]:
             p = o.morpho.pos.get((m.id, who))
@@ -195,26 +210,32 @@ def near(c, a: str = "") -> Screen:
         m = r["m"]
         fd = ", ".join(esc(c.o.feeds.by_proxy[p].desc) for p, _e in m.feeds if p in c.o.feeds.by_proxy)[:40]
         lines.append(f"{pct(-r['dist'])} {c.mlink(m.id)} {addr(r['who'], short(r['who']))} долг {usd(r['debt'])}"
-                     f" · {'M1' if r['ours'] else 'вне'} · {fd}" + (" · ⏳ проценты 24 ч" if r["acc"] else ""))
+                     f" · {'M1' if r['ours'] else 'вне'}" + (f" · {fd}" if fd else "") + (" · ⏳ проценты 24 ч" if r["acc"] else ""))
     acc = [r for r in rows if r["acc"]]
     lines.append(f"\nперейдут границу на одних процентах за 24 ч: {len(acc)} ({usd(sum(r['debt'] for r in acc))} долга)")
     lines.append(f"уже ликвидируемы и висят (мелочь, плохой долг): {stuck['n']} ({usd(stuck['usd'])} долга)")
+    lines.append(f"рынков без денег (токен займа без прямой цены или ставка ≥ 100% годовых) — не показаны: {stuck['unpriced']}")
     return Screen("\n".join(lines) + c.footer(), [go("🔄 обновить", "near"), go("30 строк", "near 30"),
                                                   go("🗺 Уровни", "levels")],
                   about="Позиции Morpho, которым до ликвидации осталось меньше 5% цены оракула рынка, по возрастанию "
                         "расстояния: рынок, заёмщик, долг, M1 — рынок в периметре движка (фид Dual), вне — нет; какие "
                         "фиды двигают цену рынка. ⏳ — перейдёт границу на процентах займа за сутки без движения цены "
-                        "(такие M1 не берёт: нет раунда). Внизу — уже ликвидируемые, но не взятые.")
+                        "(такие M1 не берёт: нет раунда). Внизу — уже ликвидируемые, но не взятые. $ — только по "
+                        "токенам займа с прямой ценой (оракул Moonwell) и без «зомби»-рынков (ставка ≥ 100% годовых: "
+                        "100% загрузка, долг растёт процентами без денег — сотни миллионов на бумаге).")
 
 
-def feeds(c, _a: str = "") -> Screen:
+async def feeds(c, _a: str = "") -> Screen:
     o, now, rows = c.o, time.time(), []
     for p, desc, debt in _feed_list(c)[:14]:
+        await asyncio.sleep(0)
         f = o.feeds.by_proxy[p]
         last = (o.auditor.last.get(f.agg) or [None])[-1]
         age = ("—" if last is None else _ago_s(now - o.clock.ts(last.block)))
-        u1 = sum(t["usd"] for t in shift(c, [([p], -0.01)]))
-        u3 = sum(t["usd"] for t in shift(c, [([p], -0.03)]))
+        cache: dict = {}
+        u1 = sum(t["usd"] for t in shift(c, [([p], -0.01)], cache=cache))
+        await asyncio.sleep(0)
+        u3 = sum(t["usd"] for t in shift(c, [([p], -0.03)], cache=cache))
         rows.append([desc.replace(" ", "")[:12], ("D" if f.kind == "dual" else "o")
                      + ("⏳" if f.pending else ""), age, _k(u1), _k(u3), _k(debt)])
     txt = ("📡 <b>Фиды книги</b>\n" + table(["фид", "вид", "раунд", "−1%$", "−3%$", "долг$"], rows)
@@ -232,7 +253,7 @@ def _ago_s(s: float) -> str:
 
 
 def markets(c, _a: str = "") -> Screen:
-    rows, _st = _near_rows(c)
+    rows, st = _near_rows(c)
     by: dict[str, dict] = {}
     for r in rows:
         d = by.setdefault(r["m"].id, {"n": 0, "debt": 0.0, "m": r["m"], "ours": r["ours"]})
@@ -241,14 +262,15 @@ def markets(c, _a: str = "") -> Screen:
     q = set(((c.st() or {}).get("quar") or {}).get("markets", []))
     lines = ["🏪 <b>Рынки Morpho у границы</b> (долг в окне 5%)"]
     for mid, d in sorted(by.items(), key=lambda kv: -kv[1]["debt"])[:15]:
-        m, u = d["m"], c.o.auditor.usd(d["m"].loan)
+        m, u = d["m"], c.loan_usd(d["m"].loan)
         tot = m.tba * u if u else 0.0
         why = "M1 ✅" if d["ours"] else "вне: нет фида Dual"
         if mid in q:
             why = "🧯 карантин"
         lines.append(f"• {c.mlink(mid)}: {d['n']} поз., {usd(d['debt'])} у границы из {usd(tot)} · {why}")
     per = c.perimeter()
-    lines.append(f"\nв книге рынков {len(c.o.morpho.markets)}, в периметре движка {len(per)}")
+    lines.append(f"\nв книге рынков {len(c.o.morpho.markets)}, в периметре движка {len(per)}; без денег (спам, «зомби» со ставкой "
+                 f"≥ 100%) — не показаны: {st['unpriced']}")
     return Screen("\n".join(lines) + c.footer(), [go("🎯 Ближние", "near"), go("📡 Фиды", "feeds")],
                   about="Рынки Morpho по долгу позиций, которым до ликвидации меньше 5% цены: сколько у границы из всего "
                         "займа рынка и почему мы его возьмём или нет — периметр движка M1 (фид Dual), карантин.")
@@ -274,7 +296,7 @@ async def market_(c, a: str = "") -> Screen:
     by = Counter(x.get("taker") or "?" for x in xs)
     bonus = sum(x.get("bonus_usd") or 0 for x in xs)
     atl = sum(x.get("bonus_usd") or 0 for x in xs if x.get("atlas"))
-    kl = Counter(x.get("klass") or "?" for x in xs)
+    kl = Counter(x.get("klass") or "без класса" for x in xs)
     lines = [f"🧾 <b>Ликвидации рынка за {hours} ч</b> [{c.mode()}]",
              f"всего {len(xs)} на {usd(bonus)} премии: Atlas {by.get('atlas', 0)} ({usd(atl)}), "
              f"другие {by.get('rival', 0)}, мы {by.get('we', 0)}",
@@ -283,7 +305,7 @@ async def market_(c, a: str = "") -> Screen:
     for x in sorted(xs, key=lambda x: -(x.get("bonus_usd") or 0))[:8]:
         r = L.match_one(x, plans, (x.get("agg") or "").lower() in duals, c.cfg.m1.max_blocks, c.cfg.m1.adv_max_blocks)
         lines.append(f"• {tr(_t(c, x['block']), '%d.%m %H:%M')} {c.mlink(x.get('market'))} {usd(x.get('bonus_usd'))} — "
-                     f"{_who(x)} {x.get('klass')}{'' if x.get('d_unlock') is None else ' +' + str(x['d_unlock']) + 'бл'} "
+                     f"{_who(x)} {x.get('klass') or ''}{'' if x.get('d_unlock') is None else ' +' + str(x['d_unlock']) + 'бл'} "
                      f"tx {tx(x['tx'])}\n   {_plan_line(c, r)}")
     return Screen("\n".join(lines), [go("24 ч", "market 24"), go("7 дн", "market 168"), go("🏁 Соперники", "rivals")],
                   [go("🌊 Проливы", "pours"), go("📈 Тренд", "trend")],
@@ -330,7 +352,7 @@ async def rivals(c, a: str = "") -> Screen:
     for k, d in sorted(by.items(), key=lambda kv: -kv[1]["usd"])[:10]:
         who = "Atlas (аукцион)" if k == "Atlas" else addr(k, short(k))
         lines.append(f"• {who}: {d['n']} лкв, {usd(d['usd'])} ({d['usd'] / tot:.0%})"
-                     + (f", ставка p50 {L.pctl(d['tips'], .5):,.0f} gwei" if d["tips"] else "")
+                     + (f", ставка p50 {L.pctl(d['tips'], .5):.0f} gwei" if d["tips"] else "")
                      + (f", от разлока p50 +{L.pctl(d['d'], .5):.0f} бл" if d["d"] else ""))
     return Screen("\n".join(lines), [go("7 дн", "rivals 7"), go("30 дн", "rivals 30"), go("🧾 Рынок", "market")],
                   about="Ликвидаторы по сумме премии за период (аудитор): Atlas платит аукционом в tx разлока, остальные — "
@@ -385,7 +407,7 @@ async def pours(c, a: str = "") -> Screen:
              f"раундов {len({(x.get('agg'), x.get('round_id')) for x in g})}, блоки {block(g[0]['block'])}…{block(g[-1]['block'])}",
              "", "<b>Крупнейшие</b>"]
     for x in sorted(g, key=lambda x: -(x.get("bonus_usd") or 0))[:6]:
-        lines.append(f"• {c.mlink(x.get('market'))} {usd(x.get('bonus_usd'))} — {_who(x)} {x.get('klass')} tx {tx(x['tx'])}")
+        lines.append(f"• {c.mlink(x.get('market'))} {usd(x.get('bonus_usd'))} — {_who(x)} {x.get('klass') or ''} tx {tx(x['tx'])}")
     nav = [b for b in (i + 1 < len(groups) and go("◀ раньше", f"pours {i + 1}"), i and go("позже ▶", f"pours {i - 1}")) if b]
     return Screen("\n".join(lines), nav, [go("🧾 Рынок", "market"), go("📈 Тренд", "trend")],
                   about="Проливы за 30 дней: ликвидации, между которыми меньше 30 мин, — один пролив (от 3 ликвидаций "
@@ -413,7 +435,7 @@ async def round_(c, a: str = "") -> Screen:
              f"модель: целей {r['n_targets']}, премия {usd(r['prize_usd'])}", f"на цепи: ликвидаций {len(xs)}"]
     for x in xs[:12]:
         lines.append(f"• {c.mlink(x.get('market'))} {usd(x.get('bonus_usd'))} — {_who(x)} +{x.get('d_blocks') or 0} бл, "
-                     f"idx {x.get('tx_idx')}, tip {x.get('tip_gwei') or 0:,.1f} gwei, tx {tx(x['tx'])}"
+                     f"idx {x.get('tx_idx')}, tip {x.get('tip_gwei') or 0:.1f} gwei, tx {tx(x['tx'])}"
                      + ("" if x.get("in_book") else " ⚠️ нет в книге"))
     return Screen("\n".join(lines), [go("🌊 Проливы", "pours"), go("🧾 Рынок", "market")],
                   about="Один раунд фида: transmit (новый ответ), разлок Dual (Atlas), сколько целей видела наша модель и "

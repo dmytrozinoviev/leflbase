@@ -24,6 +24,7 @@ from chain import rpc
 from chain.gas import need_balance
 
 WETH = "0x4200000000000000000000000000000000000006"
+ZOMBIE_APR = 1.0          # ставка ≥ 100% годовых — рынок без денег (экраны рынка его не считают)
 POUR_QUIET_S = 600.0      # рестарт из TG — только если раундов с целями не было столько секунд
 KEYS = [[("📊 Статус", "status"), ("📅 По дням", "profit"), ("👛 Кошельки", "wallets")],
         [("🗺 Уровни", "levels"), ("🎯 Ближние", "near"), ("🧾 Рынок", "market")],
@@ -44,6 +45,7 @@ class Ctx:
         self.rates = L.Rates(d / "eth_usd.json")
         self.settings_path = d / "bot.json"
         self._st: tuple[float, dict | None] = (0.0, None)
+        self._direct: tuple[float, set] = (0.0, set())
 
     # ── общее ──────────────────────────────────────────────────────────────────────────────────────
     def st(self) -> dict | None:
@@ -91,6 +93,19 @@ class Ctx:
         full = next((k for k in self.o.morpho.markets if k.startswith(mid)), mid)
         return market(full, self.pair(full))
 
+    def junk(self, m) -> bool:
+        """Рынок не для оценки денег: токен займа без прямой цены или «зомби» — ставка ≥ ZOMBIE_APR (100% загрузка,
+        долг растёт процентами без денег: стенд 17.12 — COPS/USDC, sUSDX/cbBTC по $0.2–2 млрд при 800% годовых)."""
+        return self.loan_usd(m.loan) is None or m.rate * 31_536_000 / 1e18 >= ZOMBIE_APR
+
+    def loan_usd(self, token: str) -> float | None:
+        """$ за сырую единицу — только для токенов с прямой ценой (оракул Moonwell). Цена, выведенная аудитором из
+        оракула чужого рынка Morpho, у спам-рынков (поддельный «USDC», sUSDX) даёт долги в сотни миллионов."""
+        if time.time() - self._direct[0] > 1.0:       # множество — раз в секунду, не на каждую цель
+            self._direct = (time.time(), {mk.underlying for mk in self.o.moonwell.markets.values()
+                                          if mk.underlying and mk.price})
+        return self.o.auditor.usd(token) if token in self._direct[1] else None
+
     def usd_of(self, token: str, raw: int) -> float | None:
         p = self.o.auditor.usd(token)
         return raw * p if p is not None else None
@@ -131,15 +146,22 @@ class Ctx:
     def pour_now(self) -> str:
         """Идёт ли пролив: раунд с целями за POUR_QUIET_S или (бой) стоящие tx движка. «» — тихо."""
         h = self.head()
-        recent = [r for r in self.o.auditor.rounds.values()
-                  if r.targets and h - r.block < self.o.clock.blocks(POUR_QUIET_S)]
+        recent = [r for r in self.o.auditor.rounds.values()            # пыльные цели раундов — не пролив
+                  if h - r.block < self.o.clock.blocks(POUR_QUIET_S) and self.prize(r) >= self.cfg.tg.zone_min_usd]
         if recent:
             r = max(recent, key=lambda x: x.block)
-            return f"раунд с целями {ago(self.o.clock.ts(r.block))} назад ({r.feed}, целей {len(r.targets)})"
+            return (f"раунд с целями {ago(self.o.clock.ts(r.block))} назад ({r.feed}, целей {len(r.targets)}, "
+                    f"премия {usd(self.prize(r))})")
         lane = (self.st() or {}).get("lane") or []
         if lane:
             return f"у движка стоят {len(lane)} tx"
         return ""
+
+    def prize(self, r) -> float:
+        """Премия раунда по модели аудитора без спам- и «зомби»-рынков (у них долг на бумаге в сотни миллионов)."""
+        mk = self.o.morpho.markets
+        return sum(v for (proto, mid, _w), v in r.targets.items()
+                   if proto != "morpho" or (mid in mk and not self.junk(mk[mid])))
 
     def wallets_m1(self) -> list[dict]:
         s = self.st() or {}
@@ -607,7 +629,7 @@ def restart(c: Ctx, _a: str = "") -> Screen:
                                            "движок — ≈ 1–5 мин без планов (посев книги); наблюдатель — бот и аудитор ≈ 1 мин"),
                   *([] if p else [[go("♻️ движок", "restart_engine"), go("♻️ наблюдатель", "restart_obs")]]),
                   about="Перезапуск процесса через systemd. Запрещён, пока идёт пролив (раунд с целями за 10 мин) или "
-                        "у движка стоят tx. Движок: флаг data/morpho/RESTART — выходит в течение 5 с. Наблюдатель: "
+                        "у движка стоят tx (раунд — с премией модели ≥ [tg] zone_min_usd). Движок: флаг data/morpho/RESTART — выходит в течение 5 с. Наблюдатель: "
                         "выход через 4 с (бот вернётся сам). Движок со стоящими tx сам откладывает выход до их исхода.")
 
 

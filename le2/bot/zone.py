@@ -1,7 +1,7 @@
 """🌡 «Зона» (17.12, решение владельца): цена пулов DEX ушла от цены оракула рынка так, что следующий раунд фида
 откроет ликвидации на премию ≥ `[tg] zone_min_usd` в периметре движка — пуш за минуты до пролива.
 
-Считает движок Morpho (у него живые пулы и книга рынков с Dual) раз в `STATE_S`: по каждому рынку цена залога в
+Считает движок Morpho (у него живые пулы и книга рынков с Dual) раз в 30 с (`bot.state.ZONE_EVERY`): по каждому рынку цена залога в
 токене займа по пулам (через WETH, самый глубокий пул токена — `wei_per`) против `oracle.price()`; пулы ниже — какие
 позиции станут ликвидируемыми, если оракул догонит пулы (`MorphoBook.targets` по цене пулов, без уже ликвидируемых
 по нынешней цене). Сумма — по фиду Dual рынка. Это оценка по пулам (комиссии и спред — шум ≈0.1–0.3%), не вердикт:
@@ -22,6 +22,7 @@ class Zone:
         self.last: list[dict] = []
         self.sent: dict[str, tuple[float, float]] = {}    # фид → (когда, премия $)
         self.base: dict[str, float] = {}                  # рынок → обычный разрыв пулы/оракул (медленное среднее)
+        self.t_tick = 0.0
 
     def tick(self) -> None:
         e = self.e
@@ -30,6 +31,8 @@ class Zone:
             self.last = []
             return
         ts = int(time.time())
+        dt = min(3600.0, ts - self.t_tick) if self.t_tick else 30.0     # шаг среднего — по факту между тиками
+        self.t_tick = ts
         by: dict[str, dict] = {}
         for m in e.morpho.markets.values():
             if not m.price or not m.order:
@@ -39,7 +42,7 @@ class Zone:
                 continue
             raw = 1 - wc / wl * 10 ** 36 / m.price
             b = self.base.setdefault(m.id, raw)
-            self.base[m.id] = b + (raw - b) * min(1.0, 5.0 / BASE_TAU_S)
+            self.base[m.id] = b + (raw - b) * min(1.0, dt / BASE_TAU_S)
             gap = raw - b                               # сверх обычного: структурный разрыв (LST, комиссии) — не зона
             if gap < MIN_GAP:
                 continue

@@ -91,7 +91,8 @@ class RpcError(RuntimeError):
 _RATE_UNTIL: dict[str, float] = {}        # url → monotonic: до какого момента узел на карантине лимита (все пулы)
 _COUNTS: Counter = Counter()              # (host, пул, метод, исход) → число вызовов
 _TOTAL: dict[tuple, list] = {}            # (host, пул) → [ok, neg, fail, rate, сумма мс, макс мс] с запуска (бот /rpc)
-_DAY: dict[str, Counter] = {}             # сутки UTC → host → вызовов (квоты ключевых узлов: сброс провайдеров 00:00 UTC)
+_DAY: dict[str, Counter] = {}             # сутки UTC → узел → вызовов (квоты ключевых узлов: сброс провайдеров 00:00 UTC)
+KEY_NAMES: dict[str, str] = {}            # URL ключевого узла → имя (infura-a…): два ключа одного хоста — разные строки
 RATE_COOLDOWN_S = 30.0
 
 
@@ -105,6 +106,27 @@ def totals() -> dict:
             "day": {d: dict(c) for d, c in sorted(_DAY.items())[-2:]}}
 
 
+def day_save(path) -> None:
+    """Счётчики суток UTC — в файл (бот, раз в минуту): переживают рестарт (урок арб-движка 25.11: 4 рестарта —
+    потолки ×4)."""
+    import json
+    import os
+    tmp = f"{path}.tmp"
+    with open(tmp, "w") as f:
+        json.dump({d: dict(c) for d, c in sorted(_DAY.items())[-2:]}, f)
+    os.replace(tmp, path)
+
+
+def day_load(path) -> None:
+    import json
+    try:
+        with open(path) as f:
+            for d, c in json.load(f).items():
+                _DAY.setdefault(d, Counter()).update(c)
+    except (OSError, ValueError):
+        pass
+
+
 def counts(reset: bool = False) -> dict[tuple, int]:
     """Счётчик вызовов «узел × пул × метод × исход» с прошлого сброса (heartbeat пишет его в журнал)."""
     out = dict(_COUNTS)
@@ -116,7 +138,7 @@ def counts(reset: bool = False) -> dict[tuple, int]:
 class Node:
     def __init__(self, url: str, timeout: float = 3.0, pool: str = ""):
         self.url = url
-        self.host = host(url)
+        self.host = KEY_NAMES.get(url) or host(url)
         self.timeout = timeout
         self.pool = pool
         self._session: aiohttp.ClientSession | None = None

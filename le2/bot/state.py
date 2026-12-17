@@ -16,6 +16,7 @@ from strategies.morpho_unlock import ROLE as M1_ROLE
 
 STATE_S = 5.0
 STALE_S = 30.0            # состояние старше — движок молчит (упал, завис, стоит на посеве)
+ZONE_EVERY = 6            # зона — каждый 6-й снимок (30 с)
 
 
 def write(path: Path, d: dict) -> None:
@@ -61,12 +62,21 @@ async def engine_loop(e, path: Path, restart_flag: Path) -> None:
     """Движок: снимок для бота, флаг рестарта, зона. Сбой снимка — в журнал, задача живёт."""
     path.parent.mkdir(parents=True, exist_ok=True)
     restart_flag.unlink(missing_ok=True)                # флаг, оставшийся до старта, — не повод выйти снова
-    told = 0.0
+    told, n = 0.0, 0
+    day_file = path.parent / "rpc_day.json"
+    rpc.day_load(day_file)                              # счёт ключей за сутки — с того, что было до рестарта
     while True:
         await asyncio.sleep(STATE_S)
+        n += 1
+        if n % 12 == 0:
+            try:
+                rpc.day_save(day_file)
+            except OSError as ex:
+                e.j("bot_state_error", err=f"rpc_day: {ex}"[:200])
         try:
             t0 = time.perf_counter()
-            e.zone.tick()
+            if n % ZONE_EVERY == 0:                     # зона — раз в 30 с: до 40 мс на стенде 17.12, цикл движка горячий
+                e.zone.tick()
             st = engine_state(e)
             st["bot_ms"] = round((time.perf_counter() - t0) * 1000, 1)     # цена снимка и зоны в цикле движка
             write(path, st)
@@ -87,5 +97,9 @@ async def engine_loop(e, path: Path, restart_flag: Path) -> None:
             e.j("bot_state_error", err=f"флаг рестарта: {ex}"[:200])
             continue
         e.j("restart", by="tg", why=why)
+        try:
+            rpc.day_save(day_file)                      # счёт ключей за сутки — до выхода
+        except OSError:
+            pass
         e.journal.close()
         os._exit(0)                                     # systemd (Restart=always) поднимет через 10 с

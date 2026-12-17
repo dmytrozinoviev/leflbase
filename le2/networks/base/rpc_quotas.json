@@ -1,11 +1,33 @@
 {
- "_doc": "Квоты ключевых узлов для бота /rpc (17.12): match — подстрока хоста; day / month — лимит вызовов провайдера (сутки — с 00:00 UTC), null — не знаем. Данные — из .claude/RPC_MAP.md (02.11: потолки v1 cs#*=90000/сут, inf#*=25000/сут, Chainstack free ≈3M RU/мес). Сверить при включении ключей (сейчас выключены до боя, решение владельца).",
+ "_doc": "Суточные потолки ключевых узлов для бота /rpc (17.12, по арб-движку Radar/arb_engine_base config/engine.json → feed.keyed и docs/08_KEYED_RPC.md, проба 25.11). Ключ в LE2_RPC_KEYED задаётся как «имя=URL»; имя ищется в keys, иначе — потолок провайдера по подстроке хоста. day — вызовов за сутки UTC (сброс 00:00 UTC = 03:00 Турция); shared — кто ещё тратит этот ключ. Потолки — оценка, сверять с кабинетами провайдеров. Ключи сейчас выключены (решение владельца: включить в конце, перед боем).",
+ "keys": {
+  "onfinality-a": {"day": 30000, "shared": "арб (ярус 1)"}, "onfinality-b": {"day": 30000, "shared": "арб (ярус 1)"},
+  "onfinality-c": {"day": 30000, "shared": "арб (ярус 1)"}, "onfinality-d": {"day": 30000, "shared": "арб (ярус 1)"},
+  "onfinality-e": {"day": 30000, "shared": "арб (ярус 1)"},
+  "infura-a": {"day": 30000, "shared": "арб (ярус 1)"}, "infura-b": {"day": 30000, "shared": "арб (ярус 1)"},
+  "drpc-a": {"day": 30000, "shared": "арб (ярус 1)"}, "drpc-b": {"day": 30000, "shared": "арб (ярус 1)"},
+  "alchemy-a": {"day": 30000, "shared": "арб (ярус 1); getLogs — 10 блоков"},
+  "blockpi": {"day": 10000, "shared": "арб (ярус 2)"},
+  "blockreq": {"day": 5000, "shared": "арб (ярус 2)"}, "getblock": {"day": 5000, "shared": "арб; отстаёт до 3 блоков"},
+  "getblock-2": {"day": 5000, "shared": "арб"}, "allthatnode": {"day": 5000, "shared": "арб; ≈250 мс"},
+  "allthatnode-2": {"day": 5000, "shared": "арб"}, "thirdweb": {"day": 3000, "shared": "арб; медленный"},
+  "lb-infura-1": {"day": 25000, "shared": "арб берёт ≤ 2000/сут"}, "lb-infura-2": {"day": 25000, "shared": "арб берёт ≤ 2000/сут"},
+  "lb-infura-3": {"day": 25000, "shared": "арб берёт ≤ 2000/сут"},
+  "lb-drpc-1": {"day": 30000, "shared": "арб берёт ≤ 2000/сут"}, "lb-drpc-2": {"day": 30000, "shared": "арб берёт ≤ 2000/сут"},
+  "lb-chainstack-1": {"day": 90000, "shared": "арб берёт ≤ 1000/сут; 3M RU/мес; getLogs 100"},
+  "lb-chainstack-2": {"day": 90000, "shared": "арб берёт ≤ 1000/сут; 3M RU/мес; getLogs 100"},
+  "lb-zan": {"day": 1000, "shared": "арб; без getLogs, часто 429"}
+ },
  "providers": [
-  {"match": "chainstack.com", "name": "Chainstack", "day": 90000, "month": 3000000},
-  {"match": "infura.io", "name": "Infura", "day": 25000, "month": null},
-  {"match": "drpc.org", "name": "dRPC", "day": null, "month": null},
-  {"match": "tenderly.co", "name": "Tenderly", "day": null, "month": null},
-  {"match": "quiknode.pro", "name": "QuickNode", "day": null, "month": null},
-  {"match": "blastapi.io", "name": "Blast", "day": null, "month": null}
+  {"match": "chainstack.com", "name": "Chainstack", "day": 90000},
+  {"match": "infura.io", "name": "Infura", "day": 25000},
+  {"match": "drpc.org", "name": "dRPC", "day": 30000},
+  {"match": "onfinality.io", "name": "OnFinality", "day": 30000},
+  {"match": "alchemy.com", "name": "Alchemy", "day": 30000},
+  {"match": "blockpi.network", "name": "BlockPI", "day": 10000},
+  {"match": "getblock.io", "name": "GetBlock", "day": 5000},
+  {"match": "allthatnode.com", "name": "AllThatNode", "day": 5000},
+  {"match": "thirdweb.com", "name": "thirdweb", "day": 3000},
+  {"match": "zan.top", "name": "ZAN", "day": 1000}
  ]
 }

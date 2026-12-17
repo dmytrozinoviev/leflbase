@@ -74,6 +74,8 @@ async def _setup(tmp_path):
     for x in (o, e):
         x.feeds.by_proxy[PX] = f
         x.feeds.by_agg[AGG] = [f]
+    from types import SimpleNamespace
+    o.moonwell.markets["mUSDC"] = SimpleNamespace(underlying=MB.LOAN, price=10 ** 30)   # прямая цена токена займа
     o.auditor.px = {MB.LOAN: 1e-6, MB.COLL: 6e-4, "0x4200000000000000000000000000000000000006": 3000 / 1e18}
     S.write(cfg.data_dir / "morpho" / "state.json", S.engine_state(e))
     ej = cfg.data_dir / "morpho" / "journal"
@@ -111,10 +113,10 @@ async def test_every_screen_renders_and_buttons_lead_to_commands(tmp_path):
                 if isinstance(out, Screen):
                     seen_buttons |= {cb[2:].split()[0] for row in out.kb for _l, cb in row if cb.startswith("s:")}
         assert seen_buttons <= set(cmds), seen_buttons - set(cmds)
-        lv = cmds["levels"][1]("")
+        lv = await cmds["levels"][1]("")
         assert "BTC / USD" in lv and "−3.25%   1 50.0k  2.2k 100% 🐋" in lv and "−3.00%" not in lv   # 0.25% шаг, свёрнуто
-        assert "BTC −3%               0" in cmds["stress"][1]("") and "−3.10%" in cmds["near"][1]("")
-        st = cmds["stress"][1]("BTC -10")
+        assert "BTC −3%               0" in await cmds["stress"][1]("") and "−3.10%" in cmds["near"][1]("")
+        st = await cmds["stress"][1]("BTC -10")
         assert "BTC -10%" in st
         pr = cmds["profit"][1]("7 eth")
         assert "0.0199" in pr and "👻" in pr
@@ -133,6 +135,8 @@ async def test_restart_refused_in_pour_and_digest(tmp_path):
         o.feed.head = type("H", (), {"n": 100, "t_recv": time.time()})()
         o.auditor.rounds[(AGG, 6)] = RoundRec(AGG, 6, "BTC / USD", "dual", 1, 95, "0x", 0, targets={("m", "x", "y"): 1.0})
         o.clock.ts = lambda n: time.time() - (100 - n) * 0.2
+        assert o.botx.pour_now() == ""                              # пыльный раунд ($1) — не пролив
+        o.auditor.rounds[(AGG, 6)].targets = {("morpho", MB.MID, "y"): 120.0}
         assert "⛔" in o.commands()["restart_engine"][1]("") and not (o.cfg.data_dir / "morpho" / "RESTART").exists()
         txt = P.digest_text(o.botx, F.tr_day(time.time()))
         assert "Сутки" in txt and "👻" in txt
@@ -204,3 +208,29 @@ async def test_gain_signed_and_restart_waits_for_standing(tmp_path):
         S2.STATE_S = 5
         await o.close()
         await e.close()
+
+
+async def test_keyed_names_quotas_and_day_counter_survive_restart(tmp_path):
+    from chain import rpc
+    from ops import config as cfgmod
+    from bot import tech as T
+    assert cfgmod._keyed("infura-a=https://base.infura.io/v3/AAA, https://base.infura.io/v3/BBB") == \
+        ["https://base.infura.io/v3/AAA", "https://base.infura.io/v3/BBB"]
+    assert rpc.KEY_NAMES["https://base.infura.io/v3/AAA"] == "infura-a"
+    assert rpc.KEY_NAMES["https://base.infura.io/v3/BBB"] == "base.infura.io#2"       # два ключа хоста — разные строки
+    assert rpc.Node("https://base.infura.io/v3/AAA").host == "infura-a"
+    assert cfgmod._keyed("https://x.example/rpc?apikey=K") == ["https://x.example/rpc?apikey=K"]   # «=» в query — не имя
+    assert T._hosts(["https://base.infura.io/v3/AAA", "https://base.infura.io/v3/BBB"]) == ["infura-a", "base.infura.io#2"]
+    q = {"keys": {"infura-a": {"day": 30000, "shared": "арб"}}, "providers": [{"match": "infura.io", "name": "Infura", "day": 25000}]}
+    assert T._quota(q, "infura-a", "https://base.infura.io/v3/AAA") == ("infura-a", 30000, "арб")
+    assert T._quota(q, "base.infura.io#2", "https://base.infura.io/v3/BBB")[1:] == (25000, "")
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    rpc._DAY.clear()
+    rpc._DAY[day] = __import__("collections").Counter({"infura-a": 7})
+    f = tmp_path / "rpc_day.json"
+    rpc.day_save(f)
+    rpc._DAY.clear()
+    rpc.day_load(f)                                             # рестарт: счёт дня не обнуляется
+    assert rpc._DAY[day]["infura-a"] == 7
+    rpc._DAY.clear()
+    rpc.KEY_NAMES.clear()

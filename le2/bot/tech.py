@@ -14,14 +14,42 @@ ERR_KINDS = set(A.ALERTS) | {"m1_error", "listener_error", "tg_bot_error", "bot_
 
 
 def _hosts(urls: list[str]) -> list[str]:
-    return list(dict.fromkeys(rpc.host(u) for u in urls if u))
+    """Метки узлов как в счётчиках rpc: ключевой — по имени ключа (`rpc.KEY_NAMES`), остальные — по хосту."""
+    return list(dict.fromkeys(rpc.KEY_NAMES.get(u) or rpc.host(u) for u in urls if u))
 
 
-def _quotas(c) -> list[dict]:
+def _quotas(c) -> dict:
     try:
-        return json.loads((c.cfg.root / "networks" / c.cfg.chain.name / "rpc_quotas.json").read_text())["providers"]
-    except (OSError, ValueError, KeyError):
-        return []
+        return json.loads((c.cfg.root / "networks" / c.cfg.chain.name / "rpc_quotas.json").read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def _quota(q: dict, name: str, url: str) -> tuple[str, int | None, str]:
+    """(подпись, потолок/сут, кто ещё тратит ключ): по имени ключа, иначе по провайдеру хоста."""
+    k = (q.get("keys") or {}).get(name)
+    if k:
+        return name, k.get("day"), k.get("shared", "")
+    p = next((x for x in q.get("providers", []) if x["match"] in rpc.host(url)), None)
+    return (f"{name} ({p['name']})" if p else name), (p or {}).get("day"), ""
+
+
+def _shared_note(q: dict, urls: list[str]) -> str:
+    sh = sorted({f"{rpc.KEY_NAMES.get(u)}: {x}" for u in urls if (x := _quota(q, rpc.KEY_NAMES.get(u) or "", u)[2])})
+    return ("\n<i>* ключ тратит и арб-движок: " + "; ".join(sh) + "</i>") if sh else ""
+
+
+def day_used(c) -> dict[str, int]:
+    """Вызовы ключей за сутки UTC: файлы счётчиков наблюдателя и движка (переживают рестарт), свои — из памяти."""
+    day = time.strftime("%Y-%m-%d", time.gmtime())
+    used: dict[str, int] = dict(rpc.totals()["day"].get(day, {}))
+    try:
+        eng = json.loads((c.cfg.data_dir / "morpho" / "rpc_day.json").read_text()).get(day, {})
+    except (OSError, ValueError):
+        eng = {}
+    for h, n in eng.items():
+        used[h] = used.get(h, 0) + n
+    return used
 
 
 def rpc_(c, _a: str = "") -> Screen:
@@ -67,22 +95,21 @@ def rpc_(c, _a: str = "") -> Screen:
                  + table(["поток", "", "давно", "обр"], ws or [["нет", "", "", ""]]))
     lines.append("первым голову приносит: " + ", ".join(f"{esc(h)} {n / tot:.0%}" for h, n in
                                                          sorted(first.items(), key=lambda kv: -kv[1])[:5]) or "—")
-    keyed = _hosts(cfg.rpc_keyed)
-    day = time.strftime("%Y-%m-%d", time.gmtime())
-    used: dict[str, int] = {}
-    for src in (own.get("day", {}), eng.get("day", {})):
-        for h, n in (src.get(day) or {}).items():
-            used[h] = used.get(h, 0) + n
-    if not keyed:
+    if not cfg.rpc_keyed:
         lines.append("\n<b>Ключевые узлы</b>: ⏸ выключены до боя (решение владельца) — LE2_RPC_KEYED пуст")
     else:
-        lines.append("\n<b>Ключевые узлы</b> — сегодня с 00:00 UTC (счёт с запуска процессов):")
-        for h in keyed:
-            q = next((x for x in _quotas(c) if x["match"] in h), None)
-            n = used.get(h, 0)
-            cap = q.get("day") if q else None
-            lines.append(f"• {esc(q['name'] if q else h)}: {n:,}".replace(",", " ")
-                         + (f" из {cap:,} ({n / cap:.0%})".replace(",", " ") if cap else " (лимит не задан)"))
+        used, q = day_used(c), _quotas(c)
+        rows = []
+        for u in cfg.rpc_keyed:
+            name = rpc.KEY_NAMES.get(u) or rpc.host(u)
+            label, cap, shared = _quota(q, name, u)
+            n = used.get(name, 0)
+            rows.append([label[:20], _n(n), _n(cap) if cap else "?", f"{n / cap:.0%}" if cap else "–"])
+            if shared:
+                rows[-1][0] += "*"
+        lines.append("\n<b>Ключевые узлы</b> — сутки провайдера с 03:00 по Турции (00:00 UTC), счёт переживает рестарт"
+                     + table(["ключ", "сегодня", "потолок", "доля"], rows)
+                     + _shared_note(q, cfg.rpc_keyed))
     head = []
     for name, a, t, called in verdict:
         if t == 0:
@@ -91,18 +118,22 @@ def rpc_(c, _a: str = "") -> Screen:
             head.append(f"⏳ {name}: вызовов ещё не было")
         elif a == 0:
             head.append(f"🔴 {name}: живых узлов нет")
-        elif a == 1 and t > 1:
+        elif a == 1 and called > 1:
             head.append(f"⚠️ {name}: держится на одном узле")
     lines.insert(1, "\n".join(head) or "🟢 все роли закрыты: в каждой ≥ 2 живых узлов")
     return Screen("\n".join(lines), [go("🔄 обновить", "rpc"), go("⏱ Скорость", "speed")],
                   about="Узлы по ролям: холодное чтение и логи (наблюдатель и движок), горячее чтение (решение перед "
                         "отправкой, квитанции, nonce), симуляция планов M1, отправка tx. По узлу — вызовы, доля сбоев "
                         "(сбой узла или лимит), 429 отдельно, средняя задержка. Узел живой, если сбоев < 20%. WebSocket — "
-                        "головы и логи, кто первым приносит голову. Ключевые — расход за сутки провайдера против лимита "
-                        "(networks/base/rpc_quotas.json).")
+                        "головы и логи, кто первым приносит голову. Ключевые — расход за сутки провайдера (с 00:00 UTC) "
+                        "против суточного потолка ключа (networks/base/rpc_quotas.json, потолки — из арб-движка); "
+                        "* — ключ делим с арб-движком. Имя ключа — «имя=URL» в LE2_RPC_KEYED. Это учёт: "
+                        "ограничителя по потолку в движке нет (у провайдера — 429 и карантин узла).")
 
 
-def _n(x: int) -> str:
+def _n(x: int | None) -> str:
+    if x is None:
+        return "?"
     return f"{x / 1e6:.1f}M" if x >= 1e6 else (f"{x / 1e3:.1f}k" if x >= 1e3 else str(x))
 
 
