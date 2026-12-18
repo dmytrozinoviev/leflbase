@@ -23,18 +23,29 @@ SHORT = ("m1_sim", "m1_sim_fail", "m1_eval", "m1_vskip", "loop_lag", "heartbeat"
          "tg_bot_error", "m1_error", "vt_tick_error", "pool_drift", "bot_state_error", "vt_settle_stuck",
          "feed_bad_chain", "m1_not_operator", "m1_operator_unread", "book_gap", "feed_layout_bad", "census_error")
 SHORT_S = 3 * 86400
+# ревью 18.12: тень и зона (много записей в пролив) — в памяти 62 дня (хватает «30 дн» и тени за 2 мес), деньги и
+# события выстрелов — всегда; чистка — не чаще раза в PRUNE_S (раньше — список пересобирался на каждом опросе)
+MID = frozenset({"m1_plan", "audit_liq", "zone"})
+MID_S = 62 * 86400
+PRUNE_S = 600.0
 M1_KEY = "m1:"
 
 
 class Tail:
-    """Записи журнала-папки нужных видов: долгие — все, короткие — за SHORT_S."""
+    """Записи журнала-папки нужных видов: долгие — все, короткие — за SHORT_S.
 
-    def __init__(self, folder: Path, kinds=LONG + SHORT):
-        self.folder, self.kinds = folder, set(kinds)
+    Выжимка на диске (`ckpt`, ревью 18.12): смещения по файлам журнала + отобранные записи — раз в PRUNE_S и после
+    первого чтения. Старт берёт её и дочитывает журналы с сохранённых мест, а не с начала (раньше — все журналы целиком,
+    время и память росли со сроком жизни); деньги переживают и удаление старых журналов. Файл журнала короче своего
+    смещения (подменён) или выжимка не читается — полное чтение, как раньше."""
+
+    def __init__(self, folder: Path, kinds=LONG + SHORT, ckpt: Path | None = None):
+        self.folder, self.kinds, self.ckpt = folder, set(kinds), ckpt
         self.need = tuple(f'"k":"{k}"' for k in self.kinds)
         self.off: dict[str, int] = {}
         self.recs: list[dict] = []
         self.t_poll = 0.0
+        self.t_prune = 0.0
         self.lock = threading.Lock()
         self.primed = False                             # до первого чтения в потоке (`prime`) цикл журнал не читает
 
@@ -49,6 +60,43 @@ class Tail:
         finally:
             self.lock.release()
         return self.recs
+
+    def _load_ckpt(self) -> None:
+        if self.ckpt is None:
+            return
+        try:
+            d = json.loads(self.ckpt.read_text(encoding="utf-8"))
+            if d.get("kinds") != sorted(self.kinds):    # набор видов сменился — история нового вида только в журналах
+                return
+            off, recs = {str(k): int(v) for k, v in d["off"].items()}, list(d["recs"])
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            return
+        for name, pos in off.items():                   # подменённый (укороченный) журнал — выжимке не верим
+            f = self.folder / name
+            if f.exists() and f.stat().st_size < pos:
+                return
+        self.off, self.recs = off, recs
+
+    def _save_ckpt(self) -> float:
+        """Запись выжимки — в потоке (`save`, `prime`), не в цикле событий: json.dumps растёт со сроком жизни. мс."""
+        if self.ckpt is None:
+            return 0.0
+        t0 = time.perf_counter()
+        with self.lock:                                 # согласованная пара: смещения и записи одного чтения
+            self.off = {k: v for k, v in self.off.items() if (self.folder / k).exists()}   # удалённые журналы
+            snap = {"kinds": sorted(self.kinds), "off": dict(self.off), "recs": list(self.recs)}
+        try:
+            tmp = self.ckpt.with_name(self.ckpt.name + ".tmp")
+            tmp.write_text(json.dumps(snap, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+            tmp.replace(self.ckpt)
+        except (OSError, ValueError):
+            pass                                        # не записали — в следующий раз; старт тогда читает дольше
+        return (time.perf_counter() - t0) * 1000
+
+    async def save(self) -> float:
+        """Выжимка на диск в потоке (раз в PRUNE_S из `digest_loop`). мс."""
+        import asyncio
+        return await asyncio.to_thread(self._save_ckpt)
 
     def _read(self) -> None:
         for f in sorted(self.folder.glob("journal-*.jsonl")):
@@ -69,9 +117,12 @@ class Tail:
                     continue
                 if r.get("k") in self.kinds:
                     self.recs.append(r)
-        cut = time.time() - SHORT_S
-        if self.recs and self.recs[0].get("t", 0) < cut:
-            self.recs = [r for r in self.recs if r.get("k") in LONG or r.get("t", 0) >= cut]
+        now = time.time()
+        if now - self.t_prune >= PRUNE_S:
+            self.t_prune = now
+            cut, mid = now - SHORT_S, now - MID_S
+            self.recs = [r for r in self.recs
+                         if (r.get("k") in LONG and r.get("k") not in MID) or r.get("t", 0) >= (mid if r.get("k") in MID else cut)]
 
     async def prime(self) -> None:
         """Первое (долгое) чтение всего журнала — в потоке, не в цикле событий."""
@@ -79,9 +130,11 @@ class Tail:
 
         def first() -> None:
             with self.lock:
+                self._load_ckpt()
                 if self.folder.exists():
                     self._read()
                 self.t_poll, self.primed = time.time(), True
+            self._save_ckpt()
         await asyncio.to_thread(first)
 
     def of(self, *kinds: str, since: float = 0.0) -> list[dict]:
@@ -181,7 +234,9 @@ def match_one(x: dict, by: dict, dual: bool, max_blocks: int, adv_max: int) -> d
     pl = max(live, key=lambda q: q.get("head", 0)) if live else None
     return {"block": blk, "bonus_usd": x.get("bonus_usd") or 0.0, "atlas": bool(x.get("atlas")), "dual": dual,
             "klass": x.get("klass"), "win_tip": x.get("tip_gwei"), "plan": pl, "liq": x,
-            "ahead": bool(pl and not x.get("atlas") and (pl.get("tip_gwei") or 0) > (x.get("tip_gwei") or 0))}
+            # ревью 18.12: ставки победителя нет в данных — «впереди» не знаем (было: 0 → всегда впереди)
+            "ahead": bool(pl and not x.get("atlas") and x.get("tip_gwei") is not None
+                          and (pl.get("tip_gwei") or 0) > x["tip_gwei"])}
 
 
 def shadow_days(liqs: list[dict], plans: list[dict], dual_aggs: set[str], max_blocks: int, adv_max: int) -> dict:

@@ -41,7 +41,8 @@ class Ctx:
         self.o, self.cfg = o, o.cfg
         d = o.cfg.data_dir
         self.state_path, self.restart_flag = d / "morpho" / "state.json", d / "morpho" / "RESTART"
-        self.etail, self.otail = L.Tail(d / "morpho" / "journal"), L.Tail(d / "journal")
+        self.etail = L.Tail(d / "morpho" / "journal", ckpt=d / "bot_tail_engine.json")
+        self.otail = L.Tail(d / "journal", ckpt=d / "bot_tail_observer.json")
         self.rates = L.Rates(d / "eth_usd.json")
         self.settings_path = d / "bot.json"
         self._st: tuple[float, dict | None] = (0.0, None)
@@ -202,6 +203,9 @@ class Ctx:
                 out.append("⚠️ нет узлов симуляции ([rpc] sim) — бой планы не ставит")
             if (s.get("lag_ms") or 0) > 500:
                 out.append(f"⚠️ цикл движка стоял до {s['lag_ms']:.0f} мс — /speed")
+            if s.get("zone_at") and time.time() - s["zone_at"] > 600 and age <= S.STALE_S:
+                out.append(f"🌡 зона не считалась {(time.time() - s['zone_at']) / 60:.0f} мин (отложена раундами / "
+                           "стоящими tx) — пуш 🌡 молчит; держится — /errors")
         return out
 
 
@@ -504,9 +508,17 @@ def quar_clear(c: Ctx, _a: str = "") -> str:
     f = c.cfg.data_dir / "morpho" / "QUARANTINE.json"
     if not f.exists():
         return "карантин и так пуст"
-    f.unlink()
-    c.o.j("quarantine_clear", by="tg")
-    return "🧹 карантин снят: движок перечитает за минуту (пауза, если стоит, — отдельно, /resume)"
+    try:
+        reverts = json.loads(f.read_text()).get("reverts") or []
+    except (OSError, ValueError):
+        reverts = []                                    # битый файл: движок на паузе до /resume, счёт откатов — заново
+    # ревью 18.12: снимаем пулы и рынки, счётчик откатов за сутки оставляем — иначе «второй откат — пауза» обходится
+    tmp = f.with_name("QUARANTINE.tmp")
+    tmp.write_text(json.dumps({"pools": [], "markets": [], "reverts": reverts}, ensure_ascii=False, indent=1))
+    os.replace(tmp, f)
+    c.o.j("quarantine_clear", by="tg", reverts_24h=len(reverts))
+    return (f"🧹 карантин снят: движок перечитает за минуту; откатов за сутки в счёте — {len(reverts)} "
+            f"(второй — снова пауза). Пауза, если стоит, — отдельно, /resume")
 
 
 async def ready(c: Ctx, _a: str = "") -> Screen:
@@ -595,7 +607,11 @@ def links(c: Ctx, _a: str = "") -> Screen:
 
 def pause(c: Ctx, a: str = "") -> str:
     mins = float(a) if a.replace(".", "", 1).isdigit() else 60.0
-    c.o.control.pause(mins, "пауза из TG")
+    if mins <= 0:
+        return "⏸ пауза — минуты > 0 (/pause 30); снять паузу — /resume (с подтверждением)"
+    if not c.o.control.pause(mins, "пауза из TG", extend_only=True):
+        return Html(f"⏸ уже стоит пауза дольше {mins:g} мин: {esc(c.o.control.paused())} — не укорачиваю. "
+                    f"Снять — /resume (с подтверждением)")
     c.o.j("pause", minutes=mins)
     return Html(f"⏸ пауза {mins:g} мин для всех процессов: новых постановок нет, стоящие tx истекут сами за ≤ 15 с. "
                 f"Снять — /resume")

@@ -138,10 +138,16 @@ async def digest_loop(c) -> None:
     from chain import rpc
     day_file = c.cfg.data_dir / "rpc_day.json"
     rpc.day_load(day_file)
+    t_ckpt = time.time()
     while True:
         await asyncio.sleep(60)
         try:
             rpc.day_save(day_file)
+            if time.time() - t_ckpt >= L.PRUNE_S:      # выжимки журналов бота — в потоке, не в цикле (ревью 18.12)
+                t_ckpt = time.time()
+                ms = await c.etail.save() + await c.otail.save()
+                if ms > 200:
+                    c.o.j("bot_ckpt_slow", ms=round(ms))
             if time.time() - t_rate > 3600:
                 c.rates.put(c.px())
                 t_rate = time.time()

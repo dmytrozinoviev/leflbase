@@ -249,6 +249,7 @@ class Config(_M):
     tg_token: str = Field(default="", repr=False)
     tg_chat: str = ""
     tg_users: list[int] = []                                            # кому доступны TG-команды (пусто — чату владельца)
+    tg_names: dict[int, str] = {}                                       # имена в пушах «👤 кто: что» (LE2_TG_NAMES=id=Имя,…)
     server: str = ""
     root: Path = ROOT
 
@@ -369,6 +370,8 @@ def load(network: str = "base", env_path: Path | str | None = None, root: Path =
         tg_token=env.get("LE2_TG_TOKEN", ""),
         tg_chat=env.get("LE2_TG_CHAT", ""),
         tg_users=[int(x) for x in env.get("LE2_TG_USERS", "").replace(" ", "").split(",") if x.lstrip("-").isdigit()],
+        tg_names={int(k): v.strip() for k, _, v in (x.strip().partition("=") for x in env.get("LE2_TG_NAMES", "").split(","))
+                  if k.strip().lstrip("-").isdigit() and v.strip()},
         server=env.get("LE2_SERVER", ""),
         root=root,
     )

@@ -39,6 +39,7 @@ class Observer(Core):
         self.botx = bot_screens.Ctx(self)
         users = set(c.tg_users) | ({int(c.tg_chat)} if c.tg_chat.lstrip("-").isdigit() else set())
         self.bot = Bot(self.tg, self.commands(), users, log=self.j, menu=bot_screens.MENU, keys=bot_screens.KEYS,
+                       names=dict(c.tg_names),
                        announce=bot_screens.ANNOUNCE)
         self.listeners.append(bot_pushes.Boards(self.botx).on_rec)
 

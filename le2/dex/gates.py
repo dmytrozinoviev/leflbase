@@ -31,7 +31,7 @@ from dataclasses import dataclass
 from typing import Mapping
 
 from dex.pools import PoolState
-from dex.router import GAS_PER_LEG, SimPool, hop_gas, sqrt_at
+from dex.router import GAS_PER_LEG, SimPool, hop_gas, sqrt_at, tick_gas
 from dex.tickmath import sqrt_ratio_at_tick, tick_at_sqrt_ratio
 from eth_utils import keccak
 from exec.validity import pred_storage
@@ -373,8 +373,8 @@ def legs_gas(legs: list[dict], coll: str, states: Mapping[str, PoolState], moves
     for mv in moves:
         ticks = route_ticks(legs, coll, states, mv, mids, p)
         if ticks is not None:
-            g = (sum(GAS_PER_LEG + sum(hop_gas(states[a].venue)[0] for a in leg["pools"]) for leg in legs)
-                 + sum(n * hop_gas(states[a].venue)[1] for a, n in ticks.items()))
+            g = (sum(GAS_PER_LEG + sum(hop_gas(states[a]) for a in leg["pools"]) for leg in legs)
+                 + sum(tick_gas(states[a], n, sum(a in leg["pools"] for leg in legs)) for a, n in ticks.items()))
             worst = max(worst, g)
     return worst
 

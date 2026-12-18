@@ -63,8 +63,9 @@ class Core:
     def j(self, kind: str, /, **fields) -> dict:
         """Запись в журнал; тревожные события — ещё и в TG (не чаще ALERT_EVERY_S на вид)."""
         rec = self.journal.write(kind, **fields)
-        if kind in A.ALERTS and (kind in A.ALERT_EACH or time.time() - self._alert_at.get(kind, 0.0) >= A.ALERT_EVERY_S):
-            self._alert_at[kind] = time.time()
+        akey = f"{kind}:{fields.get('wallet', '')}"
+        if kind in A.ALERTS and (kind in A.ALERT_EACH or time.time() - self._alert_at.get(akey, 0.0) >= A.ALERT_EVERY_S):
+            self._alert_at[akey] = time.time()
             level, text = A.render(kind, fields, tr_time())
             self.tg.send(text, level=level)
         for cb in self.listeners:
@@ -276,7 +277,8 @@ class Core:
         done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_EXCEPTION)
         for t in done:
             if t.exception():
-                self.j("task_died", task=t.get_name(), err=repr(t.exception())[:300])
+                # в журнал без тревоги очереди — пуш ниже уходит сразу (ревью 18.12: иначе мог прийти дважды)
+                self.journal.write("task_died", task=t.get_name(), err=repr(t.exception())[:300])
                 await self.tg.send_now(f"🛑 Процесс выходит: упала задача {t.get_name()}: {t.exception()!r}"[:300]
                                        + "\n👉 Что сделать: systemd поднимет через 10 с; повторяется — journalctl")
                 raise SystemExit(3)

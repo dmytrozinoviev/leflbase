@@ -331,7 +331,9 @@ def _plan_line(c, r: dict) -> str:
     s = f"{g}план {pl.get('mode')}/{pl.get('klass')} стоял, ставка {pl.get('tip_gwei')} gwei"
     if r["atlas"]:
         return s + " — взял Atlas (аукцион)"
-    return s + f" против {r['win_tip'] or 0:g} у победителя — {'✅ впереди' if r['ahead'] else 'позади'}"
+    if r["win_tip"] is None:                            # ревью 18.12: ставки победителя нет в данных — не сравниваем
+        return s + ", ставка победителя неизвестна"
+    return s + f" против {r['win_tip']:g} у победителя — {'✅ впереди' if r['ahead'] else 'позади'}"
 
 
 async def rivals(c, a: str = "") -> Screen:
@@ -435,7 +437,7 @@ async def round_(c, a: str = "") -> Screen:
              f"модель: целей {r['n_targets']}, премия {usd(r['prize_usd'])}", f"на цепи: ликвидаций {len(xs)}"]
     for x in xs[:12]:
         lines.append(f"• {c.mlink(x.get('market'))} {usd(x.get('bonus_usd'))} — {_who(x)} +{x.get('d_blocks') or 0} бл, "
-                     f"idx {x.get('tx_idx')}, tip {x.get('tip_gwei') or 0:.1f} gwei, tx {tx(x['tx'])}"
+                     f"idx {x.get('tx_idx')}, tip {'?' if x.get('tip_gwei') is None else format(x['tip_gwei'], '.1f')} gwei, tx {tx(x['tx'])}"
                      + ("" if x.get("in_book") else " ⚠️ нет в книге"))
     return Screen("\n".join(lines), [go("🌊 Проливы", "pours"), go("🧾 Рынок", "market")],
                   about="Один раунд фида: transmit (новый ответ), разлок Dual (Atlas), сколько целей видела наша модель и "

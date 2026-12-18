@@ -17,6 +17,8 @@ from strategies.morpho_unlock import ROLE as M1_ROLE
 STATE_S = 5.0
 STALE_S = 30.0            # состояние старше — движок молчит (упал, завис, стоит на посеве)
 ZONE_EVERY = 6            # зона — каждый 6-й снимок (30 с)
+ZONE_QUIET_S = 10.0       # …и не раньше 10 с после раунда/разлока Dual (ревью 18.12)
+ZONE_MAX_DEFER_S = 180.0  # …но отложенная дольше — считается всё равно, если раунда не было 1 с (пролив, стоящие tx)
 
 
 def write(path: Path, d: dict) -> None:
@@ -53,7 +55,7 @@ def engine_state(e) -> dict:
         "markets": mk, "probe_gwei": (e.probe.threshold_wei or 0) / 1e9, "tip_floor_gwei": e.lane.tip_floor() / 1e9,
         "base_gwei": e.gas.base_wei / 1e9, "l1_eth": e.l1_wei / 1e18, "lite": e.cfg.m1.lite,
         "owner": (e.pre.owner if e.pre else "") or "", "eth_usd": e.eth_usd(), "rpc": rpc.totals(),
-        "feed": e.feed.stats, "ws": e.feed.ws_state, "lag_ms": e.watchdog.peek_lag(), "zone": e.zone.last,
+        "feed": e.feed.stats, "ws": e.feed.ws_state, "lag_ms": e.watchdog.peek_lag(), "zone": e.zone.last, "zone_at": e.zone_at,
         "book": {"markets": len(e.morpho.markets), "positions": len(e.morpho.pos), "ok_at": e.book_ok_at},
     }
 
@@ -62,7 +64,7 @@ async def engine_loop(e, path: Path, restart_flag: Path) -> None:
     """Движок: снимок для бота, флаг рестарта, зона. Сбой снимка — в журнал, задача живёт."""
     path.parent.mkdir(parents=True, exist_ok=True)
     restart_flag.unlink(missing_ok=True)                # флаг, оставшийся до старта, — не повод выйти снова
-    told, n = 0.0, 0
+    told, n, zone_due = 0.0, 0, ZONE_EVERY
     day_file = path.parent / "rpc_day.json"
     rpc.day_load(day_file)                              # счёт ключей за сутки — с того, что было до рестарта
     while True:
@@ -75,8 +77,17 @@ async def engine_loop(e, path: Path, restart_flag: Path) -> None:
                 e.j("bot_state_error", err=f"rpc_day: {ex}"[:200])
         try:
             t0 = time.perf_counter()
-            if n % ZONE_EVERY == 0:                     # зона — раз в 30 с: до 40 мс на стенде 17.12, цикл движка горячий
-                e.zone.tick()
+            # зона — раз в 30 с: до 40 мс на стенде 17.12, цикл движка горячий; ревью 18.12 — не рядом с раундом и не
+            # при стоящих tx (иначе может совпасть с transmit и задержать план); отложенная — на следующем снимке
+            since_round = time.time() - e.m1_round_at
+            late = time.time() - e.zone_at > ZONE_MAX_DEFER_S
+            if n >= zone_due and ((not e.lane.standing and since_round > ZONE_QUIET_S) or (late and since_round > 1.0)):
+                zone_due = n + ZONE_EVERY               # и при сбое зоны — следующая через 30 с, снимок пишется
+                try:
+                    e.zone.tick()
+                    e.zone_at = time.time()
+                except Exception as ex:                 # noqa: BLE001 — сбой зоны не глушит снимок движка для бота
+                    e.j("bot_state_error", err=f"zone: {type(ex).__name__}: {ex}"[:200])
             st = engine_state(e)
             st["bot_ms"] = round((time.perf_counter() - t0) * 1000, 1)     # цена снимка и зоны в цикле движка
             write(path, st)

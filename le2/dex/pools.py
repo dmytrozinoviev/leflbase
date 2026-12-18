@@ -88,6 +88,7 @@ def _signed(b: bytes) -> int:
 class PoolState:
     addr: str
     venue: str
+    gas_k: float = 1.0             # множитель газа пула к модели площадки (pools.json, калибровка GasHop 18.12)
     t0: str = ""
     t1: str = ""
     spacing: int = 0
@@ -116,7 +117,8 @@ class PoolState:
 class Pools:
     def __init__(self, read: RpcPool, multicall3: str, table: list[dict], window_ticks: int = 4000):
         self.read, self.mc = read, multicall3
-        self.pools = {p["pool"].lower(): PoolState(p["pool"].lower(), p["venue"]) for p in table}
+        self.pools = {p["pool"].lower(): PoolState(p["pool"].lower(), p["venue"], float(p.get("gas_k", 1.0)))
+                      for p in table}
         self.banned: set[str] = set()
         self.window = window_ticks
         self.by_pair: dict[tuple[str, str], list[str]] = {}

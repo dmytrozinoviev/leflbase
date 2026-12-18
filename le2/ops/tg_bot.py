@@ -35,6 +35,7 @@ class Bot:
         self.announce = announce
         self.names = names or {}
         self.offset = 0
+        self.fails = 0                                  # подряд неудачных getUpdates
         self.confirm: dict[str, tuple[int, str, str, float]] = {}
         self.used: deque[str] = deque(maxlen=50)
         self.stats = {"updates": 0, "commands": 0, "errors": 0, "denied": 0}
@@ -73,7 +74,7 @@ class Bot:
         if cmd == "start":
             cmd = "help"
         if cmd not in self.commands:
-            return f"Не знаю команды /{esc(cmd)} — /help"
+            return Html(f"Не знаю команды /{esc(cmd)} — /help")
         if self.commands[cmd][2]:
             return self.ask(user, cmd, args.strip())
         return await self._run(cmd, args.strip(), user)
@@ -105,7 +106,7 @@ class Bot:
         except Exception as e:                          # noqa: BLE001 — команда не роняет бота
             self.stats["errors"] += 1
             self._log("tg_bot_error", err=f"/{cmd}: {type(e).__name__}: {str(e)[:200]}")
-            return f"Ошибка /{cmd}: {type(e).__name__}: {esc(str(e)[:300])}"
+            return Html(f"Ошибка /{esc(cmd)}: {type(e).__name__}: {esc(str(e)[:300])}")
         if confirmed or cmd in self.announce:
             self._log("tg_action", cmd=cmd, args=args, user=user)
             who = self.names.get(user, str(user))
@@ -147,15 +148,20 @@ class Bot:
         while True:
             try:
                 st, ups, err = await self.tg._api("getUpdates", {"offset": self.offset, "timeout": self.poll_s,
-                                                                 "allowed_updates": ["message", "callback_query"]})
+                                                                 "allowed_updates": ["message", "callback_query"]},
+                                                  timeout_s=self.poll_s + 10)
                 if st != 200:
                     raise RuntimeError(err)
+                self.fails = 0
             except asyncio.CancelledError:
                 raise
             except Exception as e:                      # noqa: BLE001 — сеть TG не роняет движок
                 self.stats["errors"] += 1
+                self.fails += 1
                 if "409" in str(e):
                     self._log("tg_bot_error", err="409 Conflict: токен уже читает другой процесс")
+                elif self.fails in (3, 30) or self.fails % 360 == 0:   # обрыв связи с TG виден (≈20 с, ≈3 мин, раз в ≈35 мин)
+                    self._log("tg_bot_error", err=f"getUpdates подряд не удался {self.fails} раз: {str(e)[:160]}")
                 await asyncio.sleep(5)
                 continue
             for u in ups or []:
@@ -167,12 +173,20 @@ class Bot:
                     self.stats["errors"] += 1
                     self._log("tg_bot_error", err=f"{type(e).__name__}: {str(e)[:160]}")
 
+    def _chat_ok(self, chat, user) -> bool:
+        """Ревью 18.12: отвечаем только в личку пользователю из списка или в чат из списка (LE2_TG_CHAT может быть
+        группой) — в чужой группе экраны (балансы, адреса) увидели бы все участники."""
+        return chat is not None and (chat == user or chat in self.allowed)
+
     async def _update(self, u: dict) -> None:
         c = u.get("callback_query")
         if c:
             user = (c.get("from") or {}).get("id")
             await self.tg._api("answerCallbackQuery", {"callback_query_id": c["id"]})
             msg = c.get("message") or {}
+            if not self._chat_ok(msg.get("chat", {}).get("id", user), user):
+                self.stats["denied"] += 1
+                return
             out = await self.press(user, c.get("data") or "")
             if out:
                 kind = (c.get("data") or "")[:2]
@@ -182,6 +196,9 @@ class Bot:
         m = u.get("message") or {}
         text, chat, user = m.get("text") or "", (m.get("chat") or {}).get("id"), (m.get("from") or {}).get("id")
         if not text or chat is None:
+            return
+        if not self._chat_ok(chat, user):
+            self.stats["denied"] += 1
             return
         if text.strip().split("@")[0] == "/start" and user in self.allowed and self.keys:
             await self.welcome(chat)

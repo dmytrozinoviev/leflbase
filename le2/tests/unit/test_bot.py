@@ -2,6 +2,7 @@
 наблюдателе и снимке движка, каждая кнопка ведёт на существующую команду."""
 from __future__ import annotations
 
+import asyncio
 import json
 import time
 
@@ -234,3 +235,247 @@ async def test_keyed_names_quotas_and_day_counter_survive_restart(tmp_path):
     assert rpc._DAY[day]["infura-a"] == 7
     rpc._DAY.clear()
     rpc.KEY_NAMES.clear()
+
+
+async def test_review_1812_pause_quarantine_long_edit_names(tmp_path):
+    """Ревью 18.12: /pause не укорачивает паузу «до разбора» и не снимает её нулём; «снять карантин» хранит счёт
+    откатов; правка длинного экрана — новым сообщением; long-poll со своим таймаутом; имена в пушах; тревога по кошельку."""
+    from ops.control import Control
+    from ops.tg import MAX_LEN, TG
+    from ops.tg_bot import Bot
+    o, e = await _setup(tmp_path)
+    try:
+        cmds = o.commands()
+        o.control.pause(10 ** 7, "m1: второй откат за сутки — до разбора владельцем")
+        until = o.control.pause_until
+        out = cmds["pause"][1]("30")
+        assert "не укорачиваю" in out and o.control.pause_until == until
+        assert "> 0" in cmds["pause"][1]("0") and o.control.paused().startswith("m1:")
+        o.control.resume()
+        assert "пауза 30" in cmds["pause"][1]("30") and o.control.paused() == "пауза из TG"
+        assert "пауза 90" in cmds["pause"][1]("90")                       # продлить можно
+        assert "не укорачиваю" in cmds["pause"][1]("10")
+        o.control.resume()
+        c2 = Control(o.control.stop_file)                                 # другой процесс видит файл
+        assert c2.pause(5, "x", extend_only=True) and c2.paused() == "x"
+
+        q = o.cfg.data_dir / "morpho" / "QUARANTINE.json"
+        q.parent.mkdir(parents=True, exist_ok=True)
+        q.write_text(json.dumps({"pools": ["0xaa"], "markets": ["0xbb"], "reverts": [time.time()]}))
+        assert "в счёте — 1" in cmds["quar_clear"][1]("")
+        assert json.loads(q.read_text()) == {"pools": [], "markets": [], "reverts": json.loads(q.read_text())["reverts"]}
+        assert len(json.loads(q.read_text())["reverts"]) == 1
+    finally:
+        await o.close()
+        await e.close()
+
+    tg = TG("t", "1")
+    sent = []
+
+    async def api(method, payload, timeout_s=None):
+        sent.append((method, len(payload.get("text", "")), payload.get("message_id"), timeout_s))
+        return 200, {"message_id": 77}, ""
+    tg._api = api
+    assert await tg.call("x" * (MAX_LEN + 500), "1", mid=5) == 77
+    assert len(sent) >= 2 and {m for m, *_ in sent} == {"sendMessage"} and all(n <= MAX_LEN for _m, n, _i, _t in sent)
+    sent.clear()
+    assert await tg.call("short", "1", mid=5) == 77 and sent[0][0] == "editMessageText" and sent[0][2] == 5
+
+    bot = Bot(tg, {"pause": ("пауза", lambda a: "ok", False)}, {1, 2}, names={1: "Дима", 2: "Андрей"},
+              announce=frozenset({"pause"}))
+    sent.clear()
+    await bot._run("pause", "30", user=1)
+    assert any(m == "sendMessage" for m, *_ in sent)
+    got = []
+
+    async def send_now(text, chat=None, markup=None):
+        got.append((str(text), chat))
+        return True
+    tg.send_now = send_now
+    await bot._run("pause", "30", user=2)
+    assert got and got[0][0].startswith("👤 Андрей: /pause 30") and got[0][1] == "1"
+    assert "&amp;" not in str(await bot.handle(1, "/x<y"))                # без двойного экранирования
+
+    polls = []
+
+    async def api2(method, payload, timeout_s=None):
+        polls.append((method, timeout_s))
+        if timeout_s is None:
+            return 200, [], ""                                            # старт: offset, setMyCommands
+        raise asyncio.CancelledError
+    tg._api = api2
+    try:
+        await bot.run()
+    except asyncio.CancelledError:
+        pass
+    assert ("getUpdates", bot.poll_s + 10) in polls
+
+    assert A.ALERTS["vt_no_funds"][0] == "r"
+
+
+def test_tg_names_from_env(tmp_path):
+    from ops import config as cfgmod
+    env = tmp_path / ".env"
+    env.write_text("LE2_TG_NAMES=111=Дима, 222333=Андрей,bad=x\n")
+    assert cfgmod.load("base", env).tg_names == {111: "Дима", 222333: "Андрей"}
+
+
+def test_pause_extend_only_broken_file_and_race(tmp_path):
+    """Ревью 18.12: битый data/PAUSE — бессрочно до /resume (TG не ставит конечную); пауза длиннее, поставленная другим
+    процессом между проверкой и записью, не перезаписывается."""
+    from ops.control import Control
+    c = Control(tmp_path / "STOP")
+    c.pause_file.write_text("мусор")
+    assert c.paused() == "файл data/PAUSE не читается" and not c.pause(600, "tg", extend_only=True)
+    assert c.pause_file.read_text() == "мусор"
+    c.resume()
+    other = Control(tmp_path / "STOP")
+    real_read = c._read
+
+    def racing_read():                                  # движок ставит «до разбора» прямо перед записью TG
+        if not other.pause_until:
+            other.pause(10 ** 7, "m1: до разбора")
+        real_read()
+    c._read = racing_read
+    assert not c.pause(30, "tg", extend_only=True) and other.paused() == "m1: до разбора"
+    assert c.pause_file.read_text().endswith("m1: до разбора")
+
+
+async def test_review_1812_group_chat_shadow_tip_and_cross_per_swap():
+    """Ревью 18.12: в чужой группе бот молчит; «впереди» без ставки победителя — не знаем; доплата за первое
+    пересечение тика — на каждый своп через общий пул."""
+    from ops.tg import TG
+    from ops.tg_bot import Bot
+    from dex.router import tick_gas
+    tg = TG("t", "1")
+    sent = []
+
+    async def api(method, payload, timeout_s=None):
+        sent.append((method, payload.get("chat_id")))
+        return 200, {"message_id": 1}, ""
+    tg._api = api
+    bot = Bot(tg, {"x": ("x", lambda a: "ok", False)}, {1, 2})
+    await bot._update({"message": {"text": "/x", "chat": {"id": -100}, "from": {"id": 1}}})
+    assert not [m for m, _c in sent if m == "sendMessage"]
+    await bot._update({"message": {"text": "/x", "chat": {"id": 1}, "from": {"id": 1}}})
+    assert ("sendMessage", "1") in sent
+
+    by = L.plans_by([{"market": "m", "borrower": "b", "head": 1, "block0": 1, "tip_gwei": 5}])
+    assert not L.match_one({"market": "m", "borrower": "b", "block": 2, "tip_gwei": None}, by, True, 150, 1500)["ahead"]
+    assert L.match_one({"market": "m", "borrower": "b", "block": 2, "tip_gwei": 1}, by, True, 150, 1500)["ahead"]
+
+    p = type("P", (), {"venue": "uniswap", "gas_k": 1.0})()
+    assert tick_gas(p, 0, 2) == 0 and tick_gas(p, 1, 2) == 50_000 + 24_000
+    assert tick_gas(p, 5, 2) == 2 * 50_000 + 5 * 24_000
+
+
+async def test_review_1812_zone_defer_quarantine_file_and_unknown_tip(tmp_path):
+    """Ревью 18.12 (3-й проход): зона откладывается раундом, но не дольше ZONE_MAX_DEFER_S; удалённый руками
+    QUARANTINE.json не обнуляет счёт откатов; битый — не перезаписывается; неизвестная ставка победителя — так и пишем."""
+    from bot import market as MK
+    from bot import state as S2
+    o, e = await _setup(tmp_path)
+    try:
+        r = {"dual": True, "atlas": False, "win_tip": None, "ahead": False,
+             "plan": {"mode": "round", "klass": "b0", "tip_gwei": 12}}
+        assert "неизвестна" in MK._plan_line(o.botx, r) and "позади" not in MK._plan_line(o.botx, r)
+
+        e.quar = {"pools": ["0xaa"], "markets": [], "reverts": [time.time()]}
+        e.quar_file.unlink(missing_ok=True)
+        e._quar_load()
+        assert e.quar["pools"] == [] and len(e.quar["reverts"]) == 1
+        e.quar_file.parent.mkdir(parents=True, exist_ok=True)
+        e.quar_file.write_text("{битый")
+        e._quar_load()
+        assert e._quar_bad and e.control.paused().startswith("m1:")
+        e.control.resume()
+
+        ticks = []
+        e.zone.tick = lambda: ticks.append(time.time())
+        e.m1_round_at = time.time()                                  # раунд только что — зона ждёт
+        e.zone_at = time.time()
+        S2.STATE_S, old = 0.01, S2.STATE_S
+        try:
+            task = asyncio.create_task(S2.engine_loop(e, e.data / "state.json", e.data / "RESTART"))
+            await asyncio.sleep(0.3)
+            assert not ticks                                         # отложена: раунд < 10 с назад
+            e.zone_at = time.time() - S2.ZONE_MAX_DEFER_S - 1
+            e.m1_round_at = time.time() - 2                          # раунд 2 с назад, но отсрочка вышла — считаем
+            await asyncio.sleep(0.3)
+            assert ticks
+            task.cancel()
+        finally:
+            S2.STATE_S = old
+    finally:
+        await o.close()
+        await e.close()
+
+
+async def test_ledger_checkpoint_resumes_without_full_read(tmp_path):
+    """Ревью 18.12: старт берёт выжимку с диска и дочитывает журнал с сохранённого места; деньги переживают удаление
+    журнала; укороченный журнал — выжимке не верим, читаем заново."""
+    j, ck = tmp_path / "journal", tmp_path / "ck.json"
+    j.mkdir()
+    t = time.time()
+    line = lambda r: json.dumps(r, separators=(",", ":")) + "\n"                                  # noqa: E731
+    f = j / "journal-a.jsonl"
+    f.write_text(line({"t": t, "k": "vt_landed", "key": "m1:x", "status": 1, "cost_wei": 0, "gain_eth": 0.1})
+                 + line({"t": t, "k": "heartbeat"}))
+    a = L.Tail(j, ckpt=ck)
+    await a.prime()
+    assert ck.exists() and len(a.recs) == 2
+    with f.open("a") as fh:
+        fh.write(line({"t": t, "k": "vt_landed", "key": "m1:y", "status": 1, "cost_wei": 0, "gain_eth": 0.2}))
+    b = L.Tail(j, ckpt=ck)
+    b._read = lambda real=b._read: (setattr(b, "_from", dict(b.off)), real())[1]
+    await b.prime()
+    assert b._from == {"journal-a.jsonl": len(f.read_bytes()) - len(line({"t": t, "k": "vt_landed", "key": "m1:y",
+                                                                           "status": 1, "cost_wei": 0, "gain_eth": 0.2}))}
+    assert abs(L.days(b)[F.tr_day(t)]["m1"] - 0.3) < 1e-9
+    f.unlink()                                                     # журнал удалили — деньги из выжимки остаются
+    c = L.Tail(j, ckpt=ck)
+    await c.prime()
+    assert abs(L.days(c)[F.tr_day(t)]["m1"] - 0.3) < 1e-9
+    f.write_text(line({"t": t, "k": "heartbeat"}))                # подменён короче смещения — читаем заново
+    ck.write_text(json.dumps({"off": {"journal-a.jsonl": 10 ** 6}, "recs": []}))
+    d = L.Tail(j, ckpt=ck)
+    await d.prime()
+    assert [r["k"] for r in d.recs] == ["heartbeat"]
+
+
+async def test_review_1812_bad_quarantine_bans_now_and_zone_error_keeps_state(tmp_path):
+    """Ревью 18.12 (4-й проход): при битом QUARANTINE.json откат всё равно сразу банит причину (отмена стоящих через неё),
+    файл не перезаписывается; сбой зоны не глушит снимок движка; выжимка журналов пишется с набором видов."""
+    from bot import state as S2
+    from engines.morpho import M1_ROLE
+    o, e = await _setup(tmp_path)
+    try:
+        e.quar_file.parent.mkdir(parents=True, exist_ok=True)
+        e.quar_file.write_text("{битый")
+        p = type("P", (), {"role": M1_ROLE, "key": "m1:k", "meta": {"pools": ["0xPP"], "market": "0xm"}})()
+        e._m1_revert(p, {"cause": "exit", "hash": "0x1"})
+        assert "0xpp" in e.pools.banned and e.quar_file.read_text() == "{битый" and e._quar_bad
+        e.control.resume()
+
+        def boom():
+            raise RuntimeError("zone")
+        e.zone.tick = boom
+        e.m1_round_at = 0.0
+        S2.STATE_S, old = 0.01, S2.STATE_S
+        sp = e.data / "state.json"
+        sp.unlink(missing_ok=True)
+        try:
+            task = asyncio.create_task(S2.engine_loop(e, sp, e.data / "RESTART"))
+            await asyncio.sleep(0.4)
+            task.cancel()
+        finally:
+            S2.STATE_S = old
+        assert sp.exists()
+
+        await o.botx.etail.prime()
+        ck = json.loads((o.cfg.data_dir / "bot_tail_engine.json").read_text(encoding="utf-8"))
+        assert ck["kinds"] == sorted(o.botx.etail.kinds)
+        assert await o.botx.etail.save() >= 0
+    finally:
+        await o.close()
+        await e.close()

@@ -72,12 +72,23 @@ def test_tick_gas_counts_own_plan_only_by_venue():
     ticks = {-100: 5 * 10 ** 17}
     params = Params(chunks=10, min_edge=0.0, max_move=0.9)
     own = Book(pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks)), params).plan(COLL, USDC, 3 * 10 ** 16, 0.5)
-    assert own["gas"] == 20_000 + 101_000 + 24_000                                  # пересёк −100 сам
+    assert own["gas"] == 20_000 + 101_000 + 50_000 + 24_000                         # пересёк −100 сам
     slip = Book(pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks, venue="slipstreamN")), params)
-    assert slip.plan(COLL, USDC, 3 * 10 ** 16, 0.5)["gas"] == 20_000 + 306_000 + 63_000
+    assert slip.plan(COLL, USDC, 3 * 10 ** 16, 0.5)["gas"] == 20_000 + 306_000 + 191_000 + 63_000
     after = Book(pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks)), params)
     after.consume(COLL, USDC, 3 * 10 ** 16)                                        # Atlas уже пересёк −100
     assert after.plan(COLL, USDC, 10 ** 15, 0.3)["gas"] == 20_000 + 101_000
+
+
+def test_pool_gas_k_scales_hop_and_tick_gas():
+    """18.12: множитель `gas_k` пула (pools.json, калибровка GasHop) — и к вызову пула, и к тикам; в Pools — из таблицы."""
+    ticks = {-100: 5 * 10 ** 17}
+    params = Params(chunks=10, min_edge=0.0, max_move=0.9)
+    ps = pools(pool(P1, COLL, USDC, 10 ** 18, ticks=ticks))
+    ps.pools[P1].gas_k = 1.25
+    assert Book(ps, params).plan(COLL, USDC, 3 * 10 ** 16, 0.5)["gas"] == 20_000 + int(101_000 * 1.25) + int((50_000 + 24_000) * 1.25)
+    t = Pools(None, "0x", [{"pool": P1.upper(), "venue": "uniswap", "gas_k": 1.3}, {"pool": P2, "venue": "pancake"}])
+    assert t.pools[P1.lower()].gas_k == 1.3 and t.pools[P2.lower()].gas_k == 1.0
 
 
 def test_plan_stops_where_selling_stops_paying():

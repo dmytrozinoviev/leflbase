@@ -31,34 +31,48 @@ class Control:
         self.pause_until = 0.0
         self.pause_why = ""
         self._mtime: tuple | None = None
+        self.broken = False                             # data/PAUSE не читается
 
-    def pause(self, minutes: float, why: str = "") -> None:
-        self.pause_until = time.time() + minutes * 60
+    def pause(self, minutes: float, why: str = "", extend_only: bool = False) -> bool:
+        """Поставить паузу на `minutes`. extend_only (TG, ревью 18.12): стоящую более длинную паузу (M1 «до разбора»
+        после второго отката, битый карантин) не укорачивать и не перезаписывать — False; снять её — только /resume."""
+        until = time.time() + minutes * 60
+        if extend_only and (self.stop_file.exists() or (self.paused() and (self.broken or self.pause_until >= until))):
+            return False                                # битый PAUSE — бессрочно до /resume (ревью 18.12)
+        self.pause_until = until
         self.pause_why = why or "ручная пауза"
         self.pause_file.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.pause_file.with_name("PAUSE.tmp")
         tmp.write_text(f"{self.pause_until}\t{self.pause_why}")
+        if extend_only:                                 # между проверкой и записью другой процесс мог поставить
+            self._mtime = None                          # паузу длиннее (движок: «до разбора») — перечитать
+            self._read()
+            if self.broken or self.pause_until >= until:
+                tmp.unlink(missing_ok=True)
+                return False
+            self.pause_until, self.pause_why = until, why or "ручная пауза"
         os.replace(tmp, self.pause_file)
+        return True
 
     def resume(self) -> None:
-        self.pause_until = 0.0
+        self.pause_until, self.broken, self._mtime = 0.0, False, None
         self.pause_file.unlink(missing_ok=True)
 
     def _read(self) -> None:
         try:
             st = self.pause_file.stat()
         except OSError:
-            self.pause_until, self._mtime = 0.0, None
+            self.pause_until, self._mtime, self.broken = 0.0, None, False
             return
         sig = (st.st_mtime_ns, st.st_ino, st.st_size)
         if sig != self._mtime:
             try:
                 until, _, why = self.pause_file.read_text().partition("\t")
                 self.pause_until, self.pause_why = float(until), why or "пауза"
-                self._mtime = sig
+                self._mtime, self.broken = sig, False
             except (OSError, ValueError):               # строже: пауза, пока файл не исправят или не снимут /resume
                 self.pause_until, self.pause_why = time.time() + 3600, "файл data/PAUSE не читается"
-                self._mtime = None
+                self._mtime, self.broken = None, True
 
     def paused(self) -> str:
         """Причина паузы или «»."""

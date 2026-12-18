@@ -110,11 +110,14 @@ class MorphoEngine(Core):
         # слой 4 (аудит §9.5): откат → причина в карантин до разбора владельцем; второй откат за сутки → пауза
         self.quar_file = self.data / "QUARANTINE.json"
         self.quar: dict = {"pools": [], "markets": [], "reverts": []}
+        self._quar_bad = False                          # QUARANTINE.json не читается — не перезаписывать (разбор)
         self._quar_mtime = None
         self._quar_load()
         self.lane.on_revert = self._m1_revert
         # бот (17.12): снимок для экранов наблюдателя, 💰 по квитанции, зона 🌡 — tx не шлют, ставки не трогают
         self.zone = Zone(self, c.tg.zone_min_usd)
+        self.m1_round_at = 0.0                          # последний раунд/разлок Dual, дошедший до плана M1
+        self.zone_at = time.time()                      # последний расчёт зоны бота (bot/state.py)
         self.lane.receipt_extra = lambda p, rc: bot_pushes.gain(self, p, rc)
         self.listeners.append(lambda rec: bot_pushes.engine_rec(self, rec))
 
@@ -239,6 +242,7 @@ class MorphoEngine(Core):
         h = self.feed.head
         if h is not None and r.block and h.n - r.block > self.cfg.m1.max_blocks:
             return                                      # старый раунд из дочитки — план на него не нужен
+        self.m1_round_at = time.time()                  # зона бота молчит рядом с раундом (bot/state.py)
         self._m1_run(lambda env: self.m1.on_transmit(r, env) if r.kind == "round" else self.m1.advance(r.agg, env),
                      agg=r.agg, round=r.round_id, kind=r.kind)
 
@@ -421,14 +425,16 @@ class MorphoEngine(Core):
         """Карантин с диска (переживает рестарт); файл удалён владельцем — карантин снят."""
         try:
             st = self.quar_file.stat()
-        except OSError:
-            self.quar, self._quar_mtime = {"pools": [], "markets": [], "reverts": []}, None
+        except OSError:                                 # удалён руками — карантин снят, счёт откатов за сутки остаётся
+            self.quar = {"pools": [], "markets": [], "reverts": self.quar.get("reverts", [])}
+            self._quar_mtime, self._quar_bad = None, False
         else:
             if st.st_mtime_ns != self._quar_mtime:
                 try:
                     self.quar = {"pools": [], "markets": [], "reverts": [], **json.loads(self.quar_file.read_text())}
-                    self._quar_mtime = st.st_mtime_ns
+                    self._quar_mtime, self._quar_bad = st.st_mtime_ns, False
                 except (OSError, ValueError):            # строже: битый файл — пауза m1 до разбора
+                    self._quar_bad = True
                     self.control.pause(10 ** 7, "m1: data/morpho/QUARANTINE.json не читается")
         self.pools.banned = {a.lower() for a in self.quar["pools"]}
         self.m1.banned = {m.lower() for m in self.quar["markets"]}
@@ -445,14 +451,19 @@ class MorphoEngine(Core):
         рынок не ставится; до разбора владельцем. Второй откат за 24 ч — пауза (data/PAUSE, снимает /resume)."""
         if p.role != M1_ROLE:
             return
+        self._quar_load()                               # ревью 18.12: снятие из TG могло не дочитаться — не затереть его
         now, m = time.time(), p.meta
         if rec["cause"] == "morpho":
             self.quar["markets"] = sorted(set(self.quar["markets"]) | {m.get("market", "")} - {""})
         else:
             self.quar["pools"] = sorted(set(self.quar["pools"]) | set(m.get("pools", ())))
         self.quar["reverts"] = [t for t in self.quar["reverts"] if now - t < 86_400] + [now]
-        self._quar_save()
-        self._quar_load()
+        if not self._quar_bad:                          # битый файл — не затирать правку владельца: пауза уже стоит
+            self._quar_save()
+            self._quar_load()
+        else:                                           # …но причина отката — в силе сразу (отмена стоящих ниже)
+            self.pools.banned = {a.lower() for a in self.quar["pools"]}
+            self.m1.banned = {x.lower() for x in self.quar["markets"]}
         self.j("m1_quarantine", key=p.key, cause=rec["cause"], hash=rec.get("hash"), cost_eth=rec.get("cost_eth"),
                pools=m.get("pools") if rec["cause"] != "morpho" else None, market=m.get("market"),
                reverts_24h=len(self.quar["reverts"]))

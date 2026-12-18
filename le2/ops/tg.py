@@ -106,15 +106,18 @@ class TG:
                                                   timeout=aiohttp.ClientTimeout(sock_connect=3, total=10))
         return self._session
 
-    async def _api(self, method: str, payload: dict) -> tuple[int, dict | None, str]:
-        """(статус, результат, ошибка). 429 — не повторяем: запоминаем retry_after (`hold_until`), вызывающий ждёт."""
+    async def _api(self, method: str, payload: dict, timeout_s: float | None = None) -> tuple[int, dict | None, str]:
+        """(статус, результат, ошибка). 429 — не повторяем: запоминаем retry_after (`hold_until`), вызывающий ждёт.
+        timeout_s — свой потолок запроса (long-poll getUpdates держится `timeout` с: общий 10 с его обрывал, ревью 18.12)."""
+        to = aiohttp.ClientTimeout(sock_connect=3, total=timeout_s) if timeout_s else None
         last = ""
         for attempt in range(3):
             wait = self.hold_until - time.time()
             if wait > 0:
                 await asyncio.sleep(min(wait, 30.0))
             try:
-                async with self._s().post(f"{API}/bot{self.token}/{method}", json=payload) as r:
+                async with self._s().post(f"{API}/bot{self.token}/{method}", json=payload,
+                                          **({"timeout": to} if to else {})) as r:
                     txt = await r.text()
                     if r.status == 200:
                         return 200, json.loads(txt).get("result"), ""
@@ -136,7 +139,9 @@ class TG:
 
     async def call(self, text: str, chat: str, mid: int | None = None, markup: dict | None = None) -> int | None:
         """Новое сообщение (или правка `mid`) — id сообщения или None. Длинный текст — несколькими (кнопки — у последнего)."""
-        parts = split(text, MAX_LEN) if mid is None else [text[:MAX_LEN]]
+        if mid is not None and len(text) > MAX_LEN:
+            mid = None                                  # ревью 18.12: правка режет HTML посреди тега — длинный экран новым
+        parts = split(text, MAX_LEN) if mid is None else [text]
         out = None
         for i, part in enumerate(parts):
             p = {"chat_id": chat, "text": part, "parse_mode": "HTML", "disable_web_page_preview": True}
